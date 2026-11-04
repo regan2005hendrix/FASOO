@@ -1093,37 +1093,13 @@ export default function HomePage() {
   const [locationCityTab, setLocationCityTab] = useState<string>("All");
   const [isDetectingLocation, setIsDetectingLocation] = useState(false);
 
-  const [cart, setCart] = useState<CartItem[]>([
-    {
-      id: "nori-noodles",
-      name: "Signature Wok Tossed Asian Noodles",
-      restaurantName: "Nori & Noodles",
-      price: 260,
-      quantity: 1,
-      image: "/assets/dish-nori-clean.png",
-      selectedOptions: ["Extra Bok Choy & Veggies"],
-    },
-    {
-      id: "si-nonnas",
-      name: "Neapolitan Wood-Fired Margherita Pizza",
-      restaurantName: "Si Nonna's",
-      price: 380,
-      quantity: 1,
-      image: "/assets/food-pizza-clean.png",
-      selectedOptions: ["Extra Fresh Fior Di Latte"],
-    },
-  ]);
+  const [cart, setCart] = useState<CartItem[]>([]);
 
   const [appliedCoupon, setAppliedCoupon] = useState<Coupon | null>(null);
   const [couponInputText, setCouponInputText] = useState("");
   const [couponError, setCouponError] = useState<string | null>(null);
 
-  const [favoriteIds, setFavoriteIds] = useState<string[]>([
-    "hero-pasta-pomodoro",
-    "nori-noodles",
-    "si-nonnas",
-    "curry-leaf",
-  ]);
+  const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
 
   // Active Modals & Views
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
@@ -2366,18 +2342,18 @@ export default function HomePage() {
         <>
           {/* Yellow Hero Banner */}
           <section className="px-3.5 mt-3">
-            <div className="bg-gradient-to-r from-[#FFCC00] via-[#FDCD09] to-[#FFB703] rounded-[28px] p-4 pb-3.5 shadow-[0_8px_24px_rgba(253,205,9,0.3)] relative overflow-hidden">
-              <div className="relative z-10 max-w-[210px]">
-                <div className="inline-flex items-center gap-1 bg-[#0A1068] text-white px-2 py-0.5 rounded-full text-[9px] font-black tracking-widest uppercase mb-1.5">
+            <div className="bg-gradient-to-r from-[#FFCC00] via-[#FDCD09] to-[#FFB703] rounded-[28px] p-4 pb-3.5 shadow-[0_8px_24px_rgba(253,205,9,0.3)] relative overflow-hidden flex items-center justify-between min-h-[165px]">
+              <div className="relative z-10 max-w-[53%] xs:max-w-[56%] sm:max-w-[210px] flex flex-col justify-center">
+                <div className="inline-flex items-center gap-1 bg-[#0A1068] text-white px-2 py-0.5 rounded-full text-[9px] font-black tracking-widest uppercase mb-1.5 w-fit">
                   <span>{orderType === "Pickup" ? "TAKEAWAY SPECIAL" : "LIMITED-TIME OFFER"}</span>
                   <Sparks color="#CCFF00" className="w-2.5 h-2.5" />
                 </div>
 
-                <h1 className="text-[27px] font-black text-[#0A1068] leading-[1.05] tracking-tight">
+                <h1 className="text-[22px] xs:text-[25px] sm:text-[27px] font-black text-[#0A1068] leading-[1.08] tracking-tight">
                   Up to <span className="underline decoration-indigo-800 decoration-wavy decoration-2">40% off</span> dinner!
                 </h1>
 
-                <p className="text-[11.5px] font-bold text-[#141A66]/90 mt-1 leading-tight">
+                <p className="text-[11px] font-bold text-[#141A66]/90 mt-1 leading-snug max-w-[155px] xs:max-w-[170px]">
                   {orderType === "Pickup"
                     ? `Takeaway ready in 15–20 min at ${currentLocation.shortName}`
                     : `Delivering hot from ${currentLocation.shortName}'s top kitchens`}
@@ -2386,24 +2362,24 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={() => handleSelectDishWithHorizontalScroll(heroPromoDish, true)}
-                  className="mt-3 bg-[#0A1068] text-white font-black text-[11px] px-3.5 py-1.5 rounded-full shadow-md hover:bg-[#060B68] active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer"
+                  className="mt-2.5 bg-[#0A1068] text-white font-black text-[10px] xs:text-[11px] px-3 py-1.5 rounded-full shadow-md hover:bg-[#060B68] active:scale-95 transition-all flex items-center gap-1 cursor-pointer w-fit whitespace-nowrap"
                 >
                   <span>Explore Chef&apos;s Spaghetti</span>
-                  <IconArrowRight className="w-3.5 h-3.5 text-[#CCFF00]" />
+                  <IconArrowRight className="w-3 h-3 text-[#CCFF00]" />
                 </button>
               </div>
 
               <div
                 onClick={() => handleSelectDishWithHorizontalScroll(heroPromoDish, true)}
-                className="absolute -right-4 -bottom-4 w-[190px] h-[175px] cursor-pointer hover:scale-105 transition-transform"
+                className="absolute -right-2 -bottom-2 w-[150px] h-[140px] xs:w-[170px] xs:h-[155px] cursor-pointer hover:scale-105 transition-transform pointer-events-auto"
                 title="Tap to focus on Chef's Spaghetti Pomodoro"
               >
                 <Image
                   src="/assets/hero-dish-clean.png"
                   alt="Dinner spaghetti offer"
                   fill
-                  sizes="190px"
-                  className="object-contain"
+                  sizes="170px"
+                  className="object-contain object-bottom-right"
                   priority
                 />
               </div>
@@ -2468,7 +2444,7 @@ export default function HomePage() {
 
         {/* Filter Chips with SVGs (NO EMOJIS!) */}
         <div className="px-3.5 mt-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
-          {["All", "Veg Only", "Egg", "Offers", "Top Rated"].map((chip) => (
+          {["All", "Egg", "Offers", "Top Rated"].map((chip) => (
             <button
               key={chip}
               type="button"
@@ -2479,7 +2455,6 @@ export default function HomePage() {
                   : "bg-white text-[#0A1068] border border-purple-200/50"
               }`}
             >
-              {chip === "Veg Only" && <IconLeaf className="w-3.5 h-3.5 text-emerald-600" />}
               {chip === "Egg" && <IconEgg className="w-3.5 h-3.5 text-amber-500" />}
               {chip === "Offers" && <IconTicket className="w-3.5 h-3.5 text-indigo-500" />}
               {chip === "Top Rated" && <IconStar className="w-3.5 h-3.5 text-amber-500" />}
@@ -2542,11 +2517,11 @@ export default function HomePage() {
 
                 <div className="flex-shrink-0 w-[82px] flex flex-col items-end justify-center pr-1">
                   {restaurant.tagType === "popular" && (
-                    <div className="bg-[#CCFF00] text-[#0A1068] rounded-xl px-2 py-1 shadow-xs flex items-center gap-1 w-full justify-center text-center">
-                      <IconLeaf className="w-3 h-3 text-[#0A1068] flex-shrink-0" />
+                    <div className="bg-gradient-to-r from-[#FF5722] to-[#FF8A00] text-white rounded-xl px-2 py-1 shadow-xs shadow-orange-500/20 flex items-center gap-1 w-full justify-center text-center">
+                      <IconFlame className="w-3 h-3 text-yellow-200 flex-shrink-0" />
                       <div className="flex flex-col leading-[1.05]">
-                        <span className="text-[9.5px] font-black uppercase">Popular</span>
-                        <span className="text-[8.5px] font-bold opacity-90">near you</span>
+                        <span className="text-[9.5px] font-black uppercase tracking-wide">Popular</span>
+                        <span className="text-[8.5px] font-bold text-orange-100">near you</span>
                       </div>
                     </div>
                   )}
@@ -3020,7 +2995,7 @@ export default function HomePage() {
 
           {/* Desktop Filter Chips with SVGs (NO EMOJIS! ZERO OVERLAPPING!) */}
           <div className="flex items-center gap-2 flex-wrap">
-            {["All", "Veg Only", "Egg", "Offers", "Top Rated"].map((chip) => (
+            {["All", "Egg", "Offers", "Top Rated"].map((chip) => (
               <button
                 key={chip}
                 type="button"
@@ -3031,7 +3006,6 @@ export default function HomePage() {
                     : "bg-white text-[#0A1068] border border-purple-200 hover:border-purple-300"
                 }`}
               >
-                {chip === "Veg Only" && <IconLeaf className="w-3.5 h-3.5 text-emerald-600" />}
                 {chip === "Egg" && <IconEgg className="w-3.5 h-3.5 text-amber-500" />}
                 {chip === "Offers" && <IconTicket className="w-3.5 h-3.5 text-indigo-500" />}
                 {chip === "Top Rated" && <IconStar className="w-3.5 h-3.5 text-amber-500" />}

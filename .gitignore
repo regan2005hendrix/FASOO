@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# Chrome & puppeteer temp profiles
+chrometemp/
+
+# Next.js build outputs
+.next/
+out/
+build/
+dist/
+
+# Test coverage & screenshots
+coverage/
+web/test-screenshots/
+web/evidence-fixes/
+web/verified-evidence/
+
+# Environment variables
+.env*
+!.env.example
+
+# Vercel
+.vercel/
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Operating System files
+.DS_Store
+Thumbs.db
+*.pem
+*.log

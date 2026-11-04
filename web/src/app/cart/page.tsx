@@ -1,0 +1,583 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import Link from "next/link";
+import Image from "next/image";
+
+interface CartItemData {
+  id: string;
+  name: string;
+  restaurantName: string;
+  price: number;
+  originalPrice?: number;
+  quantity: number;
+  image: string;
+  selectedOptions?: string[];
+  spice?: string;
+}
+
+export default function CartPage() {
+  const [cartItems, setCartItems] = useState<CartItemData[]>([]);
+  const [cookingInstructions, setCookingInstructions] = useState("");
+  const [selectedInstructionTag, setSelectedInstructionTag] = useState<string | null>(null);
+  const [selectedTip, setSelectedTip] = useState<number>(30);
+  const [showVoucherModal, setShowVoucherModal] = useState(false);
+  const [appliedCoupon, setAppliedCoupon] = useState<string | null>("DINNER40");
+  const [orderPlaced, setOrderPlaced] = useState(false);
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem("fasoo_cart");
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setCartItems(parsed);
+          return;
+        }
+      }
+    } catch {
+      // fallback
+    }
+
+    // Default sample cart items matching user flow
+    setCartItems([
+      {
+        id: "si-nonnas",
+        name: "Neapolitan Wood-Fired Margherita Pizza",
+        restaurantName: "Si Nonna's",
+        price: 380,
+        originalPrice: 480,
+        quantity: 1,
+        image: "/assets/sinonna-pizza-clean.png",
+        selectedOptions: ["Extra Fresh Fior Di Latte (+₹60)"],
+        spice: "Medium",
+      },
+      {
+        id: "nori-noodles",
+        name: "Signature Wok Tossed Asian Noodles",
+        restaurantName: "Nori & Noodles",
+        price: 260,
+        originalPrice: 320,
+        quantity: 1,
+        image: "/assets/dish-nori-clean.png",
+        selectedOptions: ["Crispy Chili Garlic Crunch (+₹25)"],
+        spice: "Medium",
+      },
+    ]);
+  }, []);
+
+  const updateQuantity = (id: string, delta: number) => {
+    setCartItems((prev) => {
+      const updated = prev
+        .map((item) => {
+          if (item.id === id) {
+            const newQty = item.quantity + delta;
+            return newQty > 0 ? { ...item, quantity: newQty } : null;
+          }
+          return item;
+        })
+        .filter(Boolean) as CartItemData[];
+      try {
+        localStorage.setItem("fasoo_cart", JSON.stringify(updated));
+      } catch {
+        // ignore
+      }
+      return updated;
+    });
+  };
+
+  const itemTotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
+  const discount = appliedCoupon === "DINNER40" ? Math.round(itemTotal * 0.4) : appliedCoupon === "FIRST20" ? Math.round(itemTotal * 0.2) : 0;
+  const deliveryFee = appliedCoupon === "FREEDEL" || itemTotal > 300 ? 0 : 40;
+  const platformFee = 5;
+  const taxes = Math.round((itemTotal - discount) * 0.05);
+  const finalTotal = itemTotal - discount + deliveryFee + platformFee + taxes + selectedTip;
+
+  if (orderPlaced) {
+    return (
+      <div className="min-h-screen bg-[#ECE4F9] text-[#0A1068] flex flex-col items-center justify-center p-6 text-center">
+        <div className="bg-white rounded-[36px] p-8 sm:p-12 max-w-lg w-full shadow-2xl border border-purple-100 flex flex-col items-center animate-pop">
+          <div className="w-20 h-20 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mb-4 shadow-inner">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="w-10 h-10">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </div>
+          <h1 className="text-3xl font-black text-[#0A1068] tracking-tight">
+            Order Confirmed!
+          </h1>
+          <p className="text-sm font-bold text-slate-500 mt-2 leading-relaxed max-w-md">
+            Your gourmet meal is now being prepared by certified culinary partner kitchens. Estimated delivery in 20–25 minutes!
+          </p>
+          <div className="my-6 p-5 bg-slate-50 rounded-2xl w-full border border-slate-200 text-left text-xs sm:text-sm space-y-2">
+            <div className="flex justify-between font-bold text-slate-600">
+              <span>Order ID:</span>
+              <span className="font-mono text-[#0A1068] font-black">#FASOO-{Math.floor(100000 + Math.random() * 900000)}</span>
+            </div>
+            <div className="flex justify-between font-bold text-slate-600">
+              <span>Payment Mode:</span>
+              <span className="text-emerald-700 font-black">Online / UPI Paid</span>
+            </div>
+            <div className="flex justify-between font-bold text-slate-600 border-t border-slate-200 pt-2">
+              <span>Total Paid:</span>
+              <span className="font-black text-base text-[#0A1068]">₹{finalTotal}</span>
+            </div>
+          </div>
+          <Link
+            href="/"
+            className="w-full bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-sm py-4 rounded-2xl shadow-xl transition-all text-center"
+          >
+            Back to Explore Menus
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-[#ECE4F9] text-[#0A1068] flex flex-col pb-28 sm:pb-12">
+      {/* Top Header - Spans Full Width Across Desktop & Mobile */}
+      <header className="sticky top-0 z-40 bg-gradient-to-r from-[#0204BD] via-[#0306CA] to-[#0A0FD7] text-white shadow-xl border-b border-indigo-900/30 w-full">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 min-h-[72px] flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 sm:gap-4">
+            <Link
+              href="/"
+              className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer font-black text-base transition-all active:scale-95 shadow-sm"
+              title="Return to Menu"
+            >
+              ←
+            </Link>
+
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-[#CCFF00] text-[#0A1068] font-black flex items-center justify-center text-lg shadow-sm">
+                F
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h1 className="text-base sm:text-lg font-black tracking-tight text-white leading-tight">
+                    FASOO Secure Checkout
+                  </h1>
+                  <span className="bg-emerald-500/25 text-emerald-300 border border-emerald-400/40 text-[10px] font-black px-2 py-0.5 rounded-full uppercase hidden sm:inline">
+                    256-Bit Encrypted
+                  </span>
+                </div>
+                <p className="text-[11px] font-semibold text-indigo-200">
+                  Delivering hot in 20–30 mins • 100% Hygienic Kitchen Guarantee
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <Link
+              href="/"
+              className="bg-white/10 hover:bg-white/20 text-white font-extrabold text-xs sm:text-sm py-2 px-4 rounded-full transition-all border border-white/20"
+            >
+              + Add More Dishes
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content - Full Width 2-Column Desktop Grid to Eliminate Empty Space */}
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+          
+          {/* LEFT COLUMN: Order Items, Address, Notes & Gourmet Charter (lg:col-span-7) */}
+          <div className="lg:col-span-7 space-y-6">
+            
+            {/* Savings Banner */}
+            {discount > 0 && (
+              <div className="bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-600 text-white p-4 rounded-[24px] shadow-md flex items-center justify-between border border-emerald-400/30">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0 shadow-inner">
+                    <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4 text-[#CCFF00]">
+                      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h3 className="text-xs sm:text-sm font-black tracking-wide">
+                      You saved ₹{discount} on this order with {appliedCoupon}!
+                    </h3>
+                    <p className="text-[11px] text-emerald-100 font-semibold">
+                      Gourmet club pricing unlocked for your delivery address
+                    </p>
+                  </div>
+                </div>
+                <span className="text-[10px] font-black uppercase bg-white/20 px-2.5 py-1 rounded-full whitespace-nowrap">
+                  Offer Active
+                </span>
+              </div>
+            )}
+
+            {/* Cart Items Card */}
+            <div className="bg-white rounded-[28px] p-5 sm:p-6 shadow-sm border border-purple-100 space-y-4">
+              <div className="flex items-center justify-between border-b border-purple-50 pb-3">
+                <div className="flex items-center gap-2">
+                  <h2 className="text-sm sm:text-base font-black text-[#0A1068] uppercase tracking-wider">
+                    Your Order Items ({cartItems.length})
+                  </h2>
+                  <span className="bg-purple-100 text-purple-800 text-xs font-black px-2.5 py-0.5 rounded-full">
+                    {cartItems.reduce((acc, i) => acc + i.quantity, 0)} Total
+                  </span>
+                </div>
+                <Link
+                  href="/"
+                  className="text-xs font-black text-indigo-700 hover:text-indigo-900 transition-colors"
+                >
+                  + Add More Items
+                </Link>
+              </div>
+
+              {cartItems.length === 0 ? (
+                <div className="text-center py-12">
+                  <p className="text-base font-bold text-slate-500">Your cart is currently empty.</p>
+                  <Link
+                    href="/"
+                    className="mt-4 inline-block bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] px-6 py-2.5 rounded-full text-xs font-black shadow-md transition-transform hover:scale-105"
+                  >
+                    Browse Gourmet Kitchens
+                  </Link>
+                </div>
+              ) : (
+                <div className="space-y-4 divide-y divide-slate-100">
+                  {cartItems.map((item) => (
+                    <div
+                      key={item.id}
+                      className="pt-4 first:pt-0 flex items-start justify-between gap-4"
+                    >
+                      <div className="w-16 h-16 sm:w-20 sm:h-20 relative rounded-2xl bg-[#F7F3FD] p-1.5 flex-shrink-0 overflow-hidden border border-purple-100">
+                        <Image
+                          src={item.image}
+                          alt={item.name}
+                          fill
+                          sizes="80px"
+                          className="object-contain p-1"
+                        />
+                      </div>
+
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-black text-sm sm:text-base text-[#0A1068] leading-snug">
+                          {item.name}
+                        </h3>
+                        <p className="text-xs font-semibold text-slate-500 mt-0.5">
+                          {item.restaurantName}
+                        </p>
+                        {item.selectedOptions && item.selectedOptions.length > 0 && (
+                          <p className="text-[11px] text-indigo-700 font-bold mt-1 bg-indigo-50/70 inline-block px-2 py-0.5 rounded-md">
+                            {item.selectedOptions.join(", ")}
+                          </p>
+                        )}
+                        <div className="flex items-center gap-2 mt-2">
+                          <span className="font-black text-sm text-[#0A1068]">
+                            ₹{item.price * item.quantity}
+                          </span>
+                          {item.originalPrice && (
+                            <span className="text-xs font-bold text-slate-400 line-through">
+                              ₹{item.originalPrice * item.quantity}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Quantity Stepper */}
+                      <div className="flex items-center border border-slate-300 rounded-xl bg-slate-50 p-1 flex-shrink-0 shadow-xs">
+                        <button
+                          type="button"
+                          onClick={() => updateQuantity(item.id, -1)}
+                          className="w-7 h-7 rounded-lg flex items-center justify-center font-black text-sm text-[#0A1068] hover:bg-white cursor-pointer active:scale-95"
+                          title="Decrease quantity"
+                        >
+                          -
+                        </button>
+                        <span className="w-7 text-center font-black text-xs sm:text-sm text-[#0A1068]">
+                          {item.quantity}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => updateQuantity(item.id, 1)}
+                          className="w-7 h-7 rounded-lg flex items-center justify-center font-black text-sm text-[#0A1068] hover:bg-white cursor-pointer active:scale-95"
+                          title="Increase quantity"
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Delivery Address & ETA Card */}
+            <div className="bg-white rounded-[28px] p-5 sm:p-6 shadow-sm border border-purple-100 space-y-3">
+              <div className="flex items-center justify-between border-b border-purple-50 pb-3">
+                <div className="flex items-center gap-2">
+                  <span className="w-8 h-8 rounded-full bg-indigo-50 text-indigo-700 flex items-center justify-center flex-shrink-0">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-4 h-4 text-indigo-700">
+                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                      <circle cx="12" cy="10" r="3" />
+                    </svg>
+                  </span>
+                  <div>
+                    <h3 className="text-xs sm:text-sm font-black text-[#0A1068] uppercase tracking-wider">
+                      Delivery Address
+                    </h3>
+                    <p className="text-[11px] text-slate-400 font-semibold">
+                      Estimated Delivery Time: 20–30 mins
+                    </p>
+                  </div>
+                </div>
+                <span className="text-xs font-black text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">
+                  Fastest Route
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm font-bold text-[#0A1068]">
+                Home • 402, Highrise Royale, Sector 9, Mumbai / Bengaluru
+              </p>
+              <p className="text-xs font-medium text-slate-500">
+                Contact: (+91) 98765-43210 • Accurate delivery partner tracking will begin once placed.
+              </p>
+            </div>
+
+            {/* Cooking Notes & Delivery Preferences Card */}
+            <div className="bg-white rounded-[28px] p-5 sm:p-6 shadow-sm border border-purple-100 space-y-3">
+              <label className="block text-xs sm:text-sm font-black text-[#0A1068] uppercase tracking-wider">
+                Cooking Instructions &amp; Delivery Notes
+              </label>
+
+              {/* Quick Preset Tags */}
+              <div className="flex items-center gap-2 flex-wrap">
+                {["Don't ring the bell", "Leave at door", "Keep extra napkins", "Make it less spicy"].map((tag) => (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() => {
+                      setSelectedInstructionTag(tag);
+                      setCookingInstructions((prev) => (prev ? `${prev}, ${tag}` : tag));
+                    }}
+                    className={`text-[11px] font-bold px-3 py-1.5 rounded-full border transition-all cursor-pointer ${
+                      selectedInstructionTag === tag
+                        ? "bg-[#0A1068] text-white border-[#0A1068]"
+                        : "bg-slate-50 hover:bg-slate-100 text-slate-600 border-slate-200"
+                    }`}
+                  >
+                    + {tag}
+                  </button>
+                ))}
+              </div>
+
+              <input
+                type="text"
+                value={cookingInstructions}
+                onChange={(e) => setCookingInstructions(e.target.value)}
+                placeholder="e.g. Ring phone before arriving, less spicy, extra cutleries..."
+                className="w-full bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700 p-3.5 rounded-xl border border-slate-200 outline-none focus:border-[#0A1068] focus:bg-white transition-all"
+              />
+            </div>
+          </div>
+
+          {/* RIGHT COLUMN: Coupons, Delivery Tip, Bill Details & Checkout CTA (lg:col-span-5) */}
+          <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
+            
+            {/* Coupons & Offers Section */}
+            <div className="bg-white rounded-[28px] p-5 sm:p-6 shadow-sm border border-purple-100 space-y-3">
+              <div className="flex items-center justify-between border-b border-purple-50 pb-3">
+                <h2 className="text-xs sm:text-sm font-black text-[#0A1068] uppercase tracking-wider">
+                  Coupons &amp; Offers
+                </h2>
+                <span className="text-xs font-bold text-indigo-600">3 Available</span>
+              </div>
+
+              {/* Active / Selectable Coupons */}
+              <div className="space-y-2">
+                {[
+                  { code: "DINNER40", label: "40% OFF up to ₹150 on dinner orders", benefit: "40% OFF" },
+                  { code: "FIRST20", label: "20% OFF on your very first order", benefit: "20% OFF" },
+                  { code: "FREEDEL", label: "Free delivery on orders above ₹199", benefit: "FREE DEL" },
+                ].map((c) => (
+                  <div
+                    key={c.code}
+                    className={`p-3 rounded-2xl border transition-all flex items-center justify-between gap-2 ${
+                      appliedCoupon === c.code
+                        ? "bg-emerald-50/80 border-emerald-400"
+                        : "bg-slate-50/70 border-slate-200 hover:bg-slate-100/60"
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-black text-xs text-[#0A1068] font-mono tracking-wider">
+                          {c.code}
+                        </span>
+                        <span className="text-[10px] font-black uppercase bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">
+                          {c.benefit}
+                        </span>
+                      </div>
+                      <p className="text-[11px] font-semibold text-slate-500 mt-0.5">
+                        {c.label}
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setAppliedCoupon(appliedCoupon === c.code ? null : c.code)}
+                      className={`text-xs font-black px-3 py-1.5 rounded-xl transition-all cursor-pointer active:scale-95 ${
+                        appliedCoupon === c.code
+                          ? "bg-emerald-600 text-white"
+                          : "bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00]"
+                      }`}
+                    >
+                      {appliedCoupon === c.code ? "Applied ✓" : "Apply"}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Delivery Partner Tip Selector */}
+            <div className="bg-white rounded-[28px] p-5 sm:p-6 shadow-sm border border-purple-100 space-y-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-xs sm:text-sm font-black text-[#0A1068] uppercase tracking-wider">
+                    Tip Your Delivery Partner
+                  </h3>
+                  <p className="text-[11px] font-medium text-slate-500">
+                    100% of the tip goes directly to your delivery partner
+                  </p>
+                </div>
+                <span className="w-8 h-8 rounded-full bg-indigo-50 text-indigo-700 flex items-center justify-center flex-shrink-0">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="w-4 h-4 text-indigo-700">
+                    <circle cx="18.5" cy="17.5" r="3.5" />
+                    <circle cx="5.5" cy="17.5" r="3.5" />
+                    <circle cx="15" cy="5" r="1" />
+                    <path d="M12 17.5V14l-3-3 4-3 2 3h2" />
+                  </svg>
+                </span>
+              </div>
+
+              <div className="grid grid-cols-4 gap-2 pt-1">
+                {[0, 20, 30, 50].map((amount) => (
+                  <button
+                    key={amount}
+                    type="button"
+                    onClick={() => setSelectedTip(amount)}
+                    className={`py-2 px-2 rounded-xl font-black text-xs transition-all cursor-pointer active:scale-95 ${
+                      selectedTip === amount
+                        ? "bg-[#0A1068] text-[#CCFF00] shadow-sm"
+                        : "bg-slate-100 hover:bg-slate-200 text-slate-700"
+                    }`}
+                  >
+                    {amount === 0 ? "No Tip" : `₹${amount}`}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Bill Details Breakdown */}
+            <div className="bg-white rounded-[28px] p-5 sm:p-6 shadow-sm border border-purple-100 space-y-3 text-xs sm:text-sm font-semibold text-slate-600">
+              <h2 className="text-sm sm:text-base font-black text-[#0A1068] uppercase tracking-wider border-b border-purple-50 pb-3">
+                Bill Details
+              </h2>
+              
+              <div className="flex justify-between">
+                <span>Item Total ({cartItems.reduce((acc, i) => acc + i.quantity, 0)} items)</span>
+                <span className="font-bold text-[#0A1068]">₹{itemTotal}</span>
+              </div>
+
+              {discount > 0 && (
+                <div className="flex justify-between text-emerald-600 font-bold">
+                  <span>Coupon Savings ({appliedCoupon})</span>
+                  <span>-₹{discount}</span>
+                </div>
+              )}
+
+              <div className="flex justify-between">
+                <span>Delivery Partner Fee</span>
+                <span className={deliveryFee === 0 ? "text-emerald-600 font-bold" : "text-[#0A1068]"}>
+                  {deliveryFee === 0 ? "FREE" : `₹${deliveryFee}`}
+                </span>
+              </div>
+
+              <div className="flex justify-between">
+                <span>Platform Convenience Fee</span>
+                <span className="font-bold text-[#0A1068]">₹{platformFee}</span>
+              </div>
+
+              <div className="flex justify-between">
+                <span>Govt Taxes &amp; Restaurant Charges (GST 5%)</span>
+                <span className="font-bold text-[#0A1068]">₹{taxes}</span>
+              </div>
+
+              {selectedTip > 0 && (
+                <div className="flex justify-between text-indigo-700 font-bold">
+                  <span>Delivery Partner Tip</span>
+                  <span>₹{selectedTip}</span>
+                </div>
+              )}
+
+              <div className="border-t border-slate-200 pt-3 flex justify-between text-base sm:text-lg font-black text-[#0A1068]">
+                <span>To Pay</span>
+                <span className="text-xl sm:text-2xl text-[#0A1068]">₹{finalTotal}</span>
+              </div>
+
+              {/* Desktop Place Order Button */}
+              <button
+                type="button"
+                onClick={() => setOrderPlaced(true)}
+                className="w-full mt-4 bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-base py-4 rounded-2xl shadow-xl flex items-center justify-center gap-2 cursor-pointer transition-all hover:scale-[1.02] active:scale-98"
+              >
+                <span>Confirm &amp; Place Order (₹{finalTotal})</span>
+                <span>→</span>
+              </button>
+            </div>
+
+          </div>
+
+        </div>
+      </main>
+
+      {/* Sticky Bottom Order Bar for Mobile View */}
+      <footer className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-purple-100 p-4 shadow-2xl lg:hidden">
+        <div className="max-w-md mx-auto flex items-center justify-between gap-4">
+          <div>
+            <div className="text-[10px] font-black uppercase text-slate-400">Total to Pay</div>
+            <div className="text-xl font-black text-[#0A1068]">₹{finalTotal}</div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setOrderPlaced(true)}
+            className="flex-1 bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-sm py-3.5 px-6 rounded-2xl shadow-xl flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-98"
+          >
+            <span>Place Order</span>
+            <span>→</span>
+          </button>
+        </div>
+      </footer>
+
+      {/* Dining Voucher Unlocked Modal */}
+      {showVoucherModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
+          <div className="bg-[#1C1F2E] text-white rounded-[32px] p-6 max-w-sm w-full shadow-2xl border border-rose-500/30 text-center animate-pop relative">
+            <div className="w-14 h-14 mx-auto rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center mb-3">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-7 h-7 text-rose-400">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+              </svg>
+            </div>
+            <h3 className="text-lg font-black tracking-tight text-white">
+              Dining Voucher Unlocked!
+            </h3>
+            <p className="text-xs text-slate-300 mt-2 leading-relaxed">
+              Get a free FASOO Dining voucher worth ₹300 valid at all top partner kitchens!
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowVoucherModal(false)}
+              className="mt-5 w-full bg-rose-600 hover:bg-rose-700 text-white font-black text-xs py-3 rounded-xl transition-all cursor-pointer"
+            >
+              Got It
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1081,7 +1081,6 @@ export default function HomePage() {
     setMounted(true);
   }, []);
 
-  const [viewMode, setViewMode] = useState<"desktop" | "mobile-frame">("desktop");
   const [orderType, setOrderType] = useState<"Delivery" | "Pickup">("Delivery");
   const [activeFilter, setActiveFilter] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
@@ -1865,45 +1864,45 @@ export default function HomePage() {
       <div className="w-full min-h-screen bg-[#ECE4F9] text-[#0A1068] flex flex-col pb-28 animate-fade-in">
         {/* Sticky Header - Spans Full Width Across Desktop and Mobile */}
         <nav aria-label="Restaurant Header" className="sticky top-0 z-40 bg-gradient-to-r from-[#0204BD] via-[#0306CA] to-[#0A0FD7] text-white shadow-xl border-b border-indigo-900/30 w-full">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 min-h-[72px] flex items-center justify-between gap-3 sm:gap-4 flex-wrap sm:flex-nowrap">
+          <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2 h-14 sm:h-16 flex items-center justify-between gap-2">
             {/* Left: Back Button & Kitchen Identity */}
-            <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+            <div className="flex items-center gap-2 sm:gap-3.5 min-w-0 flex-1">
               <button
                 type="button"
                 onClick={() => setActiveRestaurantMenu(null)}
-                className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer transition-all active:scale-95 flex-shrink-0 shadow-sm"
+                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer transition-all active:scale-95 flex-shrink-0 shadow-sm"
                 title="Back to all restaurants"
               >
-                <IconArrowLeft className="w-5 h-5 text-white" />
+                <IconArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
               </button>
 
-              <div className="relative w-10 h-10 rounded-xl bg-white/10 p-1 hidden md:flex items-center justify-center flex-shrink-0 overflow-hidden border border-white/20">
+              <div className="relative w-9 h-9 rounded-xl bg-white/10 p-1 hidden sm:flex items-center justify-center flex-shrink-0 overflow-hidden border border-white/20">
                 <Image
                   src={restaurant.image}
                   alt={restaurant.name}
                   fill
-                  sizes="40px"
-                  className="object-contain p-1"
+                  sizes="36px"
+                  className="object-contain p-0.5"
                 />
               </div>
 
               <div className="min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h1 className="text-base sm:text-lg font-black text-white leading-tight truncate">
+                <div className="flex items-center gap-1.5">
+                  <h1 className="text-sm sm:text-base font-black text-white leading-tight truncate">
                     {restaurant.name}
                   </h1>
-                  <span className="bg-[#CCFF00] text-[#0A1068] font-black text-[10px] px-2 py-0.5 rounded-full uppercase flex-shrink-0 shadow-xs">
+                  <span className="bg-[#CCFF00] text-[#0A1068] font-black text-[9px] sm:text-[10px] px-1.5 py-0.2 rounded-full uppercase flex-shrink-0 shadow-xs">
                     Verified
                   </span>
                 </div>
-                <p className="text-[11px] font-semibold text-indigo-200 truncate mt-0.5">
+                <p className="text-[10px] sm:text-[11px] font-semibold text-indigo-200 truncate hidden xs:block mt-0.5">
                   {restaurant.cuisine} • {restaurant.timing} • {restaurant.deliveryFee || "FREE Delivery"}
                 </p>
               </div>
             </div>
 
-            {/* Right: Veg Toggle Slider, Favourites, and Cart Shortcut */}
-            <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0 ml-auto sm:ml-0">
+            {/* Right: Veg Toggle Slider, Favourites, and Cart Shortcut - Single Row Always */}
+            <div className="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0">
               {/* Veg Toggle Slider */}
               <div
                 onClick={() => {
@@ -1913,21 +1912,21 @@ export default function HomePage() {
                     return next;
                   });
                 }}
-                className={`cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-full border transition-all select-none shadow-sm ${
+                className={`cursor-pointer flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-full border transition-all select-none shadow-xs ${
                   isVegOnly
-                    ? "bg-emerald-950/80 border-emerald-400 text-emerald-300 ring-2 ring-emerald-400/40"
+                    ? "bg-emerald-950/90 border-emerald-400 text-emerald-300 ring-1 ring-emerald-400/50"
                     : "bg-white/10 border-white/20 hover:bg-white/15 text-white"
                 }`}
                 title="Toggle Pure Veg Only"
               >
-                <span className="w-3.5 h-3.5 border-2 border-emerald-400 rounded-xs flex items-center justify-center p-0.5 bg-white">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                <span className="w-3 h-3 border border-emerald-400 rounded-xs flex items-center justify-center p-0.5 bg-white">
+                  <span className="w-1 h-1 rounded-full bg-emerald-600"></span>
                 </span>
-                <span className="text-[11px] font-black tracking-wider uppercase">
+                <span className="text-[10px] sm:text-[11px] font-black tracking-wider uppercase">
                   VEG
                 </span>
                 <div
-                  className={`w-6 h-3 rounded-full p-0.5 transition-colors duration-200 flex items-center ${
+                  className={`w-5 sm:w-6 h-3 rounded-full p-0.5 transition-colors duration-200 flex items-center ${
                     isVegOnly ? "bg-emerald-400 justify-end" : "bg-white/30 justify-start"
                   }`}
                 >
@@ -1939,20 +1938,19 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => toggleFavorite(restaurant.id, restaurant.name)}
-                className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white border border-white/20 cursor-pointer transition-transform active:scale-95"
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white border border-white/20 cursor-pointer transition-transform active:scale-95 flex-shrink-0"
                 title="Save Kitchen"
               >
-                <IconHeart className="w-4.5 h-4.5" filled={favoriteIds.includes(restaurant.id)} />
+                <IconHeart className="w-4 h-4" filled={favoriteIds.includes(restaurant.id)} />
               </button>
 
               {/* Cart Button */}
               <Link
                 href="/cart"
-                className="relative flex items-center gap-2 bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] px-3.5 py-2 rounded-full font-black text-xs sm:text-sm shadow-md transition-all active:scale-95 cursor-pointer"
+                className="relative flex items-center gap-1.5 bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full font-black text-xs sm:text-sm shadow-md transition-all active:scale-95 cursor-pointer flex-shrink-0"
               >
-                <IconCart className="w-4 h-4 text-[#0A1068]" />
-                <span className="hidden xs:inline">Cart</span>
-                <span className="bg-[#0A1068] text-white text-[10px] font-black px-1.5 py-0.5 rounded-full">
+                <IconCart className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#0A1068]" />
+                <span className="bg-[#0A1068] text-white text-[10px] font-black px-1.5 py-0.2 rounded-full">
                   {totalCartCount}
                 </span>
                 {totalCartCount > 0 && (
@@ -1965,59 +1963,59 @@ export default function HomePage() {
           </div>
         </nav>
 
-        {/* Restaurant Hero Banner - Wide, Engaging, No Empty Gaps */}
-        <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-5 pb-2">
-          <div className="bg-gradient-to-r from-[#0306CA] via-[#0A1068] to-[#12198C] text-white rounded-[32px] p-6 sm:p-10 shadow-2xl relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6 border border-white/10">
-            <div className="flex-1 space-y-3.5 z-10 w-full">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="inline-flex items-center gap-1.5 bg-[#CCFF00] text-[#0A1068] font-black text-xs px-3 py-1 rounded-full uppercase tracking-wider shadow-xs">
-                  <span>Verified Gourmet Kitchen</span>
+        {/* Restaurant Hero Banner - Compact on Mobile, Spacious on Desktop */}
+        <div className="max-w-7xl w-full mx-auto px-3.5 sm:px-6 pt-3 sm:pt-5 pb-2">
+          <div className="bg-gradient-to-br from-[#0306CA] via-[#0A1068] to-[#12198C] text-white rounded-2xl sm:rounded-[32px] p-3.5 sm:p-8 shadow-xl relative overflow-hidden flex flex-row items-center justify-between gap-3 sm:gap-6 border border-white/10">
+            <div className="flex-1 min-w-0 space-y-1.5 sm:space-y-3 z-10">
+              <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                <span className="inline-flex items-center gap-1 bg-[#CCFF00] text-[#0A1068] font-black text-[10px] sm:text-xs px-2 sm:px-3 py-0.5 sm:py-1 rounded-full uppercase tracking-wider shadow-xs">
+                  <span>Verified Gourmet</span>
                   <span className="text-amber-500">★</span>
                 </span>
-                <span className="bg-white/15 backdrop-blur-xs text-white text-xs font-bold px-3 py-1 rounded-full">
+                <span className="bg-white/15 backdrop-blur-xs text-white text-[10px] sm:text-xs font-bold px-2 sm:px-3 py-0.5 sm:py-1 rounded-full">
                   {restaurant.cuisine}
                 </span>
-                <span className="bg-emerald-500/25 text-emerald-300 border border-emerald-400/40 px-3 py-1 rounded-full text-xs font-black">
-                  Items up to 50% OFF
+                <span className="bg-emerald-500/25 text-emerald-300 border border-emerald-400/40 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-black hidden xs:inline-block">
+                  Up to 50% OFF
                 </span>
               </div>
 
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white leading-tight">
+              <h2 className="text-lg sm:text-3xl lg:text-4xl font-black tracking-tight text-white leading-tight truncate">
                 {restaurant.name}
               </h2>
 
-              <p className="text-xs sm:text-sm lg:text-base text-indigo-100 font-semibold max-w-2xl leading-relaxed">
+              <p className="text-[11px] sm:text-xs lg:text-sm text-indigo-100 font-medium line-clamp-2 leading-relaxed max-w-2xl">
                 {restaurant.description}
               </p>
 
-              <div className="flex items-center gap-2.5 sm:gap-3 text-xs font-bold pt-1.5 flex-wrap">
-                <span className="bg-white/15 px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-xs">
-                  <IconStar className="w-3.5 h-3.5 text-amber-400" />
+              <div className="flex items-center gap-1.5 sm:gap-2.5 text-[10px] sm:text-xs font-bold pt-0.5 flex-wrap">
+                <span className="bg-white/15 px-2 sm:px-2.5 py-1 rounded-full flex items-center gap-1 shadow-xs">
+                  <IconStar className="w-3 h-3 text-amber-400" />
                   <span className="text-white font-black">{restaurant.rating}</span>
-                  <span className="text-indigo-200">({restaurant.ratingCount})</span>
+                  <span className="text-indigo-200 hidden xs:inline">({restaurant.ratingCount})</span>
                 </span>
-                <span className="bg-white/15 px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-xs">
-                  <IconClock className="w-3.5 h-3.5 text-indigo-200" />
+                <span className="bg-white/15 px-2 sm:px-2.5 py-1 rounded-full flex items-center gap-1 shadow-xs">
+                  <IconClock className="w-3 h-3 text-indigo-200" />
                   <span>{restaurant.timing}</span>
                 </span>
-                <span className="bg-white/15 px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-xs">
-                  <IconDeliveryBike className="w-3.5 h-3.5 text-[#CCFF00]" />
-                  <span>{restaurant.deliveryFee || "FREE Delivery"}</span>
+                <span className="bg-white/15 px-2 sm:px-2.5 py-1 rounded-full flex items-center gap-1 shadow-xs hidden xs:flex">
+                  <IconDeliveryBike className="w-3 h-3 text-[#CCFF00]" />
+                  <span>{restaurant.deliveryFee || "FREE"}</span>
                 </span>
-                <span className="bg-white/15 px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-xs">
-                  <IconShield className="w-3.5 h-3.5 text-emerald-300" />
-                  <span>100% Hygienic Kitchen Certified</span>
+                <span className="bg-white/15 px-2 sm:px-2.5 py-1 rounded-full items-center gap-1 shadow-xs hidden sm:flex">
+                  <IconShield className="w-3 h-3 text-emerald-300" />
+                  <span>100% Hygienic</span>
                 </span>
               </div>
             </div>
 
-            <div className="relative w-44 h-44 sm:w-56 sm:h-56 rounded-3xl overflow-hidden flex-shrink-0 bg-white/10 backdrop-blur-xs p-3 border border-white/20 shadow-xl flex items-center justify-center">
+            <div className="relative w-20 h-20 xs:w-24 xs:h-24 sm:w-40 sm:h-40 md:w-48 md:h-48 rounded-xl sm:rounded-3xl overflow-hidden flex-shrink-0 bg-white/10 backdrop-blur-xs p-1.5 sm:p-3 border border-white/20 shadow-lg flex items-center justify-center">
               <Image
                 src={restaurant.image}
                 alt={restaurant.name}
                 fill
-                sizes="240px"
-                className="object-contain p-2 drop-shadow-2xl hover:scale-105 transition-transform"
+                sizes="(max-width: 640px) 96px, 192px"
+                className="object-contain p-1 drop-shadow-xl hover:scale-105 transition-transform"
               />
             </div>
           </div>
@@ -2097,7 +2095,7 @@ export default function HomePage() {
                   </div>
 
                   <div className="flex flex-col items-center flex-shrink-0">
-                    <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-[#F7F3FD] overflow-hidden p-1.5 border border-purple-100/60">
+                    <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-gradient-to-br from-[#F7F3FD] to-[#EDE7F6] overflow-hidden p-1 border border-purple-100/70 shadow-xs flex items-center justify-center">
                       <Image
                         src={item.image}
                         alt={item.name}
@@ -2159,7 +2157,7 @@ export default function HomePage() {
           <div className="fixed bottom-5 inset-x-4 max-w-lg mx-auto z-40 bg-[#0A1068] text-white p-3.5 rounded-2xl shadow-2xl flex items-center justify-between border-2 border-[#CCFF00] animate-slide-up">
             <div className="flex items-center gap-2.5">
               <span className="bg-[#CCFF00] text-[#0A1068] text-xs font-black px-2.5 py-1 rounded-full shadow-xs">
-                {totalCartCount} item added
+                {totalCartCount} {totalCartCount === 1 ? "item" : "items"} added
               </span>
               <span className="font-black text-sm">
                 ₹{grandTotal}
@@ -3245,61 +3243,8 @@ export default function HomePage() {
       </div>
 
       <div className="hidden md:block">
-        {viewMode === "desktop" ? (
-          renderDesktopView()
-        ) : (
-          <div className="py-8 bg-[#18112C] min-h-screen flex flex-col items-center justify-center p-4">
-            <div className="text-center mb-4">
-              <span className="bg-[#CCFF00] text-[#0A1068] text-xs font-black px-3.5 py-1 rounded-full shadow-md flex items-center gap-1.5 mx-auto w-fit">
-                <IconMobile className="w-3.5 h-3.5" />
-                <span>Interactive Mobile Device Frame (430 × 932 px)</span>
-              </span>
-              <p className="text-xs text-purple-200 mt-1 font-semibold">
-                Test Cart, Favourites, Food Details, Add-ons, and Location changer!
-              </p>
-            </div>
-            <div className="w-[430px] h-[932px] rounded-[52px] bg-black p-3.5 shadow-[0_25px_80px_rgba(0,0,0,0.8)] border-[6px] border-slate-700/60 overflow-hidden relative">
-              <div className="w-full h-full rounded-[40px] overflow-y-auto no-scrollbar relative bg-[#ECE4F9]">
-                {renderMobileView()}
-              </div>
-            </div>
-          </div>
-        )}
+        {renderDesktopView()}
       </div>
-
-      {/* Floating Viewport Switcher - discreet and never overlaps the header */}
-      <aside aria-label="Preview Mode Switcher" className="fixed bottom-5 right-5 z-40 hidden md:flex items-center gap-1.5 bg-[#0A1068]/95 backdrop-blur-md text-white p-1 rounded-full shadow-2xl border-2 border-[#CCFF00]">
-        <button
-          type="button"
-          onClick={() => {
-            setViewMode("desktop");
-            showToast("Desktop View");
-          }}
-          className={`px-3 py-1 rounded-full text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 ${
-            viewMode === "desktop"
-              ? "bg-[#CCFF00] text-[#0A1068] shadow-sm"
-              : "text-white/80 hover:text-white"
-          }`}
-        >
-          <IconDesktop className="w-3.5 h-3.5" />
-          <span>Desktop</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setViewMode("mobile-frame");
-            showToast("Mobile Mockup");
-          }}
-          className={`px-3 py-1 rounded-full text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 ${
-            viewMode === "mobile-frame"
-              ? "bg-[#CCFF00] text-[#0A1068] shadow-sm"
-              : "text-white/80 hover:text-white"
-          }`}
-        >
-          <IconMobile className="w-3.5 h-3.5" />
-          <span>Mobile (1:1)</span>
-        </button>
-      </aside>
 
       {/* =======================================================================
           MODAL: FOOD DETAIL & RECIPE CUSTOMIZER (PROPERLY ALIGNED & NEVER CLIPPED)

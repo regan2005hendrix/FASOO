@@ -28,6 +28,7 @@ export default function CartPage() {
   const [showVoucherModal, setShowVoucherModal] = useState(false);
   const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
   const [orderPlaced, setOrderPlaced] = useState(false);
+  const [confirmedTotal, setConfirmedTotal] = useState(0);
 
   useEffect(() => {
     try {
@@ -35,7 +36,12 @@ export default function CartPage() {
       if (stored) {
         const parsed = JSON.parse(stored);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          setCartItems(parsed);
+          const sanitized = parsed.map((item: CartItemData) => ({
+            ...item,
+            quantity: Math.min(10, Math.max(1, Number(item.quantity) || 1)),
+          }));
+          setCartItems(sanitized);
+          localStorage.setItem("fasoo_cart", JSON.stringify(sanitized));
         } else {
           setCartItems([]);
         }
@@ -49,10 +55,14 @@ export default function CartPage() {
 
   const updateQuantity = (id: string, delta: number) => {
     setCartItems((prev) => {
+      const itemToUpdate = prev.find((item) => item.id === id);
+      if (itemToUpdate && delta > 0 && itemToUpdate.quantity >= 10) {
+        return prev;
+      }
       const updated = prev
         .map((item) => {
           if (item.id === id) {
-            const newQty = item.quantity + delta;
+            const newQty = Math.min(10, item.quantity + delta);
             return newQty > 0 ? { ...item, quantity: newQty } : null;
           }
           return item;
@@ -60,6 +70,7 @@ export default function CartPage() {
         .filter(Boolean) as CartItemData[];
       try {
         localStorage.setItem("fasoo_cart", JSON.stringify(updated));
+        window.dispatchEvent(new Event("storage"));
       } catch {
         // ignore
       }
@@ -68,20 +79,40 @@ export default function CartPage() {
   };
 
   const itemTotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
+  const isDinner40Eligible = itemTotal >= 499;
+  const isFreedelEligible = itemTotal >= 399;
+  const isFasoo100Eligible = itemTotal >= 599;
+
   const discount =
     appliedCoupon === "DINNER40"
-      ? Math.round(itemTotal * 0.4)
+      ? (isDinner40Eligible ? Math.min(250, Math.round(itemTotal * 0.4)) : 0)
       : appliedCoupon === "FIRST20"
-      ? Math.round(itemTotal * 0.2)
-      : appliedCoupon === "FASOO100" && itemTotal >= 599
-      ? 100
+      ? Math.min(150, Math.round(itemTotal * 0.2))
+      : appliedCoupon === "FASOO100"
+      ? (isFasoo100Eligible ? 100 : 0)
       : 0;
+
   const standardDeliveryFee = 35;
-  const isFreeDelivery = appliedCoupon === "FREEDEL" && itemTotal >= 399;
+  const isFreeDelivery = appliedCoupon === "FREEDEL" && isFreedelEligible;
   const deliveryFee = isFreeDelivery ? 0 : standardDeliveryFee;
   const platformFee = cartItems.length === 0 ? 0 : 5;
   const taxes = cartItems.length === 0 ? 0 : Math.round((itemTotal - discount) * 0.05);
   const finalTotal = cartItems.length === 0 ? 0 : itemTotal - discount + deliveryFee + platformFee + taxes + selectedTip;
+
+  const handlePlaceOrder = () => {
+    if (cartItems.length === 0) return;
+    setConfirmedTotal(finalTotal);
+    setOrderPlaced(true);
+    setCartItems([]);
+    try {
+      localStorage.removeItem("fasoo_cart");
+      localStorage.setItem("fasoo_cart", JSON.stringify([]));
+      window.dispatchEvent(new Event("storage"));
+      window.dispatchEvent(new CustomEvent("fasoo_cart_cleared"));
+    } catch {
+      // ignore
+    }
+  };
 
   if (orderPlaced) {
     return (
@@ -109,12 +140,20 @@ export default function CartPage() {
             </div>
             <div className="flex justify-between font-bold text-slate-600 border-t border-slate-200 pt-2">
               <span>Total Paid:</span>
-              <span className="font-black text-base text-[#0A1068]">₹{finalTotal}</span>
+              <span className="font-black text-base text-[#0A1068]">₹{confirmedTotal.toLocaleString("en-IN")}</span>
             </div>
           </div>
           <Link
             href="/"
-            className="w-full bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-sm py-4 rounded-2xl shadow-xl transition-all text-center"
+            onClick={() => {
+              try {
+                localStorage.removeItem("fasoo_cart");
+                localStorage.setItem("fasoo_cart", JSON.stringify([]));
+                window.dispatchEvent(new Event("storage"));
+                window.dispatchEvent(new CustomEvent("fasoo_cart_cleared"));
+              } catch {}
+            }}
+            className="w-full bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-sm py-4 rounded-2xl shadow-xl transition-all text-center cursor-pointer"
           >
             Back to Explore Menus
           </Link>
@@ -183,7 +222,7 @@ export default function CartPage() {
                   </div>
                   <div>
                     <h3 className="text-xs sm:text-sm font-black tracking-wide">
-                      You saved ₹{discount} on this order with {appliedCoupon}!
+                      You saved ₹{discount.toLocaleString("en-IN")} on this order with {appliedCoupon}!
                     </h3>
                     <p className="text-[11px] text-emerald-100 font-semibold">
                       Gourmet club pricing unlocked for your delivery address
@@ -234,11 +273,14 @@ export default function CartPage() {
                     >
                       <div className="w-16 h-16 sm:w-20 sm:h-20 relative rounded-2xl bg-[#F7F3FD] p-1.5 flex-shrink-0 overflow-hidden border border-purple-100">
                         <Image
-                          src={item.image}
+                          src={item.image || "/assets/food-healthy-clean.png"}
                           alt={item.name}
                           fill
                           sizes="80px"
                           className="object-contain p-1"
+                          onError={(e) => {
+                            (e.currentTarget as HTMLImageElement).src = "/assets/food-healthy-clean.png";
+                          }}
                         />
                       </div>
 
@@ -261,17 +303,17 @@ export default function CartPage() {
                         )}
                         <div className="flex items-center gap-2 mt-2">
                           <span className="font-black text-sm text-[#0A1068]">
-                            ₹{item.price * item.quantity}
+                            ₹{(item.price * item.quantity).toLocaleString("en-IN")}
                           </span>
                           {item.originalPrice && (
                             <span className="text-xs font-bold text-slate-400 line-through">
-                              ₹{item.originalPrice * item.quantity}
+                              ₹{(item.originalPrice * item.quantity).toLocaleString("en-IN")}
                             </span>
                           )}
                         </div>
                       </div>
 
-                      {/* Quantity Stepper */}
+                      {/* Quantity Stepper (Capped at 10 units maximum) */}
                       <div className="flex items-center border border-slate-300 rounded-xl bg-slate-50 p-1 flex-shrink-0 shadow-xs">
                         <button
                           type="button"
@@ -286,9 +328,14 @@ export default function CartPage() {
                         </span>
                         <button
                           type="button"
+                          disabled={item.quantity >= 10}
                           onClick={() => updateQuantity(item.id, 1)}
-                          className="w-7 h-7 rounded-lg flex items-center justify-center font-black text-sm text-[#0A1068] hover:bg-white cursor-pointer active:scale-95"
-                          title="Increase quantity"
+                          className={`w-7 h-7 rounded-lg flex items-center justify-center font-black text-sm transition-all ${
+                            item.quantity >= 10
+                              ? "text-slate-300 cursor-not-allowed bg-slate-100"
+                              : "text-[#0A1068] hover:bg-white cursor-pointer active:scale-95"
+                          }`}
+                          title={item.quantity >= 10 ? "Maximum limit 10 units" : "Increase quantity"}
                         >
                           +
                         </button>
@@ -402,14 +449,14 @@ export default function CartPage() {
                 <h2 className="text-xs sm:text-sm font-black text-[#0A1068] uppercase tracking-wider">
                   Coupons &amp; Offers
                 </h2>
-                <span className="text-xs font-bold text-indigo-600">3 Available</span>
+                <span className="text-xs font-bold text-indigo-600">4 Available</span>
               </div>
 
               {/* Active / Selectable Coupons */}
               <div className="space-y-2">
                 {[
-                  { code: "DINNER40", label: "40% OFF up to ₹150 on dinner orders", benefit: "40% OFF" },
-                  { code: "FIRST20", label: "20% OFF on your very first order", benefit: "20% OFF" },
+                  { code: "DINNER40", label: "40% OFF up to ₹250 on orders above ₹499", benefit: "40% OFF" },
+                  { code: "FIRST20", label: "20% OFF on your very first order (up to ₹150)", benefit: "20% OFF" },
                   { code: "FREEDEL", label: "Free delivery on orders above ₹399", benefit: "FREE DEL" },
                   { code: "FASOO100", label: "Flat ₹100 instant discount on orders above ₹599", benefit: "FLAT ₹100" },
                 ].map((c) => (
@@ -593,16 +640,21 @@ export default function CartPage() {
               
               <div className="flex justify-between">
                 <span>Item Total ({cartItems.reduce((acc, i) => acc + i.quantity, 0)} items)</span>
-                <span className="font-bold text-[#0A1068]">₹{itemTotal}</span>
+                <span className="font-bold text-[#0A1068]">₹{itemTotal.toLocaleString("en-IN")}</span>
               </div>
 
               {appliedCoupon && (
-                <div className="flex justify-between text-emerald-600 font-bold">
-                  <span>Coupon Savings ({appliedCoupon})</span>
-                  <span>
+                <div className="flex justify-between items-center text-emerald-700 font-bold bg-emerald-50/80 px-3 py-2 rounded-xl border border-emerald-200">
+                  <span className="flex items-center gap-2">
+                    <span className="text-[10px] font-black uppercase tracking-wider bg-emerald-600 text-white px-2 py-0.5 rounded-md">
+                      {appliedCoupon}
+                    </span>
+                    <span>Coupon Savings</span>
+                  </span>
+                  <span className="font-black text-emerald-700">
                     {appliedCoupon === "FREEDEL"
-                      ? isFreeDelivery ? "FREE Delivery (-₹35)" : "Orders below ₹399"
-                      : `-₹${discount}`}
+                      ? isFreeDelivery ? "- ₹35" : "Min order ₹399"
+                      : (discount > 0 ? `- ₹${discount.toLocaleString("en-IN")}` : "Order min not met")}
                   </span>
                 </div>
               )}
@@ -621,33 +673,33 @@ export default function CartPage() {
 
               <div className="flex justify-between">
                 <span>Govt Taxes &amp; Restaurant Charges (GST 5%)</span>
-                <span className="font-bold text-[#0A1068]">₹{taxes}</span>
+                <span className="font-bold text-[#0A1068]">₹{taxes.toLocaleString("en-IN")}</span>
               </div>
 
               {selectedTip > 0 && (
                 <div className="flex justify-between text-indigo-700 font-bold">
                   <span>Delivery Partner Tip</span>
-                  <span>₹{selectedTip}</span>
+                  <span>₹{selectedTip.toLocaleString("en-IN")}</span>
                 </div>
               )}
 
               <div className="border-t border-slate-200 pt-3 flex justify-between text-base sm:text-lg font-black text-[#0A1068]">
                 <span>To Pay</span>
-                <span className="text-xl sm:text-2xl text-[#0A1068]">₹{finalTotal}</span>
+                <span className="text-xl sm:text-2xl text-[#0A1068]">₹{finalTotal.toLocaleString("en-IN")}</span>
               </div>
 
               {/* Desktop Place Order Button */}
               <button
                 type="button"
                 disabled={cartItems.length === 0}
-                onClick={() => setOrderPlaced(true)}
+                onClick={handlePlaceOrder}
                 className={`w-full mt-4 font-black text-base py-4 rounded-2xl shadow-xl flex items-center justify-center gap-2 transition-all ${
                   cartItems.length === 0
                     ? "bg-slate-200 text-slate-400 cursor-not-allowed shadow-none"
                     : "bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] cursor-pointer hover:scale-[1.02] active:scale-98"
                 }`}
               >
-                <span>{cartItems.length === 0 ? "Cart is Empty" : `Confirm & Place Order (₹${finalTotal})`}</span>
+                <span>{cartItems.length === 0 ? "Cart is Empty" : `Confirm & Place Order (₹${finalTotal.toLocaleString("en-IN")})`}</span>
                 <span>→</span>
               </button>
             </div>
@@ -685,15 +737,15 @@ export default function CartPage() {
           <div className="max-w-md mx-auto flex items-center justify-between gap-4">
             <div>
               <div className="text-[10px] font-black uppercase text-slate-400">Total to Pay</div>
-              <div className="text-xl font-black text-[#0A1068]">₹{finalTotal}</div>
+              <div className="text-xl font-black text-[#0A1068]">₹{finalTotal.toLocaleString("en-IN")}</div>
             </div>
 
             <button
               type="button"
-              onClick={() => setOrderPlaced(true)}
+              onClick={handlePlaceOrder}
               className="flex-1 bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-sm py-3.5 px-6 rounded-2xl shadow-xl flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-98"
             >
-              <span>Place Order</span>
+              <span>Place Order (₹{finalTotal.toLocaleString("en-IN")})</span>
               <span>→</span>
             </button>
           </div>

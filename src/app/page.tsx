@@ -1355,8 +1355,19 @@ export default function HomePage() {
       if (savedCart) {
         const parsedCart = JSON.parse(savedCart);
         if (Array.isArray(parsedCart)) {
-          setCart(parsedCart);
+          const sanitized = parsedCart
+            .map((item: CartItem) => ({
+              ...item,
+              quantity: Math.min(10, Math.max(1, Number(item.quantity) || 1)),
+            }))
+            .filter((item: CartItem) => item.quantity > 0);
+          setCart(sanitized);
+          localStorage.setItem("fasoo_cart", JSON.stringify(sanitized));
+        } else {
+          setCart([]);
         }
+      } else {
+        setCart([]);
       }
     } catch {
       // ignore
@@ -1414,6 +1425,40 @@ export default function HomePage() {
       // ignore
     }
   }, [cart, mounted]);
+
+  // Sync cart from localStorage when order is completed or updated on /cart page
+  useEffect(() => {
+    const syncCartFromStorage = () => {
+      try {
+        const savedCart = localStorage.getItem("fasoo_cart");
+        if (savedCart) {
+          const parsedCart = JSON.parse(savedCart);
+          if (Array.isArray(parsedCart) && parsedCart.length > 0) {
+            const sanitized = parsedCart
+              .map((item: CartItem) => ({
+                ...item,
+                quantity: Math.min(10, Math.max(1, Number(item.quantity) || 1)),
+              }))
+              .filter((item: CartItem) => item.quantity > 0);
+            setCart(sanitized);
+            return;
+          }
+        }
+        setCart([]);
+      } catch {
+        setCart([]);
+      }
+    };
+
+    window.addEventListener("storage", syncCartFromStorage);
+    window.addEventListener("focus", syncCartFromStorage);
+    window.addEventListener("fasoo_cart_cleared", syncCartFromStorage);
+    return () => {
+      window.removeEventListener("storage", syncCartFromStorage);
+      window.removeEventListener("focus", syncCartFromStorage);
+      window.removeEventListener("fasoo_cart_cleared", syncCartFromStorage);
+    };
+  }, []);
 
   // Selected Food Item for Horizontal Showcase Customizer
   const [selectedFoodItem, setSelectedFoodItem] = useState<FoodItem | null>(heroPromoDish);
@@ -1566,8 +1611,13 @@ export default function HomePage() {
     setCart((prev) => {
       const existing = prev.find((ci) => ci.id === compositeId);
       if (existing) {
+        if (existing.quantity >= 10) {
+          showToast("Maximum quantity limit: 10 units per item");
+          return prev;
+        }
+        const nextQty = Math.min(10, existing.quantity + quantity);
         return prev.map((ci) =>
-          ci.id === compositeId ? { ...ci, quantity: ci.quantity + quantity, price: unitPrice } : ci
+          ci.id === compositeId ? { ...ci, quantity: nextQty, price: unitPrice } : ci
         );
       }
       return [
@@ -1579,7 +1629,7 @@ export default function HomePage() {
           restaurantName: item.restaurantName,
           price: unitPrice,
           originalPrice: item.originalPrice ? item.originalPrice + addonsExtraPrice : undefined,
-          quantity,
+          quantity: Math.min(10, Math.max(1, quantity)),
           image: item.image,
           selectedOptions: selectedAddonsSorted,
           spice,
@@ -1589,15 +1639,20 @@ export default function HomePage() {
 
     setCartAnimation(true);
     setTimeout(() => setCartAnimation(false), 400);
-    showToast(`Added ${quantity}x ${item.dishTitle || item.name} to Cart!`);
+    showToast(`Added ${Math.min(10, quantity)}x ${item.dishTitle || item.name} to Cart!`);
   };
 
   const updateCartQty = (id: string, delta: number) => {
     setCart((prev) => {
+      const itemToUpdate = prev.find((item) => item.id === id);
+      if (itemToUpdate && delta > 0 && itemToUpdate.quantity >= 10) {
+        showToast("Maximum quantity limit: 10 units per item");
+        return prev;
+      }
       return prev
         .map((item) => {
           if (item.id === id) {
-            const newQty = item.quantity + delta;
+            const newQty = Math.min(10, item.quantity + delta);
             return newQty > 0 ? { ...item, quantity: newQty } : null;
           }
           return item;
@@ -2189,6 +2244,9 @@ export default function HomePage() {
                   fill
                   sizes="36px"
                   className="object-contain p-0.5"
+                  onError={(e) => {
+                    (e.currentTarget as HTMLImageElement).src = "/assets/food-healthy-clean.png";
+                  }}
                 />
               </div>
 
@@ -2258,8 +2316,8 @@ export default function HomePage() {
                   {totalCartCount}
                 </span>
                 {totalCartCount > 0 && (
-                  <span className="font-black text-xs hidden sm:inline ml-0.5">
-                    ₹{grandTotal}
+                  <span className="font-black text-xs hidden sm:inline ml-0.5 whitespace-nowrap">
+                    ₹{grandTotal.toLocaleString("en-IN")}
                   </span>
                 )}
               </Link>
@@ -2320,6 +2378,9 @@ export default function HomePage() {
                 fill
                 sizes="(max-width: 640px) 96px, 192px"
                 className="object-contain p-1 drop-shadow-xl hover:scale-105 transition-transform"
+                onError={(e) => {
+                  (e.currentTarget as HTMLImageElement).src = "/assets/food-healthy-clean.png";
+                }}
               />
             </div>
           </div>
@@ -2471,7 +2532,7 @@ export default function HomePage() {
                 {totalCartCount} {totalCartCount === 1 ? "item" : "items"} added
               </span>
               <span className="font-black text-sm">
-                ₹{grandTotal}
+                ₹{grandTotal.toLocaleString("en-IN")}
               </span>
             </div>
 
@@ -2719,6 +2780,9 @@ export default function HomePage() {
                         fill
                         sizes="62px"
                         className="object-contain rounded-[12px]"
+                        onError={(e) => {
+                          (e.currentTarget as HTMLImageElement).src = "/assets/food-healthy-clean.png";
+                        }}
                       />
                     </div>
                     <span className="font-extrabold text-[12px] text-[#0A1068] mt-1 tracking-tight text-center truncate w-full">
@@ -2785,6 +2849,9 @@ export default function HomePage() {
                       fill
                       sizes="72px"
                       className="object-contain p-0.5 rounded-[16px] group-hover:scale-105 transition-transform"
+                      onError={(e) => {
+                        (e.currentTarget as HTMLImageElement).src = "/assets/food-healthy-clean.png";
+                      }}
                     />
                   </div>
 
@@ -3177,14 +3244,15 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => setIsCartModalOpen(true)}
-                className={`bg-white/10 hover:bg-white/20 px-3.5 py-1.5 lg:px-4 lg:py-2 rounded-full font-bold text-xs flex items-center gap-2 transition-all hover:scale-105 cursor-pointer flex-shrink-0 whitespace-nowrap ${cartAnimation ? "animate-pop bg-[#CCFF00] text-[#0A1068]" : "text-white"
-                  }`}
+                className={`bg-white/10 hover:bg-white/20 px-3.5 py-1.5 lg:px-4 lg:py-2 rounded-full font-bold text-xs flex items-center gap-2 transition-all hover:scale-105 cursor-pointer flex-shrink-0 whitespace-nowrap min-w-0 ${
+                  cartAnimation ? "animate-pop bg-[#CCFF00] text-[#0A1068]" : "text-white"
+                }`}
               >
-                <IconCart className="w-4 h-4" />
-                <span>Cart ({totalCartCount})</span>
+                <IconCart className="w-4 h-4 flex-shrink-0" />
+                <span className="whitespace-nowrap">Cart ({totalCartCount})</span>
                 {totalCartCount > 0 && (
-                  <span className="bg-[#CCFF00] text-[#0A1068] font-black text-[11px] px-2 py-0.5 rounded-full">
-                    ₹{grandTotal}
+                  <span className="bg-[#CCFF00] text-[#0A1068] font-black text-[11px] px-2 py-0.5 rounded-full whitespace-nowrap">
+                    ₹{grandTotal.toLocaleString("en-IN")}
                   </span>
                 )}
               </button>
@@ -3301,6 +3369,9 @@ export default function HomePage() {
                         fill
                         sizes="(min-width: 1536px) 110px, 80px"
                         className="object-contain rounded-[14px]"
+                        onError={(e) => {
+                          (e.currentTarget as HTMLImageElement).src = "/assets/food-healthy-clean.png";
+                        }}
                       />
                     </div>
                     <span className="font-black text-base 2xl:text-lg text-[#0A1068] mt-2 2xl:mt-2.5 group-hover:text-indigo-600 transition-colors">
@@ -3374,6 +3445,9 @@ export default function HomePage() {
                       fill
                       sizes="(min-width: 1536px) 360px, 300px"
                       className="object-contain p-2 rounded-[18px] group-hover:scale-105 transition-transform"
+                      onError={(e) => {
+                        (e.currentTarget as HTMLImageElement).src = "/assets/food-healthy-clean.png";
+                      }}
                     />
 
                     <div className="absolute top-3 left-3 flex items-center gap-2 z-10">
@@ -3690,7 +3764,7 @@ export default function HomePage() {
                     {totalCartCount} {totalCartCount === 1 ? "item" : "items"} added
                   </div>
                   <div className="text-base font-black text-[#CCFF00]">
-                    ₹{grandTotal}
+                    ₹{grandTotal.toLocaleString("en-IN")}
                   </div>
                 </div>
               </div>
@@ -3912,8 +3986,22 @@ export default function HomePage() {
                 </span>
                 <button
                   type="button"
-                  onClick={() => setItemQuantity((q) => q + 1)}
-                  className="w-8 h-8 rounded-xl flex items-center justify-center font-black text-base text-[#0A1068] hover:bg-white cursor-pointer active:scale-95 transition-all"
+                  disabled={itemQuantity >= 10}
+                  onClick={() => {
+                    setItemQuantity((q) => {
+                      if (q >= 10) {
+                        showToast("Maximum quantity limit: 10 units per item");
+                        return 10;
+                      }
+                      return q + 1;
+                    });
+                  }}
+                  className={`w-8 h-8 rounded-xl flex items-center justify-center font-black text-base transition-all ${
+                    itemQuantity >= 10
+                      ? "text-slate-300 bg-slate-200 cursor-not-allowed"
+                      : "text-[#0A1068] hover:bg-white cursor-pointer active:scale-95"
+                  }`}
+                  title={itemQuantity >= 10 ? "Maximum limit 10 units" : "Increase quantity"}
                 >
                   +
                 </button>
@@ -4000,6 +4088,9 @@ export default function HomePage() {
                             fill
                             sizes="48px"
                             className="object-contain"
+                            onError={(e) => {
+                              (e.currentTarget as HTMLImageElement).src = "/assets/food-healthy-clean.png";
+                            }}
                           />
                         </div>
 
@@ -4021,7 +4112,7 @@ export default function HomePage() {
                             </span>
                           )}
                           <div className="text-xs font-black text-[#0A1068] mt-0.5">
-                            ₹{item.price * item.quantity}
+                            ₹{(item.price * item.quantity).toLocaleString("en-IN")}
                           </div>
                         </div>
 
@@ -4038,8 +4129,14 @@ export default function HomePage() {
                           </span>
                           <button
                             type="button"
+                            disabled={item.quantity >= 10}
                             onClick={() => updateCartQty(item.id, 1)}
-                            className="w-6 h-6 rounded-lg flex items-center justify-center font-black text-xs text-[#0A1068] hover:bg-slate-100 cursor-pointer"
+                            className={`w-6 h-6 rounded-lg flex items-center justify-center font-black text-xs transition-all ${
+                              item.quantity >= 10
+                                ? "text-slate-300 cursor-not-allowed bg-slate-100"
+                                : "text-[#0A1068] hover:bg-slate-100 cursor-pointer"
+                            }`}
+                            title={item.quantity >= 10 ? "Maximum limit 10 units" : "Increase quantity"}
                           >
                             +
                           </button>
@@ -4178,18 +4275,23 @@ export default function HomePage() {
                   <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2 text-xs font-semibold">
                     <div className="flex justify-between text-slate-600">
                       <span>Item Total</span>
-                      <span>₹{cartSubtotal}</span>
+                      <span>₹{cartSubtotal.toLocaleString("en-IN")}</span>
                     </div>
 
                     {appliedCoupon && (
-                      <div className="flex justify-between text-emerald-600 font-black">
-                        <span>Coupon Savings ({appliedCoupon.code})</span>
-                        <span>
+                      <div className="flex justify-between items-center text-emerald-700 font-bold bg-emerald-50/80 px-2.5 py-1.5 rounded-xl border border-emerald-200/70">
+                        <span className="flex items-center gap-1.5">
+                          <span className="text-[10px] font-black uppercase tracking-wider bg-emerald-600 text-white px-1.5 py-0.5 rounded-md">
+                            {appliedCoupon.code}
+                          </span>
+                          <span>Coupon Savings</span>
+                        </span>
+                        <span className="font-black text-emerald-700">
                           {appliedCoupon.code === "FREEDEL"
                             ? isFreeDeliveryCoupon
-                              ? "FREE Delivery (-₹35)"
+                              ? "- ₹35"
                               : "Orders below ₹399"
-                            : `-₹${discountAmount}`}
+                            : `- ₹${discountAmount.toLocaleString("en-IN")}`}
                         </span>
                       </div>
                     )}
@@ -4208,12 +4310,12 @@ export default function HomePage() {
 
                     <div className="flex justify-between text-slate-600">
                       <span>Govt Taxes & Charges (5%)</span>
-                      <span>₹{taxes}</span>
+                      <span>₹{taxes.toLocaleString("en-IN")}</span>
                     </div>
 
                     <div className="pt-2 border-t border-slate-200 flex justify-between text-sm font-black text-[#0A1068]">
                       <span>To Pay</span>
-                      <span>₹{grandTotal}</span>
+                      <span>₹{grandTotal.toLocaleString("en-IN")}</span>
                     </div>
                   </div>
                 </>
@@ -4233,12 +4335,18 @@ export default function HomePage() {
                     setCart([]);
                     setAppliedCoupon(null);
                     setIsCartModalOpen(false);
+                    try {
+                      localStorage.removeItem("fasoo_cart");
+                      localStorage.setItem("fasoo_cart", JSON.stringify([]));
+                      window.dispatchEvent(new Event("storage"));
+                      window.dispatchEvent(new CustomEvent("fasoo_cart_cleared"));
+                    } catch {}
                   }}
                   className="w-full bg-[#0A1068] hover:bg-[#060B68] text-white p-3.5 rounded-2xl font-black text-sm flex items-center justify-between shadow-lg cursor-pointer transition-all active:scale-[0.98]"
                 >
                   <div className="text-left">
                     <div className="text-[10px] text-indigo-200 uppercase font-bold">Total to Pay</div>
-                    <div className="text-base font-black text-[#CCFF00]">₹{grandTotal}</div>
+                    <div className="text-base font-black text-[#CCFF00]">₹{grandTotal.toLocaleString("en-IN")}</div>
                   </div>
                   <div className="flex items-center gap-1.5 bg-[#CCFF00] text-[#0A1068] px-4 py-2 rounded-xl font-black text-xs">
                     <span>{orderType === "Pickup" ? "Confirm Pickup Order" : "Place Delivery Order"}</span>
@@ -4345,6 +4453,9 @@ export default function HomePage() {
                             fill
                             sizes="56px"
                             className="object-contain"
+                            onError={(e) => {
+                              (e.currentTarget as HTMLImageElement).src = "/assets/food-healthy-clean.png";
+                            }}
                           />
                         </div>
 
@@ -4415,6 +4526,9 @@ export default function HomePage() {
                             fill
                             sizes="56px"
                             className="object-contain"
+                            onError={(e) => {
+                              (e.currentTarget as HTMLImageElement).src = "/assets/food-healthy-clean.png";
+                            }}
                           />
                         </div>
 
@@ -4766,6 +4880,9 @@ export default function HomePage() {
                       fill
                       sizes="56px"
                       className="object-contain"
+                      onError={(e) => {
+                        (e.currentTarget as HTMLImageElement).src = "/assets/food-healthy-clean.png";
+                      }}
                     />
                   </div>
 

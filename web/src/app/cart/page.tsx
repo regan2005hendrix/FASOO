@@ -22,7 +22,8 @@ export default function CartPage() {
   const [selectedInstructionTag, setSelectedInstructionTag] = useState<string | null>(null);
   const [selectedTip, setSelectedTip] = useState<number>(30);
   const [showVoucherModal, setShowVoucherModal] = useState(false);
-  const [appliedCoupon, setAppliedCoupon] = useState<string | null>("DINNER40");
+  const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
+  const [deliveryLocation, setDeliveryLocation] = useState<string>("Bandra West, Mumbai");
   const [orderPlaced, setOrderPlaced] = useState(false);
 
   useEffect(() => {
@@ -32,38 +33,27 @@ export default function CartPage() {
         const parsed = JSON.parse(stored);
         if (Array.isArray(parsed) && parsed.length > 0) {
           setCartItems(parsed);
-          return;
+        } else {
+          setCartItems([]);
+        }
+      } else {
+        setCartItems([]);
+      }
+    } catch {
+      setCartItems([]);
+    }
+
+    try {
+      const savedLoc = localStorage.getItem("fasoo_location");
+      if (savedLoc) {
+        const parsed = JSON.parse(savedLoc);
+        if (parsed && (parsed.name || parsed.shortName)) {
+          setDeliveryLocation(parsed.name || parsed.shortName);
         }
       }
     } catch {
-      // fallback
+      // ignore
     }
-
-    // Default sample cart items matching user flow
-    setCartItems([
-      {
-        id: "si-nonnas",
-        name: "Neapolitan Wood-Fired Margherita Pizza",
-        restaurantName: "Si Nonna's",
-        price: 380,
-        originalPrice: 480,
-        quantity: 1,
-        image: "/assets/sinonna-pizza-clean.png",
-        selectedOptions: ["Extra Fresh Fior Di Latte (+₹60)"],
-        spice: "Medium",
-      },
-      {
-        id: "nori-noodles",
-        name: "Signature Wok Tossed Asian Noodles",
-        restaurantName: "Nori & Noodles",
-        price: 260,
-        originalPrice: 320,
-        quantity: 1,
-        image: "/assets/dish-nori-clean.png",
-        selectedOptions: ["Crispy Chili Garlic Crunch (+₹25)"],
-        spice: "Medium",
-      },
-    ]);
   }, []);
 
   const updateQuantity = (id: string, delta: number) => {
@@ -88,10 +78,10 @@ export default function CartPage() {
 
   const itemTotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
   const discount = appliedCoupon === "DINNER40" ? Math.round(itemTotal * 0.4) : appliedCoupon === "FIRST20" ? Math.round(itemTotal * 0.2) : 0;
-  const deliveryFee = appliedCoupon === "FREEDEL" || itemTotal > 300 ? 0 : 40;
-  const platformFee = 5;
-  const taxes = Math.round((itemTotal - discount) * 0.05);
-  const finalTotal = itemTotal - discount + deliveryFee + platformFee + taxes + selectedTip;
+  const deliveryFee = cartItems.length === 0 || appliedCoupon === "FREEDEL" || itemTotal > 300 ? 0 : 40;
+  const platformFee = cartItems.length === 0 ? 0 : 5;
+  const taxes = cartItems.length === 0 ? 0 : Math.round((itemTotal - discount) * 0.05);
+  const finalTotal = cartItems.length === 0 ? 0 : itemTotal - discount + deliveryFee + platformFee + taxes + selectedTip;
 
   if (orderPlaced) {
     return (
@@ -267,6 +257,11 @@ export default function CartPage() {
                             {item.selectedOptions.join(", ")}
                           </p>
                         )}
+                        {item.spice && item.spice !== "Medium" && (
+                          <span className="text-[11px] font-extrabold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-md ml-1 inline-block">
+                            Spice: {item.spice}
+                          </span>
+                        )}
                         <div className="flex items-center gap-2 mt-2">
                           <span className="font-black text-sm text-[#0A1068]">
                             ₹{item.price * item.quantity}
@@ -331,7 +326,7 @@ export default function CartPage() {
                 </span>
               </div>
               <p className="text-xs sm:text-sm font-bold text-[#0A1068]">
-                Home • 402, Highrise Royale, Sector 9, Mumbai / Bengaluru
+                Home • 402, Highrise Royale, Sector 9, {deliveryLocation}
               </p>
               <p className="text-xs font-medium text-slate-500">
                 Contact: (+91) 98765-43210 • Accurate delivery partner tracking will begin once placed.
@@ -521,10 +516,15 @@ export default function CartPage() {
               {/* Desktop Place Order Button */}
               <button
                 type="button"
+                disabled={cartItems.length === 0}
                 onClick={() => setOrderPlaced(true)}
-                className="w-full mt-4 bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-base py-4 rounded-2xl shadow-xl flex items-center justify-center gap-2 cursor-pointer transition-all hover:scale-[1.02] active:scale-98"
+                className={`w-full mt-4 font-black text-base py-4 rounded-2xl shadow-xl flex items-center justify-center gap-2 transition-all ${
+                  cartItems.length === 0
+                    ? "bg-slate-200 text-slate-400 cursor-not-allowed shadow-none"
+                    : "bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] cursor-pointer hover:scale-[1.02] active:scale-98"
+                }`}
               >
-                <span>Confirm &amp; Place Order (₹{finalTotal})</span>
+                <span>{cartItems.length === 0 ? "Cart is Empty" : `Confirm & Place Order (₹${finalTotal})`}</span>
                 <span>→</span>
               </button>
             </div>
@@ -535,23 +535,25 @@ export default function CartPage() {
       </main>
 
       {/* Sticky Bottom Order Bar for Mobile View */}
-      <footer className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-purple-100 p-4 shadow-2xl lg:hidden">
-        <div className="max-w-md mx-auto flex items-center justify-between gap-4">
-          <div>
-            <div className="text-[10px] font-black uppercase text-slate-400">Total to Pay</div>
-            <div className="text-xl font-black text-[#0A1068]">₹{finalTotal}</div>
-          </div>
+      {cartItems.length > 0 && (
+        <footer className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-purple-100 p-4 shadow-2xl lg:hidden">
+          <div className="max-w-md mx-auto flex items-center justify-between gap-4">
+            <div>
+              <div className="text-[10px] font-black uppercase text-slate-400">Total to Pay</div>
+              <div className="text-xl font-black text-[#0A1068]">₹{finalTotal}</div>
+            </div>
 
-          <button
-            type="button"
-            onClick={() => setOrderPlaced(true)}
-            className="flex-1 bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-sm py-3.5 px-6 rounded-2xl shadow-xl flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-98"
-          >
-            <span>Place Order</span>
-            <span>→</span>
-          </button>
-        </div>
-      </footer>
+            <button
+              type="button"
+              onClick={() => setOrderPlaced(true)}
+              className="flex-1 bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-sm py-3.5 px-6 rounded-2xl shadow-xl flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-98"
+            >
+              <span>Place Order</span>
+              <span>→</span>
+            </button>
+          </div>
+        </footer>
+      )}
 
       {/* Dining Voucher Unlocked Modal */}
       {showVoucherModal && (

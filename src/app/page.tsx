@@ -323,12 +323,15 @@ export interface Coupon {
 
 export interface CartItem {
   id: string;
+  dishId?: string;
   name: string;
   restaurantName: string;
   price: number;
+  originalPrice?: number;
   quantity: number;
   image: string;
   selectedOptions?: string[];
+  spice?: string;
 }
 
 // Restaurants Dataset
@@ -910,17 +913,17 @@ const restaurantMenus: Record<string, FoodItem[]> = {
 
 // Multi-City Delivery Locations Dataset
 const allLocations: LocationItem[] = [
+  // MUMBAI (PRIMARY HEADQUARTERS MARKET)
+  { id: "bandra-west", name: "Bandra West, Mumbai", shortName: "Bandra West", city: "Mumbai", pincode: "400050", eta: "20–30 min", distance: "1.5 km", lat: 19.0596, lng: 72.8295 },
+  { id: "dadar", name: "Dadar, Mumbai", shortName: "Dadar", city: "Mumbai", pincode: "400014", eta: "25–35 min", distance: "2.8 km", lat: 19.0178, lng: 72.8478 },
+  { id: "colaba", name: "Colaba, Mumbai", shortName: "Colaba", city: "Mumbai", pincode: "400005", eta: "30–40 min", distance: "4.2 km", lat: 18.9067, lng: 72.8147 },
+  { id: "andheri-west", name: "Andheri West, Mumbai", shortName: "Andheri West", city: "Mumbai", pincode: "400058", eta: "25–35 min", distance: "5.0 km", lat: 19.1363, lng: 72.8277 },
+
   // BENGALURU
   { id: "indiranagar", name: "Indiranagar, Bengaluru", shortName: "Indiranagar", city: "Bengaluru", pincode: "560038", eta: "25–35 min", distance: "1.2 km", lat: 12.9784, lng: 77.6408 },
   { id: "koramangala", name: "Koramangala, Bengaluru", shortName: "Koramangala", city: "Bengaluru", pincode: "560034", eta: "20–30 min", distance: "3.4 km", lat: 12.9352, lng: 77.6245 },
   { id: "hsr", name: "HSR Layout, Bengaluru", shortName: "HSR Layout", city: "Bengaluru", pincode: "560102", eta: "30–40 min", distance: "5.1 km", lat: 12.9121, lng: 77.6446 },
   { id: "whitefield", name: "Whitefield, Bengaluru", shortName: "Whitefield", city: "Bengaluru", pincode: "560066", eta: "35–45 min", distance: "11.2 km", lat: 12.9698, lng: 77.7500 },
-
-  // MUMBAI
-  { id: "bandra-west", name: "Bandra West, Mumbai", shortName: "Bandra West", city: "Mumbai", pincode: "400050", eta: "20–30 min", distance: "1.5 km", lat: 19.0596, lng: 72.8295 },
-  { id: "dadar", name: "Dadar, Mumbai", shortName: "Dadar", city: "Mumbai", pincode: "400014", eta: "25–35 min", distance: "2.8 km", lat: 19.0178, lng: 72.8478 },
-  { id: "colaba", name: "Colaba, Mumbai", shortName: "Colaba", city: "Mumbai", pincode: "400005", eta: "30–40 min", distance: "4.2 km", lat: 18.9067, lng: 72.8147 },
-  { id: "andheri-west", name: "Andheri West, Mumbai", shortName: "Andheri West", city: "Mumbai", pincode: "400058", eta: "25–35 min", distance: "5.0 km", lat: 19.1363, lng: 72.8277 },
 
   // DELHI NCR
   { id: "connaught-place", name: "Connaught Place, New Delhi", shortName: "Connaught Place", city: "Delhi NCR", pincode: "110001", eta: "20–30 min", distance: "1.8 km", lat: 28.6315, lng: 77.2167 },
@@ -944,9 +947,9 @@ function getHaversineDistance(lat1: number, lon1: number, lat2: number, lon2: nu
   const a =
     Math.sin(dLat / 2) * Math.sin(dLat / 2) +
     Math.cos((lat1 * Math.PI) / 180) *
-      Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dLon / 2) *
-      Math.sin(dLon / 2);
+    Math.cos((lat2 * Math.PI) / 180) *
+    Math.sin(dLon / 2) *
+    Math.sin(dLon / 2);
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   return R * c;
 }
@@ -964,17 +967,7 @@ function resolveCustomLocation(query: string): LocationItem {
   if (direct) return direct;
 
   if (lower === "mumbai" || lower === "bombay") {
-    return {
-      id: "mumbai-city",
-      name: "Mumbai, Maharashtra",
-      shortName: "Mumbai",
-      city: "Mumbai",
-      pincode: "400001",
-      eta: "20–30 min",
-      distance: "1.8 km",
-      lat: 19.076,
-      lng: 72.8777,
-    };
+    return allLocations[0];
   }
   if (lower === "delhi" || lower === "new delhi" || lower === "delhi ncr") {
     return {
@@ -990,7 +983,7 @@ function resolveCustomLocation(query: string): LocationItem {
     };
   }
   if (lower === "bengaluru" || lower === "bangalore") {
-    return allLocations[0];
+    return allLocations.find((l) => l.city === "Bengaluru") || allLocations[0];
   }
   if (lower === "pune") {
     return {
@@ -1015,9 +1008,9 @@ function resolveCustomLocation(query: string): LocationItem {
   const formattedName =
     parts.length > 1
       ? `${capShort}, ${parts[1]
-          .split(" ")
-          .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
-          .join(" ")}`
+        .split(" ")
+        .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+        .join(" ")}`
       : capShort;
 
   return {
@@ -1077,8 +1070,32 @@ const availableCoupons: Coupon[] = [
 
 export default function HomePage() {
   const [mounted, setMounted] = useState(false);
+  const [currentLocation, setCurrentLocation] = useState<LocationItem>(allLocations[0]);
+  const [cart, setCart] = useState<CartItem[]>([]);
+
   useEffect(() => {
     setMounted(true);
+    try {
+      const savedLoc = localStorage.getItem("fasoo_location");
+      if (savedLoc) {
+        const parsed = JSON.parse(savedLoc);
+        if (parsed && parsed.name) {
+          setCurrentLocation(parsed);
+        }
+      } else {
+        localStorage.setItem("fasoo_location", JSON.stringify(allLocations[0]));
+      }
+
+      const savedCart = localStorage.getItem("fasoo_cart");
+      if (savedCart) {
+        const parsedCart = JSON.parse(savedCart);
+        if (Array.isArray(parsedCart)) {
+          setCart(parsedCart);
+        }
+      }
+    } catch {
+      // ignore
+    }
   }, []);
 
   const [orderType, setOrderType] = useState<"Delivery" | "Pickup">("Delivery");
@@ -1087,12 +1104,9 @@ export default function HomePage() {
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [activeNav, setActiveNav] = useState("Home");
 
-  const [currentLocation, setCurrentLocation] = useState<LocationItem>(allLocations[0]);
   const [customLocationInput, setCustomLocationInput] = useState("");
   const [locationCityTab, setLocationCityTab] = useState<string>("All");
   const [isDetectingLocation, setIsDetectingLocation] = useState(false);
-
-  const [cart, setCart] = useState<CartItem[]>([]);
 
   const [appliedCoupon, setAppliedCoupon] = useState<Coupon | null>(null);
   const [couponInputText, setCouponInputText] = useState("");
@@ -1115,12 +1129,22 @@ export default function HomePage() {
   const [activeRestaurantMenu, setActiveRestaurantMenu] = useState<FoodItem | null>(null);
 
   useEffect(() => {
+    if (!mounted) return;
+    try {
+      localStorage.setItem("fasoo_location", JSON.stringify(currentLocation));
+    } catch {
+      // ignore
+    }
+  }, [currentLocation, mounted]);
+
+  useEffect(() => {
+    if (!mounted) return;
     try {
       localStorage.setItem("fasoo_cart", JSON.stringify(cart));
     } catch {
       // ignore
     }
-  }, [cart]);
+  }, [cart, mounted]);
 
   // Selected Food Item for Horizontal Showcase Customizer
   const [selectedFoodItem, setSelectedFoodItem] = useState<FoodItem | null>(heroPromoDish);
@@ -1254,25 +1278,42 @@ export default function HomePage() {
     });
   };
 
-  // Add item to cart
-  const addToCart = (item: FoodItem, quantity = 1, addons: string[] = []) => {
+  // Add item to cart with composite key (dishId + sorted addons + spice) and addon pricing
+  const addToCart = (
+    item: FoodItem,
+    quantity = 1,
+    addons: string[] = [],
+    spice: "Mild" | "Medium" | "Fire" = "Medium"
+  ) => {
+    const selectedAddonsSorted = [...addons].sort();
+    const addonsExtraPrice = (item.options || [])
+      .filter((opt) => selectedAddonsSorted.includes(opt.name))
+      .reduce((sum, opt) => sum + opt.extraPrice, 0);
+
+    const unitPrice = item.price + addonsExtraPrice;
+    const addonKey = selectedAddonsSorted.length > 0 ? selectedAddonsSorted.join("|") : "default";
+    const compositeId = `${item.id}__${addonKey}__${spice}`;
+
     setCart((prev) => {
-      const existing = prev.find((ci) => ci.id === item.id);
+      const existing = prev.find((ci) => ci.id === compositeId);
       if (existing) {
         return prev.map((ci) =>
-          ci.id === item.id ? { ...ci, quantity: ci.quantity + quantity } : ci
+          ci.id === compositeId ? { ...ci, quantity: ci.quantity + quantity, price: unitPrice } : ci
         );
       }
       return [
         ...prev,
         {
-          id: item.id,
+          id: compositeId,
+          dishId: item.id,
           name: item.dishTitle || item.name,
           restaurantName: item.restaurantName,
-          price: item.price,
+          price: unitPrice,
+          originalPrice: item.originalPrice ? item.originalPrice + addonsExtraPrice : undefined,
           quantity,
           image: item.image,
-          selectedOptions: addons,
+          selectedOptions: selectedAddonsSorted,
+          spice,
         },
       ];
     });
@@ -1462,9 +1503,8 @@ export default function HomePage() {
 
     return (
       <div
-        className={`absolute top-full left-0 right-0 mt-2 z-50 bg-white rounded-3xl shadow-[0_16px_40px_rgba(10,16,104,0.18)] border-2 border-purple-100 p-4 overflow-y-auto no-scrollbar animate-slide-up ${
-          isMobile ? "max-h-[380px]" : "max-h-[460px]"
-        }`}
+        className={`absolute top-full left-0 right-0 mt-2 z-50 bg-white rounded-3xl shadow-[0_16px_40px_rgba(10,16,104,0.18)] border-2 border-purple-100 p-4 overflow-y-auto no-scrollbar animate-slide-up ${isMobile ? "max-h-[380px]" : "max-h-[460px]"
+          }`}
       >
         <div className="flex items-center justify-between pb-2 mb-3 border-b border-purple-100">
           <span className="text-xs font-black uppercase text-[#0A1068] tracking-wider">
@@ -1912,11 +1952,10 @@ export default function HomePage() {
                     return next;
                   });
                 }}
-                className={`cursor-pointer flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-full border transition-all select-none shadow-xs ${
-                  isVegOnly
-                    ? "bg-emerald-950/90 border-emerald-400 text-emerald-300 ring-1 ring-emerald-400/50"
-                    : "bg-white/10 border-white/20 hover:bg-white/15 text-white"
-                }`}
+                className={`cursor-pointer flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-full border transition-all select-none shadow-xs ${isVegOnly
+                  ? "bg-emerald-950/90 border-emerald-400 text-emerald-300 ring-1 ring-emerald-400/50"
+                  : "bg-white/10 border-white/20 hover:bg-white/15 text-white"
+                  }`}
                 title="Toggle Pure Veg Only"
               >
                 <span className="w-3 h-3 border border-emerald-400 rounded-xs flex items-center justify-center p-0.5 bg-white">
@@ -1926,9 +1965,8 @@ export default function HomePage() {
                   VEG
                 </span>
                 <div
-                  className={`w-5 sm:w-6 h-3 rounded-full p-0.5 transition-colors duration-200 flex items-center ${
-                    isVegOnly ? "bg-emerald-400 justify-end" : "bg-white/30 justify-start"
-                  }`}
+                  className={`w-5 sm:w-6 h-3 rounded-full p-0.5 transition-colors duration-200 flex items-center ${isVegOnly ? "bg-emerald-400 justify-end" : "bg-white/30 justify-start"
+                    }`}
                 >
                   <div className="w-2 h-2 rounded-full bg-white shadow-xs"></div>
                 </div>
@@ -2043,8 +2081,9 @@ export default function HomePage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {menuItems.map((item) => {
-              const inCartItem = cart.find((c) => c.id === item.id);
-              const isItemInCart = !!inCartItem;
+              const matchingCartItems = cart.filter((c) => c.dishId === item.id || c.id === item.id);
+              const totalItemQty = matchingCartItems.reduce((sum, c) => sum + c.quantity, 0);
+              const isItemInCart = totalItemQty > 0;
 
               return (
                 <div
@@ -2112,17 +2151,23 @@ export default function HomePage() {
                       >
                         <button
                           type="button"
-                          onClick={() => updateCartQty(item.id, -1)}
+                          onClick={() => {
+                            const targetItem = matchingCartItems[matchingCartItems.length - 1];
+                            if (targetItem) updateCartQty(targetItem.id, -1);
+                          }}
                           className="w-6 h-6 rounded-lg flex items-center justify-center font-black text-xs text-emerald-700 hover:bg-emerald-50 cursor-pointer"
                         >
                           -
                         </button>
                         <span className="w-6 text-center font-black text-xs text-emerald-800">
-                          {inCartItem.quantity}
+                          {totalItemQty}
                         </span>
                         <button
                           type="button"
-                          onClick={() => updateCartQty(item.id, 1)}
+                          onClick={() => {
+                            const targetItem = matchingCartItems[matchingCartItems.length - 1];
+                            if (targetItem) updateCartQty(targetItem.id, 1);
+                          }}
                           className="w-6 h-6 rounded-lg flex items-center justify-center font-black text-xs text-emerald-700 hover:bg-emerald-50 cursor-pointer"
                         >
                           +
@@ -2187,482 +2232,472 @@ export default function HomePage() {
 
     return (
       <div className="w-full max-w-[430px] mx-auto min-h-screen bg-[#ECE4F9] relative overflow-x-hidden flex flex-col pb-28 select-none">
-      
-      {/* Mobile Header */}
-      <header className="bg-gradient-to-b from-[#0204BD] via-[#0306CA] to-[#0A0FD7] text-white pt-4 pb-5 px-3.5 rounded-b-[32px] shadow-lg relative z-10">
-        <div className="flex items-center justify-between gap-1 relative">
-          <div className="flex-1 min-w-0 pr-1">
-            <p className="text-[10px] font-black tracking-[0.16em] text-[#8692E6] uppercase mb-0.5">
-              Delivering to
-            </p>
-            <button
-              type="button"
-              onClick={() => setIsLocationModalOpen(true)}
-              className="flex items-center gap-1.5 text-left group cursor-pointer max-w-full"
-              title="Tap to change location"
-            >
-              <span className="text-[#CCFF00] flex-shrink-0">
-                <IconPin className="w-4 h-4 text-[#CCFF00]" />
-              </span>
-              <span className="font-extrabold text-[15px] leading-tight text-white group-hover:text-[#CCFF00] transition-colors truncate">
-                {currentLocation.name}
-              </span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-3.5 h-3.5 text-indigo-300 flex-shrink-0">
-                <path d="M6 9l6 6 6-6" />
-              </svg>
-            </button>
-          </div>
 
-          <div className="flex items-center gap-2 flex-shrink-0">
-            <button
-              type="button"
-              onClick={() => setIsFavoritesModalOpen(true)}
-              className="w-9 h-9 rounded-full bg-[#CCFF00] flex items-center justify-center text-[#0A1068] shadow-md hover:scale-105 active:scale-95 transition-transform cursor-pointer relative"
-              title="View Favourite Foods"
-            >
-              <IconHeart className="w-4.5 h-4.5 text-[#0A1068]" filled={favoriteIds.length > 0} />
-              {favoriteIds.length > 0 && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#EA384D] text-white font-black text-[9px] flex items-center justify-center">
-                  {favoriteIds.length}
-                </span>
-              )}
-            </button>
-          </div>
-        </div>
-
-        {/* Search Input */}
-        <div className="mt-3 relative">
-          <div className="w-full bg-white rounded-full py-2 px-3.5 flex items-center gap-2.5 shadow-[0_4px_14px_rgba(0,0,0,0.12)] focus-within:ring-2 focus-within:ring-[#CCFF00]">
-            <span className="text-[#0A0FD7] flex-shrink-0">
-              <IconSearch className="w-4.5 h-4.5 text-[#0A0FD7]" />
-            </span>
-            <input
-              type="text"
-              value={searchQuery}
-              onFocus={() => setIsSearchFocused(true)}
-              onBlur={() => setTimeout(() => setIsSearchFocused(false), 250)}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                setIsSearchFocused(true);
-              }}
-              placeholder="Search restaurants, dishes or cuisines"
-              className="w-full bg-transparent text-[#0A1068] placeholder-[#595E73] text-[13.5px] font-medium outline-none"
-            />
-            {searchQuery && (
+        {/* Mobile Header */}
+        <header className="bg-gradient-to-b from-[#0204BD] via-[#0306CA] to-[#0A0FD7] text-white pt-4 pb-5 px-3.5 rounded-b-[32px] shadow-lg relative z-10">
+          <div className="flex items-center justify-between gap-1 relative">
+            <div className="flex-1 min-w-0 pr-1">
+              <p className="text-[10px] font-black tracking-[0.16em] text-[#8692E6] uppercase mb-0.5">
+                Delivering to
+              </p>
               <button
                 type="button"
-                onClick={() => {
-                  setSearchQuery("");
-                  setIsSearchFocused(false);
-                }}
-                className="text-gray-400 hover:text-gray-600 text-xs font-bold cursor-pointer p-0.5"
+                onClick={() => setIsLocationModalOpen(true)}
+                className="flex items-center gap-1.5 text-left group cursor-pointer max-w-full"
+                title="Tap to change location"
               >
-                <IconClose className="w-3.5 h-3.5 text-slate-400" />
+                <span className="text-[#CCFF00] flex-shrink-0">
+                  <IconPin className="w-4 h-4 text-[#CCFF00]" />
+                </span>
+                <span className="font-extrabold text-[15px] leading-tight text-white group-hover:text-[#CCFF00] transition-colors truncate">
+                  {currentLocation.name}
+                </span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-3.5 h-3.5 text-indigo-300 flex-shrink-0">
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
               </button>
-            )}
+            </div>
+
+            <div className="flex items-center gap-2 flex-shrink-0">
+              <button
+                type="button"
+                onClick={() => setIsFavoritesModalOpen(true)}
+                className="w-9 h-9 rounded-full bg-[#CCFF00] flex items-center justify-center text-[#0A1068] shadow-md hover:scale-105 active:scale-95 transition-transform cursor-pointer relative"
+                title="View Favourite Foods"
+              >
+                <IconHeart className="w-4.5 h-4.5 text-[#0A1068]" filled={favoriteIds.length > 0} />
+                {favoriteIds.length > 0 && (
+                  <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#EA384D] text-white font-black text-[9px] flex items-center justify-center">
+                    {favoriteIds.length}
+                  </span>
+                )}
+              </button>
+            </div>
           </div>
-          {renderSearchDropdown(true)}
-        </div>
-      </header>
 
-      {/* Switch: Delivery / Pickup & Mobile VEG Slider Toggle */}
-      <section className="px-3.5 mt-3 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              setOrderType("Delivery");
-              showToast("Switched to Delivery mode");
-            }}
-            className={`flex items-center gap-1.5 py-1.5 px-3.5 rounded-full font-black text-xs transition-all shadow-sm active:scale-95 cursor-pointer ${
-              orderType === "Delivery"
+          {/* Search Input */}
+          <div className="mt-3 relative">
+            <div className="w-full bg-white rounded-full py-2 px-3.5 flex items-center gap-2.5 shadow-[0_4px_14px_rgba(0,0,0,0.12)] focus-within:ring-2 focus-within:ring-[#CCFF00]">
+              <span className="text-[#0A0FD7] flex-shrink-0">
+                <IconSearch className="w-4.5 h-4.5 text-[#0A0FD7]" />
+              </span>
+              <input
+                type="text"
+                value={searchQuery}
+                onFocus={() => setIsSearchFocused(true)}
+                onBlur={() => setTimeout(() => setIsSearchFocused(false), 250)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setIsSearchFocused(true);
+                }}
+                placeholder="Search restaurants, dishes or cuisines"
+                className="w-full bg-transparent text-[#0A1068] placeholder-[#595E73] text-[13.5px] font-medium outline-none"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery("");
+                    setIsSearchFocused(false);
+                  }}
+                  className="text-gray-400 hover:text-gray-600 text-xs font-bold cursor-pointer p-0.5"
+                >
+                  <IconClose className="w-3.5 h-3.5 text-slate-400" />
+                </button>
+              )}
+            </div>
+            {renderSearchDropdown(true)}
+          </div>
+        </header>
+
+        {/* Switch: Delivery / Pickup & Mobile VEG Slider Toggle */}
+        <section className="px-3.5 mt-3 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setOrderType("Delivery");
+                showToast("Switched to Delivery mode");
+              }}
+              className={`flex items-center gap-1.5 py-1.5 px-3.5 rounded-full font-black text-xs transition-all shadow-sm active:scale-95 cursor-pointer ${orderType === "Delivery"
                 ? "bg-[#CCFF00] text-[#0A1068] shadow-[0_3px_10px_rgba(204,255,0,0.4)] scale-[1.02]"
                 : "bg-white text-[#0A1068] hover:bg-white/90 opacity-80"
-            }`}
-          >
-            <IconDeliveryBike className="w-3.5 h-3.5" />
-            <span>Delivery</span>
-          </button>
+                }`}
+            >
+              <IconDeliveryBike className="w-3.5 h-3.5" />
+              <span>Delivery</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              setOrderType("Pickup");
-              showToast("Switched to Self-Pickup mode (Zero delivery fee!)");
-            }}
-            className={`flex items-center gap-1.5 py-1.5 px-3.5 rounded-full font-black text-xs transition-all shadow-sm active:scale-95 cursor-pointer ${
-              orderType === "Pickup"
+            <button
+              type="button"
+              onClick={() => {
+                setOrderType("Pickup");
+                showToast("Switched to Self-Pickup mode (Zero delivery fee!)");
+              }}
+              className={`flex items-center gap-1.5 py-1.5 px-3.5 rounded-full font-black text-xs transition-all shadow-sm active:scale-95 cursor-pointer ${orderType === "Pickup"
                 ? "bg-[#CCFF00] text-[#0A1068] shadow-[0_3px_10px_rgba(204,255,0,0.4)] scale-[1.02]"
                 : "bg-white text-[#0A1068] hover:bg-white/90 opacity-80"
-            }`}
-          >
-            <IconBag className="w-3.5 h-3.5" />
-            <span>Pickup</span>
-          </button>
-        </div>
+                }`}
+            >
+              <IconBag className="w-3.5 h-3.5" />
+              <span>Pickup</span>
+            </button>
+          </div>
 
-        {/* Mobile VEG Slider Switch (Matching Video at 00:00 & Image 3) */}
-        <div
-          onClick={() => {
-            setIsVegOnly((prev) => {
-              const next = !prev;
-              showToast(next ? "100% Pure Veg Mode Enabled" : "Showing All Menus");
-              return next;
-            });
-          }}
-          className={`cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-full border transition-all select-none shadow-xs ${
-            isVegOnly
+          {/* Mobile VEG Slider Switch (Matching Video at 00:00 & Image 3) */}
+          <div
+            onClick={() => {
+              setIsVegOnly((prev) => {
+                const next = !prev;
+                showToast(next ? "100% Pure Veg Mode Enabled" : "Showing All Menus");
+                return next;
+              });
+            }}
+            className={`cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-full border transition-all select-none shadow-xs ${isVegOnly
               ? "bg-emerald-950/80 border-emerald-400 ring-2 ring-emerald-400/40 text-emerald-300"
               : "bg-white text-slate-700 border-purple-200 hover:border-purple-300"
-          }`}
-          title="Toggle Pure Veg Only"
-        >
-          <span className="w-3 h-3 border-2 border-emerald-500 rounded-xs flex items-center justify-center p-0.5 bg-white">
-            <span className="w-1 h-1 rounded-full bg-emerald-600"></span>
-          </span>
-          <span className={`text-[11px] font-black tracking-wider uppercase ${isVegOnly ? "text-emerald-300" : "text-[#0A1068]"}`}>
-            VEG
-          </span>
-          <div
-            className={`w-7 h-3.5 rounded-full p-0.5 transition-colors duration-200 flex items-center ${
-              isVegOnly ? "bg-emerald-400 justify-end" : "bg-slate-300 justify-start"
-            }`}
+              }`}
+            title="Toggle Pure Veg Only"
           >
-            <div className="w-2.5 h-2.5 rounded-full bg-white shadow-xs"></div>
+            <span className="w-3 h-3 border-2 border-emerald-500 rounded-xs flex items-center justify-center p-0.5 bg-white">
+              <span className="w-1 h-1 rounded-full bg-emerald-600"></span>
+            </span>
+            <span className={`text-[11px] font-black tracking-wider uppercase ${isVegOnly ? "text-emerald-300" : "text-[#0A1068]"}`}>
+              VEG
+            </span>
+            <div
+              className={`w-7 h-3.5 rounded-full p-0.5 transition-colors duration-200 flex items-center ${isVegOnly ? "bg-emerald-400 justify-end" : "bg-slate-300 justify-start"
+                }`}
+            >
+              <div className="w-2.5 h-2.5 rounded-full bg-white shadow-xs"></div>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Search Results Feed or Normal Hero & Categories */}
-      {searchQuery.trim() ? (
-        renderSearchResultsSection(true)
-      ) : (
-        <>
-          {/* Yellow Hero Banner */}
-          <section className="px-3.5 mt-3">
-            <div className="bg-gradient-to-r from-[#FFCC00] via-[#FDCD09] to-[#FFB703] rounded-[28px] p-4 pb-3.5 shadow-[0_8px_24px_rgba(253,205,9,0.3)] relative overflow-hidden flex items-center justify-between min-h-[165px]">
-              <div className="relative z-10 max-w-[53%] xs:max-w-[56%] sm:max-w-[210px] flex flex-col justify-center">
-                <div className="inline-flex items-center gap-1 bg-[#0A1068] text-white px-2 py-0.5 rounded-full text-[9px] font-black tracking-widest uppercase mb-1.5 w-fit">
-                  <span>{orderType === "Pickup" ? "TAKEAWAY SPECIAL" : "LIMITED-TIME OFFER"}</span>
-                  <Sparks color="#CCFF00" className="w-2.5 h-2.5" />
+        {/* Search Results Feed or Normal Hero & Categories */}
+        {searchQuery.trim() ? (
+          renderSearchResultsSection(true)
+        ) : (
+          <>
+            {/* Yellow Hero Banner */}
+            <section className="px-3.5 mt-3">
+              <div className="bg-gradient-to-r from-[#FFCC00] via-[#FDCD09] to-[#FFB703] rounded-[28px] p-4 pb-3.5 shadow-[0_8px_24px_rgba(253,205,9,0.3)] relative overflow-hidden flex items-center justify-between min-h-[165px]">
+                <div className="relative z-10 max-w-[53%] xs:max-w-[56%] sm:max-w-[210px] flex flex-col justify-center">
+                  <div className="inline-flex items-center gap-1 bg-[#0A1068] text-white px-2 py-0.5 rounded-full text-[9px] font-black tracking-widest uppercase mb-1.5 w-fit">
+                    <span>{orderType === "Pickup" ? "TAKEAWAY SPECIAL" : "LIMITED-TIME OFFER"}</span>
+                    <Sparks color="#CCFF00" className="w-2.5 h-2.5" />
+                  </div>
+
+                  <h1 className="text-[22px] xs:text-[25px] sm:text-[27px] font-black text-[#0A1068] leading-[1.08] tracking-tight">
+                    Up to <span className="underline decoration-indigo-800 decoration-wavy decoration-2">40% off</span> dinner!
+                  </h1>
+
+                  <p className="text-[11px] font-bold text-[#141A66]/90 mt-1 leading-snug max-w-[155px] xs:max-w-[170px]">
+                    {orderType === "Pickup"
+                      ? `Takeaway ready in 15–20 min at ${currentLocation.shortName}`
+                      : `Delivering hot from ${currentLocation.shortName}'s top kitchens`}
+                  </p>
+
+                  <button
+                    type="button"
+                    onClick={() => handleSelectDishWithHorizontalScroll(heroPromoDish, true)}
+                    className="mt-2.5 bg-[#0A1068] text-white font-black text-[10px] xs:text-[11px] px-3 py-1.5 rounded-full shadow-md hover:bg-[#060B68] active:scale-95 transition-all flex items-center gap-1 cursor-pointer w-fit whitespace-nowrap"
+                  >
+                    <span>Explore Chef&apos;s Spaghetti</span>
+                    <IconArrowRight className="w-3 h-3 text-[#CCFF00]" />
+                  </button>
                 </div>
 
-                <h1 className="text-[22px] xs:text-[25px] sm:text-[27px] font-black text-[#0A1068] leading-[1.08] tracking-tight">
-                  Up to <span className="underline decoration-indigo-800 decoration-wavy decoration-2">40% off</span> dinner!
-                </h1>
-
-                <p className="text-[11px] font-bold text-[#141A66]/90 mt-1 leading-snug max-w-[155px] xs:max-w-[170px]">
-                  {orderType === "Pickup"
-                    ? `Takeaway ready in 15–20 min at ${currentLocation.shortName}`
-                    : `Delivering hot from ${currentLocation.shortName}'s top kitchens`}
-                </p>
-
-                <button
-                  type="button"
+                <div
                   onClick={() => handleSelectDishWithHorizontalScroll(heroPromoDish, true)}
-                  className="mt-2.5 bg-[#0A1068] text-white font-black text-[10px] xs:text-[11px] px-3 py-1.5 rounded-full shadow-md hover:bg-[#060B68] active:scale-95 transition-all flex items-center gap-1 cursor-pointer w-fit whitespace-nowrap"
+                  className="absolute -right-2 -bottom-2 w-[150px] h-[140px] xs:w-[170px] xs:h-[155px] cursor-pointer hover:scale-105 transition-transform pointer-events-auto"
+                  title="Tap to focus on Chef's Spaghetti Pomodoro"
                 >
-                  <span>Explore Chef&apos;s Spaghetti</span>
-                  <IconArrowRight className="w-3 h-3 text-[#CCFF00]" />
-                </button>
-              </div>
-
-              <div
-                onClick={() => handleSelectDishWithHorizontalScroll(heroPromoDish, true)}
-                className="absolute -right-2 -bottom-2 w-[150px] h-[140px] xs:w-[170px] xs:h-[155px] cursor-pointer hover:scale-105 transition-transform pointer-events-auto"
-                title="Tap to focus on Chef's Spaghetti Pomodoro"
-              >
-                <Image
-                  src="/assets/hero-dish-clean.png"
-                  alt="Dinner spaghetti offer"
-                  fill
-                  sizes="170px"
-                  className="object-contain object-bottom-right"
-                  priority
-                />
-              </div>
-            </div>
-          </section>
-
-          {/* Categories ("What are you hungry for?") */}
-          <section className="mt-4 px-3.5">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5">
-                <h2 className="text-[20px] font-black text-[#0A1068] tracking-tight">
-                  What are you hungry for?
-                </h2>
-                <Sparks color="#CCFF00" className="w-3.5 h-3.5" />
-              </div>
-              <span className="text-[10px] font-bold text-slate-500">Tap to scroll</span>
-            </div>
-
-            <div className="mt-2.5 flex items-center justify-between gap-1.5">
-              {categories.map((cat) => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => handleSelectDishWithHorizontalScroll(cat.foodItem, true, true)}
-                  className="flex flex-col items-center group flex-1 max-w-[72px] active:scale-95 transition-transform cursor-pointer"
-                  title={`Tap to customize ${cat.label}`}
-                >
-                  <div className="w-[62px] h-[52px] relative transition-transform group-hover:scale-105 rounded-[16px] bg-[#F7F2FD] p-1 border border-purple-100 flex items-center justify-center">
-                    <Image
-                      src={cat.image}
-                      alt={cat.label}
-                      fill
-                      sizes="62px"
-                      className="object-contain rounded-[12px]"
-                    />
-                  </div>
-                  <span className="font-extrabold text-[12px] text-[#0A1068] mt-1 tracking-tight">
-                    {cat.label}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </section>
-        </>
-      )}
-
-      {/* Restaurants List */}
-      <section className="mt-4">
-        <div className="px-3.5 flex items-center justify-between">
-          <h2 className="text-[20px] font-black text-[#0A1068] tracking-tight">
-            Restaurants near you
-          </h2>
-          <button
-            type="button"
-            onClick={() => setIsSeeAllModalOpen(true)}
-            className="text-[#EA384D] font-black text-[13px] flex items-center gap-1 hover:underline active:scale-95 transition-all cursor-pointer"
-          >
-            <span>See all</span>
-            <IconArrowRight className="w-3.5 h-3.5 text-[#EA384D]" />
-          </button>
-        </div>
-
-        {/* Filter Chips with SVGs (NO EMOJIS!) */}
-        <div className="px-3.5 mt-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
-          {["All", "Egg", "Offers", "Top Rated"].map((chip) => (
-            <button
-              key={chip}
-              type="button"
-              onClick={() => setActiveFilter(activeFilter === chip ? "All" : chip)}
-              className={`py-1 px-3.5 rounded-full font-black text-[12px] transition-all shadow-sm flex-shrink-0 active:scale-95 cursor-pointer flex items-center gap-1 ${
-                activeFilter === chip
-                  ? "bg-[#0A1068] text-white"
-                  : "bg-white text-[#0A1068] border border-purple-200/50"
-              }`}
-            >
-              {chip === "Egg" && <IconEgg className="w-3.5 h-3.5 text-amber-500" />}
-              {chip === "Offers" && <IconTicket className="w-3.5 h-3.5 text-indigo-500" />}
-              {chip === "Top Rated" && <IconStar className="w-3.5 h-3.5 text-amber-500" />}
-              <span>{chip}</span>
-            </button>
-          ))}
-        </div>
-
-        {/* Mobile Restaurant Cards */}
-        <div className="px-3.5 mt-2.5 space-y-2.5">
-          {filteredRestaurants.map((restaurant) => {
-            const inCartItem = cart.find((c) => c.id === restaurant.id);
-            return (
-              <div
-                key={restaurant.id}
-                onClick={() => setActiveRestaurantMenu(restaurant)}
-                className="bg-white rounded-[24px] p-2.5 shadow-[0_4px_14px_rgba(10,16,104,0.04)] border border-purple-100/50 flex items-center justify-between gap-2.5 cursor-pointer hover:shadow-[0_6px_20px_rgba(10,16,104,0.08)] active:scale-[0.99] transition-all relative overflow-hidden group"
-              >
-                {/* Round-Square Thumbnail */}
-                <div className="w-[72px] h-[72px] relative flex-shrink-0 rounded-[20px] bg-[#F5EEFD] p-1 border border-purple-100/60 overflow-hidden flex items-center justify-center">
                   <Image
-                    src={restaurant.image}
-                    alt={restaurant.name}
+                    src="/assets/hero-dish-clean.png"
+                    alt="Dinner spaghetti offer"
                     fill
-                    sizes="72px"
-                    className="object-contain p-0.5 rounded-[16px] group-hover:scale-105 transition-transform"
+                    sizes="170px"
+                    className="object-contain object-bottom-right"
+                    priority
                   />
                 </div>
+              </div>
+            </section>
 
-                <div className="flex-1 min-w-0 pr-1">
-                  <div className="flex items-center gap-1.5">
-                    <h3 className="font-black text-[15px] text-[#0A1068] tracking-tight leading-tight truncate">
-                      {restaurant.name}
-                    </h3>
+            {/* Categories ("What are you hungry for?") */}
+            <section className="mt-4 px-3.5">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5">
+                  <h2 className="text-[20px] font-black text-[#0A1068] tracking-tight">
+                    What are you hungry for?
+                  </h2>
+                  <Sparks color="#CCFF00" className="w-3.5 h-3.5" />
+                </div>
+                <span className="text-[10px] font-bold text-slate-500">Tap to scroll</span>
+              </div>
+
+              <div className="mt-2.5 flex items-center justify-between gap-1.5">
+                {categories.map((cat) => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => handleSelectDishWithHorizontalScroll(cat.foodItem, true, true)}
+                    className="flex flex-col items-center group flex-1 max-w-[72px] active:scale-95 transition-transform cursor-pointer"
+                    title={`Tap to customize ${cat.label}`}
+                  >
+                    <div className="w-[62px] h-[52px] relative transition-transform group-hover:scale-105 rounded-[16px] bg-[#F7F2FD] p-1 border border-purple-100 flex items-center justify-center">
+                      <Image
+                        src={cat.image}
+                        alt={cat.label}
+                        fill
+                        sizes="62px"
+                        className="object-contain rounded-[12px]"
+                      />
+                    </div>
+                    <span className="font-extrabold text-[12px] text-[#0A1068] mt-1 tracking-tight">
+                      {cat.label}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          </>
+        )}
+
+        {/* Restaurants List */}
+        <section className="mt-4">
+          <div className="px-3.5 flex items-center justify-between">
+            <h2 className="text-[20px] font-black text-[#0A1068] tracking-tight">
+              Restaurants near you
+            </h2>
+            <button
+              type="button"
+              onClick={() => setIsSeeAllModalOpen(true)}
+              className="text-[#EA384D] font-black text-[13px] flex items-center gap-1 hover:underline active:scale-95 transition-all cursor-pointer"
+            >
+              <span>See all</span>
+              <IconArrowRight className="w-3.5 h-3.5 text-[#EA384D]" />
+            </button>
+          </div>
+
+          {/* Filter Chips with SVGs (NO EMOJIS!) */}
+          <div className="px-3.5 mt-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            {["All", "Egg", "Offers", "Top Rated"].map((chip) => (
+              <button
+                key={chip}
+                type="button"
+                onClick={() => setActiveFilter(activeFilter === chip ? "All" : chip)}
+                className={`py-1 px-3.5 rounded-full font-black text-[12px] transition-all shadow-sm flex-shrink-0 active:scale-95 cursor-pointer flex items-center gap-1 ${activeFilter === chip
+                  ? "bg-[#0A1068] text-white"
+                  : "bg-white text-[#0A1068] border border-purple-200/50"
+                  }`}
+              >
+                {chip === "Egg" && <IconEgg className="w-3.5 h-3.5 text-amber-500" />}
+                {chip === "Offers" && <IconTicket className="w-3.5 h-3.5 text-indigo-500" />}
+                {chip === "Top Rated" && <IconStar className="w-3.5 h-3.5 text-amber-500" />}
+                <span>{chip}</span>
+              </button>
+            ))}
+          </div>
+
+          {/* Mobile Restaurant Cards */}
+          <div className="px-3.5 mt-2.5 space-y-2.5">
+            {filteredRestaurants.map((restaurant) => {
+              const inCartItem = cart.find((c) => c.id === restaurant.id);
+              return (
+                <div
+                  key={restaurant.id}
+                  onClick={() => setActiveRestaurantMenu(restaurant)}
+                  className="bg-white rounded-[24px] p-2.5 shadow-[0_4px_14px_rgba(10,16,104,0.04)] border border-purple-100/50 flex items-center justify-between gap-2.5 cursor-pointer hover:shadow-[0_6px_20px_rgba(10,16,104,0.08)] active:scale-[0.99] transition-all relative overflow-hidden group"
+                >
+                  {/* Round-Square Thumbnail */}
+                  <div className="w-[72px] h-[72px] relative flex-shrink-0 rounded-[20px] bg-[#F5EEFD] p-1 border border-purple-100/60 overflow-hidden flex items-center justify-center">
+                    <Image
+                      src={restaurant.image}
+                      alt={restaurant.name}
+                      fill
+                      sizes="72px"
+                      className="object-contain p-0.5 rounded-[16px] group-hover:scale-105 transition-transform"
+                    />
                   </div>
 
-                  <div className="text-[12px] font-bold text-[#595E73] flex items-center gap-1 mt-0.5 flex-wrap">
-                    <span>{restaurant.cuisine}</span>
-                    <span>•</span>
-                    <span className="text-[#0A1068] font-black">₹{restaurant.price}</span>
-                    <span>•</span>
-                    <span className="font-extrabold text-[#0A1068] flex items-center gap-0.5">
-                      <span>{restaurant.rating}</span>
-                      <IconStar className="w-2.5 h-2.5 text-amber-500" />
-                    </span>
-                    <span className="text-slate-400">({restaurant.ratingCount})</span>
+                  <div className="flex-1 min-w-0 pr-1">
+                    <div className="flex items-center gap-1.5">
+                      <h3 className="font-black text-[15px] text-[#0A1068] tracking-tight leading-tight truncate">
+                        {restaurant.name}
+                      </h3>
+                    </div>
+
+                    <div className="text-[12px] font-bold text-[#595E73] flex items-center gap-1 mt-0.5 flex-wrap">
+                      <span>{restaurant.cuisine}</span>
+                      <span>•</span>
+                      <span className="text-[#0A1068] font-black">₹{restaurant.price}</span>
+                      <span>•</span>
+                      <span className="font-extrabold text-[#0A1068] flex items-center gap-0.5">
+                        <span>{restaurant.rating}</span>
+                        <IconStar className="w-2.5 h-2.5 text-amber-500" />
+                      </span>
+                      <span className="text-slate-400">({restaurant.ratingCount})</span>
+                    </div>
+
+                    <div className="flex items-center gap-2 mt-1">
+                      <span className="text-[11.5px] font-bold text-[#595E73]">
+                        {orderType === "Pickup" ? restaurant.pickupTiming : restaurant.timing}
+                      </span>
+                      {restaurant.discountBadge && (
+                        <span className="bg-[#CCFF00] text-[#0A1068] font-black text-[10.5px] px-2 py-0.5 rounded-full">
+                          {restaurant.discountBadge}
+                        </span>
+                      )}
+                    </div>
                   </div>
 
-                  <div className="flex items-center gap-2 mt-1">
-                    <span className="text-[11.5px] font-bold text-[#595E73]">
-                      {orderType === "Pickup" ? restaurant.pickupTiming : restaurant.timing}
-                    </span>
-                    {restaurant.discountBadge && (
-                      <span className="bg-[#CCFF00] text-[#0A1068] font-black text-[10.5px] px-2 py-0.5 rounded-full">
-                        {restaurant.discountBadge}
+                  <div className="flex-shrink-0 w-[82px] flex flex-col items-end justify-center pr-1">
+                    {restaurant.tagType === "popular" && (
+                      <div className="bg-gradient-to-r from-[#FF5722] to-[#FF8A00] text-white rounded-xl px-2 py-1 shadow-xs shadow-orange-500/20 flex items-center gap-1 w-full justify-center text-center">
+                        <IconFlame className="w-3 h-3 text-yellow-200 flex-shrink-0" />
+                        <div className="flex flex-col leading-[1.05]">
+                          <span className="text-[9.5px] font-black uppercase tracking-wide">Popular</span>
+                          <span className="text-[8.5px] font-bold text-orange-100">near you</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {inCartItem && (
+                      <span className="mt-1 text-[10px] font-black text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 flex items-center gap-1">
+                        <IconCheck className="w-2.5 h-2.5 text-emerald-700" />
+                        <span>In Cart ({inCartItem.quantity})</span>
                       </span>
                     )}
                   </div>
                 </div>
+              );
+            })}
+          </div>
+        </section>
 
-                <div className="flex-shrink-0 w-[82px] flex flex-col items-end justify-center pr-1">
-                  {restaurant.tagType === "popular" && (
-                    <div className="bg-gradient-to-r from-[#FF5722] to-[#FF8A00] text-white rounded-xl px-2 py-1 shadow-xs shadow-orange-500/20 flex items-center gap-1 w-full justify-center text-center">
-                      <IconFlame className="w-3 h-3 text-yellow-200 flex-shrink-0" />
-                      <div className="flex flex-col leading-[1.05]">
-                        <span className="text-[9.5px] font-black uppercase tracking-wide">Popular</span>
-                        <span className="text-[8.5px] font-bold text-orange-100">near you</span>
-                      </div>
-                    </div>
-                  )}
-
-                  {inCartItem && (
-                    <span className="mt-1 text-[10px] font-black text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 flex items-center gap-1">
-                      <IconCheck className="w-2.5 h-2.5 text-emerald-700" />
-                      <span>In Cart ({inCartItem.quantity})</span>
-                    </span>
-                  )}
+        {/* Floating Cart Button */}
+        {cart.length > 0 && (
+          <div className="fixed bottom-18 inset-x-0 max-w-[430px] mx-auto px-4 z-30">
+            <button
+              type="button"
+              onClick={() => setIsCartModalOpen(true)}
+              className="w-full bg-[#0A1068] hover:bg-[#060B68] text-white p-3 rounded-2xl shadow-2xl flex items-center justify-between border-2 border-[#CCFF00] cursor-pointer hover:scale-[1.02] active:scale-[0.98] transition-all"
+            >
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-[#CCFF00] text-[#0A1068] font-black text-xs flex items-center justify-center">
+                  <IconCart className="w-4 h-4" />
+                </div>
+                <div className="text-left">
+                  <div className="text-[11px] font-bold text-indigo-200 uppercase leading-none">Your Cart</div>
+                  <div className="text-sm font-black text-[#CCFF00]">
+                    ₹{grandTotal} {discountAmount > 0 && <span className="text-[10px] text-white/70 line-through">₹{cartSubtotal}</span>}
+                  </div>
                 </div>
               </div>
-            );
-          })}
-        </div>
-      </section>
 
-      {/* Floating Cart Button */}
-      {cart.length > 0 && (
-        <div className="fixed bottom-18 inset-x-0 max-w-[430px] mx-auto px-4 z-30">
+              <div className="flex items-center gap-1.5 bg-[#CCFF00] text-[#0A1068] font-black text-xs py-1.5 px-3.5 rounded-xl shadow-sm">
+                <span>VIEW CART</span>
+                <IconArrowRight className="w-3.5 h-3.5" />
+              </div>
+            </button>
+          </div>
+        )}
+
+        {/* Mobile Fixed Bottom Navigation */}
+        <nav
+          aria-label="Bottom Navigation"
+          className="fixed bottom-0 inset-x-0 max-w-[430px] mx-auto bg-[#070CA6] text-white py-1.5 px-2 rounded-t-[26px] shadow-[0_-8px_25px_rgba(0,0,0,0.3)] flex items-center justify-around z-20"
+        >
           <button
             type="button"
-            onClick={() => setIsCartModalOpen(true)}
-            className="w-full bg-[#0A1068] hover:bg-[#060B68] text-white p-3 rounded-2xl shadow-2xl flex items-center justify-between border-2 border-[#CCFF00] cursor-pointer hover:scale-[1.02] active:scale-[0.98] transition-all"
-          >
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-[#CCFF00] text-[#0A1068] font-black text-xs flex items-center justify-center">
-                <IconCart className="w-4 h-4" />
-              </div>
-              <div className="text-left">
-                <div className="text-[11px] font-bold text-indigo-200 uppercase leading-none">Your Cart</div>
-                <div className="text-sm font-black text-[#CCFF00]">
-                  ₹{grandTotal} {discountAmount > 0 && <span className="text-[10px] text-white/70 line-through">₹{cartSubtotal}</span>}
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-1.5 bg-[#CCFF00] text-[#0A1068] font-black text-xs py-1.5 px-3.5 rounded-xl shadow-sm">
-              <span>VIEW CART</span>
-              <IconArrowRight className="w-3.5 h-3.5" />
-            </div>
-          </button>
-        </div>
-      )}
-
-      {/* Mobile Fixed Bottom Navigation */}
-      <nav
-        aria-label="Bottom Navigation"
-        className="fixed bottom-0 inset-x-0 max-w-[430px] mx-auto bg-[#070CA6] text-white py-1.5 px-2 rounded-t-[26px] shadow-[0_-8px_25px_rgba(0,0,0,0.3)] flex items-center justify-around z-20"
-      >
-        <button
-          type="button"
-          onClick={() => {
-            setActiveNav("Home");
-            setSearchQuery("");
-            setActiveFilter("All");
-            showToast("You are Home");
-          }}
-          className={`flex flex-col items-center justify-center transition-all cursor-pointer ${
-            activeNav === "Home"
+            onClick={() => {
+              setActiveNav("Home");
+              setSearchQuery("");
+              setActiveFilter("All");
+              showToast("You are Home");
+            }}
+            className={`flex flex-col items-center justify-center transition-all cursor-pointer ${activeNav === "Home"
               ? "bg-[#CCFF00] text-[#0A1068] rounded-full px-4 py-1 shadow-md scale-100"
               : "text-white/80 hover:text-white px-2.5 py-1"
-          }`}
-        >
-          <IconHome className="w-4.5 h-4.5" />
-          <span className="text-[10px] font-black tracking-tight mt-0.5">Home</span>
-        </button>
+              }`}
+          >
+            <IconHome className="w-4.5 h-4.5" />
+            <span className="text-[10px] font-black tracking-tight mt-0.5">Home</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => {
-            setActiveNav("Search");
-            const input = document.querySelector<HTMLInputElement>("input[type='text']");
-            input?.focus();
-            showToast("Search dishes & restaurants");
-          }}
-          className={`flex flex-col items-center justify-center px-2.5 py-1 transition-all cursor-pointer ${
-            activeNav === "Search"
+          <button
+            type="button"
+            onClick={() => {
+              setActiveNav("Search");
+              const input = document.querySelector<HTMLInputElement>("input[type='text']");
+              input?.focus();
+              showToast("Search dishes & restaurants");
+            }}
+            className={`flex flex-col items-center justify-center px-2.5 py-1 transition-all cursor-pointer ${activeNav === "Search"
               ? "bg-[#CCFF00] text-[#0A1068] rounded-full px-4 py-1 shadow-md"
               : "text-white/80 hover:text-white"
-          }`}
-        >
-          <IconSearch className="w-4.5 h-4.5" />
-          <span className="text-[10px] font-bold tracking-tight mt-0.5">Search</span>
-        </button>
+              }`}
+          >
+            <IconSearch className="w-4.5 h-4.5" />
+            <span className="text-[10px] font-bold tracking-tight mt-0.5">Search</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => {
-            setActiveNav("Favourites");
-            setIsFavoritesModalOpen(true);
-          }}
-          className={`flex flex-col items-center justify-center px-2.5 py-1 transition-all relative cursor-pointer ${
-            activeNav === "Favourites"
+          <button
+            type="button"
+            onClick={() => {
+              setActiveNav("Favourites");
+              setIsFavoritesModalOpen(true);
+            }}
+            className={`flex flex-col items-center justify-center px-2.5 py-1 transition-all relative cursor-pointer ${activeNav === "Favourites"
               ? "bg-[#CCFF00] text-[#0A1068] rounded-full px-4 py-1 shadow-md"
               : "text-white/80 hover:text-white"
-          }`}
-        >
-          <IconHeart className="w-4.5 h-4.5" filled={favoriteIds.length > 0} />
-          {favoriteIds.length > 0 && (
-            <span className="absolute top-0 right-1 w-2 h-2 rounded-full bg-[#CCFF00]" />
-          )}
-          <span className="text-[10px] font-bold tracking-tight mt-0.5">Favourites</span>
-        </button>
+              }`}
+          >
+            <IconHeart className="w-4.5 h-4.5" filled={favoriteIds.length > 0} />
+            {favoriteIds.length > 0 && (
+              <span className="absolute top-0 right-1 w-2 h-2 rounded-full bg-[#CCFF00]" />
+            )}
+            <span className="text-[10px] font-bold tracking-tight mt-0.5">Favourites</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => {
-            setActiveNav("Orders");
-            setIsProfileModalOpen(true);
-          }}
-          className={`flex flex-col items-center justify-center px-2.5 py-1 transition-all cursor-pointer ${
-            activeNav === "Orders"
+          <button
+            type="button"
+            onClick={() => {
+              setActiveNav("Orders");
+              setIsProfileModalOpen(true);
+            }}
+            className={`flex flex-col items-center justify-center px-2.5 py-1 transition-all cursor-pointer ${activeNav === "Orders"
               ? "bg-[#CCFF00] text-[#0A1068] rounded-full px-4 py-1 shadow-md"
               : "text-white/80 hover:text-white"
-          }`}
-        >
-          <IconBag className="w-4.5 h-4.5" />
-          <span className="text-[10px] font-bold tracking-tight mt-0.5">Orders</span>
-        </button>
+              }`}
+          >
+            <IconBag className="w-4.5 h-4.5" />
+            <span className="text-[10px] font-bold tracking-tight mt-0.5">Orders</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => {
-            setActiveNav("Profile");
-            setIsProfileModalOpen(true);
-          }}
-          className={`flex flex-col items-center justify-center px-2.5 py-1 transition-all cursor-pointer ${
-            activeNav === "Profile"
+          <button
+            type="button"
+            onClick={() => {
+              setActiveNav("Profile");
+              setIsProfileModalOpen(true);
+            }}
+            className={`flex flex-col items-center justify-center px-2.5 py-1 transition-all cursor-pointer ${activeNav === "Profile"
               ? "bg-[#CCFF00] text-[#0A1068] rounded-full px-4 py-1 shadow-md"
               : "text-white/80 hover:text-white"
-          }`}
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="w-4.5 h-4.5">
-            <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
-            <circle cx="12" cy="7" r="4" />
-          </svg>
-          <span className="text-[10px] font-bold tracking-tight mt-0.5">Profile</span>
-        </button>
-      </nav>
-    </div>
-  );
-};
+              }`}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="w-4.5 h-4.5">
+              <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+            <span className="text-[10px] font-bold tracking-tight mt-0.5">Profile</span>
+          </button>
+        </nav>
+      </div>
+    );
+  };
 
   // ===========================================================================
   // DESKTOP VIEW
@@ -2673,570 +2708,561 @@ export default function HomePage() {
     }
 
     return (
-    <div className="min-h-screen bg-[#ECE4F9] text-[#0A1068] flex flex-col pb-20">
-      
-      {/* Desktop Header - Rock Solid Responsive, Never Breaks */}
-      <nav aria-label="Desktop Navigation" className="sticky top-0 z-40 bg-[#070CA6] text-white shadow-xl">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 min-h-[72px] flex items-center justify-between gap-3 lg:gap-5 flex-wrap lg:flex-nowrap">
-          
-          {/* Left: Logo & Location */}
-          <div className="flex items-center gap-3 lg:gap-4 flex-shrink-0">
-            <div
-              onClick={() => {
-                setSearchQuery("");
-                setActiveFilter("All");
-                showToast("FASOO Gourmet Kitchen");
-              }}
-              className="flex items-center gap-2 cursor-pointer group"
-            >
-              <div className="w-10 h-10 lg:w-11 lg:h-11 rounded-2xl bg-[#CCFF00] flex items-center justify-center text-[#0A1068] font-black text-xl lg:text-2xl shadow-lg group-hover:scale-105 transition-transform">
-                F
-              </div>
-              <div>
-                <span className="text-xl lg:text-2xl font-black tracking-tight text-white">FASOO.</span>
-                <span className="block text-[8px] lg:text-[9px] font-extrabold tracking-widest text-[#CCFF00] uppercase">
-                  Gourmet Kitchens
-                </span>
-              </div>
-            </div>
+      <div className="min-h-screen bg-[#ECE4F9] text-[#0A1068] flex flex-col pb-20">
 
-            <button
-              type="button"
-              onClick={() => setIsLocationModalOpen(true)}
-              className="hidden md:flex items-center gap-2 bg-white/10 hover:bg-white/20 px-3.5 py-1.5 rounded-full border border-white/15 transition-all text-left cursor-pointer flex-shrink-0 max-w-[190px] lg:max-w-[230px]"
-              title="Change Delivery Location"
-            >
-              <IconPin className="w-3.5 h-3.5 text-[#CCFF00] flex-shrink-0" />
-              <div className="min-w-0">
-                <div className="text-[8.5px] font-black uppercase tracking-wider text-indigo-200 leading-none mb-0.5">
-                  Delivering to
-                </div>
-                <div className="text-xs font-black text-white flex items-center gap-1">
-                  <span className="truncate">{currentLocation.name}</span>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-3 h-3 text-indigo-300 flex-shrink-0">
-                    <path d="M6 9l6 6 6-6" />
-                  </svg>
-                </div>
-              </div>
-            </button>
-          </div>
+        {/* Desktop Header - Rock Solid Responsive, Never Breaks */}
+        <nav aria-label="Desktop Navigation" className="sticky top-0 z-40 bg-[#070CA6] text-white shadow-xl">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 min-h-[72px] flex items-center justify-between gap-3 lg:gap-5 flex-wrap lg:flex-nowrap">
 
-          {/* Center: Search Bar */}
-          <div className="flex-1 min-w-[200px] max-w-lg order-last lg:order-none w-full lg:w-auto relative">
-            <div className="w-full bg-white rounded-full py-2 px-4 flex items-center gap-2.5 shadow-md focus-within:ring-2 focus-within:ring-[#CCFF00] transition-all">
-              <IconSearch className="w-4 h-4 text-[#0A0FD7] flex-shrink-0" />
-              <input
-                type="text"
-                value={searchQuery}
-                onFocus={() => setIsSearchFocused(true)}
-                onBlur={() => setTimeout(() => setIsSearchFocused(false), 250)}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  setIsSearchFocused(true);
-                }}
-                placeholder="Search dishes, restaurants or cuisines..."
-                className="w-full bg-transparent text-[#0A1068] placeholder-slate-400 text-xs sm:text-sm font-semibold outline-none"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearchQuery("");
-                    setIsSearchFocused(false);
-                  }}
-                  className="text-slate-400 hover:text-slate-600 text-xs font-black cursor-pointer"
-                >
-                  <IconClose className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
-            {renderSearchDropdown(false)}
-          </div>
-
-          {/* Right Controls: Veg Switch, Delivery Toggle, Favourites, Cart, Profile */}
-          <div className="flex items-center gap-2 lg:gap-3 flex-shrink-0">
-            {/* Desktop VEG Slider Switch (Matching Video at 00:00 & Image 3) */}
-            <div
-              onClick={() => {
-                setIsVegOnly((prev) => {
-                  const next = !prev;
-                  showToast(next ? "100% Pure Veg Mode Enabled" : "Showing All Menus");
-                  return next;
-                });
-              }}
-              className={`cursor-pointer flex items-center gap-2 px-3 py-1.5 rounded-full border transition-all select-none shadow-sm ${
-                isVegOnly
-                  ? "bg-emerald-950/80 border-emerald-400 ring-2 ring-emerald-400/40 text-emerald-300"
-                  : "bg-white/10 hover:bg-white/15 text-white border-white/20"
-              }`}
-              title="Toggle Pure Veg Only"
-            >
-              <span className="w-3.5 h-3.5 border-2 border-emerald-500 rounded-xs flex items-center justify-center p-0.5 bg-white">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
-              </span>
-              <span className={`text-xs font-black tracking-wider uppercase ${isVegOnly ? "text-emerald-300" : "text-white"}`}>
-                VEG
-              </span>
+            {/* Left: Logo & Location */}
+            <div className="flex items-center gap-3 lg:gap-4 flex-shrink-0">
               <div
-                className={`w-7 h-4 rounded-full p-0.5 transition-colors duration-200 flex items-center ${
-                  isVegOnly ? "bg-emerald-400 justify-end" : "bg-white/30 justify-start"
-                }`}
-              >
-                <div className="w-3 h-3 rounded-full bg-white shadow-xs"></div>
-              </div>
-            </div>
-
-            <div className="flex items-center bg-white/10 p-0.5 rounded-full border border-white/15">
-              <button
-                type="button"
                 onClick={() => {
-                  setOrderType("Delivery");
-                  showToast("Switched to Delivery mode");
+                  setSearchQuery("");
+                  setActiveFilter("All");
+                  showToast("FASOO Gourmet Kitchen");
                 }}
-                className={`flex items-center gap-1.5 py-1 px-3 rounded-full font-black text-xs transition-all cursor-pointer ${
-                  orderType === "Delivery"
-                    ? "bg-[#CCFF00] text-[#0A1068] shadow-md scale-102"
-                    : "text-white/80 hover:text-white"
-                }`}
+                className="flex items-center gap-2 cursor-pointer group"
               >
-                <IconDeliveryBike className="w-3.5 h-3.5" />
-                <span>Delivery</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setOrderType("Pickup");
-                  showToast("Switched to Self-Pickup mode (Zero delivery fee!)");
-                }}
-                className={`flex items-center gap-1.5 py-1 px-3 rounded-full font-black text-xs transition-all cursor-pointer ${
-                  orderType === "Pickup"
-                    ? "bg-[#CCFF00] text-[#0A1068] shadow-md scale-102"
-                    : "text-white/80 hover:text-white"
-                }`}
-              >
-                <IconBag className="w-3.5 h-3.5" />
-                <span>Pickup</span>
-              </button>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setIsFavoritesModalOpen(true)}
-              className="relative w-9 h-9 lg:w-10 lg:h-10 rounded-full bg-[#CCFF00] flex items-center justify-center text-[#0A1068] shadow-md hover:scale-105 active:scale-95 transition-transform cursor-pointer flex-shrink-0"
-              title="View Favourite Foods & Restaurants"
-            >
-              <IconHeart className="w-4.5 h-4.5 text-[#0A1068]" filled={favoriteIds.length > 0} />
-              {favoriteIds.length > 0 && (
-                <span className="absolute -top-1 -right-1 w-4.5 h-4.5 rounded-full bg-[#EA384D] text-white font-black text-[9.5px] flex items-center justify-center border-2 border-[#070CA6]">
-                  {favoriteIds.length}
-                </span>
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setIsCartModalOpen(true)}
-              className={`bg-white/10 hover:bg-white/20 px-3.5 py-1.5 lg:px-4 lg:py-2 rounded-full font-bold text-xs flex items-center gap-2 transition-all hover:scale-105 cursor-pointer flex-shrink-0 whitespace-nowrap ${
-                cartAnimation ? "animate-pop bg-[#CCFF00] text-[#0A1068]" : "text-white"
-              }`}
-            >
-              <IconCart className="w-4 h-4" />
-              <span>Cart ({totalCartCount})</span>
-              {totalCartCount > 0 && (
-                <span className="bg-[#CCFF00] text-[#0A1068] font-black text-[11px] px-2 py-0.5 rounded-full">
-                  ₹{grandTotal}
-                </span>
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setIsProfileModalOpen(true)}
-              className="w-9 h-9 lg:w-10 lg:h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white border border-white/20 transition-all cursor-pointer flex-shrink-0"
-              title="My Account & Past Orders"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="w-4.5 h-4.5">
-                <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
-                <circle cx="12" cy="7" r="4" />
-              </svg>
-            </button>
-          </div>
-        </div>
-      </nav>
-
-      {/* Desktop Search Results Feed or Normal Hero & Categories */}
-      {searchQuery.trim() ? (
-        renderSearchResultsSection(false)
-      ) : (
-        <>
-          {/* Hero Banner (Clean, Zero Hardcoded Coupons) */}
-          <section className="max-w-7xl mx-auto px-6 pt-6 pb-4">
-            <div className="bg-gradient-to-r from-[#FFCC00] via-[#FDCD09] to-[#FFB703] rounded-[36px] p-8 lg:p-12 shadow-[0_16px_40px_rgba(253,205,9,0.25)] relative overflow-hidden flex items-center justify-between">
-              <div className="max-w-xl z-10">
-                <div className="inline-flex items-center gap-2 bg-[#0A1068] text-white px-3.5 py-1.5 rounded-full text-xs font-black tracking-widest uppercase mb-4">
-                  <span>{orderType === "Pickup" ? "TAKEAWAY SPECIAL" : "LIMITED-TIME OFFER"}</span>
-                  <Sparks color="#CCFF00" className="w-3.5 h-3.5" />
+                <div className="w-10 h-10 lg:w-11 lg:h-11 rounded-2xl bg-[#CCFF00] flex items-center justify-center text-[#0A1068] font-black text-xl lg:text-2xl shadow-lg group-hover:scale-105 transition-transform">
+                  F
                 </div>
+                <div>
+                  <span className="text-xl lg:text-2xl font-black tracking-tight text-white">FASOO.</span>
+                  <span className="block text-[8px] lg:text-[9px] font-extrabold tracking-widest text-[#CCFF00] uppercase">
+                    Gourmet Kitchens
+                  </span>
+                </div>
+              </div>
 
-                <h1 className="text-4xl lg:text-5xl font-black text-[#0A1068] leading-[1.02] tracking-tight">
-                  Up to <span className="underline decoration-indigo-800 decoration-wavy decoration-2">40% off</span> dinner!
-                </h1>
+              <button
+                type="button"
+                onClick={() => setIsLocationModalOpen(true)}
+                className="hidden md:flex items-center gap-2 bg-white/10 hover:bg-white/20 px-3.5 py-1.5 rounded-full border border-white/15 transition-all text-left cursor-pointer flex-shrink-0 max-w-[190px] lg:max-w-[230px]"
+                title="Change Delivery Location"
+              >
+                <IconPin className="w-3.5 h-3.5 text-[#CCFF00] flex-shrink-0" />
+                <div className="min-w-0">
+                  <div className="text-[8.5px] font-black uppercase tracking-wider text-indigo-200 leading-none mb-0.5">
+                    Delivering to
+                  </div>
+                  <div className="text-xs font-black text-white flex items-center gap-1">
+                    <span className="truncate">{currentLocation.name}</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-3 h-3 text-indigo-300 flex-shrink-0">
+                      <path d="M6 9l6 6 6-6" />
+                    </svg>
+                  </div>
+                </div>
+              </button>
+            </div>
 
-                <p className="text-base lg:text-lg font-bold text-[#141A66]/90 mt-3 leading-relaxed">
-                  {orderType === "Pickup"
-                    ? `Handpicked takeaway offers from ${currentLocation.shortName} ready in 15–20 minutes!`
-                    : `Handpicked offers from ${currentLocation.shortName}'s top kitchens delivered in under 35 minutes.`}
-                </p>
-
-                <div className="mt-6 flex items-center gap-4">
+            {/* Center: Search Bar */}
+            <div className="flex-1 min-w-[200px] max-w-lg order-last lg:order-none w-full lg:w-auto relative">
+              <div className="w-full bg-white rounded-full py-2 px-4 flex items-center gap-2.5 shadow-md focus-within:ring-2 focus-within:ring-[#CCFF00] transition-all">
+                <IconSearch className="w-4 h-4 text-[#0A0FD7] flex-shrink-0" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onFocus={() => setIsSearchFocused(true)}
+                  onBlur={() => setTimeout(() => setIsSearchFocused(false), 250)}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setIsSearchFocused(true);
+                  }}
+                  placeholder="Search dishes, restaurants or cuisines..."
+                  className="w-full bg-transparent text-[#0A1068] placeholder-slate-400 text-xs sm:text-sm font-semibold outline-none"
+                />
+                {searchQuery && (
                   <button
                     type="button"
                     onClick={() => {
-                      const target = allRestaurants[0];
-                      setActiveRestaurantMenu(target);
+                      setSearchQuery("");
+                      setIsSearchFocused(false);
                     }}
-                    className="bg-[#0A1068] hover:bg-[#060B68] text-white hover:text-[#CCFF00] font-black px-7 py-3 rounded-full text-sm shadow-lg hover:scale-105 active:scale-95 transition-all cursor-pointer flex items-center gap-2"
+                    className="text-slate-400 hover:text-slate-600 text-xs font-black cursor-pointer"
                   >
-                    <span>Order Chef&apos;s Spaghetti Special</span>
-                    <IconArrowRight className="w-4 h-4 text-[#CCFF00]" />
+                    <IconClose className="w-3.5 h-3.5" />
                   </button>
-                  <span className="text-xs font-bold text-[#0A1068] bg-white/60 backdrop-blur-xs px-3.5 py-1.5 rounded-full flex items-center gap-1.5 shadow-xs">
-                    <IconStar className="w-3.5 h-3.5 text-amber-500" />
-                    <span>4.9 Rated Chef&apos;s Special Dish</span>
-                  </span>
+                )}
+              </div>
+              {renderSearchDropdown(false)}
+            </div>
+
+            {/* Right Controls: Veg Switch, Delivery Toggle, Favourites, Cart, Profile */}
+            <div className="flex items-center gap-2 lg:gap-3 flex-shrink-0">
+              {/* Desktop VEG Slider Switch (Matching Video at 00:00 & Image 3) */}
+              <div
+                onClick={() => {
+                  setIsVegOnly((prev) => {
+                    const next = !prev;
+                    showToast(next ? "100% Pure Veg Mode Enabled" : "Showing All Menus");
+                    return next;
+                  });
+                }}
+                className={`cursor-pointer flex items-center gap-2 px-3 py-1.5 rounded-full border transition-all select-none shadow-sm ${isVegOnly
+                  ? "bg-emerald-950/80 border-emerald-400 ring-2 ring-emerald-400/40 text-emerald-300"
+                  : "bg-white/10 hover:bg-white/15 text-white border-white/20"
+                  }`}
+                title="Toggle Pure Veg Only"
+              >
+                <span className="w-3.5 h-3.5 border-2 border-emerald-500 rounded-xs flex items-center justify-center p-0.5 bg-white">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                </span>
+                <span className={`text-xs font-black tracking-wider uppercase ${isVegOnly ? "text-emerald-300" : "text-white"}`}>
+                  VEG
+                </span>
+                <div
+                  className={`w-7 h-4 rounded-full p-0.5 transition-colors duration-200 flex items-center ${isVegOnly ? "bg-emerald-400 justify-end" : "bg-white/30 justify-start"
+                    }`}
+                >
+                  <div className="w-3 h-3 rounded-full bg-white shadow-xs"></div>
                 </div>
               </div>
 
-              <div
-                onClick={() => {
-                  const target = allRestaurants[0];
-                  setActiveRestaurantMenu(target);
-                }}
-                className="relative w-[340px] lg:w-[420px] h-[260px] lg:h-[300px] flex-shrink-0 cursor-pointer hover:scale-105 transition-transform rounded-[24px] overflow-hidden"
-                title="Click to view Chef's Trattoria Menu"
-              >
-                <Image
-                  src="/assets/hero-dish-clean.png"
-                  alt="Dinner spaghetti offer"
-                  fill
-                  sizes="420px"
-                  className="object-contain object-right"
-                  priority
-                />
+              <div className="flex items-center bg-white/10 p-0.5 rounded-full border border-white/15">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOrderType("Delivery");
+                    showToast("Switched to Delivery mode");
+                  }}
+                  className={`flex items-center gap-1.5 py-1 px-3 rounded-full font-black text-xs transition-all cursor-pointer ${orderType === "Delivery"
+                    ? "bg-[#CCFF00] text-[#0A1068] shadow-md scale-102"
+                    : "text-white/80 hover:text-white"
+                    }`}
+                >
+                  <IconDeliveryBike className="w-3.5 h-3.5" />
+                  <span>Delivery</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOrderType("Pickup");
+                    showToast("Switched to Self-Pickup mode (Zero delivery fee!)");
+                  }}
+                  className={`flex items-center gap-1.5 py-1 px-3 rounded-full font-black text-xs transition-all cursor-pointer ${orderType === "Pickup"
+                    ? "bg-[#CCFF00] text-[#0A1068] shadow-md scale-102"
+                    : "text-white/80 hover:text-white"
+                    }`}
+                >
+                  <IconBag className="w-3.5 h-3.5" />
+                  <span>Pickup</span>
+                </button>
               </div>
-            </div>
-          </section>
 
-          {/* Categories ("What are you hungry for?") */}
-          <section className="max-w-7xl mx-auto px-6 py-4">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2">
-                <h2 className="text-2xl font-black text-[#0A1068] tracking-tight">
-                  What are you hungry for?
-                </h2>
-                <Sparks color="#CCFF00" className="w-5 h-5" />
+              <button
+                type="button"
+                onClick={() => setIsFavoritesModalOpen(true)}
+                className="relative w-9 h-9 lg:w-10 lg:h-10 rounded-full bg-[#CCFF00] flex items-center justify-center text-[#0A1068] shadow-md hover:scale-105 active:scale-95 transition-transform cursor-pointer flex-shrink-0"
+                title="View Favourite Foods & Restaurants"
+              >
+                <IconHeart className="w-4.5 h-4.5 text-[#0A1068]" filled={favoriteIds.length > 0} />
+                {favoriteIds.length > 0 && (
+                  <span className="absolute -top-1 -right-1 w-4.5 h-4.5 rounded-full bg-[#EA384D] text-white font-black text-[9.5px] flex items-center justify-center border-2 border-[#070CA6]">
+                    {favoriteIds.length}
+                  </span>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsCartModalOpen(true)}
+                className={`bg-white/10 hover:bg-white/20 px-3.5 py-1.5 lg:px-4 lg:py-2 rounded-full font-bold text-xs flex items-center gap-2 transition-all hover:scale-105 cursor-pointer flex-shrink-0 whitespace-nowrap ${cartAnimation ? "animate-pop bg-[#CCFF00] text-[#0A1068]" : "text-white"
+                  }`}
+              >
+                <IconCart className="w-4 h-4" />
+                <span>Cart ({totalCartCount})</span>
+                {totalCartCount > 0 && (
+                  <span className="bg-[#CCFF00] text-[#0A1068] font-black text-[11px] px-2 py-0.5 rounded-full">
+                    ₹{grandTotal}
+                  </span>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsProfileModalOpen(true)}
+                className="w-9 h-9 lg:w-10 lg:h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white border border-white/20 transition-all cursor-pointer flex-shrink-0"
+                title="My Account & Past Orders"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="w-4.5 h-4.5">
+                  <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </nav>
+
+        {/* Desktop Search Results Feed or Normal Hero & Categories */}
+        {searchQuery.trim() ? (
+          renderSearchResultsSection(false)
+        ) : (
+          <>
+            {/* Hero Banner (Clean, Zero Hardcoded Coupons) */}
+            <section className="max-w-7xl mx-auto px-6 pt-6 pb-4">
+              <div className="bg-gradient-to-r from-[#FFCC00] via-[#FDCD09] to-[#FFB703] rounded-[36px] p-8 lg:p-12 shadow-[0_16px_40px_rgba(253,205,9,0.25)] relative overflow-hidden flex items-center justify-between">
+                <div className="max-w-xl z-10">
+                  <div className="inline-flex items-center gap-2 bg-[#0A1068] text-white px-3.5 py-1.5 rounded-full text-xs font-black tracking-widest uppercase mb-4">
+                    <span>{orderType === "Pickup" ? "TAKEAWAY SPECIAL" : "LIMITED-TIME OFFER"}</span>
+                    <Sparks color="#CCFF00" className="w-3.5 h-3.5" />
+                  </div>
+
+                  <h1 className="text-4xl lg:text-5xl font-black text-[#0A1068] leading-[1.02] tracking-tight">
+                    Up to <span className="underline decoration-indigo-800 decoration-wavy decoration-2">40% off</span> dinner!
+                  </h1>
+
+                  <p className="text-base lg:text-lg font-bold text-[#141A66]/90 mt-3 leading-relaxed">
+                    {orderType === "Pickup"
+                      ? `Handpicked takeaway offers from ${currentLocation.shortName} ready in 15–20 minutes!`
+                      : `Handpicked offers from ${currentLocation.shortName}'s top kitchens delivered in under 35 minutes.`}
+                  </p>
+
+                  <div className="mt-6 flex items-center gap-4">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const target = allRestaurants[0];
+                        setActiveRestaurantMenu(target);
+                      }}
+                      className="bg-[#0A1068] hover:bg-[#060B68] text-white hover:text-[#CCFF00] font-black px-7 py-3 rounded-full text-sm shadow-lg hover:scale-105 active:scale-95 transition-all cursor-pointer flex items-center gap-2"
+                    >
+                      <span>Order Chef&apos;s Spaghetti Special</span>
+                      <IconArrowRight className="w-4 h-4 text-[#CCFF00]" />
+                    </button>
+                    <span className="text-xs font-bold text-[#0A1068] bg-white/60 backdrop-blur-xs px-3.5 py-1.5 rounded-full flex items-center gap-1.5 shadow-xs">
+                      <IconStar className="w-3.5 h-3.5 text-amber-500" />
+                      <span>4.9 Rated Chef&apos;s Special Dish</span>
+                    </span>
+                  </div>
+                </div>
+
+                <div
+                  onClick={() => {
+                    const target = allRestaurants[0];
+                    setActiveRestaurantMenu(target);
+                  }}
+                  className="relative w-[340px] lg:w-[420px] h-[260px] lg:h-[300px] flex-shrink-0 cursor-pointer hover:scale-105 transition-transform rounded-[24px] overflow-hidden"
+                  title="Click to view Chef's Trattoria Menu"
+                >
+                  <Image
+                    src="/assets/hero-dish-clean.png"
+                    alt="Dinner spaghetti offer"
+                    fill
+                    sizes="420px"
+                    className="object-contain object-right"
+                    priority
+                  />
+                </div>
               </div>
-              <span className="text-xs font-bold text-slate-500">
-                Click any category to explore restaurant kitchens & menus
+            </section>
+
+            {/* Categories ("What are you hungry for?") */}
+            <section className="max-w-7xl mx-auto px-6 py-4">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2">
+                  <h2 className="text-2xl font-black text-[#0A1068] tracking-tight">
+                    What are you hungry for?
+                  </h2>
+                  <Sparks color="#CCFF00" className="w-5 h-5" />
+                </div>
+                <span className="text-xs font-bold text-slate-500">
+                  Click any category to explore restaurant kitchens & menus
+                </span>
+              </div>
+
+              <div className="grid grid-cols-5 gap-4">
+                {categories.map((cat) => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => {
+                      const target =
+                        allRestaurants.find(
+                          (r) =>
+                            r.cuisine.toLowerCase() === cat.label.toLowerCase() ||
+                            r.id === cat.foodItem.id
+                        ) || allRestaurants[0];
+                      setActiveRestaurantMenu(target);
+                    }}
+                    className="bg-white rounded-[24px] p-4 flex flex-col items-center justify-center border border-purple-100/60 shadow-[0_6px_20px_rgba(10,16,104,0.04)] hover:shadow-[0_12px_28px_rgba(10,16,104,0.1)] hover:-translate-y-1 transition-all group cursor-pointer"
+                  >
+                    <div className="w-20 h-16 relative transition-transform group-hover:scale-110 rounded-[18px] bg-[#F7F2FD] p-1.5 overflow-hidden flex items-center justify-center">
+                      <Image
+                        src={cat.image}
+                        alt={cat.label}
+                        fill
+                        sizes="80px"
+                        className="object-contain rounded-[14px]"
+                      />
+                    </div>
+                    <span className="font-black text-base text-[#0A1068] mt-2 group-hover:text-indigo-600 transition-colors">
+                      {cat.label}
+                    </span>
+                    <span className="text-[11px] font-semibold text-slate-400 mt-0.5">
+                      {cat.count} • Tap to view
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          </>
+        )}
+
+        {/* Restaurants Section */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+            <div className="flex items-center gap-3 flex-wrap">
+              <h2 className="text-2xl font-black text-[#0A1068] tracking-tight">
+                Restaurants near you
+              </h2>
+              <span className="bg-[#0A1068] text-[#CCFF00] font-black text-xs px-3 py-1 rounded-full whitespace-nowrap shadow-xs">
+                {filteredRestaurants.length} Kitchens
               </span>
             </div>
 
-            <div className="grid grid-cols-5 gap-4">
-              {categories.map((cat) => (
+            {/* Desktop Filter Chips with SVGs (NO EMOJIS! ZERO OVERLAPPING!) */}
+            <div className="flex items-center gap-2 flex-wrap">
+              {["All", "Egg", "Offers", "Top Rated"].map((chip) => (
                 <button
-                  key={cat.id}
+                  key={chip}
                   type="button"
-                  onClick={() => {
-                    const target =
-                      allRestaurants.find(
-                        (r) =>
-                          r.cuisine.toLowerCase() === cat.label.toLowerCase() ||
-                          r.id === cat.foodItem.id
-                      ) || allRestaurants[0];
-                    setActiveRestaurantMenu(target);
-                  }}
-                  className="bg-white rounded-[24px] p-4 flex flex-col items-center justify-center border border-purple-100/60 shadow-[0_6px_20px_rgba(10,16,104,0.04)] hover:shadow-[0_12px_28px_rgba(10,16,104,0.1)] hover:-translate-y-1 transition-all group cursor-pointer"
+                  onClick={() => setActiveFilter(activeFilter === chip ? "All" : chip)}
+                  className={`py-1.5 px-3.5 rounded-full font-black text-xs transition-all shadow-xs cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${activeFilter === chip
+                    ? "bg-[#0A1068] text-white shadow-md scale-102"
+                    : "bg-white text-[#0A1068] border border-purple-200 hover:border-purple-300"
+                    }`}
                 >
-                  <div className="w-20 h-16 relative transition-transform group-hover:scale-110 rounded-[18px] bg-[#F7F2FD] p-1.5 overflow-hidden flex items-center justify-center">
-                    <Image
-                      src={cat.image}
-                      alt={cat.label}
-                      fill
-                      sizes="80px"
-                      className="object-contain rounded-[14px]"
-                    />
-                  </div>
-                  <span className="font-black text-base text-[#0A1068] mt-2 group-hover:text-indigo-600 transition-colors">
-                    {cat.label}
-                  </span>
-                  <span className="text-[11px] font-semibold text-slate-400 mt-0.5">
-                    {cat.count} • Tap to view
-                  </span>
+                  {chip === "Egg" && <IconEgg className="w-3.5 h-3.5 text-amber-500" />}
+                  {chip === "Offers" && <IconTicket className="w-3.5 h-3.5 text-indigo-500" />}
+                  {chip === "Top Rated" && <IconStar className="w-3.5 h-3.5 text-amber-500" />}
+                  <span>{chip}</span>
                 </button>
               ))}
             </div>
-          </section>
-        </>
-      )}
-
-      {/* Restaurants Section */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-          <div className="flex items-center gap-3 flex-wrap">
-            <h2 className="text-2xl font-black text-[#0A1068] tracking-tight">
-              Restaurants near you
-            </h2>
-            <span className="bg-[#0A1068] text-[#CCFF00] font-black text-xs px-3 py-1 rounded-full whitespace-nowrap shadow-xs">
-              {filteredRestaurants.length} Kitchens
-            </span>
           </div>
 
-          {/* Desktop Filter Chips with SVGs (NO EMOJIS! ZERO OVERLAPPING!) */}
-          <div className="flex items-center gap-2 flex-wrap">
-            {["All", "Egg", "Offers", "Top Rated"].map((chip) => (
-              <button
-                key={chip}
-                type="button"
-                onClick={() => setActiveFilter(activeFilter === chip ? "All" : chip)}
-                className={`py-1.5 px-3.5 rounded-full font-black text-xs transition-all shadow-xs cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
-                  activeFilter === chip
-                    ? "bg-[#0A1068] text-white shadow-md scale-102"
-                    : "bg-white text-[#0A1068] border border-purple-200 hover:border-purple-300"
-                }`}
-              >
-                {chip === "Egg" && <IconEgg className="w-3.5 h-3.5 text-amber-500" />}
-                {chip === "Offers" && <IconTicket className="w-3.5 h-3.5 text-indigo-500" />}
-                {chip === "Top Rated" && <IconStar className="w-3.5 h-3.5 text-amber-500" />}
-                <span>{chip}</span>
-              </button>
-            ))}
-          </div>
-        </div>
+          {/* 3-Column Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredRestaurants.map((restaurant) => {
+              const inCartItem = cart.find((ci) => ci.id === restaurant.id);
+              const isOrdered = !!inCartItem;
 
-        {/* 3-Column Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredRestaurants.map((restaurant) => {
-            const inCartItem = cart.find((ci) => ci.id === restaurant.id);
-            const isOrdered = !!inCartItem;
-
-            return (
-              <div
-                key={restaurant.id}
-                className={`bg-white rounded-[28px] p-5 shadow-[0_6px_22px_rgba(10,16,104,0.05)] border transition-all flex flex-col justify-between group ${
-                  isOrdered
+              return (
+                <div
+                  key={restaurant.id}
+                  className={`bg-white rounded-[28px] p-5 shadow-[0_6px_22px_rgba(10,16,104,0.05)] border transition-all flex flex-col justify-between group ${isOrdered
                     ? "border-emerald-300 ring-2 ring-emerald-400/40 shadow-emerald-100"
                     : "border-purple-100/50 hover:shadow-[0_14px_34px_rgba(10,16,104,0.12)] hover:-translate-y-1"
-                }`}
-              >
-                {/* Dish Art Banner with Round-Square corners */}
-                <div
-                  onClick={() => setActiveRestaurantMenu(restaurant)}
-                  className="relative w-full h-44 rounded-[22px] bg-[#F7F3FD] overflow-hidden flex items-center justify-center p-3 cursor-pointer border border-purple-100/40"
+                    }`}
                 >
-                  <Image
-                    src={restaurant.image}
-                    alt={restaurant.name}
-                    fill
-                    sizes="300px"
-                    className="object-contain p-2 rounded-[18px] group-hover:scale-105 transition-transform"
-                  />
+                  {/* Dish Art Banner with Round-Square corners */}
+                  <div
+                    onClick={() => setActiveRestaurantMenu(restaurant)}
+                    className="relative w-full h-44 rounded-[22px] bg-[#F7F3FD] overflow-hidden flex items-center justify-center p-3 cursor-pointer border border-purple-100/40"
+                  >
+                    <Image
+                      src={restaurant.image}
+                      alt={restaurant.name}
+                      fill
+                      sizes="300px"
+                      className="object-contain p-2 rounded-[18px] group-hover:scale-105 transition-transform"
+                    />
 
-                  <div className="absolute top-3 left-3 flex items-center gap-2 z-10">
-                    {isOrdered ? (
-                      <span className="bg-emerald-600 text-white font-black text-xs px-3 py-1 rounded-full shadow-sm flex items-center gap-1">
-                        <IconCheck className="w-3 h-3 text-white" />
-                        <span>IN CART ({inCartItem.quantity})</span>
-                      </span>
-                    ) : restaurant.discountBadge ? (
-                      <span className="bg-[#CCFF00] text-[#0A1068] font-black text-xs px-3 py-1 rounded-full shadow-sm">
-                        {restaurant.discountBadge}
-                      </span>
-                    ) : null}
+                    <div className="absolute top-3 left-3 flex items-center gap-2 z-10">
+                      {isOrdered ? (
+                        <span className="bg-emerald-600 text-white font-black text-xs px-3 py-1 rounded-full shadow-sm flex items-center gap-1">
+                          <IconCheck className="w-3 h-3 text-white" />
+                          <span>IN CART ({inCartItem.quantity})</span>
+                        </span>
+                      ) : restaurant.discountBadge ? (
+                        <span className="bg-[#CCFF00] text-[#0A1068] font-black text-xs px-3 py-1 rounded-full shadow-sm">
+                          {restaurant.discountBadge}
+                        </span>
+                      ) : null}
 
-                    {orderType === "Pickup" ? (
-                      <span className="bg-green-600 text-white font-black text-[10px] px-2.5 py-1 rounded-full">
-                        PICKUP READY
-                      </span>
-                    ) : restaurant.deliveryFee === "₹0 delivery" && (
-                      <span className="bg-[#0A1068] text-white font-black text-[10px] px-2.5 py-1 rounded-full">
-                        FREE DELIVERY
-                      </span>
-                    )}
+                      {orderType === "Pickup" ? (
+                        <span className="bg-green-600 text-white font-black text-[10px] px-2.5 py-1 rounded-full">
+                          PICKUP READY
+                        </span>
+                      ) : restaurant.deliveryFee === "₹0 delivery" && (
+                        <span className="bg-[#0A1068] text-white font-black text-[10px] px-2.5 py-1 rounded-full">
+                          FREE DELIVERY
+                        </span>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      aria-label="Toggle favourite"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleFavorite(restaurant.id, restaurant.name);
+                      }}
+                      className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 hover:bg-white flex items-center justify-center text-[#EA384D] shadow-sm hover:scale-110 active:scale-95 transition-all z-20 cursor-pointer"
+                    >
+                      <IconHeart className="w-4.5 h-4.5 text-[#EA384D]" filled={favoriteIds.includes(restaurant.id)} />
+                    </button>
                   </div>
 
-                  <button
-                    type="button"
-                    aria-label="Toggle favourite"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      toggleFavorite(restaurant.id, restaurant.name);
-                    }}
-                    className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 hover:bg-white flex items-center justify-center text-[#EA384D] shadow-sm hover:scale-110 active:scale-95 transition-all z-20 cursor-pointer"
-                  >
-                    <IconHeart className="w-4.5 h-4.5 text-[#EA384D]" filled={favoriteIds.includes(restaurant.id)} />
-                  </button>
-                </div>
+                  {/* Info details */}
+                  <div className="mt-4 flex-1 cursor-pointer" onClick={() => setActiveRestaurantMenu(restaurant)}>
+                    <div className="flex items-center justify-between">
+                      <h3 className="font-black text-xl text-[#0A1068] tracking-tight group-hover:text-indigo-600 transition-colors">
+                        {restaurant.name}
+                      </h3>
+                      <div className="flex items-center gap-1 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
+                        <IconStar className="w-3.5 h-3.5 text-amber-500" />
+                        <span className="font-extrabold text-xs text-amber-900">{restaurant.rating}</span>
+                      </div>
+                    </div>
 
-                {/* Info details */}
-                <div className="mt-4 flex-1 cursor-pointer" onClick={() => setActiveRestaurantMenu(restaurant)}>
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-black text-xl text-[#0A1068] tracking-tight group-hover:text-indigo-600 transition-colors">
-                      {restaurant.name}
-                    </h3>
-                    <div className="flex items-center gap-1 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
-                      <IconStar className="w-3.5 h-3.5 text-amber-500" />
-                      <span className="font-extrabold text-xs text-amber-900">{restaurant.rating}</span>
+                    <p className="text-xs font-semibold text-slate-500 mt-1 line-clamp-1">
+                      {restaurant.description}
+                    </p>
+
+                    <div className="mt-3 pt-3 border-t border-purple-50 flex items-center justify-between text-xs font-bold text-slate-600">
+                      <span className="flex items-center gap-1">
+                        <span>{restaurant.cuisine}</span>
+                        <span>•</span>
+                        <span className="text-[#0A1068] font-black">₹{restaurant.price}</span>
+                      </span>
+                      <span className="text-indigo-900 font-extrabold flex items-center gap-1">
+                        <IconClock className="w-3.5 h-3.5 text-indigo-700" />
+                        <span>{orderType === "Pickup" ? restaurant.pickupTiming : restaurant.timing}</span>
+                      </span>
                     </div>
                   </div>
 
-                  <p className="text-xs font-semibold text-slate-500 mt-1 line-clamp-1">
-                    {restaurant.description}
-                  </p>
-
-                  <div className="mt-3 pt-3 border-t border-purple-50 flex items-center justify-between text-xs font-bold text-slate-600">
-                    <span className="flex items-center gap-1">
-                      <span>{restaurant.cuisine}</span>
-                      <span>•</span>
-                      <span className="text-[#0A1068] font-black">₹{restaurant.price}</span>
-                    </span>
-                    <span className="text-indigo-900 font-extrabold flex items-center gap-1">
-                      <IconClock className="w-3.5 h-3.5 text-indigo-700" />
-                      <span>{orderType === "Pickup" ? restaurant.pickupTiming : restaurant.timing}</span>
-                    </span>
-                  </div>
-                </div>
-
-                {/* Action Buttons */}
-                <div className="mt-4 flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setActiveRestaurantMenu(restaurant)}
-                    className={`flex-1 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all shadow-sm cursor-pointer flex items-center justify-center gap-1 ${
-                      isOrdered
+                  {/* Action Buttons */}
+                  <div className="mt-4 flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setActiveRestaurantMenu(restaurant)}
+                      className={`flex-1 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all shadow-sm cursor-pointer flex items-center justify-center gap-1 ${isOrdered
                         ? "bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-500"
                         : "bg-[#0A1068] hover:bg-[#141A88] text-white"
-                    }`}
-                  >
-                    {isOrdered ? (
-                      <>
-                        <IconCheck className="w-3.5 h-3.5" />
-                        <span>Ordered ({inCartItem.quantity}) • View Menu</span>
-                      </>
-                    ) : (
-                      <>
-                        <span>View Menu & Order</span>
-                        <IconArrowRight className="w-3.5 h-3.5" />
-                      </>
-                    )}
-                  </button>
+                        }`}
+                    >
+                      {isOrdered ? (
+                        <>
+                          <IconCheck className="w-3.5 h-3.5" />
+                          <span>Ordered ({inCartItem.quantity}) • View Menu</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>View Menu & Order</span>
+                          <IconArrowRight className="w-3.5 h-3.5" />
+                        </>
+                      )}
+                    </button>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedFoodItem(restaurant);
-                      setItemQuantity(1);
-                      setSelectedAddons([]);
-                      setSelectedSpice("Medium");
-                      setIsDishDetailOpen(true);
-                    }}
-                    className={`p-2.5 rounded-xl font-black text-xs transition-all shadow-sm hover:scale-105 active:scale-95 cursor-pointer ${
-                      isOrdered
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedFoodItem(restaurant);
+                        setItemQuantity(1);
+                        setSelectedAddons([]);
+                        setSelectedSpice("Medium");
+                        setIsDishDetailOpen(true);
+                      }}
+                      className={`p-2.5 rounded-xl font-black text-xs transition-all shadow-sm hover:scale-105 active:scale-95 cursor-pointer ${isOrdered
                         ? "bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300"
                         : "bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068]"
-                    }`}
-                    title={isOrdered ? "Customize item" : "Customize & Add to Cart"}
-                  >
-                    {isOrdered ? `+${inCartItem.quantity} More` : "+ Add"}
-                  </button>
+                        }`}
+                      title={isOrdered ? "Customize item" : "Customize & Add to Cart"}
+                    >
+                      {isOrdered ? `+${inCartItem.quantity} More` : "+ Add"}
+                    </button>
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Feature Perks Footer */}
-      <footer className="mt-12 bg-[#0A1068] text-white py-12 px-6">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 border-b border-indigo-900/60 pb-8">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#CCFF00] text-[#0A1068] font-black text-xl flex items-center justify-center">
-              F
-            </div>
-            <div>
-              <div className="text-xl font-black">FASOO GOURMET</div>
-              <div className="text-xs text-indigo-300 font-semibold">Speed, Freshness & Hygiene Guaranteed</div>
-            </div>
+              );
+            })}
           </div>
+        </section>
 
-          <div className="flex items-center gap-8 text-xs font-bold text-indigo-200">
-            <div className="flex items-center gap-2">
-              <IconLightning className="w-4 h-4 text-[#CCFF00]" />
-              <span>Average 20 min {orderType.toLowerCase()}</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <IconShield className="w-4 h-4 text-[#CCFF00]" />
-              <span>100% Hygienic kitchens</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <IconChat className="w-4 h-4 text-[#CCFF00]" />
-              <span>24/7 Live Support</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="max-w-7xl mx-auto pt-6 flex flex-col md:flex-row items-center justify-between text-xs font-semibold text-indigo-400 gap-4">
-          <p>© {new Date().getFullYear()} FASOO Food Technologies Pvt Ltd. All rights reserved.</p>
-          <div className="flex items-center gap-6">
-            <Link href="/privacy" className="hover:text-white transition-colors cursor-pointer">
-              Privacy Policy
-            </Link>
-            <Link href="/terms" className="hover:text-white transition-colors cursor-pointer">
-              Terms of Service
-            </Link>
-            <Link href="/security" className="hover:text-white transition-colors cursor-pointer">
-              Security
-            </Link>
-          </div>
-        </div>
-      </footer>
-
-      {/* Desktop Sticky Floating Bottom Cart Bar (Mirroring Video Flow) */}
-      {totalCartCount > 0 && (
-        <aside aria-label="Desktop Cart Sticky Bar" className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 w-full max-w-xl px-4 animate-slide-up">
-          <Link
-            href="/cart"
-            className="w-full bg-[#070CA6] text-white p-3.5 px-6 rounded-full shadow-[0_12px_36px_rgba(7,12,166,0.35)] border-2 border-[#CCFF00] flex items-center justify-between hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer group"
-          >
+        {/* Feature Perks Footer */}
+        <footer className="mt-12 bg-[#0A1068] text-white py-12 px-6">
+          <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 border-b border-indigo-900/60 pb-8">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-[#CCFF00] text-[#0A1068] flex items-center justify-center font-black text-xs">
-                {totalCartCount}
+              <div className="w-10 h-10 rounded-2xl bg-[#CCFF00] text-[#0A1068] font-black text-xl flex items-center justify-center">
+                F
               </div>
               <div>
-                <div className="text-xs font-bold text-indigo-200">
-                  {totalCartCount} {totalCartCount === 1 ? "item" : "items"} added
-                </div>
-                <div className="text-base font-black text-[#CCFF00]">
-                  ₹{grandTotal}
-                </div>
+                <div className="text-xl font-black">FASOO GOURMET</div>
+                <div className="text-xs text-indigo-300 font-semibold">Speed, Freshness & Hygiene Guaranteed</div>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 font-black text-sm text-white group-hover:text-[#CCFF00] transition-colors">
-              <span>Continue to Checkout</span>
-              <IconArrowRight className="w-4 h-4 text-[#CCFF00]" />
+            <div className="flex items-center gap-8 text-xs font-bold text-indigo-200">
+              <div className="flex items-center gap-2">
+                <IconLightning className="w-4 h-4 text-[#CCFF00]" />
+                <span>Average 20 min {orderType.toLowerCase()}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <IconShield className="w-4 h-4 text-[#CCFF00]" />
+                <span>100% Hygienic kitchens</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <IconChat className="w-4 h-4 text-[#CCFF00]" />
+                <span>24/7 Live Support</span>
+              </div>
             </div>
-          </Link>
-        </aside>
-      )}
-    </div>
-  );
-};
+          </div>
+
+          <div className="max-w-7xl mx-auto pt-6 flex flex-col md:flex-row items-center justify-between text-xs font-semibold text-indigo-400 gap-4">
+            <p>© {new Date().getFullYear()} FASOO Food Technologies Pvt Ltd. All rights reserved.</p>
+            <div className="flex items-center gap-6">
+              <Link href="/privacy" className="hover:text-white transition-colors cursor-pointer">
+                Privacy Policy
+              </Link>
+              <Link href="/terms" className="hover:text-white transition-colors cursor-pointer">
+                Terms of Service
+              </Link>
+              <Link href="/security" className="hover:text-white transition-colors cursor-pointer">
+                Security
+              </Link>
+            </div>
+          </div>
+        </footer>
+
+        {/* Desktop Sticky Floating Bottom Cart Bar (Mirroring Video Flow) */}
+        {totalCartCount > 0 && (
+          <aside aria-label="Desktop Cart Sticky Bar" className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 w-full max-w-xl px-4 animate-slide-up">
+            <Link
+              href="/cart"
+              className="w-full bg-[#070CA6] text-white p-3.5 px-6 rounded-full shadow-[0_12px_36px_rgba(7,12,166,0.35)] border-2 border-[#CCFF00] flex items-center justify-between hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer group"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-full bg-[#CCFF00] text-[#0A1068] flex items-center justify-center font-black text-xs">
+                  {totalCartCount}
+                </div>
+                <div>
+                  <div className="text-xs font-bold text-indigo-200">
+                    {totalCartCount} {totalCartCount === 1 ? "item" : "items"} added
+                  </div>
+                  <div className="text-base font-black text-[#CCFF00]">
+                    ₹{grandTotal}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 font-black text-sm text-white group-hover:text-[#CCFF00] transition-colors">
+                <span>Continue to Checkout</span>
+                <IconArrowRight className="w-4 h-4 text-[#CCFF00]" />
+              </div>
+            </Link>
+          </aside>
+        )}
+      </div>
+    );
+  };
 
   if (!mounted) return null;
 
   return (
     <div className="min-h-screen bg-[#ECE4F9]">
-      
+
       {/* Viewport Render */}
       <div className="md:hidden">
         {renderMobileView()}
@@ -3368,11 +3394,10 @@ export default function HomePage() {
                       key={spice}
                       type="button"
                       onClick={() => setSelectedSpice(spice)}
-                      className={`py-2 rounded-xl text-xs font-black border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                        selectedSpice === spice
-                          ? "bg-[#0A1068] text-white border-[#0A1068] shadow-sm"
-                          : "bg-white text-slate-700 border-slate-200 hover:border-slate-300"
-                      }`}
+                      className={`py-2 rounded-xl text-xs font-black border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${selectedSpice === spice
+                        ? "bg-[#0A1068] text-white border-[#0A1068] shadow-sm"
+                        : "bg-white text-slate-700 border-slate-200 hover:border-slate-300"
+                        }`}
                     >
                       {spice === "Mild" && <IconLeaf className="w-3.5 h-3.5 text-emerald-500" />}
                       {spice === "Medium" && <IconFlame className="w-3.5 h-3.5 text-amber-500" />}
@@ -3395,11 +3420,10 @@ export default function HomePage() {
                       return (
                         <label
                           key={opt.name}
-                          className={`flex items-center justify-between p-3 rounded-xl border transition-all cursor-pointer ${
-                            isChecked
-                              ? "bg-[#F7F3FD] border-[#0A1068]/40 shadow-xs"
-                              : "bg-white border-slate-200 hover:border-slate-300"
-                          }`}
+                          className={`flex items-center justify-between p-3 rounded-xl border transition-all cursor-pointer ${isChecked
+                            ? "bg-[#F7F3FD] border-[#0A1068]/40 shadow-xs"
+                            : "bg-white border-slate-200 hover:border-slate-300"
+                            }`}
                         >
                           <div className="flex items-center gap-2.5">
                             <input
@@ -3450,7 +3474,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => {
-                  addToCart(selectedFoodItem, itemQuantity, selectedAddons);
+                  addToCart(selectedFoodItem, itemQuantity, selectedAddons, selectedSpice);
                   setIsDishDetailOpen(false);
                 }}
                 className="flex-1 bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-sm py-3.5 px-6 rounded-2xl shadow-xl flex items-center justify-between transition-all cursor-pointer active:scale-98"
@@ -3477,7 +3501,7 @@ export default function HomePage() {
       {isCartModalOpen && (
         <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs animate-fade-in">
           <div className="bg-white w-full max-w-md h-full flex flex-col shadow-2xl animate-slide-right">
-            
+
             <div className="p-5 bg-[#070CA6] text-white flex items-center justify-between">
               <div>
                 <h2 className="text-xl font-black tracking-tight flex items-center gap-2">
@@ -3538,6 +3562,16 @@ export default function HomePage() {
                           <p className="text-[10.5px] text-slate-500 font-semibold truncate">
                             {item.restaurantName}
                           </p>
+                          {item.selectedOptions && item.selectedOptions.length > 0 && (
+                            <p className="text-[10px] text-indigo-700 font-bold truncate">
+                              +{item.selectedOptions.join(", ")}
+                            </p>
+                          )}
+                          {item.spice && item.spice !== "Medium" && (
+                            <span className="text-[9.5px] font-extrabold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded mr-1">
+                              {item.spice}
+                            </span>
+                          )}
                           <div className="text-xs font-black text-[#0A1068] mt-0.5">
                             ₹{item.price * item.quantity}
                           </div>
@@ -3647,11 +3681,10 @@ export default function HomePage() {
                         return (
                           <div
                             key={coupon.code}
-                            className={`p-2.5 rounded-2xl border text-xs flex items-center justify-between transition-all ${
-                              isCurrentlyApplied
-                                ? "bg-emerald-50 border-emerald-400"
-                                : "bg-white border-slate-200 hover:border-purple-300"
-                            }`}
+                            className={`p-2.5 rounded-2xl border text-xs flex items-center justify-between transition-all ${isCurrentlyApplied
+                              ? "bg-emerald-50 border-emerald-400"
+                              : "bg-white border-slate-200 hover:border-purple-300"
+                              }`}
                           >
                             <div className="flex-1 min-w-0 pr-2">
                               <div className="flex items-center gap-1.5">
@@ -3679,11 +3712,10 @@ export default function HomePage() {
                               <button
                                 type="button"
                                 onClick={() => handleApplyCoupon(coupon)}
-                                className={`font-black text-[11px] px-3 py-1 rounded-xl cursor-pointer transition-all flex-shrink-0 ${
-                                  isEligible
-                                    ? "bg-[#0A1068] text-[#CCFF00] hover:scale-105 active:scale-95"
-                                    : "bg-slate-100 text-slate-400 hover:bg-slate-200"
-                                }`}
+                                className={`font-black text-[11px] px-3 py-1 rounded-xl cursor-pointer transition-all flex-shrink-0 ${isEligible
+                                  ? "bg-[#0A1068] text-[#CCFF00] hover:scale-105 active:scale-95"
+                                  : "bg-slate-100 text-slate-400 hover:bg-slate-200"
+                                  }`}
                               >
                                 {isEligible ? "APPLY" : `Add ₹${coupon.minOrder - cartSubtotal}`}
                               </button>
@@ -3780,7 +3812,7 @@ export default function HomePage() {
       {isFavoritesModalOpen && (
         <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs animate-fade-in">
           <div className="bg-white w-full max-w-md h-full flex flex-col shadow-2xl animate-slide-right">
-            
+
             <div className="p-5 bg-gradient-to-r from-[#EA384D] to-[#FF5C77] text-white flex items-center justify-between">
               <div>
                 <h2 className="text-xl font-black tracking-tight flex items-center gap-2">
@@ -3807,22 +3839,20 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => setFavoritesActiveTab("foods")}
-                className={`flex-1 py-2 rounded-xl font-black text-xs transition-all cursor-pointer ${
-                  favoritesActiveTab === "foods"
-                    ? "bg-[#0A1068] text-white shadow-sm"
-                    : "text-slate-600 hover:text-[#0A1068]"
-                }`}
+                className={`flex-1 py-2 rounded-xl font-black text-xs transition-all cursor-pointer ${favoritesActiveTab === "foods"
+                  ? "bg-[#0A1068] text-white shadow-sm"
+                  : "text-slate-600 hover:text-[#0A1068]"
+                  }`}
               >
                 Favourite Foods
               </button>
               <button
                 type="button"
                 onClick={() => setFavoritesActiveTab("restaurants")}
-                className={`flex-1 py-2 rounded-xl font-black text-xs transition-all cursor-pointer ${
-                  favoritesActiveTab === "restaurants"
-                    ? "bg-[#0A1068] text-white shadow-sm"
-                    : "text-slate-600 hover:text-[#0A1068]"
-                }`}
+                className={`flex-1 py-2 rounded-xl font-black text-xs transition-all cursor-pointer ${favoritesActiveTab === "restaurants"
+                  ? "bg-[#0A1068] text-white shadow-sm"
+                  : "text-slate-600 hover:text-[#0A1068]"
+                  }`}
               >
                 Restaurants
               </button>
@@ -3977,7 +4007,7 @@ export default function HomePage() {
       {isLocationModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs animate-fade-in p-4">
           <div className="bg-white rounded-[32px] w-full max-w-lg overflow-hidden shadow-2xl animate-slide-up flex flex-col max-h-[85vh]">
-            
+
             <div className="p-5 bg-gradient-to-r from-[#070CA6] to-[#0A1068] text-white flex items-center justify-between">
               <div>
                 <h3 className="text-xl font-black tracking-tight flex items-center gap-2">
@@ -3998,7 +4028,7 @@ export default function HomePage() {
             </div>
 
             <div className="p-5 space-y-4 flex-1 overflow-y-auto no-scrollbar">
-              
+
               {/* City Filter Pills */}
               <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
                 {["All", "Bengaluru", "Mumbai", "Delhi NCR", "Hyderabad", "Pune"].map((city) => (
@@ -4006,11 +4036,10 @@ export default function HomePage() {
                     key={city}
                     type="button"
                     onClick={() => setLocationCityTab(city)}
-                    className={`py-1 px-3 rounded-full text-xs font-black transition-all cursor-pointer flex-shrink-0 ${
-                      locationCityTab === city
-                        ? "bg-[#0A1068] text-white shadow-sm"
-                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                    }`}
+                    className={`py-1 px-3 rounded-full text-xs font-black transition-all cursor-pointer flex-shrink-0 ${locationCityTab === city
+                      ? "bg-[#0A1068] text-white shadow-sm"
+                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                      }`}
                   >
                     {city === "All" ? "All Cities" : city}
                   </button>
@@ -4102,11 +4131,10 @@ export default function HomePage() {
                           showToast(`Delivery location set to ${loc.name}!`);
                           setIsLocationModalOpen(false);
                         }}
-                        className={`w-full p-2.5 rounded-2xl border flex items-center justify-between text-left transition-all cursor-pointer ${
-                          isSelected
-                            ? "bg-[#0A1068] text-white border-[#0A1068] shadow-md scale-[1.01]"
-                            : "bg-slate-50 border-slate-200 hover:bg-slate-100 text-slate-700"
-                        }`}
+                        className={`w-full p-2.5 rounded-2xl border flex items-center justify-between text-left transition-all cursor-pointer ${isSelected
+                          ? "bg-[#0A1068] text-white border-[#0A1068] shadow-md scale-[1.01]"
+                          : "bg-slate-50 border-slate-200 hover:bg-slate-100 text-slate-700"
+                          }`}
                       >
                         <div>
                           <div className={`font-black text-xs ${isSelected ? "text-white" : "text-[#0A1068]"}`}>
@@ -4118,9 +4146,8 @@ export default function HomePage() {
                         </div>
 
                         <div className="text-right">
-                          <span className={`text-[10.5px] font-bold px-2 py-0.5 rounded-full ${
-                            isSelected ? "bg-[#CCFF00] text-[#0A1068]" : "bg-purple-100 text-[#0A1068]"
-                          }`}>
+                          <span className={`text-[10.5px] font-bold px-2 py-0.5 rounded-full ${isSelected ? "bg-[#CCFF00] text-[#0A1068]" : "bg-purple-100 text-[#0A1068]"
+                            }`}>
                             {loc.eta}
                           </span>
                         </div>
@@ -4141,7 +4168,7 @@ export default function HomePage() {
       {isProfileModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs animate-fade-in p-4">
           <div className="bg-white rounded-[32px] w-full max-w-md overflow-hidden shadow-2xl animate-scale-up">
-            
+
             <div className="p-6 bg-gradient-to-r from-[#070CA6] to-[#0A1068] text-white relative">
               <button
                 type="button"
@@ -4251,7 +4278,7 @@ export default function HomePage() {
       {isSeeAllModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs animate-fade-in p-4">
           <div className="bg-white rounded-[32px] w-full max-w-2xl overflow-hidden shadow-2xl animate-scale-up flex flex-col max-h-[85vh]">
-            
+
             <div className="p-5 bg-gradient-to-r from-[#070CA6] to-[#0A1068] text-white flex items-center justify-between">
               <div>
                 <h3 className="text-xl font-black">All Partner Kitchens & Restaurants</h3>

@@ -20,10 +20,13 @@ export default function CartPage() {
   const [cartItems, setCartItems] = useState<CartItemData[]>([]);
   const [cookingInstructions, setCookingInstructions] = useState("");
   const [selectedInstructionTag, setSelectedInstructionTag] = useState<string | null>(null);
+  const [isInstructionSaved, setIsInstructionSaved] = useState(false);
   const [selectedTip, setSelectedTip] = useState<number>(30);
+  const [isCustomTipOpen, setIsCustomTipOpen] = useState(false);
+  const [customTipInput, setCustomTipInput] = useState("");
+  const [customTipError, setCustomTipError] = useState<string | null>(null);
   const [showVoucherModal, setShowVoucherModal] = useState(false);
   const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
-  const [deliveryLocation, setDeliveryLocation] = useState<string>("Bandra West, Mumbai");
   const [orderPlaced, setOrderPlaced] = useState(false);
 
   useEffect(() => {
@@ -41,18 +44,6 @@ export default function CartPage() {
       }
     } catch {
       setCartItems([]);
-    }
-
-    try {
-      const savedLoc = localStorage.getItem("fasoo_location");
-      if (savedLoc) {
-        const parsed = JSON.parse(savedLoc);
-        if (parsed && (parsed.name || parsed.shortName)) {
-          setDeliveryLocation(parsed.name || parsed.shortName);
-        }
-      }
-    } catch {
-      // ignore
     }
   }, []);
 
@@ -124,7 +115,7 @@ export default function CartPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#ECE4F9] text-[#0A1068] flex flex-col pb-28 sm:pb-12">
+    <div className="min-h-screen bg-[#ECE4F9] text-[#0A1068] flex flex-col justify-between">
       {/* Top Header - Spans Full Width Across Desktop & Mobile */}
       <header className="sticky top-0 z-40 bg-gradient-to-r from-[#0204BD] via-[#0306CA] to-[#0A0FD7] text-white shadow-xl border-b border-indigo-900/30 w-full">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 min-h-[72px] flex items-center justify-between gap-4">
@@ -302,42 +293,18 @@ export default function CartPage() {
               )}
             </div>
 
-            {/* Delivery Address & ETA Card */}
-            <div className="bg-white rounded-[28px] p-5 sm:p-6 shadow-sm border border-purple-100 space-y-3">
-              <div className="flex items-center justify-between border-b border-purple-50 pb-3">
-                <div className="flex items-center gap-2">
-                  <span className="w-8 h-8 rounded-full bg-indigo-50 text-indigo-700 flex items-center justify-center flex-shrink-0">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-4 h-4 text-indigo-700">
-                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                      <circle cx="12" cy="10" r="3" />
-                    </svg>
-                  </span>
-                  <div>
-                    <h3 className="text-xs sm:text-sm font-black text-[#0A1068] uppercase tracking-wider">
-                      Delivery Address
-                    </h3>
-                    <p className="text-[11px] text-slate-400 font-semibold">
-                      Estimated Delivery Time: 20–30 mins
-                    </p>
-                  </div>
-                </div>
-                <span className="text-xs font-black text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">
-                  Fastest Route
-                </span>
-              </div>
-              <p className="text-xs sm:text-sm font-bold text-[#0A1068]">
-                Home • 402, Highrise Royale, Sector 9, {deliveryLocation}
-              </p>
-              <p className="text-xs font-medium text-slate-500">
-                Contact: (+91) 98765-43210 • Accurate delivery partner tracking will begin once placed.
-              </p>
-            </div>
-
             {/* Cooking Notes & Delivery Preferences Card */}
-            <div className="bg-white rounded-[28px] p-5 sm:p-6 shadow-sm border border-purple-100 space-y-3">
-              <label className="block text-xs sm:text-sm font-black text-[#0A1068] uppercase tracking-wider">
-                Cooking Instructions &amp; Delivery Notes
-              </label>
+            <div className="bg-white rounded-[28px] p-5 sm:p-6 shadow-sm border border-purple-100 space-y-3.5">
+              <div className="flex items-center justify-between">
+                <label className="block text-xs sm:text-sm font-black text-[#0A1068] uppercase tracking-wider">
+                  Cooking Instructions &amp; Delivery Notes
+                </label>
+                {isInstructionSaved && (
+                  <span className="text-[11px] font-black text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full flex items-center gap-1 animate-fade-in">
+                    <span>✓</span> Instructions Saved
+                  </span>
+                )}
+              </div>
 
               {/* Quick Preset Tags */}
               <div className="flex items-center gap-2 flex-wrap">
@@ -348,6 +315,7 @@ export default function CartPage() {
                     onClick={() => {
                       setSelectedInstructionTag(tag);
                       setCookingInstructions((prev) => (prev ? `${prev}, ${tag}` : tag));
+                      setIsInstructionSaved(false);
                     }}
                     className={`text-[11px] font-bold px-3 py-1.5 rounded-full border transition-all cursor-pointer ${
                       selectedInstructionTag === tag
@@ -360,13 +328,62 @@ export default function CartPage() {
                 ))}
               </div>
 
-              <input
-                type="text"
-                value={cookingInstructions}
-                onChange={(e) => setCookingInstructions(e.target.value)}
-                placeholder="e.g. Ring phone before arriving, less spicy, extra cutleries..."
-                className="w-full bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700 p-3.5 rounded-xl border border-slate-200 outline-none focus:border-[#0A1068] focus:bg-white transition-all"
-              />
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (cookingInstructions.trim()) {
+                    setIsInstructionSaved(true);
+                  }
+                }}
+                className="flex items-center gap-2 sm:gap-3"
+              >
+                <div className="relative flex-1">
+                  <input
+                    type="text"
+                    value={cookingInstructions}
+                    onChange={(e) => {
+                      setCookingInstructions(e.target.value);
+                      setIsInstructionSaved(false);
+                    }}
+                    placeholder="e.g. Ring phone before arriving, less spicy, extra cutleries..."
+                    className="w-full bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700 p-3.5 rounded-xl border border-slate-200 outline-none focus:border-[#0A1068] focus:bg-white transition-all pr-8"
+                  />
+                  {cookingInstructions && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCookingInstructions("");
+                        setIsInstructionSaved(false);
+                        setSelectedInstructionTag(null);
+                      }}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-sm font-bold cursor-pointer"
+                      title="Clear instructions"
+                    >
+                      ×
+                    </button>
+                  )}
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={!cookingInstructions.trim()}
+                  className={`px-4 sm:px-5 py-3.5 rounded-xl font-black text-xs transition-all flex items-center gap-1.5 flex-shrink-0 cursor-pointer ${
+                    isInstructionSaved
+                      ? "bg-emerald-600 text-white"
+                      : cookingInstructions.trim()
+                      ? "bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] shadow-md active:scale-95"
+                      : "bg-slate-200 text-slate-400 cursor-not-allowed"
+                  }`}
+                >
+                  <span>{isInstructionSaved ? "Saved ✓" : "Submit"}</span>
+                </button>
+              </form>
+
+              {isInstructionSaved && (
+                <p className="text-[11px] font-semibold text-emerald-700 flex items-center gap-1.5 bg-emerald-50/80 p-2.5 rounded-xl border border-emerald-200">
+                  <span>✓</span> Your instructions will be passed directly to the restaurant chef and delivery partner.
+                </p>
+              )}
             </div>
           </div>
 
@@ -448,14 +465,18 @@ export default function CartPage() {
                 </span>
               </div>
 
-              <div className="grid grid-cols-4 gap-2 pt-1">
+              <div className="grid grid-cols-5 gap-2 pt-1">
                 {[0, 20, 30, 50].map((amount) => (
                   <button
                     key={amount}
                     type="button"
-                    onClick={() => setSelectedTip(amount)}
-                    className={`py-2 px-2 rounded-xl font-black text-xs transition-all cursor-pointer active:scale-95 ${
-                      selectedTip === amount
+                    onClick={() => {
+                      setSelectedTip(amount);
+                      setIsCustomTipOpen(false);
+                      setCustomTipError(null);
+                    }}
+                    className={`py-2 px-1 rounded-xl font-black text-xs transition-all cursor-pointer active:scale-95 text-center ${
+                      selectedTip === amount && !isCustomTipOpen
                         ? "bg-[#0A1068] text-[#CCFF00] shadow-sm"
                         : "bg-slate-100 hover:bg-slate-200 text-slate-700"
                     }`}
@@ -463,7 +484,98 @@ export default function CartPage() {
                     {amount === 0 ? "No Tip" : `₹${amount}`}
                   </button>
                 ))}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsCustomTipOpen((prev) => !prev);
+                    setCustomTipError(null);
+                  }}
+                  className={`py-2 px-1 rounded-xl font-black text-xs transition-all cursor-pointer active:scale-95 text-center ${
+                    isCustomTipOpen || (selectedTip > 0 && ![20, 30, 50].includes(selectedTip))
+                      ? "bg-[#0A1068] text-[#CCFF00] shadow-sm"
+                      : "bg-slate-100 hover:bg-slate-200 text-slate-700"
+                  }`}
+                >
+                  Custom
+                </button>
               </div>
+
+              {isCustomTipOpen && (
+                <div className="pt-2 space-y-2 animate-fade-in border-t border-purple-50">
+                  <div className="flex items-center gap-2">
+                    <div className="relative flex-1">
+                      <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-black text-slate-500">
+                        ₹
+                      </span>
+                      <input
+                        type="number"
+                        min="1"
+                        max="1000"
+                        value={customTipInput}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setCustomTipInput(val);
+                          const num = Number(val);
+                          if (num > 1000) {
+                            setCustomTipError("Can't give more than ₹1,000 — this is the maximum allowable tip.");
+                          } else {
+                            setCustomTipError(null);
+                          }
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            const num = Number(customTipInput);
+                            if (isNaN(num) || num <= 0) {
+                              setCustomTipError("Please enter a valid tip amount above ₹0.");
+                              return;
+                            }
+                            if (num > 1000) {
+                              setCustomTipError("Can't give more than ₹1,000 — this is the maximum allowable tip.");
+                              return;
+                            }
+                            setSelectedTip(num);
+                            setCustomTipError(null);
+                          }
+                        }}
+                        placeholder="Enter tip (max ₹1,000)"
+                        className="w-full bg-slate-50 text-xs sm:text-sm font-black text-[#0A1068] pl-8 pr-3.5 py-2.5 rounded-xl border border-slate-200 outline-none focus:border-[#0A1068] focus:bg-white transition-all"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const num = Number(customTipInput);
+                        if (isNaN(num) || num <= 0) {
+                          setCustomTipError("Please enter a valid tip amount above ₹0.");
+                          return;
+                        }
+                        if (num > 1000) {
+                          setCustomTipError("Can't give more than ₹1,000 — this is the maximum allowable tip.");
+                          return;
+                        }
+                        setSelectedTip(num);
+                        setCustomTipError(null);
+                      }}
+                      className="px-4 py-2.5 rounded-xl bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs transition-all cursor-pointer active:scale-95 flex-shrink-0"
+                    >
+                      Apply Tip
+                    </button>
+                  </div>
+
+                  {customTipError && (
+                    <div className="text-[11px] font-bold text-rose-600 bg-rose-50 border border-rose-200 p-2.5 rounded-xl flex items-center gap-1.5">
+                      <span>⚠</span> {customTipError}
+                    </div>
+                  )}
+
+                  {selectedTip > 0 && selectedTip <= 1000 && !customTipError && (
+                    <p className="text-[11px] font-bold text-emerald-700 bg-emerald-50 p-2 rounded-xl border border-emerald-200 flex items-center gap-1.5">
+                      <span>✓</span> Custom tip of ₹{selectedTip} added for your delivery partner!
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Bill Details Breakdown */}
@@ -533,6 +645,28 @@ export default function CartPage() {
 
         </div>
       </main>
+
+      {/* Checkout Page Footer */}
+      <footer className="mt-auto bg-[#0A1068] text-white py-8 px-6 border-t-2 border-[#CCFF00] pb-28 lg:pb-8">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-semibold text-indigo-300">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-xl bg-[#CCFF00] text-[#0A1068] font-black flex items-center justify-center text-base">
+              F
+            </div>
+            <div>
+              <span className="font-black text-white text-sm">FASOO GOURMET</span> • 100% Secure Bank-Grade Checkout
+            </div>
+          </div>
+          <div className="flex items-center gap-6">
+            <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link>
+            <Link href="/security" className="hover:text-white transition-colors">Security</Link>
+          </div>
+          <div>
+            © {new Date().getFullYear()} FASOO Food Technologies Pvt Ltd.
+          </div>
+        </div>
+      </footer>
 
       {/* Sticky Bottom Order Bar for Mobile View */}
       {cartItems.length > 0 && (

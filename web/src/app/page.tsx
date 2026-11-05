@@ -1128,6 +1128,10 @@ export default function HomePage() {
   // Active Restaurant View (like 00:03-00:05 in video)
   const [activeRestaurantMenu, setActiveRestaurantMenu] = useState<FoodItem | null>(null);
 
+  // Footer Newsletter State
+  const [newsletterEmail, setNewsletterEmail] = useState("");
+  const [newsletterSubscribed, setNewsletterSubscribed] = useState(false);
+
   useEffect(() => {
     if (!mounted) return;
     try {
@@ -2577,6 +2581,50 @@ export default function HomePage() {
           </div>
         </section>
 
+        {/* Mobile Composed Footer Card */}
+        <footer className="mt-8 mx-3.5 p-6 bg-gradient-to-b from-[#0A1068] to-[#04084F] rounded-[28px] text-white space-y-4 shadow-xl border-t-2 border-[#CCFF00]">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-[#CCFF00] text-[#0A1068] font-black text-xl flex items-center justify-center shadow-md">
+              F
+            </div>
+            <div>
+              <div className="font-black text-base tracking-tight flex items-center gap-2">
+                <span>FASOO GOURMET</span>
+                <span className="text-[9px] bg-[#CCFF00] text-[#0A1068] font-extrabold uppercase px-1.5 py-0.5 rounded-full">
+                  Verified
+                </span>
+              </div>
+              <div className="text-[11px] text-indigo-200">
+                Speed, Freshness &amp; Highest Culinary Hygiene
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 text-[11px] font-bold text-indigo-100">
+            <div className="bg-white/5 border border-white/10 p-2 rounded-xl flex items-center gap-2">
+              <IconLightning className="w-3.5 h-3.5 text-[#CCFF00]" />
+              <span>20–30m Express</span>
+            </div>
+            <div className="bg-white/5 border border-white/10 p-2 rounded-xl flex items-center gap-2">
+              <IconShield className="w-3.5 h-3.5 text-[#CCFF00]" />
+              <span>100% Hygienic</span>
+            </div>
+          </div>
+
+          <p className="text-[11px] text-indigo-200/90 leading-relaxed">
+            Delivering gourmet dishes from dedicated artisanal kitchens in Mumbai, Bengaluru, Delhi NCR, Hyderabad &amp; Pune.
+          </p>
+
+          <div className="pt-2 border-t border-indigo-900/60 flex items-center justify-between text-[11px] text-indigo-300">
+            <div className="flex items-center gap-3">
+              <Link href="/privacy" className="hover:text-white underline">Privacy</Link>
+              <Link href="/terms" className="hover:text-white underline">Terms</Link>
+              <Link href="/security" className="hover:text-white underline">Security</Link>
+            </div>
+            <span className="text-[10px] text-indigo-400">© 2026 FASOO</span>
+          </div>
+        </footer>
+
         {/* Floating Cart Button */}
         {cart.length > 0 && (
           <div className="fixed bottom-18 inset-x-0 max-w-[430px] mx-auto px-4 z-30">
@@ -2708,7 +2756,7 @@ export default function HomePage() {
     }
 
     return (
-      <div className="min-h-screen bg-[#ECE4F9] text-[#0A1068] flex flex-col pb-20">
+      <div className="min-h-screen bg-[#ECE4F9] text-[#0A1068] flex flex-col">
 
         {/* Desktop Header - Rock Solid Responsive, Never Breaks */}
         <nav aria-label="Desktop Navigation" className="sticky top-0 z-40 bg-[#070CA6] text-white shadow-xl">
@@ -3181,48 +3229,189 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Feature Perks Footer */}
-        <footer className="mt-12 bg-[#0A1068] text-white py-12 px-6">
-          <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 border-b border-indigo-900/60 pb-8">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-[#CCFF00] text-[#0A1068] font-black text-xl flex items-center justify-center">
-                F
+        {/* Comprehensive Premium Gourmet Footer */}
+        <footer className="mt-16 bg-gradient-to-b from-[#0A1068] via-[#070CA6] to-[#04084F] text-white pt-14 pb-12 px-6 sm:px-10 border-t-4 border-[#CCFF00]">
+          <div className="max-w-7xl mx-auto space-y-12">
+            
+            {/* Row 1: Brand Header & Trust Highlights */}
+            <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 pb-8 border-b border-indigo-900/60">
+              <div className="flex items-center gap-3.5">
+                <div className="w-12 h-12 rounded-2xl bg-[#CCFF00] text-[#0A1068] font-black text-2xl flex items-center justify-center shadow-lg shadow-[#CCFF00]/20 flex-shrink-0">
+                  F
+                </div>
+                <div>
+                  <div className="text-2xl font-black tracking-tight text-white flex items-center gap-2">
+                    <span>FASOO GOURMET</span>
+                    <span className="text-[10px] bg-[#CCFF00] text-[#0A1068] font-extrabold uppercase px-2 py-0.5 rounded-full">
+                      Verified Kitchens
+                    </span>
+                  </div>
+                  <div className="text-xs text-indigo-200 font-semibold mt-0.5">
+                    Speed, Freshness &amp; Highest Culinary Hygiene Standards
+                  </div>
+                </div>
               </div>
-              <div>
-                <div className="text-xl font-black">FASOO GOURMET</div>
-                <div className="text-xs text-indigo-300 font-semibold">Speed, Freshness & Hygiene Guaranteed</div>
+
+              {/* 4 Feature Badges */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs font-bold text-indigo-100">
+                <div className="flex items-center gap-2.5 bg-white/5 border border-white/10 px-3.5 py-2.5 rounded-2xl">
+                  <IconLightning className="w-4 h-4 text-[#CCFF00] flex-shrink-0" />
+                  <span>20–30 min Express</span>
+                </div>
+                <div className="flex items-center gap-2.5 bg-white/5 border border-white/10 px-3.5 py-2.5 rounded-2xl">
+                  <IconShield className="w-4 h-4 text-[#CCFF00] flex-shrink-0" />
+                  <span>100% Hygienic</span>
+                </div>
+                <div className="flex items-center gap-2.5 bg-white/5 border border-white/10 px-3.5 py-2.5 rounded-2xl">
+                  <IconChat className="w-4 h-4 text-[#CCFF00] flex-shrink-0" />
+                  <span>24/7 Live Support</span>
+                </div>
+                <div className="flex items-center gap-2.5 bg-white/5 border border-white/10 px-3.5 py-2.5 rounded-2xl">
+                  <IconLeaf className="w-4 h-4 text-[#CCFF00] flex-shrink-0" />
+                  <span>Zero Preservatives</span>
+                </div>
               </div>
             </div>
 
-            <div className="flex items-center gap-8 text-xs font-bold text-indigo-200">
-              <div className="flex items-center gap-2">
-                <IconLightning className="w-4 h-4 text-[#CCFF00]" />
-                <span>Average 20 min {orderType.toLowerCase()}</span>
+            {/* Row 2: 5-Column Navigation & Information Architecture */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 text-xs">
+              
+              {/* Col 1: Brand & Contact Info */}
+              <div className="space-y-3 sm:col-span-2 lg:col-span-1">
+                <h4 className="text-xs font-black uppercase tracking-wider text-[#CCFF00]">
+                  About FASOO
+                </h4>
+                <p className="text-indigo-200/90 leading-relaxed text-[11.5px]">
+                  FASOO operates dedicated culinary cloud kitchens crafting artisanal, fresh-to-order gourmet meals across metropolitan India with pure ingredients and strict hygiene protocols.
+                </p>
+                <div className="text-[11px] text-indigo-300 space-y-1 pt-1">
+                  <div>Corporate HQ: Highrise Royale, Sector 9, Bandra West, Mumbai — 400050</div>
+                  <div>Support: <a href="mailto:regan2005hendrix@gmail.com" className="text-white hover:text-[#CCFF00] underline font-bold">regan2005hendrix@gmail.com</a></div>
+                </div>
               </div>
+
+              {/* Col 2: Curated Cuisines */}
+              <div className="space-y-2.5">
+                <h4 className="text-xs font-black uppercase tracking-wider text-[#CCFF00]">
+                  Gourmet Cuisines
+                </h4>
+                <ul className="space-y-1.5 text-indigo-200">
+                  <li className="hover:text-white transition-colors cursor-pointer">Wood-Fired Neapolitan Pizza</li>
+                  <li className="hover:text-white transition-colors cursor-pointer">Hand-Pulled Asian Ramen</li>
+                  <li className="hover:text-white transition-colors cursor-pointer">Slow-Cooked Awadhi Biryani</li>
+                  <li className="hover:text-white transition-colors cursor-pointer">Artisanal Smash Burgers</li>
+                  <li className="hover:text-white transition-colors cursor-pointer">Farm-Fresh Organic Bowls</li>
+                  <li className="hover:text-white transition-colors cursor-pointer">Handcrafted French Patisserie</li>
+                </ul>
+              </div>
+
+              {/* Col 3: Operating Cities */}
+              <div className="space-y-2.5">
+                <h4 className="text-xs font-black uppercase tracking-wider text-[#CCFF00]">
+                  Delivery Cities
+                </h4>
+                <ul className="space-y-1.5 text-indigo-200">
+                  <li className="hover:text-white transition-colors cursor-pointer">Mumbai (Bandra, Dadar, Colaba)</li>
+                  <li className="hover:text-white transition-colors cursor-pointer">Bengaluru (Indiranagar, Koramangala)</li>
+                  <li className="hover:text-white transition-colors cursor-pointer">Delhi NCR (Connaught Place, Hauz Khas)</li>
+                  <li className="hover:text-white transition-colors cursor-pointer">Hyderabad (Banjara Hills, Jubilee Hills)</li>
+                  <li className="hover:text-white transition-colors cursor-pointer">Pune (Koregaon Park, Baner)</li>
+                </ul>
+              </div>
+
+              {/* Col 4: Operations & Confidence */}
+              <div className="space-y-2.5">
+                <h4 className="text-xs font-black uppercase tracking-wider text-[#CCFF00]">
+                  Customer Care
+                </h4>
+                <ul className="space-y-1.5 text-indigo-200">
+                  <li><Link href="/security" className="hover:text-white transition-colors">Food Hygiene Charter</Link></li>
+                  <li><Link href="/terms" className="hover:text-white transition-colors">Refund &amp; Cancellation Policy</Link></li>
+                  <li><Link href="/privacy" className="hover:text-white transition-colors">Privacy &amp; Data Security</Link></li>
+                  <li className="hover:text-white transition-colors cursor-pointer">Live Order Assistance</li>
+                  <li className="hover:text-white transition-colors cursor-pointer">Kitchen Partner Program</li>
+                </ul>
+              </div>
+
+              {/* Col 5: Newsletter Club */}
+              <div className="space-y-3 sm:col-span-2 lg:col-span-1">
+                <h4 className="text-xs font-black uppercase tracking-wider text-[#CCFF00]">
+                  FASOO Culinary Club
+                </h4>
+                <p className="text-[11.5px] text-indigo-200/90 leading-relaxed">
+                  Subscribe to receive secret weekend chef specials and instant 40% OFF coupons directly in your inbox.
+                </p>
+
+                {newsletterSubscribed ? (
+                  <div className="p-3 rounded-2xl bg-emerald-500/20 border border-emerald-400 text-emerald-300 font-bold text-xs flex items-center gap-2">
+                    <span>✓</span> Welcome to the Club! Check your inbox for secret dining perks.
+                  </div>
+                ) : (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (newsletterEmail.trim()) {
+                        setNewsletterSubscribed(true);
+                        showToast("Welcome to FASOO Culinary Club! 40% OFF code sent.");
+                      }
+                    }}
+                    className="space-y-2"
+                  >
+                    <div className="flex items-center gap-1.5 bg-white/10 rounded-xl p-1 border border-white/20 focus-within:border-[#CCFF00] transition-colors">
+                      <input
+                        type="email"
+                        required
+                        value={newsletterEmail}
+                        onChange={(e) => setNewsletterEmail(e.target.value)}
+                        placeholder="Enter your email"
+                        className="bg-transparent text-xs text-white px-2.5 py-1.5 outline-none w-full placeholder:text-indigo-300"
+                      />
+                      <button
+                        type="submit"
+                        className="bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] font-black text-xs px-3.5 py-1.5 rounded-lg transition-transform active:scale-95 cursor-pointer flex-shrink-0"
+                      >
+                        Join
+                      </button>
+                    </div>
+                    <p className="text-[10px] text-indigo-300 font-medium">
+                      Zero spam. Unsubscribe anytime with 1 click.
+                    </p>
+                  </form>
+                )}
+              </div>
+
+            </div>
+
+            {/* Row 3: Payment Trust & Bank-Grade Security */}
+            <div className="pt-6 border-t border-indigo-900/60 flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-semibold text-indigo-300">
               <div className="flex items-center gap-2">
                 <IconShield className="w-4 h-4 text-[#CCFF00]" />
-                <span>100% Hygienic kitchens</span>
+                <span>100% Safe Checkout • 256-Bit Bank-Grade SSL Encryption</span>
               </div>
-              <div className="flex items-center gap-2">
-                <IconChat className="w-4 h-4 text-[#CCFF00]" />
-                <span>24/7 Live Support</span>
+              <div className="flex items-center gap-2 text-[11px] font-bold text-indigo-200">
+                <span className="bg-white/10 px-2 py-0.5 rounded">UPI (GPay / PhonePe / Paytm)</span>
+                <span className="bg-white/10 px-2 py-0.5 rounded">Cards</span>
+                <span className="bg-white/10 px-2 py-0.5 rounded">NetBanking</span>
+                <span className="bg-white/10 px-2 py-0.5 rounded">Cash on Delivery</span>
               </div>
             </div>
-          </div>
 
-          <div className="max-w-7xl mx-auto pt-6 flex flex-col md:flex-row items-center justify-between text-xs font-semibold text-indigo-400 gap-4">
-            <p>© {new Date().getFullYear()} FASOO Food Technologies Pvt Ltd. All rights reserved.</p>
-            <div className="flex items-center gap-6">
-              <Link href="/privacy" className="hover:text-white transition-colors cursor-pointer">
-                Privacy Policy
-              </Link>
-              <Link href="/terms" className="hover:text-white transition-colors cursor-pointer">
-                Terms of Service
-              </Link>
-              <Link href="/security" className="hover:text-white transition-colors cursor-pointer">
-                Security
-              </Link>
+            {/* Row 4: Legal & Copyright Footer */}
+            <div className="pt-4 border-t border-indigo-900/40 flex flex-col md:flex-row items-center justify-between text-xs font-semibold text-indigo-400 gap-4">
+              <p>© {new Date().getFullYear()} FASOO Food Technologies Pvt Ltd. All rights reserved.</p>
+              <div className="flex items-center gap-6">
+                <Link href="/privacy" className="hover:text-white transition-colors cursor-pointer">
+                  Privacy Policy
+                </Link>
+                <Link href="/terms" className="hover:text-white transition-colors cursor-pointer">
+                  Terms of Service
+                </Link>
+                <Link href="/security" className="hover:text-white transition-colors cursor-pointer">
+                  Security &amp; Hygiene Standards
+                </Link>
+              </div>
             </div>
+
           </div>
         </footer>
 

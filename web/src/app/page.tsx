@@ -1375,6 +1375,23 @@ export default function HomePage() {
   }, []);
 
   const [orderType, setOrderType] = useState<"Delivery" | "Pickup">("Delivery");
+
+  useEffect(() => {
+    try {
+      const savedType = localStorage.getItem("fasoo_order_type");
+      if (savedType === "Delivery" || savedType === "Pickup") {
+        setOrderType(savedType);
+      }
+    } catch {}
+  }, []);
+
+  const handleSetOrderType = (type: "Delivery" | "Pickup") => {
+    setOrderType(type);
+    try {
+      localStorage.setItem("fasoo_order_type", type);
+      window.dispatchEvent(new Event("storage"));
+    } catch {}
+  };
   const [activeFilter, setActiveFilter] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearchFocused, setIsSearchFocused] = useState(false);
@@ -2618,6 +2635,7 @@ export default function HomePage() {
                   setIsSearchFocused(true);
                 }}
                 placeholder="Search restaurants, dishes or cuisines"
+                aria-label="Search restaurants, dishes or cuisines"
                 className="w-full bg-transparent text-[#0A1068] placeholder-[#595E73] text-[13.5px] font-medium outline-none"
               />
               {searchQuery && (
@@ -2643,7 +2661,7 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => {
-                setOrderType("Delivery");
+                handleSetOrderType("Delivery");
                 showToast("Switched to Delivery mode");
               }}
               className={`flex items-center gap-1.5 py-1.5 px-3.5 rounded-full font-black text-xs transition-all shadow-sm active:scale-95 cursor-pointer ${orderType === "Delivery"
@@ -2658,7 +2676,7 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => {
-                setOrderType("Pickup");
+                handleSetOrderType("Pickup");
                 showToast("Switched to Self-Pickup mode (Zero delivery fee!)");
               }}
               className={`flex items-center gap-1.5 py-1.5 px-3.5 rounded-full font-black text-xs transition-all shadow-sm active:scale-95 cursor-pointer ${orderType === "Pickup"
@@ -2701,6 +2719,8 @@ export default function HomePage() {
           </div>
         </section>
 
+        {/* Mobile Main Content */}
+        <main className="flex-1 w-full">
         {/* Search Results Feed or Normal Hero & Categories */}
         {searchQuery.trim() ? (
           renderSearchResultsSection(true)
@@ -2909,6 +2929,7 @@ export default function HomePage() {
             })}
           </div>
         </section>
+        </main>
 
         {/* Mobile Composed Footer Card */}
         <footer className="mt-8 mx-3.5 p-6 bg-gradient-to-b from-[#0A1068] to-[#04084F] rounded-[28px] text-white space-y-4 shadow-xl border-t-2 border-[#CCFF00]">
@@ -3147,6 +3168,7 @@ export default function HomePage() {
                     setIsSearchFocused(true);
                   }}
                   placeholder="Search dishes, restaurants or cuisines..."
+                  aria-label="Search dishes, restaurants or cuisines"
                   className="w-full bg-transparent text-[#0A1068] placeholder-slate-400 text-xs sm:text-sm font-semibold outline-none"
                 />
                 {searchQuery && (
@@ -3200,7 +3222,7 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={() => {
-                    setOrderType("Delivery");
+                    handleSetOrderType("Delivery");
                     showToast("Switched to Delivery mode");
                   }}
                   className={`flex items-center gap-1.5 py-1 px-3 rounded-full font-black text-xs transition-all cursor-pointer ${orderType === "Delivery"
@@ -3214,7 +3236,7 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={() => {
-                    setOrderType("Pickup");
+                    handleSetOrderType("Pickup");
                     showToast("Switched to Self-Pickup mode (Zero delivery fee!)");
                   }}
                   className={`flex items-center gap-1.5 py-1 px-3 rounded-full font-black text-xs transition-all cursor-pointer ${orderType === "Pickup"
@@ -3272,6 +3294,8 @@ export default function HomePage() {
           </div>
         </nav>
 
+        {/* Desktop Main Content Landmark */}
+        <main id="main-content" className="flex-1 w-full">
         {/* Desktop Search Results Feed or Normal Hero & Categories */}
         {searchQuery.trim() ? (
           renderSearchResultsSection(false)
@@ -3561,6 +3585,7 @@ export default function HomePage() {
             })}
           </div>
         </section>
+        </main>
 
         {/* Comprehensive Premium Gourmet Footer */}
         <footer className="mt-16 bg-gradient-to-b from-[#0A1068] via-[#070CA6] to-[#04084F] text-white pt-14 pb-12 px-6 sm:px-10 2xl:px-12 border-t-4 border-[#CCFF00]">
@@ -4622,6 +4647,7 @@ export default function HomePage() {
                   value={customLocationInput}
                   onChange={(e) => setCustomLocationInput(e.target.value)}
                   placeholder="Search area (e.g. Bandra, Dadar, Indiranagar)..."
+                  aria-label="Search area or locality"
                   className="w-full bg-transparent text-xs font-bold text-[#0A1068] outline-none placeholder:text-slate-400"
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && customLocationInput.trim()) {

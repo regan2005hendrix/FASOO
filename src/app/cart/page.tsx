@@ -29,6 +29,17 @@ export default function CartPage() {
   const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
   const [orderPlaced, setOrderPlaced] = useState(false);
   const [confirmedTotal, setConfirmedTotal] = useState(0);
+  const [orderType, setOrderType] = useState<"Delivery" | "Pickup">("Delivery");
+
+  useEffect(() => {
+    document.title = "Checkout & Cart | FASOO Gourmet Kitchens";
+    try {
+      const savedType = localStorage.getItem("fasoo_order_type");
+      if (savedType === "Pickup" || savedType === "Delivery") {
+        setOrderType(savedType);
+      }
+    } catch {}
+  }, []);
 
   useEffect(() => {
     try {
@@ -92,8 +103,8 @@ export default function CartPage() {
       ? (isFasoo100Eligible ? 100 : 0)
       : 0;
 
-  const standardDeliveryFee = 35;
-  const isFreeDelivery = appliedCoupon === "FREEDEL" && isFreedelEligible;
+  const standardDeliveryFee = orderType === "Pickup" ? 0 : 35;
+  const isFreeDelivery = (appliedCoupon === "FREEDEL" && isFreedelEligible) || orderType === "Pickup";
   const deliveryFee = isFreeDelivery ? 0 : standardDeliveryFee;
   const platformFee = cartItems.length === 0 ? 0 : 5;
   const taxes = cartItems.length === 0 ? 0 : Math.round((itemTotal - discount) * 0.05);
@@ -127,12 +138,39 @@ export default function CartPage() {
             Order Confirmed!
           </h1>
           <p className="text-sm font-bold text-slate-500 mt-2 leading-relaxed max-w-md">
-            Your gourmet meal is now being prepared by certified culinary partner kitchens. Estimated delivery in 20–25 minutes!
+            {orderType === "Pickup"
+              ? "Your gourmet takeaway meal is being freshly prepared! Ready for pickup at the kitchen counter in 15–20 minutes."
+              : "Your gourmet meal is now being prepared by certified culinary partner kitchens. Estimated delivery in 20–25 minutes!"}
           </p>
+
+          {/* Dining Voucher Reward Card on Order Confirmation */}
+          {confirmedTotal >= 500 && (
+            <div className="mt-4 p-4 bg-gradient-to-r from-rose-50 via-pink-50 to-purple-50 border border-rose-200 rounded-2xl flex items-center justify-between gap-3 text-left w-full shadow-xs">
+              <div className="flex items-center gap-2.5">
+                <span className="text-2xl">🎁</span>
+                <div>
+                  <p className="text-xs font-black text-rose-900">₹300 Dining Voucher Unlocked!</p>
+                  <p className="text-[11px] font-semibold text-rose-600">Complimentary reward for ordering above ₹500</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowVoucherModal(true)}
+                className="bg-rose-600 hover:bg-rose-700 text-white font-black text-xs px-3.5 py-2 rounded-xl whitespace-nowrap transition-all shadow-xs cursor-pointer active:scale-95"
+              >
+                View Code
+              </button>
+            </div>
+          )}
+
           <div className="my-6 p-5 bg-slate-50 rounded-2xl w-full border border-slate-200 text-left text-xs sm:text-sm space-y-2">
             <div className="flex justify-between font-bold text-slate-600">
               <span>Order ID:</span>
               <span className="font-mono text-[#0A1068] font-black">#FASOO-{Math.floor(100000 + Math.random() * 900000)}</span>
+            </div>
+            <div className="flex justify-between font-bold text-slate-600">
+              <span>Order Mode:</span>
+              <span className="text-[#0A1068] font-black">{orderType === "Pickup" ? "Self-Pickup (Takeaway)" : "Home Delivery"}</span>
             </div>
             <div className="flex justify-between font-bold text-slate-600">
               <span>Payment Mode:</span>
@@ -158,6 +196,35 @@ export default function CartPage() {
             Back to Explore Menus
           </Link>
         </div>
+
+        {/* Voucher Modal in Order Confirmed State */}
+        {showVoucherModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in text-center">
+            <div className="bg-[#1C1F2E] text-white rounded-[32px] p-6 max-w-sm w-full shadow-2xl border border-rose-500/30 animate-pop relative">
+              <div className="w-14 h-14 mx-auto rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center mb-3">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-7 h-7 text-rose-400">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                </svg>
+              </div>
+              <h3 className="text-lg font-black tracking-tight text-white">
+                Dining Voucher Unlocked!
+              </h3>
+              <p className="text-xs text-slate-300 mt-2 leading-relaxed">
+                Enjoy ₹300 off your next dining experience across all partner restaurants!
+              </p>
+              <div className="my-3 py-2 px-3 bg-white/10 rounded-xl border border-dashed border-rose-400 font-mono text-sm font-black text-rose-300 tracking-wider">
+                FASOO-DINE-300
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowVoucherModal(false)}
+                className="mt-3 w-full bg-rose-600 hover:bg-rose-700 text-white font-black text-xs py-3 rounded-xl transition-all cursor-pointer"
+              >
+                Got It
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     );
   }
@@ -187,18 +254,56 @@ export default function CartPage() {
                   </h1>
                 </div>
                 <p className="text-[11px] font-semibold text-indigo-200">
-                  Delivering hot in 20–30 mins • 100% Hygienic Kitchen Guarantee
+                  {orderType === "Pickup"
+                    ? "Self-Pickup in 15–20 mins • Direct Kitchen Counter Collection • Zero Fee"
+                    : "Delivering hot in 20–30 mins • 100% Hygienic Kitchen Guarantee"}
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap sm:flex-nowrap">
+            {/* Delivery / Pickup Order Mode Toggle */}
+            <div className="flex items-center bg-white/10 p-1 rounded-full border border-white/15">
+              <button
+                type="button"
+                onClick={() => {
+                  setOrderType("Delivery");
+                  try {
+                    localStorage.setItem("fasoo_order_type", "Delivery");
+                  } catch {}
+                }}
+                className={`flex items-center gap-1 py-1 px-3 rounded-full font-black text-xs transition-all cursor-pointer ${
+                  orderType === "Delivery"
+                    ? "bg-[#CCFF00] text-[#0A1068] shadow-sm"
+                    : "text-white/80 hover:text-white"
+                }`}
+              >
+                <span>Delivery</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setOrderType("Pickup");
+                  try {
+                    localStorage.setItem("fasoo_order_type", "Pickup");
+                  } catch {}
+                }}
+                className={`flex items-center gap-1 py-1 px-3 rounded-full font-black text-xs transition-all cursor-pointer ${
+                  orderType === "Pickup"
+                    ? "bg-[#CCFF00] text-[#0A1068] shadow-sm"
+                    : "text-white/80 hover:text-white"
+                }`}
+              >
+                <span>Pickup (FREE)</span>
+              </button>
+            </div>
+
             <Link
               href="/"
-              className="bg-white/10 hover:bg-white/20 text-white font-extrabold text-xs sm:text-sm py-2 px-4 rounded-full transition-all border border-white/20"
+              className="bg-white/10 hover:bg-white/20 text-white font-extrabold text-xs sm:text-sm py-2 px-4 rounded-full transition-all border border-white/20 hidden sm:inline-block whitespace-nowrap"
             >
-              + Add More Dishes
+              + Add Dishes
             </Link>
           </div>
         </div>
@@ -210,6 +315,35 @@ export default function CartPage() {
           
           {/* LEFT COLUMN: Order Items, Address, Notes & Gourmet Charter (lg:col-span-7) */}
           <div className="lg:col-span-7 space-y-6">
+
+            {/* Dining Voucher Milestone Reward Banner */}
+            {itemTotal >= 600 && (
+              <div className="bg-gradient-to-r from-rose-50 via-pink-50 to-purple-50 border border-rose-200/80 rounded-[24px] p-4 flex items-center justify-between gap-3 shadow-xs">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-full bg-rose-500/20 text-rose-600 flex items-center justify-center font-black text-base flex-shrink-0">
+                    ★
+                  </div>
+                  <div>
+                    <h3 className="text-xs sm:text-sm font-black text-rose-950 flex items-center gap-1.5 flex-wrap">
+                      <span>₹300 Dining Voucher Unlocked!</span>
+                      <span className="bg-rose-500 text-white text-[9px] px-2 py-0.5 rounded-full uppercase font-black tracking-wide">
+                        Complimentary
+                      </span>
+                    </h3>
+                    <p className="text-[11px] text-rose-700 font-semibold mt-0.5">
+                      Your order qualifies for a ₹300 dining voucher redeemable at partner restaurants.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowVoucherModal(true)}
+                  className="bg-rose-600 hover:bg-rose-700 text-white font-black text-xs px-4 py-2 rounded-xl transition-all shadow-xs cursor-pointer flex-shrink-0 active:scale-95"
+                >
+                  View Details
+                </button>
+              </div>
+            )}
             
             {/* Savings Banner */}
             {discount > 0 && (
@@ -393,6 +527,7 @@ export default function CartPage() {
                 <div className="relative flex-1">
                   <input
                     type="text"
+                    aria-label="Cooking instructions or delivery notes"
                     value={cookingInstructions}
                     onChange={(e) => {
                       setCookingInstructions(e.target.value);
@@ -563,6 +698,7 @@ export default function CartPage() {
                       </span>
                       <input
                         type="number"
+                        aria-label="Enter tip amount in rupees"
                         min="1"
                         max="1000"
                         value={customTipInput}
@@ -660,7 +796,7 @@ export default function CartPage() {
               )}
 
               <div className="flex justify-between">
-                <span>Delivery Partner Fee</span>
+                <span>{orderType === "Pickup" ? "Self-Pickup Fee" : "Delivery Partner Fee"}</span>
                 <span className={deliveryFee === 0 ? "text-emerald-600 font-bold" : "text-[#0A1068] font-bold"}>
                   {deliveryFee === 0 ? "FREE" : `₹${deliveryFee}`}
                 </span>
@@ -699,7 +835,7 @@ export default function CartPage() {
                     : "bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] cursor-pointer hover:scale-[1.02] active:scale-98"
                 }`}
               >
-                <span>{cartItems.length === 0 ? "Cart is Empty" : `Confirm & Place Order (₹${finalTotal.toLocaleString("en-IN")})`}</span>
+                <span>{cartItems.length === 0 ? "Cart is Empty" : `${orderType === "Pickup" ? "Confirm & Place Pickup Order" : "Confirm & Place Order"} (₹${finalTotal.toLocaleString("en-IN")})`}</span>
                 <span>→</span>
               </button>
             </div>
@@ -745,7 +881,7 @@ export default function CartPage() {
               onClick={handlePlaceOrder}
               className="flex-1 bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-sm py-3.5 px-6 rounded-2xl shadow-xl flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-98"
             >
-              <span>Place Order (₹{finalTotal.toLocaleString("en-IN")})</span>
+              <span>{orderType === "Pickup" ? "Place Pickup Order" : "Place Order"} (₹{finalTotal.toLocaleString("en-IN")})</span>
               <span>→</span>
             </button>
           </div>
@@ -765,12 +901,15 @@ export default function CartPage() {
               Dining Voucher Unlocked!
             </h3>
             <p className="text-xs text-slate-300 mt-2 leading-relaxed">
-              Get a free FASOO Dining voucher worth ₹300 valid at all top partner kitchens!
+              Congratulations! You have received a complimentary FASOO Dining voucher worth ₹300 valid across all gourmet kitchens!
             </p>
+            <div className="my-3 py-2 px-3 bg-white/10 rounded-xl border border-dashed border-rose-400 font-mono text-sm font-black text-rose-300 tracking-wider">
+              FASOO-DINE-300
+            </div>
             <button
               type="button"
               onClick={() => setShowVoucherModal(false)}
-              className="mt-5 w-full bg-rose-600 hover:bg-rose-700 text-white font-black text-xs py-3 rounded-xl transition-all cursor-pointer"
+              className="mt-3 w-full bg-rose-600 hover:bg-rose-700 text-white font-black text-xs py-3 rounded-xl transition-all cursor-pointer"
             >
               Got It
             </button>

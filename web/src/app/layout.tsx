@@ -9,8 +9,11 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "FASOO — Food Delivery",
-  description: "Delicious food delivered from handpicked restaurants near you.",
+  title: {
+    default: "FASOO — Food Delivery & Gourmet Kitchens",
+    template: "%s | FASOO",
+  },
+  description: "Delicious food delivered from handpicked gourmet restaurants near you.",
 };
 
 export default function RootLayout({

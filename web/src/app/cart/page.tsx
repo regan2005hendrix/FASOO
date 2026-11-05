@@ -127,7 +127,7 @@ export default function CartPage() {
     <div className="min-h-screen bg-[#ECE4F9] text-[#0A1068] flex flex-col justify-between">
       {/* Top Header - Spans Full Width Across Desktop & Mobile */}
       <header className="sticky top-0 z-40 bg-gradient-to-r from-[#0204BD] via-[#0306CA] to-[#0A0FD7] text-white shadow-xl border-b border-indigo-900/30 w-full">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 min-h-[72px] flex items-center justify-between gap-4">
+        <div className="max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] mx-auto px-4 sm:px-6 2xl:px-8 py-3.5 min-h-[72px] 2xl:min-h-[80px] flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 sm:gap-4">
             <Link
               href="/"
@@ -166,7 +166,7 @@ export default function CartPage() {
       </header>
 
       {/* Main Content - Full Width 2-Column Desktop Grid to Eliminate Empty Space */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <main className="flex-1 max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] w-full mx-auto px-4 sm:px-6 2xl:px-8 py-6 sm:py-8 2xl:py-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           
           {/* LEFT COLUMN: Order Items, Address, Notes & Gourmet Charter (lg:col-span-7) */}
@@ -658,8 +658,8 @@ export default function CartPage() {
       </main>
 
       {/* Checkout Page Footer */}
-      <footer className="mt-auto bg-[#0A1068] text-white py-8 px-6 border-t-2 border-[#CCFF00] pb-28 lg:pb-8">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-semibold text-indigo-300">
+      <footer className="mt-auto bg-[#0A1068] text-white py-8 px-6 2xl:px-8 border-t-2 border-[#CCFF00] pb-28 lg:pb-8">
+        <div className="max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-semibold text-indigo-300">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-xl bg-[#CCFF00] text-[#0A1068] font-black flex items-center justify-center text-base">
               F

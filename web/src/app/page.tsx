@@ -1904,7 +1904,7 @@ export default function HomePage() {
   // Dedicated In-Page Search Results View (Replaces Hero Banner when query is active)
   const renderSearchResultsSection = (isMobile = false) => {
     return (
-      <section className={`${isMobile ? "px-3.5 mt-3" : "max-w-7xl mx-auto px-6 pt-6 pb-4"} animate-fade-in`}>
+      <section className={`${isMobile ? "px-3.5 mt-3" : "max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] mx-auto px-6 2xl:px-8 pt-6 2xl:pt-8 pb-4"} animate-fade-in`}>
         <div className="bg-white rounded-[32px] p-5 lg:p-8 shadow-[0_12px_36px_rgba(10,16,104,0.06)] border border-purple-100">
           <div className="flex items-center justify-between gap-3 pb-4 border-b border-purple-100 flex-wrap">
             <div>
@@ -1942,7 +1942,7 @@ export default function HomePage() {
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-3.5 2xl:gap-4.5">
                 {searchResults.matchedDishes.map((dish) => (
                   <div
                     key={dish.id}
@@ -2021,7 +2021,7 @@ export default function HomePage() {
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-3.5 2xl:gap-4.5">
                 {searchResults.matchedRestaurants.map((rest) => (
                   <div
                     key={rest.id}
@@ -2170,7 +2170,7 @@ export default function HomePage() {
       <div className="w-full min-h-screen bg-[#ECE4F9] text-[#0A1068] flex flex-col pb-28 animate-fade-in">
         {/* Sticky Header - Spans Full Width Across Desktop and Mobile */}
         <nav aria-label="Restaurant Header" className="sticky top-0 z-40 bg-gradient-to-r from-[#0204BD] via-[#0306CA] to-[#0A0FD7] text-white shadow-xl border-b border-indigo-900/30 w-full">
-          <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2 h-14 sm:h-16 flex items-center justify-between gap-2">
+          <div className="max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] mx-auto px-3 sm:px-6 2xl:px-8 py-2 h-14 sm:h-16 2xl:h-18 flex items-center justify-between gap-2">
             {/* Left: Back Button & Kitchen Identity */}
             <div className="flex items-center gap-2 sm:gap-3.5 min-w-0 flex-1">
               <button
@@ -2268,8 +2268,8 @@ export default function HomePage() {
         </nav>
 
         {/* Restaurant Hero Banner - Compact on Mobile, Spacious on Desktop */}
-        <div className="max-w-7xl w-full mx-auto px-3.5 sm:px-6 pt-3 sm:pt-5 pb-2">
-          <div className="bg-gradient-to-br from-[#0306CA] via-[#0A1068] to-[#12198C] text-white rounded-2xl sm:rounded-[32px] p-3.5 sm:p-8 shadow-xl relative overflow-hidden flex flex-row items-center justify-between gap-3 sm:gap-6 border border-white/10">
+        <div className="max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] w-full mx-auto px-3.5 sm:px-6 2xl:px-8 pt-3 sm:pt-5 2xl:pt-7 pb-2">
+          <div className="bg-gradient-to-br from-[#0306CA] via-[#0A1068] to-[#12198C] text-white rounded-2xl sm:rounded-[32px] 2xl:rounded-[40px] p-3.5 sm:p-8 2xl:p-10 shadow-xl relative overflow-hidden flex flex-row items-center justify-between gap-3 sm:gap-6 border border-white/10">
             <div className="flex-1 min-w-0 space-y-1.5 sm:space-y-3 z-10">
               <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                 <span className="inline-flex items-center gap-1 bg-[#CCFF00] text-[#0A1068] font-black text-[10px] sm:text-xs px-2 sm:px-3 py-0.5 sm:py-1 rounded-full uppercase tracking-wider shadow-xs">
@@ -2325,27 +2325,27 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Menu Items Section - 3 Columns on Desktop to Fill Space Elegantly */}
-        <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+        {/* Menu Items Section - Responsive Grid on Desktop to Fill Space Elegantly */}
+        <main className="max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] w-full mx-auto px-4 sm:px-6 2xl:px-8 py-6 2xl:py-8">
           <div className="flex items-center justify-between mb-5 flex-wrap gap-2">
             <div>
-              <h3 className="text-xl sm:text-2xl font-black text-[#0A1068] tracking-tight">
+              <h3 className="text-xl sm:text-2xl 2xl:text-3xl font-black text-[#0A1068] tracking-tight">
                 Recommended Menu Items ({menuItems.length})
               </h3>
-              <p className="text-xs font-bold text-slate-500 mt-0.5">
+              <p className="text-xs 2xl:text-sm font-bold text-slate-500 mt-0.5">
                 Freshly prepared to order • Click any item to customize recipe &amp; add-ons
               </p>
             </div>
 
             {isVegOnly && (
-              <span className="bg-emerald-100 text-emerald-800 text-xs font-black px-3 py-1 rounded-full flex items-center gap-1.5">
+              <span className="bg-emerald-100 text-emerald-800 text-xs 2xl:text-sm font-black px-3 py-1 rounded-full flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-600"></span>
                 Filtering: Pure Veg Menu Only
               </span>
             )}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-5 2xl:gap-6">
             {menuItems.map((item) => {
               const matchingCartItems = cart.filter((c) => c.dishId === item.id || c.id === item.id);
               const totalItemQty = matchingCartItems.reduce((sum, c) => sum + c.quantity, 0);
@@ -3022,7 +3022,7 @@ export default function HomePage() {
 
         {/* Desktop Header - Rock Solid Responsive, Never Breaks */}
         <nav aria-label="Desktop Navigation" className="sticky top-0 z-40 bg-[#070CA6] text-white shadow-xl">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 min-h-[72px] flex items-center justify-between gap-3 lg:gap-5 flex-wrap lg:flex-nowrap">
+          <div className="max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] mx-auto px-4 sm:px-6 2xl:px-8 py-2.5 2xl:py-3.5 min-h-[72px] 2xl:min-h-[80px] flex items-center justify-between gap-3 lg:gap-5 2xl:gap-8 flex-wrap lg:flex-nowrap">
 
             {/* Left: Logo & Location */}
             <div className="flex items-center gap-3 lg:gap-4 flex-shrink-0">
@@ -3067,8 +3067,8 @@ export default function HomePage() {
             </div>
 
             {/* Center: Search Bar */}
-            <div className="flex-1 min-w-[200px] max-w-lg order-last lg:order-none w-full lg:w-auto relative">
-              <div className="w-full bg-white rounded-full py-2 px-4 flex items-center gap-2.5 shadow-md focus-within:ring-2 focus-within:ring-[#CCFF00] transition-all">
+            <div className="flex-1 min-w-[200px] max-w-lg 2xl:max-w-xl min-[1800px]:max-w-2xl order-last lg:order-none w-full lg:w-auto relative">
+              <div className="w-full bg-white rounded-full py-2 2xl:py-2.5 px-4 2xl:px-5 flex items-center gap-2.5 shadow-md focus-within:ring-2 focus-within:ring-[#CCFF00] transition-all">
                 <IconSearch className="w-4 h-4 text-[#0A0FD7] flex-shrink-0" />
                 <input
                   type="text"
@@ -3210,38 +3210,38 @@ export default function HomePage() {
         ) : (
           <>
             {/* Hero Banner (Clean, Zero Hardcoded Coupons) */}
-            <section className="max-w-7xl mx-auto px-6 pt-6 pb-4">
-              <div className="bg-gradient-to-r from-[#FFCC00] via-[#FDCD09] to-[#FFB703] rounded-[36px] p-8 lg:p-12 shadow-[0_16px_40px_rgba(253,205,9,0.25)] relative overflow-hidden flex items-center justify-between">
-                <div className="max-w-xl z-10">
-                  <div className="inline-flex items-center gap-2 bg-[#0A1068] text-white px-3.5 py-1.5 rounded-full text-xs font-black tracking-widest uppercase mb-4">
+            <section className="w-full max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] mx-auto px-6 2xl:px-8 pt-6 2xl:pt-8 pb-4">
+              <div className="w-full bg-gradient-to-r from-[#FFCC00] via-[#FDCD09] to-[#FFB703] rounded-[36px] 2xl:rounded-[48px] p-8 lg:p-12 2xl:p-16 min-[1800px]:p-20 shadow-[0_16px_40px_rgba(253,205,9,0.25)] relative overflow-hidden flex items-center justify-between">
+                <div className="max-w-xl 2xl:max-w-2xl min-[1800px]:max-w-3xl z-10">
+                  <div className="inline-flex items-center gap-2 bg-[#0A1068] text-white px-3.5 2xl:px-4 py-1.5 2xl:py-2 rounded-full text-xs 2xl:text-sm font-black tracking-widest uppercase mb-4 2xl:mb-6 shadow-sm">
                     <span>{orderType === "Pickup" ? "TAKEAWAY SPECIAL" : "LIMITED-TIME OFFER"}</span>
-                    <Sparks color="#CCFF00" className="w-3.5 h-3.5" />
+                    <Sparks color="#CCFF00" className="w-3.5 h-3.5 2xl:w-4 2xl:h-4" />
                   </div>
 
-                  <h1 className="text-4xl lg:text-5xl font-black text-[#0A1068] leading-[1.02] tracking-tight">
+                  <h1 className="text-4xl lg:text-5xl 2xl:text-6xl min-[1800px]:text-7xl font-black text-[#0A1068] leading-[1.02] tracking-tight">
                     Up to <span className="underline decoration-indigo-800 decoration-wavy decoration-2">40% off</span> dinner!
                   </h1>
 
-                  <p className="text-base lg:text-lg font-bold text-[#141A66]/90 mt-3 leading-relaxed">
+                  <p className="text-base lg:text-lg 2xl:text-xl font-bold text-[#141A66]/90 mt-3 2xl:mt-4 leading-relaxed">
                     {orderType === "Pickup"
                       ? `Handpicked takeaway offers from ${currentLocation.shortName} ready in 15–20 minutes!`
                       : `Handpicked offers from ${currentLocation.shortName}'s top kitchens delivered in under 35 minutes.`}
                   </p>
 
-                  <div className="mt-6 flex items-center gap-4">
+                  <div className="mt-6 2xl:mt-8 flex items-center gap-4 flex-wrap">
                     <button
                       type="button"
                       onClick={() => {
                         const target = allRestaurants[0];
                         setActiveRestaurantMenu(target);
                       }}
-                      className="bg-[#0A1068] hover:bg-[#060B68] text-white hover:text-[#CCFF00] font-black px-7 py-3 rounded-full text-sm shadow-lg hover:scale-105 active:scale-95 transition-all cursor-pointer flex items-center gap-2"
+                      className="bg-[#0A1068] hover:bg-[#060B68] text-white hover:text-[#CCFF00] font-black px-7 2xl:px-9 py-3 2xl:py-4 rounded-full text-sm 2xl:text-base shadow-lg hover:scale-105 active:scale-95 transition-all cursor-pointer flex items-center gap-2"
                     >
                       <span>Order Chef&apos;s Spaghetti Special</span>
-                      <IconArrowRight className="w-4 h-4 text-[#CCFF00]" />
+                      <IconArrowRight className="w-4 h-4 2xl:w-5 2xl:h-5 text-[#CCFF00]" />
                     </button>
-                    <span className="text-xs font-bold text-[#0A1068] bg-white/60 backdrop-blur-xs px-3.5 py-1.5 rounded-full flex items-center gap-1.5 shadow-xs">
-                      <IconStar className="w-3.5 h-3.5 text-amber-500" />
+                    <span className="text-xs 2xl:text-sm font-bold text-[#0A1068] bg-white/60 backdrop-blur-xs px-3.5 2xl:px-4 py-1.5 2xl:py-2 rounded-full flex items-center gap-1.5 shadow-xs">
+                      <IconStar className="w-3.5 h-3.5 2xl:w-4 2xl:h-4 text-amber-500" />
                       <span>4.9 Rated Chef&apos;s Special Dish</span>
                     </span>
                   </div>
@@ -3252,14 +3252,14 @@ export default function HomePage() {
                     const target = allRestaurants[0];
                     setActiveRestaurantMenu(target);
                   }}
-                  className="relative w-[340px] lg:w-[420px] h-[260px] lg:h-[300px] flex-shrink-0 cursor-pointer hover:scale-105 transition-transform rounded-[24px] overflow-hidden"
+                  className="relative w-[340px] lg:w-[420px] 2xl:w-[560px] min-[1800px]:w-[640px] h-[260px] lg:h-[300px] 2xl:h-[400px] min-[1800px]:h-[440px] flex-shrink-0 cursor-pointer hover:scale-105 transition-transform rounded-[24px] overflow-hidden"
                   title="Click to view Chef's Trattoria Menu"
                 >
                   <Image
                     src="/assets/hero-dish-clean.png"
                     alt="Dinner spaghetti offer"
                     fill
-                    sizes="420px"
+                    sizes="(min-width: 1536px) 640px, 420px"
                     className="object-contain object-right"
                     priority
                   />
@@ -3268,17 +3268,17 @@ export default function HomePage() {
             </section>
 
             {/* Categories ("What are you hungry for?") */}
-            <section className="max-w-7xl mx-auto px-6 py-4">
-              <div className="flex items-center justify-between mb-4">
+            <section className="w-full max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] mx-auto px-6 2xl:px-8 py-4 2xl:py-7">
+              <div className="flex items-center justify-between mb-4 2xl:mb-6">
                 <div className="flex items-center gap-2">
-                  <h2 className="text-2xl font-black text-[#0A1068] tracking-tight">
+                  <h2 className="text-2xl 2xl:text-3xl font-black text-[#0A1068] tracking-tight">
                     What are you hungry for?
                   </h2>
-                  <Sparks color="#CCFF00" className="w-5 h-5" />
+                  <Sparks color="#CCFF00" className="w-5 h-5 2xl:w-6 2xl:h-6" />
                 </div>
               </div>
 
-              <div className="grid grid-cols-4 sm:grid-cols-4 lg:grid-cols-8 gap-3 sm:gap-4">
+              <div className="w-full grid grid-cols-4 sm:grid-cols-4 lg:grid-cols-8 gap-3 sm:gap-4 2xl:gap-5">
                 {categories.map((cat) => (
                   <button
                     key={cat.id}
@@ -3292,21 +3292,21 @@ export default function HomePage() {
                         ) || allRestaurants[0];
                       setActiveRestaurantMenu(target);
                     }}
-                    className="bg-white rounded-[24px] p-4 flex flex-col items-center justify-center border border-purple-100/60 shadow-[0_6px_20px_rgba(10,16,104,0.04)] hover:shadow-[0_12px_28px_rgba(10,16,104,0.1)] hover:-translate-y-1 transition-all group cursor-pointer"
+                    className="w-full bg-white rounded-[24px] 2xl:rounded-[30px] p-4 2xl:p-5 flex flex-col items-center justify-center border border-purple-100/60 shadow-[0_6px_20px_rgba(10,16,104,0.04)] hover:shadow-[0_12px_28px_rgba(10,16,104,0.1)] hover:-translate-y-1 transition-all group cursor-pointer"
                   >
-                    <div className="w-20 h-16 relative transition-transform group-hover:scale-110 rounded-[18px] bg-[#F7F2FD] p-1.5 overflow-hidden flex items-center justify-center">
+                    <div className="w-20 h-16 2xl:w-26 2xl:h-22 relative transition-transform group-hover:scale-110 rounded-[18px] 2xl:rounded-[22px] bg-[#F7F2FD] p-1.5 2xl:p-2 overflow-hidden flex items-center justify-center">
                       <Image
                         src={cat.image}
                         alt={cat.label}
                         fill
-                        sizes="80px"
+                        sizes="(min-width: 1536px) 110px, 80px"
                         className="object-contain rounded-[14px]"
                       />
                     </div>
-                    <span className="font-black text-base text-[#0A1068] mt-2 group-hover:text-indigo-600 transition-colors">
+                    <span className="font-black text-base 2xl:text-lg text-[#0A1068] mt-2 2xl:mt-2.5 group-hover:text-indigo-600 transition-colors">
                       {cat.label}
                     </span>
-                    <span className="text-[11px] font-semibold text-slate-400 mt-0.5">
+                    <span className="text-[11px] 2xl:text-xs font-semibold text-slate-400 mt-0.5">
                       {cat.count}
                     </span>
                   </button>
@@ -3317,40 +3317,40 @@ export default function HomePage() {
         )}
 
         {/* Restaurants Section */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+        <section className="w-full max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] mx-auto px-4 sm:px-6 2xl:px-8 py-6 2xl:py-8">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 2xl:mb-8">
             <div className="flex items-center gap-3 flex-wrap">
-              <h2 className="text-2xl font-black text-[#0A1068] tracking-tight">
+              <h2 className="text-2xl 2xl:text-3xl font-black text-[#0A1068] tracking-tight">
                 Restaurants near you
               </h2>
-              <span className="bg-[#0A1068] text-[#CCFF00] font-black text-xs px-3 py-1 rounded-full whitespace-nowrap shadow-xs">
+              <span className="bg-[#0A1068] text-[#CCFF00] font-black text-xs 2xl:text-sm px-3 2xl:px-3.5 py-1 rounded-full whitespace-nowrap shadow-xs">
                 {filteredRestaurants.length} Kitchens
               </span>
             </div>
 
             {/* Desktop Filter Chips with SVGs (NO EMOJIS! ZERO OVERLAPPING!) */}
-            <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex items-center gap-2 2xl:gap-3 flex-wrap">
               {["All", "Egg", "Offers", "Top Rated"].map((chip) => (
                 <button
                   key={chip}
                   type="button"
                   onClick={() => setActiveFilter(activeFilter === chip ? "All" : chip)}
-                  className={`py-1.5 px-3.5 rounded-full font-black text-xs transition-all shadow-xs cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${activeFilter === chip
+                  className={`py-1.5 2xl:py-2 px-3.5 2xl:px-4 rounded-full font-black text-xs 2xl:text-sm transition-all shadow-xs cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${activeFilter === chip
                     ? "bg-[#0A1068] text-white shadow-md scale-102"
                     : "bg-white text-[#0A1068] border border-purple-200 hover:border-purple-300"
                     }`}
                 >
-                  {chip === "Egg" && <IconEgg className="w-3.5 h-3.5 text-amber-500" />}
-                  {chip === "Offers" && <IconTicket className="w-3.5 h-3.5 text-indigo-500" />}
-                  {chip === "Top Rated" && <IconStar className="w-3.5 h-3.5 text-amber-500" />}
+                  {chip === "Egg" && <IconEgg className="w-3.5 h-3.5 2xl:w-4 2xl:h-4 text-amber-500" />}
+                  {chip === "Offers" && <IconTicket className="w-3.5 h-3.5 2xl:w-4 2xl:h-4 text-indigo-500" />}
+                  {chip === "Top Rated" && <IconStar className="w-3.5 h-3.5 2xl:w-4 2xl:h-4 text-amber-500" />}
                   <span>{chip}</span>
                 </button>
               ))}
             </div>
           </div>
 
-          {/* 3-Column Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {/* 3-Column on Standard Desktop, 4-Column on Big Screens (2xl / 1536px+) */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 min-[1800px]:grid-cols-4 gap-6 2xl:gap-7">
             {filteredRestaurants.map((restaurant) => {
               const inCartItem = cart.find((ci) => ci.id === restaurant.id);
               const isOrdered = !!inCartItem;
@@ -3358,7 +3358,7 @@ export default function HomePage() {
               return (
                 <div
                   key={restaurant.id}
-                  className={`bg-white rounded-[28px] p-5 shadow-[0_6px_22px_rgba(10,16,104,0.05)] border transition-all flex flex-col justify-between group ${isOrdered
+                  className={`bg-white rounded-[28px] 2xl:rounded-[32px] p-5 2xl:p-6 shadow-[0_6px_22px_rgba(10,16,104,0.05)] border transition-all flex flex-col justify-between group ${isOrdered
                     ? "border-emerald-300 ring-2 ring-emerald-400/40 shadow-emerald-100"
                     : "border-purple-100/50 hover:shadow-[0_14px_34px_rgba(10,16,104,0.12)] hover:-translate-y-1"
                     }`}
@@ -3366,13 +3366,13 @@ export default function HomePage() {
                   {/* Dish Art Banner with Round-Square corners */}
                   <div
                     onClick={() => setActiveRestaurantMenu(restaurant)}
-                    className="relative w-full h-44 rounded-[22px] bg-[#F7F3FD] overflow-hidden flex items-center justify-center p-3 cursor-pointer border border-purple-100/40"
+                    className="relative w-full h-44 2xl:h-48 rounded-[22px] 2xl:rounded-[26px] bg-[#F7F3FD] overflow-hidden flex items-center justify-center p-3 cursor-pointer border border-purple-100/40"
                   >
                     <Image
                       src={restaurant.image}
                       alt={restaurant.name}
                       fill
-                      sizes="300px"
+                      sizes="(min-width: 1536px) 360px, 300px"
                       className="object-contain p-2 rounded-[18px] group-hover:scale-105 transition-transform"
                     />
 
@@ -3489,8 +3489,8 @@ export default function HomePage() {
         </section>
 
         {/* Comprehensive Premium Gourmet Footer */}
-        <footer className="mt-16 bg-gradient-to-b from-[#0A1068] via-[#070CA6] to-[#04084F] text-white pt-14 pb-12 px-6 sm:px-10 border-t-4 border-[#CCFF00]">
-          <div className="max-w-7xl mx-auto space-y-12">
+        <footer className="mt-16 bg-gradient-to-b from-[#0A1068] via-[#070CA6] to-[#04084F] text-white pt-14 pb-12 px-6 sm:px-10 2xl:px-12 border-t-4 border-[#CCFF00]">
+          <div className="max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] mx-auto space-y-12">
             
             {/* Row 1: Brand Header & Trust Highlights */}
             <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 pb-8 border-b border-indigo-900/60">

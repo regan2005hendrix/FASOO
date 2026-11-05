@@ -68,8 +68,17 @@ export default function CartPage() {
   };
 
   const itemTotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
-  const discount = appliedCoupon === "DINNER40" ? Math.round(itemTotal * 0.4) : appliedCoupon === "FIRST20" ? Math.round(itemTotal * 0.2) : 0;
-  const deliveryFee = cartItems.length === 0 || appliedCoupon === "FREEDEL" || itemTotal > 300 ? 0 : 40;
+  const discount =
+    appliedCoupon === "DINNER40"
+      ? Math.round(itemTotal * 0.4)
+      : appliedCoupon === "FIRST20"
+      ? Math.round(itemTotal * 0.2)
+      : appliedCoupon === "FASOO100" && itemTotal >= 599
+      ? 100
+      : 0;
+  const standardDeliveryFee = 35;
+  const isFreeDelivery = appliedCoupon === "FREEDEL" && itemTotal >= 399;
+  const deliveryFee = isFreeDelivery ? 0 : standardDeliveryFee;
   const platformFee = cartItems.length === 0 ? 0 : 5;
   const taxes = cartItems.length === 0 ? 0 : Math.round((itemTotal - discount) * 0.05);
   const finalTotal = cartItems.length === 0 ? 0 : itemTotal - discount + deliveryFee + platformFee + taxes + selectedTip;
@@ -137,9 +146,6 @@ export default function CartPage() {
                   <h1 className="text-base sm:text-lg font-black tracking-tight text-white leading-tight">
                     FASOO Secure Checkout
                   </h1>
-                  <span className="bg-emerald-500/25 text-emerald-300 border border-emerald-400/40 text-[10px] font-black px-2 py-0.5 rounded-full uppercase hidden sm:inline">
-                    256-Bit Encrypted
-                  </span>
                 </div>
                 <p className="text-[11px] font-semibold text-indigo-200">
                   Delivering hot in 20–30 mins • 100% Hygienic Kitchen Guarantee
@@ -404,7 +410,8 @@ export default function CartPage() {
                 {[
                   { code: "DINNER40", label: "40% OFF up to ₹150 on dinner orders", benefit: "40% OFF" },
                   { code: "FIRST20", label: "20% OFF on your very first order", benefit: "20% OFF" },
-                  { code: "FREEDEL", label: "Free delivery on orders above ₹199", benefit: "FREE DEL" },
+                  { code: "FREEDEL", label: "Free delivery on orders above ₹399", benefit: "FREE DEL" },
+                  { code: "FASOO100", label: "Flat ₹100 instant discount on orders above ₹599", benefit: "FLAT ₹100" },
                 ].map((c) => (
                   <div
                     key={c.code}
@@ -433,11 +440,11 @@ export default function CartPage() {
                       onClick={() => setAppliedCoupon(appliedCoupon === c.code ? null : c.code)}
                       className={`text-xs font-black px-3 py-1.5 rounded-xl transition-all cursor-pointer active:scale-95 ${
                         appliedCoupon === c.code
-                          ? "bg-emerald-600 text-white"
+                          ? "bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100"
                           : "bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00]"
                       }`}
                     >
-                      {appliedCoupon === c.code ? "Applied ✓" : "Apply"}
+                      {appliedCoupon === c.code ? "Remove" : "Apply"}
                     </button>
                   </div>
                 ))}
@@ -589,16 +596,20 @@ export default function CartPage() {
                 <span className="font-bold text-[#0A1068]">₹{itemTotal}</span>
               </div>
 
-              {discount > 0 && (
+              {appliedCoupon && (
                 <div className="flex justify-between text-emerald-600 font-bold">
                   <span>Coupon Savings ({appliedCoupon})</span>
-                  <span>-₹{discount}</span>
+                  <span>
+                    {appliedCoupon === "FREEDEL"
+                      ? isFreeDelivery ? "FREE Delivery (-₹35)" : "Orders below ₹399"
+                      : `-₹${discount}`}
+                  </span>
                 </div>
               )}
 
               <div className="flex justify-between">
                 <span>Delivery Partner Fee</span>
-                <span className={deliveryFee === 0 ? "text-emerald-600 font-bold" : "text-[#0A1068]"}>
+                <span className={deliveryFee === 0 ? "text-emerald-600 font-bold" : "text-[#0A1068] font-bold"}>
                   {deliveryFee === 0 ? "FREE" : `₹${deliveryFee}`}
                 </span>
               </div>

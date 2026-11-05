@@ -498,6 +498,86 @@ const allRestaurants: FoodItem[] = [
       { name: "Vanilla Bean Ice Cream", extraPrice: 45 },
     ],
   },
+  {
+    id: "pasta-bar",
+    name: "Pastificio & Co.",
+    dishTitle: "Handcrafted Spaghetti Pomodoro & Basil",
+    restaurantId: "pasta-bar",
+    restaurantName: "Pastificio & Co.",
+    cuisine: "Pasta",
+    price: 280,
+    originalPrice: 350,
+    rating: "4.9",
+    ratingCount: "3.2K+",
+    timing: "20–30 min",
+    pickupTiming: "10–15 min",
+    discountBadge: "25% off",
+    hasOffer: true,
+    image: "/assets/hero-dish-clean.png",
+    isVeg: true,
+    hasEgg: false,
+    description: "Al dente bronze-cut Italian spaghetti smothered in slow-cooked Sicilian cherry tomato sauce, fragrant Genovese basil, garlic slivers, and aged parmigiano.",
+    ingredients: ["Bronze-cut spaghetti", "Sicilian cherry tomatoes", "Aged parmigiano reggiano", "Genovese sweet basil", "Garlic infused extra virgin olive oil"],
+    options: [
+      { name: "Extra Aged Parmigiano Shavings", extraPrice: 40 },
+      { name: "Garlic Focaccia Toast (2 pcs)", extraPrice: 50 },
+      { name: "Truffle Mushroom Glaze", extraPrice: 60 },
+    ],
+  },
+  {
+    id: "behrouz-biryani",
+    name: "Royal Biryani House",
+    dishTitle: "Shahi Dum Gosht & Saffron Basmati Biryani",
+    restaurantId: "behrouz-biryani",
+    restaurantName: "Royal Biryani House",
+    cuisine: "Biryani",
+    price: 360,
+    originalPrice: 440,
+    rating: "4.8",
+    ratingCount: "4.5K+",
+    timing: "25–35 min",
+    pickupTiming: "15–20 min",
+    discountBadge: "30% off",
+    hasOffer: true,
+    image: "/assets/food-biryani-clean.png",
+    isVeg: false,
+    hasEgg: true,
+    description: "Slow-cooked fragrant aged basmati rice layered with aromatic spices, caramelized onions, saffron milk and rich tender cuts in a sealed handi.",
+    ingredients: ["Aged Daawat basmati rice", "Royal saffron strands", "Caramelized golden onions", "Kewra water", "Clay-pot sealed dum spices"],
+    options: [
+      { name: "Extra Mint Burani Raita", extraPrice: 30 },
+      { name: "Spicy Mirchi Ka Salan", extraPrice: 35 },
+      { name: "Boiled Spiced Egg (2 pcs)", extraPrice: 30 },
+    ],
+  },
+  {
+    id: "cold-bar-beverages",
+    name: "The Chilled Drink Bar",
+    dishTitle: "Fresh Alphonso Mango & Mint Cooler",
+    restaurantId: "cold-bar-beverages",
+    restaurantName: "The Chilled Drink Bar",
+    cuisine: "Cold Drinks",
+    price: 160,
+    originalPrice: 200,
+    rating: "4.7",
+    ratingCount: "2.1K+",
+    timing: "15–20 min",
+    pickupTiming: "5–10 min",
+    deliveryFee: "₹0 delivery",
+    hasOffer: true,
+    tagType: "popular",
+    tagLabel: "Popular near you",
+    image: "/assets/food-colddrinks-clean.png",
+    isVeg: true,
+    hasEgg: false,
+    description: "Thick hand-churned Ratnagiri Alphonso mango pulp blended with chilled cream, mint, and crushed mountain ice cubes.",
+    ingredients: ["Ratnagiri Alphonso mango", "Chilled cream", "Organic mint leaves", "Lime zest", "Mountain ice"],
+    options: [
+      { name: "Extra Mango Chunks & Basil Seeds", extraPrice: 25 },
+      { name: "Sparkling Soda Twist", extraPrice: 20 },
+      { name: "Vanilla Ice Cream Scoop", extraPrice: 35 },
+    ],
+  },
 ];
 
 // Special Chef's Hero Dinner Dish
@@ -535,6 +615,9 @@ const categories: Category[] = [
   { id: "cat-burgers", label: "Burgers", image: "/assets/food-burger-clean.png", count: "34 Places", foodItem: allRestaurants[3] },
   { id: "cat-healthy", label: "Healthy", image: "/assets/food-healthy-clean.png", count: "28 Places", foodItem: allRestaurants[4] },
   { id: "cat-dessert", label: "Dessert", image: "/assets/food-dessert-clean.png", count: "50 Places", foodItem: allRestaurants[5] },
+  { id: "cat-pasta", label: "Pasta", image: "/assets/hero-dish-clean.png", count: "36 Places", foodItem: allRestaurants[6] },
+  { id: "cat-biryani", label: "Biryani", image: "/assets/food-biryani-clean.png", count: "52 Places", foodItem: allRestaurants[7] },
+  { id: "cat-cold-drinks", label: "Cold Drinks", image: "/assets/food-colddrinks-clean.png", count: "44 Places", foodItem: allRestaurants[8] },
 ];
 
 // Restaurant Multi-Dish Menus Dataset (Video Reference Flow)
@@ -906,6 +989,188 @@ const restaurantMenus: Record<string, FoodItem[]> = {
       options: [
         { name: "Vanilla Bean Gelato Scoop", extraPrice: 40 },
         { name: "Salted Caramel Drizzle", extraPrice: 25 },
+      ],
+    },
+  ],
+  "pasta-bar": [
+    {
+      id: "pasta-bar-1",
+      name: "Handcrafted Spaghetti Pomodoro & Basil",
+      dishTitle: "Handcrafted Spaghetti Pomodoro & Basil",
+      restaurantId: "pasta-bar",
+      restaurantName: "Pastificio & Co.",
+      cuisine: "Pasta",
+      price: 280,
+      originalPrice: 350,
+      rating: "4.9",
+      ratingCount: "3.2K+",
+      timing: "20–30 min",
+      deliveryFee: "₹0 delivery",
+      image: "/assets/hero-dish-clean.png",
+      isVeg: true,
+      description: "Bronze-cut artisanal spaghetti tossed in sweet San Marzano tomato coulis, cold-pressed olive oil, fresh basil, and aged parmigiano.",
+      ingredients: ["Bronze-cut spaghetti", "San Marzano tomatoes", "Sweet basil", "Garlic olive oil"],
+      options: [
+        { name: "Extra Aged Parmigiano Shavings", extraPrice: 40 },
+        { name: "Garlic Focaccia Toast", extraPrice: 50 },
+      ],
+    },
+    {
+      id: "pasta-bar-2",
+      name: "Creamy Truffle Fettuccine Alfredo",
+      dishTitle: "Creamy Truffle Fettuccine Alfredo",
+      restaurantId: "pasta-bar",
+      restaurantName: "Pastificio & Co.",
+      cuisine: "Pasta",
+      price: 320,
+      originalPrice: 390,
+      rating: "4.8",
+      ratingCount: "1.9K+",
+      timing: "20–25 min",
+      deliveryFee: "₹0 delivery",
+      image: "/assets/hero-dish-clean.png",
+      isVeg: true,
+      description: "Silky fettuccine ribbons tossed in a rich parmesan butter reduction with wild forest mushrooms and aromatic black truffle oil.",
+      ingredients: ["Fresh egg fettuccine", "Aged parmigiano", "Wild forest mushrooms", "Black truffle oil"],
+      options: [
+        { name: "Sautéed Wild Mushrooms", extraPrice: 60 },
+        { name: "Extra Truffle Drizzle", extraPrice: 45 },
+      ],
+    },
+    {
+      id: "pasta-bar-3",
+      name: "Fiery Penne All'Arrabbiata",
+      dishTitle: "Fiery Penne All'Arrabbiata",
+      restaurantId: "pasta-bar",
+      restaurantName: "Pastificio & Co.",
+      cuisine: "Pasta",
+      price: 260,
+      originalPrice: 310,
+      rating: "4.7",
+      ratingCount: "1.4K+",
+      timing: "20–25 min",
+      deliveryFee: "₹0 delivery",
+      image: "/assets/hero-dish-clean.png",
+      isVeg: true,
+      description: "Ridged penne coated in a spicy crushed Calabrian chili and tomato sauce with roasted garlic and fresh Italian parsley.",
+      ingredients: ["Durum wheat penne", "Calabrian chili", "Crushed plum tomatoes", "Italian flat parsley"],
+      options: [
+        { name: "Extra Spiced Pepper Flakes", extraPrice: 20 },
+        { name: "Black Kalamata Olives", extraPrice: 35 },
+      ],
+    },
+  ],
+  "behrouz-biryani": [
+    {
+      id: "behrouz-biryani-1",
+      name: "Shahi Dum Gosht Biryani",
+      dishTitle: "Shahi Dum Gosht Biryani",
+      restaurantId: "behrouz-biryani",
+      restaurantName: "Royal Biryani House",
+      cuisine: "Biryani",
+      price: 390,
+      originalPrice: 480,
+      rating: "4.9",
+      ratingCount: "4.5K+",
+      timing: "25–35 min",
+      deliveryFee: "₹0 delivery",
+      image: "/assets/food-biryani-clean.png",
+      isVeg: false,
+      description: "Aged long-grain basmati rice layered with succulent tender cuts, saffron milk, caramelized birista onions, sealed in traditional earthen handi.",
+      ingredients: ["Aged basmati rice", "Succulent marinated cuts", "Pure saffron milk", "Crispy birista onions"],
+      options: [
+        { name: "Extra Mint Burani Raita", extraPrice: 30 },
+        { name: "Hyderabadi Mirchi Ka Salan", extraPrice: 35 },
+      ],
+    },
+    {
+      id: "behrouz-biryani-2",
+      name: "Royal Paneer Subz Dum Biryani",
+      dishTitle: "Royal Paneer Subz Dum Biryani",
+      restaurantId: "behrouz-biryani",
+      restaurantName: "Royal Biryani House",
+      cuisine: "Biryani",
+      price: 320,
+      originalPrice: 380,
+      rating: "4.8",
+      ratingCount: "3.1K+",
+      timing: "20–30 min",
+      deliveryFee: "₹0 delivery",
+      image: "/assets/food-biryani-clean.png",
+      isVeg: true,
+      description: "Char-grilled malai paneer cubes, garden veggies, and fragrant saffron basmati rice cooked on slow charcoal dum.",
+      ingredients: ["Farm malai paneer", "Baby beans & carrots", "Kewra water", "Saffron basmati rice"],
+      options: [
+        { name: "Extra Malai Paneer Cubes", extraPrice: 45 },
+        { name: "Pomegranate Raita", extraPrice: 30 },
+      ],
+    },
+  ],
+  "cold-bar-beverages": [
+    {
+      id: "cold-bar-1",
+      name: "Fresh Alphonso Mango Smoothie",
+      dishTitle: "Fresh Alphonso Mango Smoothie",
+      restaurantId: "cold-bar-beverages",
+      restaurantName: "The Chilled Drink Bar",
+      cuisine: "Cold Drinks",
+      price: 160,
+      originalPrice: 200,
+      rating: "4.8",
+      ratingCount: "2.1K+",
+      timing: "15–20 min",
+      deliveryFee: "₹0 delivery",
+      image: "/assets/food-colddrinks-clean.png",
+      isVeg: true,
+      description: "Pure Ratnagiri Alphonso mango pulp blended with chilled whole milk, yogurt cream, and a splash of wild honey.",
+      ingredients: ["Ratnagiri Alphonso mango", "Chilled cream", "Wild blossom honey", "Mountain ice"],
+      options: [
+        { name: "Chia & Basil Seeds", extraPrice: 20 },
+        { name: "Vanilla Ice Cream Scoop", extraPrice: 35 },
+      ],
+    },
+    {
+      id: "cold-bar-2",
+      name: "Zesty Mint & Lime Mojito Cooler",
+      dishTitle: "Zesty Mint & Lime Mojito Cooler",
+      restaurantId: "cold-bar-beverages",
+      restaurantName: "The Chilled Drink Bar",
+      cuisine: "Cold Drinks",
+      price: 130,
+      originalPrice: 160,
+      rating: "4.7",
+      ratingCount: "1.5K+",
+      timing: "10–15 min",
+      deliveryFee: "₹0 delivery",
+      image: "/assets/food-colddrinks-clean.png",
+      isVeg: true,
+      description: "Freshly muddled mint leaves, tart lime wedges, pure cane sugar syrup, and fizzy sparkling soda poured over crushed ice.",
+      ingredients: ["Fresh garden mint", "Lime wedges", "Cane syrup", "Sparkling soda", "Crushed ice"],
+      options: [
+        { name: "Blue Curacao Citrus Twist", extraPrice: 25 },
+        { name: "Extra Mint & Lemon", extraPrice: 15 },
+      ],
+    },
+    {
+      id: "cold-bar-3",
+      name: "Roasted Hazelnut Iced Cold Brew",
+      dishTitle: "Roasted Hazelnut Iced Cold Brew",
+      restaurantId: "cold-bar-beverages",
+      restaurantName: "The Chilled Drink Bar",
+      cuisine: "Cold Drinks",
+      price: 180,
+      originalPrice: 220,
+      rating: "4.9",
+      ratingCount: "1.8K+",
+      timing: "15–20 min",
+      deliveryFee: "₹0 delivery",
+      image: "/assets/food-colddrinks-clean.png",
+      isVeg: true,
+      description: "16-hour slow-steeped Arabica coffee concentrate poured over ice with velvety roasted hazelnut oat milk.",
+      ingredients: ["Single-origin Arabica beans", "Roasted hazelnut syrup", "Creamy oat milk", "Ice cubes"],
+      options: [
+        { name: "Espresso Shot Add-on", extraPrice: 40 },
+        { name: "Sweet Vanilla Sweet Cream Cold Foam", extraPrice: 35 },
       ],
     },
   ],
@@ -1345,8 +1610,8 @@ export default function HomePage() {
     return cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
   }, [cart]);
 
-  const baseDeliveryFee = orderType === "Pickup" ? 0 : cartSubtotal > 199 ? 0 : 35;
-  const isFreeDeliveryCoupon = appliedCoupon?.discountType === "free_delivery";
+  const baseDeliveryFee = orderType === "Pickup" ? 0 : 35;
+  const isFreeDeliveryCoupon = appliedCoupon?.code === "FREEDEL" && cartSubtotal >= appliedCoupon.minOrder;
   const deliveryFee = isFreeDeliveryCoupon ? 0 : baseDeliveryFee;
 
   const discountAmount = useMemo(() => {
@@ -1360,11 +1625,8 @@ export default function HomePage() {
     if (appliedCoupon.discountType === "flat") {
       return Math.min(cartSubtotal, appliedCoupon.discountValue);
     }
-    if (appliedCoupon.discountType === "free_delivery") {
-      return baseDeliveryFee;
-    }
     return 0;
-  }, [appliedCoupon, cartSubtotal, baseDeliveryFee]);
+  }, [appliedCoupon, cartSubtotal]);
 
   const taxes = Math.round((cartSubtotal - discountAmount) * 0.05);
   const platformFee = 5;
@@ -2441,13 +2703,13 @@ export default function HomePage() {
                 <span className="text-[10px] font-bold text-slate-500">Tap to scroll</span>
               </div>
 
-              <div className="mt-2.5 flex items-center justify-between gap-1.5">
+              <div className="mt-2.5 flex items-center gap-3 overflow-x-auto no-scrollbar scroll-smooth pb-1 px-1">
                 {categories.map((cat) => (
                   <button
                     key={cat.id}
                     type="button"
                     onClick={() => handleSelectDishWithHorizontalScroll(cat.foodItem, true, true)}
-                    className="flex flex-col items-center group flex-1 max-w-[72px] active:scale-95 transition-transform cursor-pointer"
+                    className="flex flex-col items-center group shrink-0 w-[64px] active:scale-95 transition-transform cursor-pointer"
                     title={`Tap to customize ${cat.label}`}
                   >
                     <div className="w-[62px] h-[52px] relative transition-transform group-hover:scale-105 rounded-[16px] bg-[#F7F2FD] p-1 border border-purple-100 flex items-center justify-center">
@@ -2459,7 +2721,7 @@ export default function HomePage() {
                         className="object-contain rounded-[12px]"
                       />
                     </div>
-                    <span className="font-extrabold text-[12px] text-[#0A1068] mt-1 tracking-tight">
+                    <span className="font-extrabold text-[12px] text-[#0A1068] mt-1 tracking-tight text-center truncate w-full">
                       {cat.label}
                     </span>
                   </button>
@@ -3014,12 +3276,9 @@ export default function HomePage() {
                   </h2>
                   <Sparks color="#CCFF00" className="w-5 h-5" />
                 </div>
-                <span className="text-xs font-bold text-slate-500">
-                  Click any category to explore restaurant kitchens & menus
-                </span>
               </div>
 
-              <div className="grid grid-cols-5 gap-4">
+              <div className="grid grid-cols-4 sm:grid-cols-4 lg:grid-cols-8 gap-3 sm:gap-4">
                 {categories.map((cat) => (
                   <button
                     key={cat.id}
@@ -3048,7 +3307,7 @@ export default function HomePage() {
                       {cat.label}
                     </span>
                     <span className="text-[11px] font-semibold text-slate-400 mt-0.5">
-                      {cat.count} • Tap to view
+                      {cat.count}
                     </span>
                   </button>
                 ))}
@@ -3922,16 +4181,22 @@ export default function HomePage() {
                       <span>₹{cartSubtotal}</span>
                     </div>
 
-                    {discountAmount > 0 && appliedCoupon && (
+                    {appliedCoupon && (
                       <div className="flex justify-between text-emerald-600 font-black">
                         <span>Coupon Savings ({appliedCoupon.code})</span>
-                        <span>-₹{discountAmount}</span>
+                        <span>
+                          {appliedCoupon.code === "FREEDEL"
+                            ? isFreeDeliveryCoupon
+                              ? "FREE Delivery (-₹35)"
+                              : "Orders below ₹399"
+                            : `-₹${discountAmount}`}
+                        </span>
                       </div>
                     )}
 
                     <div className="flex justify-between text-slate-600">
                       <span>{orderType === "Pickup" ? "Self-Pickup Fee" : "Delivery Partner Fee"}</span>
-                      <span className={deliveryFee === 0 ? "text-emerald-600 font-black" : "text-slate-800"}>
+                      <span className={deliveryFee === 0 ? "text-emerald-600 font-black" : "text-slate-800 font-bold"}>
                         {deliveryFee === 0 ? "FREE" : `₹${deliveryFee}`}
                       </span>
                     </div>

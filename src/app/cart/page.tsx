@@ -119,7 +119,9 @@ export default function CartPage() {
   const handlePlaceOrder = async () => {
     if (cartItems.length === 0) return;
     if (!user) {
-      openAuthModal("signin");
+      const signInNotice = "Please sign in or create an account to confirm your delivery address and complete your gourmet order.";
+      setOrderError(signInNotice);
+      openAuthModal("signin", signInNotice);
       return;
     }
 
@@ -388,6 +390,42 @@ export default function CartPage() {
 
       {/* Main Content - Full Width 2-Column Desktop Grid to Eliminate Empty Space */}
       <main className="flex-1 max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] w-full mx-auto px-4 sm:px-6 2xl:px-8 py-6 sm:py-8 2xl:py-10">
+        {/* Guest Sign-In Notice Banner */}
+        {!user && cartItems.length > 0 && (
+          <div className="mb-6 bg-gradient-to-r from-[#070CA6] via-[#0A1068] to-[#141A88] text-white p-5 sm:p-6 rounded-[28px] shadow-xl border-2 border-[#CCFF00]/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-pop">
+            <div className="flex items-start sm:items-center gap-3.5">
+              <div className="w-12 h-12 rounded-2xl bg-[#CCFF00] text-[#0A1068] flex items-center justify-center flex-shrink-0 font-black shadow-lg">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-6 h-6">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h3 className="text-sm sm:text-base font-black text-white tracking-tight">
+                    Sign In Required to Complete Your Order
+                  </h3>
+                  <span className="bg-[#CCFF00] text-[#0A1068] font-black text-[10px] px-2 py-0.5 rounded-full uppercase">
+                    Step 1 of 2
+                  </span>
+                </div>
+                <p className="text-xs text-indigo-200 font-semibold mt-1 max-w-xl leading-relaxed">
+                  Your gourmet dishes are safely saved in your cart! Please sign in or create a FASOO account to choose your delivery address and confirm your order.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => openAuthModal("signin", "Please sign in or create an account to confirm your delivery address and complete your gourmet order.")}
+              className="w-full sm:w-auto bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] font-black text-xs sm:text-sm py-3 px-6 rounded-2xl shadow-xl transition-all cursor-pointer whitespace-nowrap active:scale-95 flex items-center justify-center gap-2"
+            >
+              <span>Sign In to Order</span>
+              <span>→</span>
+            </button>
+          </div>
+        )}
+
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           
           {/* LEFT COLUMN: Order Items, Address, Notes & Gourmet Charter (lg:col-span-7) */}
@@ -901,19 +939,60 @@ export default function CartPage() {
                 <span className="text-xl sm:text-2xl text-[#0A1068]">₹{finalTotal.toLocaleString("en-IN")}</span>
               </div>
 
+              {/* Feedback / Sign In Error Notice */}
+              {orderError && (
+                <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold flex items-start gap-2.5 animate-shake">
+                  <span className="text-base leading-none">⚠️</span>
+                  <div className="flex-1 leading-snug">
+                    <p>{orderError}</p>
+                    {!user && (
+                      <button
+                        type="button"
+                        onClick={() => openAuthModal("signin", "Please sign in or create an account to confirm your delivery address and complete your gourmet order.")}
+                        className="mt-1 text-indigo-700 hover:underline font-black cursor-pointer inline-block"
+                      >
+                        Sign in now to proceed →
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+
               {/* Desktop Place Order Button */}
               <button
                 type="button"
-                disabled={cartItems.length === 0}
+                disabled={cartItems.length === 0 || isPlacingOrder}
                 onClick={handlePlaceOrder}
                 className={`w-full mt-4 font-black text-base py-4 rounded-2xl shadow-xl flex items-center justify-center gap-2 transition-all ${
                   cartItems.length === 0
                     ? "bg-slate-200 text-slate-400 cursor-not-allowed shadow-none"
+                    : !user
+                    ? "bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] cursor-pointer hover:scale-[1.01] active:scale-98 border-2 border-[#0A1068]"
                     : "bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] cursor-pointer hover:scale-[1.02] active:scale-98"
                 }`}
               >
-                <span>{cartItems.length === 0 ? "Cart is Empty" : `${orderType === "Pickup" ? "Confirm & Place Pickup Order" : "Confirm & Place Order"} (₹${finalTotal.toLocaleString("en-IN")})`}</span>
-                <span>→</span>
+                {cartItems.length === 0 ? (
+                  <span>Cart is Empty</span>
+                ) : isPlacingOrder ? (
+                  <span className="flex items-center gap-2">
+                    <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                    <span>Placing Gourmet Order...</span>
+                  </span>
+                ) : !user ? (
+                  <>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-5 h-5">
+                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                    </svg>
+                    <span>Sign In to Place Order (₹{finalTotal.toLocaleString("en-IN")})</span>
+                    <span>→</span>
+                  </>
+                ) : (
+                  <>
+                    <span>{orderType === "Pickup" ? "Confirm & Place Pickup Order" : "Confirm & Place Order"} (₹{finalTotal.toLocaleString("en-IN")})</span>
+                    <span>→</span>
+                  </>
+                )}
               </button>
             </div>
 
@@ -955,11 +1034,21 @@ export default function CartPage() {
 
             <button
               type="button"
+              disabled={isPlacingOrder}
               onClick={handlePlaceOrder}
-              className="flex-1 bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-sm py-3.5 px-6 rounded-2xl shadow-xl flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-98"
+              className={`flex-1 font-black text-sm py-3.5 px-6 rounded-2xl shadow-xl flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-98 ${
+                !user
+                  ? "bg-[#CCFF00] text-[#0A1068] border-2 border-[#0A1068]"
+                  : "bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00]"
+              }`}
             >
-              <span>{orderType === "Pickup" ? "Place Pickup Order" : "Place Order"} (₹{finalTotal.toLocaleString("en-IN")})</span>
-              <span>→</span>
+              {isPlacingOrder ? (
+                <span>Placing...</span>
+              ) : !user ? (
+                <span>Sign In to Order (₹{finalTotal.toLocaleString("en-IN")}) →</span>
+              ) : (
+                <span>{orderType === "Pickup" ? "Place Pickup Order" : "Place Order"} (₹{finalTotal.toLocaleString("en-IN")}) →</span>
+              )}
             </button>
           </div>
         </footer>

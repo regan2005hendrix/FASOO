@@ -1506,8 +1506,8 @@ export default function HomePage() {
     if (cart.length === 0) return;
     if (!user) {
       setIsCartModalOpen(false);
-      openAuthModal("signin");
-      showToast("Please sign in or create an account to place your order.");
+      openAuthModal("signin", "Please sign in or create an account to confirm your delivery address and complete your gourmet order.");
+      showToast("Sign in required: Please sign in or create an account to place your order.");
       return;
     }
 
@@ -4436,6 +4436,13 @@ export default function HomePage() {
 
             {cart.length > 0 && (
               <div className="p-4 border-t border-slate-200 bg-white space-y-2">
+                {!user && (
+                  <div className="p-2.5 bg-amber-50 rounded-xl border border-amber-200 text-[11px] font-bold text-amber-900 flex items-center gap-2">
+                    <span>🔒</span>
+                    <span>Sign in required to confirm delivery address and place order.</span>
+                  </div>
+                )}
+
                 <button
                   type="button"
                   disabled={isPlacingDrawerOrder}
@@ -4455,6 +4462,11 @@ export default function HomePage() {
                         </svg>
                         <span>Placing...</span>
                       </span>
+                    ) : !user ? (
+                      <>
+                        <span>Sign In to Place Order</span>
+                        <IconArrowRight className="w-3.5 h-3.5" />
+                      </>
                     ) : (
                       <>
                         <span>{orderType === "Pickup" ? "Confirm Pickup Order" : "Place Delivery Order"}</span>

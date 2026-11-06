@@ -93,6 +93,24 @@ function IconTrash({ className = "w-4 h-4" }: { className?: string }) {
   );
 }
 
+function IconEdit({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+    </svg>
+  );
+}
+
+function IconCamera({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+      <circle cx="12" cy="13" r="4" />
+    </svg>
+  );
+}
+
 function IconCheck({ className = "w-4 h-4" }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className={className}>
@@ -110,8 +128,29 @@ function IconClock({ className = "w-4 h-4" }: { className?: string }) {
   );
 }
 
+const GOURMET_AVATARS = [
+  { id: "chef", label: "Executive Chef", icon: "👨‍🍳", url: "https://images.unsplash.com/photo-1577219491135-ce391730fb2c?w=150&auto=format&fit=crop&q=80" },
+  { id: "pizza", label: "Sourdough Master", icon: "🍕", url: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=150&auto=format&fit=crop&q=80" },
+  { id: "burger", label: "Smash Connoisseur", icon: "🍔", url: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=150&auto=format&fit=crop&q=80" },
+  { id: "ramen", label: "Noodle Artisan", icon: "🍜", url: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=150&auto=format&fit=crop&q=80" },
+  { id: "biryani", label: "Royal Gourmet", icon: "🥘", url: "https://images.unsplash.com/photo-1589302168068-964664d93dc0?w=150&auto=format&fit=crop&q=80" },
+  { id: "dessert", label: "Patisserie Expert", icon: "🍰", url: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=150&auto=format&fit=crop&q=80" },
+];
+
 export default function UserDashboardPage() {
-  const { user, profile, openAuthModal, signOut, updateProfile, getUserDisplayName, getUserInitials, getUserPhone } = useAuth();
+  const {
+    user,
+    profile,
+    openAuthModal,
+    signOut,
+    updateProfile,
+    updateProfilePic,
+    getUserDisplayName,
+    getUserInitials,
+    getUserPhone,
+    getUserAvatarUrl,
+  } = useAuth();
+
   const [supabase] = useState(() => createClient());
 
   const [activeTab, setActiveTab] = useState<"addresses" | "orders" | "account" | "rewards">("addresses");
@@ -119,7 +158,8 @@ export default function UserDashboardPage() {
   // Address state
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [isLoadingAddresses, setIsLoadingAddresses] = useState(false);
-  const [isAddingAddress, setIsAddingAddress] = useState(false);
+  const [isAddressFormOpen, setIsAddressFormOpen] = useState(false);
+  const [editingAddressId, setEditingAddressId] = useState<string | null>(null);
   const [addressForm, setAddressForm] = useState({
     type: "home" as "home" | "work" | "other",
     flat_building: "",
@@ -144,6 +184,12 @@ export default function UserDashboardPage() {
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [profileMessage, setProfileMessage] = useState<string | null>(null);
   const [copiedCoupon, setCopiedCoupon] = useState<string | null>(null);
+
+  // Avatar Modal State
+  const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
+  const [customAvatarUrl, setCustomAvatarUrl] = useState("");
+  const [isSavingAvatar, setIsSavingAvatar] = useState(false);
+  const [avatarError, setAvatarError] = useState<string | null>(null);
 
   useEffect(() => {
     document.title = "User Dashboard | FASOO Gourmet Kitchens";
@@ -221,50 +267,99 @@ export default function UserDashboardPage() {
     loadCoupons();
   }, [user, loadAddresses, loadOrders, loadCoupons]);
 
-  // Handle Add Address
-  const handleCreateAddress = async (e: React.FormEvent) => {
+  // Start adding new address
+  const handleStartAddAddress = () => {
+    setEditingAddressId(null);
+    setAddressForm({
+      type: "home",
+      flat_building: "",
+      area_street: "",
+      landmark: "",
+      city: "Mumbai",
+      pincode: "400050",
+      delivery_instructions: "",
+      is_default: addresses.length === 0,
+    });
+    setIsAddressFormOpen(true);
+  };
+
+  // Start editing existing address
+  const handleStartEditAddress = (addr: Address) => {
+    setEditingAddressId(addr.id);
+    setAddressForm({
+      type: addr.type,
+      flat_building: addr.flat_building,
+      area_street: addr.area_street,
+      landmark: addr.landmark || "",
+      city: addr.city,
+      pincode: addr.pincode,
+      delivery_instructions: addr.delivery_instructions || "",
+      is_default: addr.is_default,
+    });
+    setIsAddressFormOpen(true);
+  };
+
+  // Save address (Create or Update)
+  const handleSaveAddress = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
     if (!addressForm.flat_building || !addressForm.area_street || !addressForm.pincode) return;
 
     try {
       if (addressForm.is_default) {
-        // unset previous defaults
         await supabase.from("addresses").update({ is_default: false }).eq("user_id", user.id);
       }
 
-      const { data, error } = await supabase
-        .from("addresses")
-        .insert({
-          user_id: user.id,
-          type: addressForm.type,
-          flat_building: addressForm.flat_building,
-          area_street: addressForm.area_street,
-          landmark: addressForm.landmark || null,
-          city: addressForm.city,
-          state: "Maharashtra",
-          pincode: addressForm.pincode,
-          latitude: 19.0596,
-          longitude: 72.8295,
-          delivery_instructions: addressForm.delivery_instructions || null,
-          is_default: addresses.length === 0 ? true : addressForm.is_default,
-        })
-        .select()
-        .single();
+      if (editingAddressId) {
+        // UPDATE EXISTING ADDRESS
+        const { data, error } = await supabase
+          .from("addresses")
+          .update({
+            type: addressForm.type,
+            flat_building: addressForm.flat_building,
+            area_street: addressForm.area_street,
+            landmark: addressForm.landmark || null,
+            city: addressForm.city,
+            pincode: addressForm.pincode,
+            delivery_instructions: addressForm.delivery_instructions || null,
+            is_default: addressForm.is_default,
+          })
+          .eq("id", editingAddressId)
+          .select()
+          .single();
 
-      if (!error && data) {
-        setAddresses((prev) => [data as Address, ...prev]);
-        setIsAddingAddress(false);
-        setAddressForm({
-          type: "home",
-          flat_building: "",
-          area_street: "",
-          landmark: "",
-          city: "Mumbai",
-          pincode: "400050",
-          delivery_instructions: "",
-          is_default: false,
-        });
+        if (!error && data) {
+          setAddresses((prev) =>
+            prev.map((a) => (a.id === editingAddressId ? (data as Address) : a))
+          );
+          setIsAddressFormOpen(false);
+          setEditingAddressId(null);
+        }
+      } else {
+        // INSERT NEW ADDRESS
+        const { data, error } = await supabase
+          .from("addresses")
+          .insert({
+            user_id: user.id,
+            type: addressForm.type,
+            flat_building: addressForm.flat_building,
+            area_street: addressForm.area_street,
+            landmark: addressForm.landmark || null,
+            city: addressForm.city,
+            state: "Maharashtra",
+            pincode: addressForm.pincode,
+            latitude: 19.0596,
+            longitude: 72.8295,
+            delivery_instructions: addressForm.delivery_instructions || null,
+            is_default: addresses.length === 0 ? true : addressForm.is_default,
+          })
+          .select()
+          .single();
+
+        if (!error && data) {
+          setAddresses((prev) => [data as Address, ...prev]);
+          setIsAddressFormOpen(false);
+        }
       }
     } catch {
       // ignore
@@ -301,7 +396,7 @@ export default function UserDashboardPage() {
     }
   };
 
-  // Handle Save Profile
+  // Handle Save Profile Name and Phone
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSavingProfile(true);
@@ -319,6 +414,40 @@ export default function UserDashboardPage() {
       setProfileMessage("Profile updated successfully!");
       setTimeout(() => setProfileMessage(null), 3500);
     }
+  };
+
+  // Handle Select/Upload Avatar
+  const handleSelectAvatar = async (url: string) => {
+    setIsSavingAvatar(true);
+    setAvatarError(null);
+    const { error } = await updateProfilePic(url);
+    setIsSavingAvatar(false);
+    if (error) {
+      setAvatarError(error);
+    } else {
+      setIsAvatarModalOpen(false);
+      setProfileMessage("Profile picture updated!");
+      setTimeout(() => setProfileMessage(null), 3000);
+    }
+  };
+
+  // Handle File Upload Avatar
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 2 * 1024 * 1024) {
+      setAvatarError("Image must be smaller than 2MB.");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = async () => {
+      if (typeof reader.result === "string") {
+        await handleSelectAvatar(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   const copyToClipboard = (code: string) => {
@@ -350,7 +479,7 @@ export default function UserDashboardPage() {
                   FASOO Member Dashboard
                 </h1>
                 <p className="text-[11px] font-semibold text-indigo-200">
-                  Manage your gourmet delivery addresses, past orders, and club benefits
+                  Manage your profile picture, delivery addresses, and gourmet orders
                 </p>
               </div>
             </div>
@@ -391,9 +520,34 @@ export default function UserDashboardPage() {
         <section className="bg-gradient-to-r from-[#070CA6] to-[#0A1068] text-white rounded-[32px] p-6 sm:p-8 shadow-xl relative overflow-hidden">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative z-10">
             <div className="flex items-center gap-4 sm:gap-5">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-[#CCFF00] text-[#0A1068] font-black text-2xl sm:text-3xl flex items-center justify-center shadow-2xl flex-shrink-0">
-                {user ? getUserInitials() : "F"}
+              {/* Profile Picture with Change Badge */}
+              <div className="relative group flex-shrink-0">
+                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-[#CCFF00] text-[#0A1068] font-black text-2xl sm:text-3xl flex items-center justify-center shadow-2xl overflow-hidden border-2 border-white/20">
+                  {getUserAvatarUrl() ? (
+                    <img
+                      src={getUserAvatarUrl()!}
+                      alt={getUserDisplayName()}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <span>{user ? getUserInitials() : "F"}</span>
+                  )}
+                </div>
+                {user && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAvatarError(null);
+                      setIsAvatarModalOpen(true);
+                    }}
+                    className="absolute -bottom-1.5 -right-1.5 bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] p-2 rounded-xl shadow-lg border-2 border-[#0A1068] cursor-pointer transition-all active:scale-90"
+                    title="Change Profile Picture"
+                  >
+                    <IconCamera className="w-3.5 h-3.5" />
+                  </button>
+                )}
               </div>
+
               <div>
                 <div className="flex items-center gap-2.5 flex-wrap">
                   <h2 className="text-xl sm:text-2xl font-black text-white">
@@ -489,7 +643,8 @@ export default function UserDashboardPage() {
                 : "bg-white text-slate-600 hover:text-[#0A1068] border border-purple-100"
             }`}
           >
-            <span>Edit Profile</span>
+            <IconEdit className="w-4 h-4" />
+            <span>Edit Profile &amp; Picture</span>
           </button>
 
           <button
@@ -501,29 +656,34 @@ export default function UserDashboardPage() {
                 : "bg-white text-slate-600 hover:text-[#0A1068] border border-purple-100"
             }`}
           >
-            <IconCrown className="w-4 h-4 text-amber-500" />
-            <span>Fasoo Gold &amp; Coupons</span>
+            <IconCrown className="w-4 h-4" />
+            <span>Gold Club &amp; Vouchers</span>
           </button>
         </div>
 
-        {/* TAB 1: SAVED ADDRESSES */}
+        {/* ================================================================= */}
+        {/* TAB 1: SAVED ADDRESSES (WITH EDIT PROVISION)                      */}
+        {/* ================================================================= */}
         {activeTab === "addresses" && (
           <section className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-lg font-black text-[#0A1068]">Your Delivery Addresses</h3>
+                <h3 className="text-base sm:text-lg font-black text-[#0A1068]">
+                  Delivery Addresses
+                </h3>
                 <p className="text-xs text-slate-500 font-semibold">
-                  Saved locations for 20–30 min express gourmet dispatch
+                  Manage, add, and edit locations where your gourmet orders are dispatched
                 </p>
               </div>
 
-              {user && !isAddingAddress && (
+              {user && !isAddressFormOpen && (
                 <button
                   type="button"
-                  onClick={() => setIsAddingAddress(true)}
-                  className="bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs py-2.5 px-4 rounded-xl shadow-md cursor-pointer transition-all active:scale-95"
+                  onClick={handleStartAddAddress}
+                  className="bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs py-2.5 px-4 rounded-xl shadow-md cursor-pointer transition-all active:scale-95 flex items-center gap-1.5"
                 >
-                  + Add New Address
+                  <span>+</span>
+                  <span>Add New Address</span>
                 </button>
               )}
             </div>
@@ -531,7 +691,7 @@ export default function UserDashboardPage() {
             {!user ? (
               <div className="bg-white rounded-[28px] p-8 text-center border border-purple-100 space-y-3">
                 <p className="text-sm font-semibold text-slate-600">
-                  Please sign in to save and manage delivery addresses.
+                  Please sign in to save, edit, and manage delivery addresses.
                 </p>
                 <button
                   type="button"
@@ -541,19 +701,22 @@ export default function UserDashboardPage() {
                   Sign In Now
                 </button>
               </div>
-            ) : isAddingAddress ? (
+            ) : isAddressFormOpen ? (
               <form
-                onSubmit={handleCreateAddress}
+                onSubmit={handleSaveAddress}
                 className="bg-white rounded-[28px] p-6 shadow-sm border border-purple-200 space-y-4 animate-scale-up"
               >
                 <div className="flex items-center justify-between border-b border-purple-50 pb-3">
                   <h4 className="text-sm font-black text-[#0A1068] uppercase tracking-wider">
-                    Add Delivery Location
+                    {editingAddressId ? "Edit Delivery Location" : "Add Delivery Location"}
                   </h4>
                   <button
                     type="button"
-                    onClick={() => setIsAddingAddress(false)}
-                    className="text-xs font-bold text-slate-400 hover:text-rose-500"
+                    onClick={() => {
+                      setIsAddressFormOpen(false);
+                      setEditingAddressId(null);
+                    }}
+                    className="text-xs font-bold text-slate-400 hover:text-rose-500 cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -696,11 +859,14 @@ export default function UserDashboardPage() {
                     type="submit"
                     className="bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs py-3 px-6 rounded-xl shadow-md cursor-pointer transition-all active:scale-95"
                   >
-                    Save Address
+                    {editingAddressId ? "Save Updated Address" : "Save New Address"}
                   </button>
                   <button
                     type="button"
-                    onClick={() => setIsAddingAddress(false)}
+                    onClick={() => {
+                      setIsAddressFormOpen(false);
+                      setEditingAddressId(null);
+                    }}
                     className="bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs py-3 px-5 rounded-xl cursor-pointer"
                   >
                     Cancel
@@ -716,7 +882,7 @@ export default function UserDashboardPage() {
                   <div className="col-span-full py-8 text-center text-xs font-bold text-slate-400">
                     Loading your saved addresses...
                   </div>
-                ) : addresses.length === 0 && !isAddingAddress ? (
+                ) : addresses.length === 0 && !isAddressFormOpen ? (
                   <div className="col-span-full bg-white rounded-[28px] p-8 text-center border border-purple-100 space-y-2">
                     <p className="text-sm font-bold text-slate-600">No saved addresses yet.</p>
                     <p className="text-xs text-slate-400">Add your home or office address for faster checkout!</p>
@@ -784,14 +950,25 @@ export default function UserDashboardPage() {
                           </span>
                         )}
 
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteAddress(addr.id)}
-                          className="text-slate-400 hover:text-rose-600 transition-colors cursor-pointer p-1"
-                          title="Delete Address"
-                        >
-                          <IconTrash className="w-4 h-4" />
-                        </button>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleStartEditAddress(addr)}
+                            className="text-slate-600 hover:text-[#0A1068] bg-slate-100 hover:bg-slate-200 font-bold text-xs px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer flex items-center gap-1"
+                            title="Edit Address"
+                          >
+                            <IconEdit className="w-3.5 h-3.5" />
+                            <span>Edit</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteAddress(addr.id)}
+                            className="text-slate-400 hover:text-rose-600 bg-slate-50 hover:bg-rose-50 transition-colors cursor-pointer p-1.5 rounded-lg"
+                            title="Delete Address"
+                          >
+                            <IconTrash className="w-4 h-4" />
+                          </button>
+                        </div>
                       </div>
                     </div>
                   ))
@@ -801,20 +978,24 @@ export default function UserDashboardPage() {
           </section>
         )}
 
-        {/* TAB 2: ORDERS */}
+        {/* ================================================================= */}
+        {/* TAB 2: ORDER HISTORY                                              */}
+        {/* ================================================================= */}
         {activeTab === "orders" && (
           <section className="space-y-4">
             <div>
-              <h3 className="text-lg font-black text-[#0A1068]">Order History</h3>
+              <h3 className="text-base sm:text-lg font-black text-[#0A1068]">
+                Your Order History
+              </h3>
               <p className="text-xs text-slate-500 font-semibold">
-                Track your active orders and review past gourmet kitchen experiences
+                Real-time tracking records and past culinary takeaways from FASOO kitchens
               </p>
             </div>
 
             {!user ? (
               <div className="bg-white rounded-[28px] p-8 text-center border border-purple-100 space-y-3">
                 <p className="text-sm font-semibold text-slate-600">
-                  Please sign in to view your order history.
+                  Please sign in to view your order history and live dispatch status.
                 </p>
                 <button
                   type="button"
@@ -825,74 +1006,73 @@ export default function UserDashboardPage() {
                 </button>
               </div>
             ) : isLoadingOrders ? (
-              <div className="py-12 text-center text-xs font-bold text-slate-400">
-                Loading order history...
+              <div className="py-8 text-center text-xs font-bold text-slate-400">
+                Fetching past orders...
               </div>
             ) : orders.length === 0 ? (
-              <div className="bg-white rounded-[28px] p-10 text-center border border-purple-100 space-y-3">
-                <div className="w-14 h-14 rounded-full bg-purple-50 text-[#0A1068] mx-auto flex items-center justify-center">
-                  <IconClock className="w-7 h-7" />
-                </div>
-                <h4 className="text-base font-black text-[#0A1068]">No orders placed yet</h4>
-                <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                  Your kitchen journey is just beginning! Explore our artisanal menus and order delicious food delivered hot.
-                </p>
+              <div className="bg-white rounded-[28px] p-8 text-center border border-purple-100 space-y-3">
+                <p className="text-sm font-bold text-slate-600">No orders placed yet.</p>
+                <p className="text-xs text-slate-400">Discover gourmet sourdough pizzas, royal biryanis, and chef special burgers!</p>
                 <Link
                   href="/"
-                  className="inline-block mt-2 bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs py-3 px-6 rounded-2xl shadow-md transition-all active:scale-95"
+                  className="inline-block bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs py-2.5 px-5 rounded-xl transition-all shadow-md"
                 >
-                  Explore Menus
+                  Browse Menu &amp; Order
                 </Link>
               </div>
             ) : (
               <div className="space-y-3">
-                {orders.map((ord) => (
+                {orders.map((order) => (
                   <div
-                    key={ord.id}
-                    className="bg-white rounded-[24px] p-5 shadow-xs border border-purple-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                    key={order.id}
+                    className="bg-white rounded-[24px] p-5 border border-purple-100 shadow-xs hover:shadow-md transition-all flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
                   >
-                    <div>
+                    <div className="space-y-1">
                       <div className="flex items-center gap-2.5">
-                        <span className="font-mono font-black text-xs text-[#0A1068]">
-                          {ord.order_number}
+                        <span className="font-mono font-black text-xs text-[#0A1068] bg-purple-50 px-2.5 py-1 rounded-lg border border-purple-100">
+                          {order.order_number}
                         </span>
                         <span
-                          className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${
-                            ord.status === "delivered"
+                          className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-md ${
+                            order.status === "delivered"
                               ? "bg-emerald-100 text-emerald-800"
-                              : ord.status === "cancelled"
+                              : order.status === "preparing"
+                              ? "bg-amber-100 text-amber-800"
+                              : order.status === "cancelled"
                               ? "bg-rose-100 text-rose-800"
-                              : "bg-amber-100 text-amber-900"
+                              : "bg-indigo-100 text-indigo-800"
                           }`}
                         >
-                          {ord.status}
+                          {order.status.replace(/_/g, " ")}
                         </span>
-                        <span className="text-[10px] font-bold text-slate-400">
-                          {new Date(ord.created_at).toLocaleDateString("en-IN", {
+                        <span className="text-xs text-slate-400 font-semibold">
+                          • {new Date(order.created_at).toLocaleDateString("en-IN", {
                             day: "numeric",
                             month: "short",
-                            hour: "2-digit",
-                            minute: "2-digit",
+                            year: "numeric",
                           })}
                         </span>
                       </div>
 
-                      <div className="text-xs font-semibold text-slate-600 mt-1">
-                        Mode: <strong className="text-[#0A1068]">{ord.order_type === "pickup" ? "Self Pickup" : "Home Delivery"}</strong>
+                      <div className="text-xs font-semibold text-slate-600">
+                        Mode: <span className="font-bold text-[#0A1068] capitalize">{order.order_type}</span>
+                        {order.delivery_address_snapshot?.flat_building && (
+                          <span> • Destination: {order.delivery_address_snapshot.flat_building}, {order.delivery_address_snapshot.city}</span>
+                        )}
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-4 w-full md:w-auto justify-between md:justify-end border-t md:border-t-0 border-slate-100 pt-3 md:pt-0">
                       <div className="text-right">
-                        <div className="text-[10px] font-black uppercase text-slate-400">Paid</div>
+                        <div className="text-[10px] text-slate-400 font-bold uppercase">Total Paid</div>
                         <div className="text-base font-black text-[#0A1068]">
-                          ₹{ord.grand_total.toLocaleString("en-IN")}
+                          ₹{order.grand_total.toLocaleString("en-IN")}
                         </div>
                       </div>
 
                       <Link
                         href="/"
-                        className="bg-slate-100 hover:bg-[#0A1068] hover:text-[#CCFF00] text-[#0A1068] font-black text-xs py-2.5 px-4 rounded-xl transition-all cursor-pointer"
+                        className="bg-slate-100 hover:bg-slate-200 text-[#0A1068] font-black text-xs py-2 px-3.5 rounded-xl transition-all"
                       >
                         Reorder
                       </Link>
@@ -904,19 +1084,37 @@ export default function UserDashboardPage() {
           </section>
         )}
 
-        {/* TAB 3: EDIT PROFILE */}
+        {/* ================================================================= */}
+        {/* TAB 3: EDIT PROFILE & PICTURE                                     */}
+        {/* ================================================================= */}
         {activeTab === "account" && (
-          <section className="bg-white rounded-[28px] p-6 sm:p-8 shadow-sm border border-purple-100 max-w-xl space-y-5">
+          <section className="bg-white rounded-[28px] p-6 sm:p-8 shadow-sm border border-purple-100 space-y-6">
             <div>
-              <h3 className="text-lg font-black text-[#0A1068]">Profile &amp; Account Settings</h3>
+              <h3 className="text-base sm:text-lg font-black text-[#0A1068]">
+                Edit Profile Information
+              </h3>
               <p className="text-xs text-slate-500 font-semibold">
-                Update your contact information for order confirmation and delivery calls
+                Update your display name, mobile phone number, and personalized profile picture
               </p>
             </div>
 
+            {profileMessage && (
+              <div
+                className={`p-3.5 rounded-xl text-xs font-bold ${
+                  profileMessage.startsWith("Error")
+                    ? "bg-rose-50 text-rose-700 border border-rose-200"
+                    : "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                }`}
+              >
+                {profileMessage}
+              </div>
+            )}
+
             {!user ? (
-              <div className="py-4 text-center space-y-3">
-                <p className="text-xs font-semibold text-slate-600">Please sign in to edit your profile.</p>
+              <div className="text-center py-6">
+                <p className="text-sm font-semibold text-slate-600 mb-3">
+                  Please sign in to view and update your profile details.
+                </p>
                 <button
                   type="button"
                   onClick={() => openAuthModal("signin")}
@@ -926,64 +1124,99 @@ export default function UserDashboardPage() {
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSaveProfile} className="space-y-4">
-                {profileMessage && (
-                  <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">
-                    {profileMessage}
+              <div className="space-y-6">
+                {/* Profile Picture Section */}
+                <div className="p-4 sm:p-5 bg-purple-50/60 rounded-2xl border border-purple-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+                  <div className="flex items-center gap-4">
+                    <div className="w-16 h-16 rounded-2xl bg-[#CCFF00] text-[#0A1068] font-black text-2xl flex items-center justify-center shadow-md overflow-hidden border-2 border-white">
+                      {getUserAvatarUrl() ? (
+                        <img
+                          src={getUserAvatarUrl()!}
+                          alt={getUserDisplayName()}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <span>{getUserInitials()}</span>
+                      )}
+                    </div>
+                    <div>
+                      <h4 className="text-sm font-black text-[#0A1068]">Profile Avatar</h4>
+                      <p className="text-xs text-slate-500 font-semibold">
+                        Personalize your FASOO account with a gourmet avatar or custom photo
+                      </p>
+                    </div>
                   </div>
-                )}
 
-                <div>
-                  <label className="block text-xs font-black uppercase text-slate-500 mb-1">
-                    Full Name
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={editName}
-                    onChange={(e) => setEditName(e.target.value)}
-                    className="w-full bg-slate-50 text-xs sm:text-sm font-semibold p-3 rounded-xl border border-slate-200 outline-none focus:border-[#0A1068]"
-                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAvatarError(null);
+                      setIsAvatarModalOpen(true);
+                    }}
+                    className="bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs py-2.5 px-4 rounded-xl shadow-xs cursor-pointer transition-all active:scale-95 flex items-center gap-2"
+                  >
+                    <IconCamera className="w-4 h-4" />
+                    <span>Change Profile Picture</span>
+                  </button>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-black uppercase text-slate-500 mb-1">
-                    Phone Number
-                  </label>
-                  <input
-                    type="tel"
-                    value={editPhone}
-                    onChange={(e) => setEditPhone(e.target.value)}
-                    placeholder="+91 98765 43210"
-                    className="w-full bg-slate-50 text-xs sm:text-sm font-semibold p-3 rounded-xl border border-slate-200 outline-none focus:border-[#0A1068]"
-                  />
-                </div>
+                {/* Name & Phone Form */}
+                <form onSubmit={handleSaveProfile} className="space-y-4 max-w-lg">
+                  <div>
+                    <label className="block text-xs font-black uppercase text-slate-500 mb-1">
+                      Full Name
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={editName}
+                      onChange={(e) => setEditName(e.target.value)}
+                      placeholder="e.g. Gordon Ramsay"
+                      className="w-full bg-slate-50 text-xs sm:text-sm font-semibold p-3 rounded-xl border border-slate-200 outline-none focus:border-[#0A1068]"
+                    />
+                  </div>
 
-                <div>
-                  <label className="block text-xs font-black uppercase text-slate-500 mb-1">
-                    Registered Email (Read-Only)
-                  </label>
-                  <input
-                    type="email"
-                    disabled
-                    value={user.email || ""}
-                    className="w-full bg-slate-100 text-xs sm:text-sm font-semibold p-3 rounded-xl border border-slate-200 text-slate-500 cursor-not-allowed"
-                  />
-                </div>
+                  <div>
+                    <label className="block text-xs font-black uppercase text-slate-500 mb-1">
+                      Phone Number
+                    </label>
+                    <input
+                      type="tel"
+                      value={editPhone}
+                      onChange={(e) => setEditPhone(e.target.value)}
+                      placeholder="+91 98765 43210"
+                      className="w-full bg-slate-50 text-xs sm:text-sm font-semibold p-3 rounded-xl border border-slate-200 outline-none focus:border-[#0A1068]"
+                    />
+                  </div>
 
-                <button
-                  type="submit"
-                  disabled={isSavingProfile}
-                  className="bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs py-3.5 px-6 rounded-xl shadow-md cursor-pointer transition-all active:scale-95 disabled:opacity-50"
-                >
-                  {isSavingProfile ? "Saving Updates..." : "Save Profile Changes"}
-                </button>
-              </form>
+                  <div>
+                    <label className="block text-xs font-black uppercase text-slate-500 mb-1">
+                      Registered Email (Read-Only)
+                    </label>
+                    <input
+                      type="email"
+                      disabled
+                      value={user.email || ""}
+                      className="w-full bg-slate-100 text-xs sm:text-sm font-semibold p-3 rounded-xl border border-slate-200 text-slate-500 cursor-not-allowed"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={isSavingProfile}
+                    className="bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs py-3.5 px-6 rounded-xl shadow-md cursor-pointer transition-all active:scale-95 disabled:opacity-50"
+                  >
+                    {isSavingProfile ? "Saving Updates..." : "Save Profile Changes"}
+                  </button>
+                </form>
+              </div>
             )}
           </section>
         )}
 
-        {/* TAB 4: REWARDS & COUPONS */}
+        {/* ================================================================= */}
+        {/* TAB 4: REWARDS & COUPONS                                          */}
+        {/* ================================================================= */}
         {activeTab === "rewards" && (
           <section className="space-y-6">
             {/* Gold Benefits Banner */}
@@ -1049,23 +1282,122 @@ export default function UserDashboardPage() {
         )}
       </main>
 
+      {/* =================================================================== */}
+      {/* MODAL: PROFILE PICTURE AVATAR PICKER                                */}
+      {/* =================================================================== */}
+      {isAvatarModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsAvatarModalOpen(false);
+          }}
+        >
+          <div className="bg-white rounded-[32px] w-full max-w-md overflow-hidden shadow-2xl border border-purple-100 animate-scale-up text-[#0A1068]">
+            <div className="p-5 bg-gradient-to-r from-[#070CA6] to-[#0A1068] text-white flex items-center justify-between">
+              <div>
+                <h3 className="text-base font-black text-white">Choose Profile Picture</h3>
+                <p className="text-xs text-indigo-200 font-semibold">Select a culinary avatar or upload your photo</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsAvatarModalOpen(false)}
+                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="p-6 space-y-4">
+              {avatarError && (
+                <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs font-bold text-rose-700">
+                  {avatarError}
+                </div>
+              )}
+
+              {/* Curated Gourmet Avatars */}
+              <div>
+                <label className="block text-xs font-black uppercase text-slate-500 mb-2">
+                  Select Culinary Avatar
+                </label>
+                <div className="grid grid-cols-3 gap-2.5">
+                  {GOURMET_AVATARS.map((av) => (
+                    <button
+                      key={av.id}
+                      type="button"
+                      disabled={isSavingAvatar}
+                      onClick={() => handleSelectAvatar(av.url)}
+                      className="p-3 rounded-2xl border border-slate-200 hover:border-[#0A1068] hover:bg-purple-50/50 flex flex-col items-center gap-1.5 transition-all cursor-pointer group active:scale-95"
+                    >
+                      <div className="w-12 h-12 rounded-xl overflow-hidden bg-slate-100 flex items-center justify-center text-2xl group-hover:scale-105 transition-transform">
+                        <img src={av.url} alt={av.label} className="w-full h-full object-cover" />
+                      </div>
+                      <span className="text-[11px] font-black text-slate-700 text-center leading-tight">
+                        {av.label}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Upload Own Picture */}
+              <div className="pt-2 border-t border-slate-100">
+                <label className="block text-xs font-black uppercase text-slate-500 mb-2">
+                  Or Upload From Device (Max 2MB)
+                </label>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleFileUpload}
+                  className="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-[#0A1068] file:text-[#CCFF00] hover:file:bg-[#141A88] file:cursor-pointer cursor-pointer"
+                />
+              </div>
+
+              {/* Custom Image URL */}
+              <div className="pt-2 border-t border-slate-100">
+                <label className="block text-xs font-black uppercase text-slate-500 mb-1.5">
+                  Or Enter Image URL
+                </label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="url"
+                    value={customAvatarUrl}
+                    onChange={(e) => setCustomAvatarUrl(e.target.value)}
+                    placeholder="https://example.com/avatar.jpg"
+                    className="flex-1 bg-slate-50 text-xs font-semibold p-2.5 rounded-xl border border-slate-200 outline-none focus:border-[#0A1068]"
+                  />
+                  <button
+                    type="button"
+                    disabled={!customAvatarUrl.trim() || isSavingAvatar}
+                    onClick={() => handleSelectAvatar(customAvatarUrl.trim())}
+                    className="bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs py-2.5 px-4 rounded-xl cursor-pointer disabled:opacity-50"
+                  >
+                    Apply
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Footer */}
-      <footer className="mt-auto bg-[#0A1068] text-white py-6 px-6 border-t-2 border-[#CCFF00]">
+      <footer className="mt-auto bg-[#0A1068] text-white py-8 px-6 2xl:px-8 border-t-2 border-[#CCFF00]">
         <div className="max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-semibold text-indigo-300">
-          <div>
-            <span className="font-black text-white">FASOO GOURMET</span> • Member Account &amp; Order Dashboard
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-xl bg-[#CCFF00] text-[#0A1068] font-black flex items-center justify-center text-base">
+              F
+            </div>
+            <div>
+              <span className="font-black text-white text-sm">FASOO GOURMET</span> • Live Member Dashboard
+            </div>
           </div>
-          <div className="flex items-center gap-6">
-            <Link href="/" className="hover:text-white transition-colors">Explore Menus</Link>
-            <Link href="/cart" className="hover:text-white transition-colors">Checkout</Link>
-            <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
-          </div>
           <div>
-            © {new Date().getFullYear()} FASOO Food Technologies Pvt Ltd.
+            © {new Date().getFullYear()} FASOO Food Technologies Pvt Ltd. All rights reserved.
           </div>
         </div>
       </footer>
     </div>
   );
 }
-

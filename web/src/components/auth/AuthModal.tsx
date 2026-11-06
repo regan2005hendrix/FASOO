@@ -84,16 +84,73 @@ function IconAlertTriangle({ className = "w-4 h-4" }: { className?: string }) {
   );
 }
 
+function IconGoogle({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className}>
+      <path
+        fill="#4285F4"
+        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
+      />
+    </svg>
+  );
+}
+
+function IconShieldCheck({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+      <polyline points="9 12 11 14 15 10" />
+    </svg>
+  );
+}
+
 export function AuthModal() {
-  const { isAuthModalOpen, authModalView, closeAuthModal, openAuthModal, signIn, signUp, resetPassword } = useAuth();
+  const {
+    isAuthModalOpen,
+    authModalView,
+    authPromptMessage,
+    closeAuthModal,
+    openAuthModal,
+    signIn,
+    signInWithGoogle,
+    signInWithPhoneOtp,
+    verifyPhoneOtp,
+    signUp,
+    resetPassword,
+  } = useAuth();
 
   const [activeTab, setActiveTab] = useState<AuthModalView>("signin");
+  const [authMethod, setAuthMethod] = useState<"email" | "phone">("email");
+
+  // Email form state
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+
+  // Phone OTP state
+  const [otpPhone, setOtpPhone] = useState("");
+  const [otpCode, setOtpCode] = useState("");
+  const [otpStep, setOtpStep] = useState<"enter_phone" | "enter_otp">("enter_phone");
+  const [isDemoOtp, setIsDemoOtp] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
+
+  // General state
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [registeredEmail, setRegisteredEmail] = useState("");
@@ -101,10 +158,21 @@ export function AuthModal() {
   useEffect(() => {
     if (authModalView) {
       setActiveTab(authModalView);
+      if (authModalView === "phone_otp") {
+        setAuthMethod("phone");
+      }
       setErrorMessage(null);
       setSuccessMessage(null);
     }
   }, [authModalView]);
+
+  useEffect(() => {
+    let timer: NodeJS.Timeout;
+    if (resendCooldown > 0) {
+      timer = setTimeout(() => setResendCooldown((prev) => prev - 1), 1000);
+    }
+    return () => clearTimeout(timer);
+  }, [resendCooldown]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -118,6 +186,68 @@ export function AuthModal() {
 
   if (!isAuthModalOpen) return null;
 
+  // Handle Google OAuth
+  const handleGoogleSignIn = async () => {
+    setIsGoogleSubmitting(true);
+    setErrorMessage(null);
+    const { error } = await signInWithGoogle();
+    setIsGoogleSubmitting(false);
+    if (error) {
+      setErrorMessage(error);
+    }
+  };
+
+  // Handle Phone OTP Request
+  const handleSendPhoneOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const clean = otpPhone.replace(/\D/g, "");
+    if (clean.length < 10) {
+      setErrorMessage("Please enter a valid 10-digit mobile number.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    setErrorMessage(null);
+
+    const { error, demoMode, message } = await signInWithPhoneOtp(otpPhone);
+    setIsSubmitting(false);
+
+    if (error) {
+      setErrorMessage(error);
+    } else {
+      setIsDemoOtp(Boolean(demoMode));
+      setOtpStep("enter_otp");
+      setResendCooldown(45);
+      if (message) {
+        setSuccessMessage(message);
+      }
+    }
+  };
+
+  // Handle Phone OTP Verification
+  const handleVerifyOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!otpCode || otpCode.trim().length < 6) {
+      setErrorMessage("Please enter the complete 6-digit verification code.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    setErrorMessage(null);
+
+    const { error } = await verifyPhoneOtp(otpPhone, otpCode, isDemoOtp);
+    setIsSubmitting(false);
+
+    if (error) {
+      setErrorMessage(error);
+    } else {
+      setOtpPhone("");
+      setOtpCode("");
+      setOtpStep("enter_phone");
+    }
+  };
+
+  // Handle Email Sign In
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !password) {
@@ -139,6 +269,7 @@ export function AuthModal() {
     }
   };
 
+  // Handle Email Sign Up
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!fullName.trim()) {
@@ -172,7 +303,6 @@ export function AuthModal() {
       setRegisteredEmail(email);
       setActiveTab("verify_notice");
     } else {
-      // Auto signed in
       setEmail("");
       setPassword("");
       setFullName("");
@@ -180,6 +310,7 @@ export function AuthModal() {
     }
   };
 
+  // Handle Forgot Password
   const handleForgotPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim()) {
@@ -209,9 +340,9 @@ export function AuthModal() {
         if (e.target === e.currentTarget) closeAuthModal();
       }}
     >
-      <div className="bg-white rounded-[32px] w-full max-w-md overflow-hidden shadow-2xl border border-purple-100 animate-scale-up text-[#0A1068] relative">
+      <div className="bg-white rounded-[32px] w-full max-w-md overflow-hidden shadow-2xl border border-purple-100 animate-scale-up text-[#0A1068] relative max-h-[92vh] flex flex-col">
         {/* Header Ribbon */}
-        <div className="p-6 bg-gradient-to-r from-[#070CA6] to-[#0A1068] text-white relative">
+        <div className="p-6 bg-gradient-to-r from-[#070CA6] to-[#0A1068] text-white relative flex-shrink-0">
           <button
             type="button"
             aria-label="Close modal"
@@ -233,6 +364,8 @@ export function AuthModal() {
                   ? "Create FASOO Account"
                   : activeTab === "forgot"
                   ? "Password Recovery"
+                  : activeTab === "phone_otp"
+                  ? "Phone Verification"
                   : "Verify Your Account"}
               </h2>
               <p className="text-xs text-indigo-200 font-semibold mt-0.5">
@@ -242,90 +375,257 @@ export function AuthModal() {
                   ? "Unlock exclusive coupons & fast delivery"
                   : activeTab === "forgot"
                   ? "Enter your email to receive a reset link"
+                  : activeTab === "phone_otp"
+                  ? "Instant sign-in with 6-digit SMS OTP"
                   : "One final step to get started"}
               </p>
             </div>
           </div>
         </div>
 
-        {/* Tab Selector (for Sign In & Sign Up) */}
-        {activeTab !== "forgot" && activeTab !== "verify_notice" && (
-          <div className="p-4 pb-0">
-            <div className="flex bg-slate-100 p-1 rounded-2xl">
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTab("signin");
-                  setErrorMessage(null);
-                }}
-                className={`flex-1 py-2.5 text-xs font-black rounded-xl transition-all cursor-pointer ${
-                  activeTab === "signin"
-                    ? "bg-[#0A1068] text-[#CCFF00] shadow-sm"
-                    : "text-slate-600 hover:text-[#0A1068]"
-                }`}
-              >
-                Sign In
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTab("signup");
-                  setErrorMessage(null);
-                }}
-                className={`flex-1 py-2.5 text-xs font-black rounded-xl transition-all cursor-pointer ${
-                  activeTab === "signup"
-                    ? "bg-[#0A1068] text-[#CCFF00] shadow-sm"
-                    : "text-slate-600 hover:text-[#0A1068]"
-                }`}
-              >
-                Create Account
-              </button>
-            </div>
-          </div>
-        )}
-
-        <div className="p-6">
-          {/* Error Message */}
-          {errorMessage && (
-            <div className="mb-4 p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold flex items-center gap-2">
-              <IconAlertTriangle className="w-4 h-4 flex-shrink-0 text-rose-600" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
-
-          {/* Success Message */}
-          {successMessage && (
-            <div className="mb-4 p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-2">
-              <IconCheckCircle className="w-4 h-4 flex-shrink-0 text-emerald-600" />
-              <span>{successMessage}</span>
-            </div>
-          )}
-
-          {/* VIEW: SIGN IN */}
-          {activeTab === "signin" && (
-            <form onSubmit={handleSignIn} className="space-y-4">
+        {/* Scrollable Body */}
+        <div className="p-6 overflow-y-auto space-y-4">
+          {/* Order Checkout Prompt Banner */}
+          {authPromptMessage && (
+            <div className="p-3.5 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/80 rounded-2xl flex items-start gap-3 shadow-xs">
+              <div className="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center flex-shrink-0 mt-0.5">
+                <IconLock className="w-4 h-4" />
+              </div>
               <div>
-                <label className="block text-xs font-black uppercase text-slate-500 mb-1.5 tracking-wider">
+                <h4 className="text-xs font-black text-amber-950 uppercase tracking-wide">Sign In Required to Order</h4>
+                <p className="text-[11px] font-semibold text-amber-900 leading-snug mt-0.5">
+                  {authPromptMessage}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Feedback Messages */}
+          {errorMessage && (
+            <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold flex items-start gap-2.5 animate-shake">
+              <IconAlertTriangle className="w-4 h-4 flex-shrink-0 mt-0.5 text-rose-600" />
+              <span className="flex-1 leading-snug">{errorMessage}</span>
+            </div>
+          )}
+
+          {successMessage && (
+            <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-start gap-2.5">
+              <IconCheckCircle className="w-4 h-4 flex-shrink-0 mt-0.5 text-emerald-600" />
+              <span className="flex-1 leading-snug">{successMessage}</span>
+            </div>
+          )}
+
+          {/* Tabs for Sign In / Sign Up */}
+          {(activeTab === "signin" || activeTab === "signup") && (
+            <>
+              {/* Google One-Click OAuth Button */}
+              <button
+                type="button"
+                disabled={isGoogleSubmitting}
+                onClick={handleGoogleSignIn}
+                className="w-full py-3 px-4 rounded-2xl border-2 border-slate-200 hover:border-slate-300 hover:bg-slate-50 font-black text-xs sm:text-sm text-slate-700 flex items-center justify-center gap-3 transition-all cursor-pointer shadow-xs active:scale-[0.98] disabled:opacity-60"
+              >
+                {isGoogleSubmitting ? (
+                  <div className="w-4 h-4 border-2 border-slate-400 border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  <IconGoogle className="w-5 h-5 flex-shrink-0" />
+                )}
+                <span>Continue with Google</span>
+              </button>
+
+              <div className="flex items-center gap-3 my-2">
+                <div className="flex-1 h-px bg-slate-200" />
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">or</span>
+                <div className="flex-1 h-px bg-slate-200" />
+              </div>
+
+              {/* Method Switch: Email & Password vs Phone OTP */}
+              <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-2xl gap-1 text-xs font-black">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthMethod("email");
+                    setErrorMessage(null);
+                  }}
+                  className={`py-2 rounded-xl transition-all cursor-pointer ${
+                    authMethod === "email"
+                      ? "bg-white text-[#0A1068] shadow-sm"
+                      : "text-slate-500 hover:text-slate-900"
+                  }`}
+                >
+                  Email &amp; Password
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthMethod("phone");
+                    setErrorMessage(null);
+                  }}
+                  className={`py-2 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                    authMethod === "phone"
+                      ? "bg-white text-[#0A1068] shadow-sm"
+                      : "text-slate-500 hover:text-slate-900"
+                  }`}
+                >
+                  <IconPhone className="w-3.5 h-3.5" />
+                  <span>Phone OTP</span>
+                </button>
+              </div>
+            </>
+          )}
+
+          {/* ================================================================= */}
+          {/* VIEW 1: PHONE OTP FLOW                                             */}
+          {/* ================================================================= */}
+          {authMethod === "phone" && (activeTab === "signin" || activeTab === "signup" || activeTab === "phone_otp") && (
+            <div className="space-y-4 pt-1">
+              {otpStep === "enter_phone" ? (
+                <form onSubmit={handleSendPhoneOtp} className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-black text-[#0A1068] mb-1.5 uppercase tracking-wide">
+                      Mobile Number
+                    </label>
+                    <div className="flex items-center rounded-2xl border border-slate-200 bg-slate-50 focus-within:border-[#0A1068] focus-within:bg-white transition-all overflow-hidden">
+                      <div className="px-3.5 py-3 bg-slate-100 border-r border-slate-200 text-xs font-black text-slate-600 flex items-center gap-1">
+                        <span>🇮🇳</span>
+                        <span>+91</span>
+                      </div>
+                      <input
+                        type="tel"
+                        maxLength={10}
+                        required
+                        value={otpPhone}
+                        onChange={(e) => setOtpPhone(e.target.value.replace(/\D/g, ""))}
+                        placeholder="Enter 10-digit mobile number"
+                        className="w-full px-3.5 py-3 text-xs sm:text-sm font-bold text-[#0A1068] outline-none bg-transparent"
+                      />
+                    </div>
+                    <p className="text-[11px] text-slate-400 font-semibold mt-1.5">
+                      We will send a 6-digit verification code via SMS to this number.
+                    </p>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={isSubmitting || otpPhone.length < 10}
+                    className="w-full bg-[#0A1068] hover:bg-[#060B68] text-[#CCFF00] font-black text-xs sm:text-sm py-3.5 rounded-2xl shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {isSubmitting ? (
+                      <div className="w-4 h-4 border-2 border-[#CCFF00] border-t-transparent rounded-full animate-spin" />
+                    ) : (
+                      <>
+                        <span>Get Verification Code</span>
+                        <span>→</span>
+                      </>
+                    )}
+                  </button>
+                </form>
+              ) : (
+                <form onSubmit={handleVerifyOtp} className="space-y-4">
+                  <div className="p-3 bg-purple-50 rounded-2xl border border-purple-100 flex items-center justify-between text-xs">
+                    <div>
+                      <span className="font-semibold text-slate-500">Code sent to: </span>
+                      <span className="font-black text-[#0A1068]">+91 {otpPhone}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOtpStep("enter_phone");
+                        setOtpCode("");
+                        setErrorMessage(null);
+                      }}
+                      className="text-[11px] font-black text-indigo-700 hover:underline cursor-pointer"
+                    >
+                      Change
+                    </button>
+                  </div>
+
+                  {isDemoOtp && (
+                    <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold space-y-1">
+                      <div className="flex items-center gap-1.5 text-amber-800">
+                        <IconShieldCheck className="w-4 h-4 text-amber-600" />
+                        <span>Demo Verification Mode Active</span>
+                      </div>
+                      <p className="text-[11px] text-amber-700 font-normal">
+                        Supabase SMS gateway credentials are in testing mode. Enter demo code <span className="font-mono font-black text-amber-950 bg-amber-200/70 px-1.5 py-0.5 rounded">123456</span> to complete phone verification.
+                      </p>
+                    </div>
+                  )}
+
+                  <div>
+                    <label className="block text-xs font-black text-[#0A1068] mb-1.5 uppercase tracking-wide">
+                      Enter 6-Digit OTP
+                    </label>
+                    <input
+                      type="text"
+                      maxLength={6}
+                      required
+                      autoFocus
+                      value={otpCode}
+                      onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
+                      placeholder="• • • • • •"
+                      className="w-full text-center tracking-[0.5em] font-mono text-lg font-black text-[#0A1068] py-3 rounded-2xl border border-slate-200 bg-slate-50 focus:border-[#0A1068] focus:bg-white outline-none transition-all"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={isSubmitting || otpCode.length < 6}
+                    className="w-full bg-[#0A1068] hover:bg-[#060B68] text-[#CCFF00] font-black text-xs sm:text-sm py-3.5 rounded-2xl shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {isSubmitting ? (
+                      <div className="w-4 h-4 border-2 border-[#CCFF00] border-t-transparent rounded-full animate-spin" />
+                    ) : (
+                      <>
+                        <span>Verify &amp; Sign In</span>
+                        <span>✓</span>
+                      </>
+                    )}
+                  </button>
+
+                  <div className="text-center text-xs font-bold text-slate-500">
+                    {resendCooldown > 0 ? (
+                      <span>Resend code in {resendCooldown}s</span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={handleSendPhoneOtp}
+                        className="text-indigo-700 hover:underline cursor-pointer"
+                      >
+                        Resend Code
+                      </button>
+                    )}
+                  </div>
+                </form>
+              )}
+            </div>
+          )}
+
+          {/* ================================================================= */}
+          {/* VIEW 2: EMAIL SIGN IN                                             */}
+          {/* ================================================================= */}
+          {authMethod === "email" && activeTab === "signin" && (
+            <form onSubmit={handleSignIn} className="space-y-4 pt-1">
+              <div>
+                <label className="block text-xs font-black text-[#0A1068] mb-1.5 uppercase tracking-wide">
                   Email Address
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                    <IconMail className="w-4 h-4" />
-                  </div>
+                  <IconMail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="name@example.com"
-                    className="w-full bg-slate-50 text-xs sm:text-sm font-semibold text-[#0A1068] pl-10 pr-3.5 py-3 rounded-2xl border border-slate-200 outline-none focus:border-[#0A1068] focus:bg-white transition-all"
+                    placeholder="foodie@fasoo.gourmet"
+                    className="w-full bg-slate-50 text-xs sm:text-sm font-bold text-[#0A1068] pl-10 pr-3.5 py-3 rounded-2xl border border-slate-200 outline-none focus:border-[#0A1068] focus:bg-white transition-all"
                   />
                 </div>
               </div>
 
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-xs font-black uppercase text-slate-500 tracking-wider">
+                  <label className="block text-xs font-black text-[#0A1068] uppercase tracking-wide">
                     Password
                   </label>
                   <button
@@ -333,29 +633,26 @@ export function AuthModal() {
                     onClick={() => {
                       setActiveTab("forgot");
                       setErrorMessage(null);
-                      setSuccessMessage(null);
                     }}
-                    className="text-[11px] font-bold text-indigo-700 hover:text-indigo-900 cursor-pointer"
+                    className="text-[11px] font-bold text-indigo-700 hover:underline cursor-pointer"
                   >
-                    Forgot password?
+                    Forgot?
                   </button>
                 </div>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                    <IconLock className="w-4 h-4" />
-                  </div>
+                  <IconLock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type={showPassword ? "text" : "password"}
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter your password"
-                    className="w-full bg-slate-50 text-xs sm:text-sm font-semibold text-[#0A1068] pl-10 pr-10 py-3 rounded-2xl border border-slate-200 outline-none focus:border-[#0A1068] focus:bg-white transition-all"
+                    placeholder="Enter your secure password"
+                    className="w-full bg-slate-50 text-xs sm:text-sm font-bold text-[#0A1068] pl-10 pr-10 py-3 rounded-2xl border border-slate-200 outline-none focus:border-[#0A1068] focus:bg-white transition-all"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
                   >
                     {showPassword ? <IconEyeOff className="w-4 h-4" /> : <IconEye className="w-4 h-4" />}
                   </button>
@@ -365,18 +662,15 @@ export function AuthModal() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full mt-2 bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-sm py-3.5 rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98 disabled:opacity-50"
+                className="w-full bg-[#0A1068] hover:bg-[#060B68] text-[#CCFF00] font-black text-xs sm:text-sm py-3.5 rounded-2xl shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-50"
               >
                 {isSubmitting ? (
-                  <span className="flex items-center gap-2">
-                    <svg className="animate-spin h-4 w-4 text-[#CCFF00]" viewBox="0 0 24 24" fill="none">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-                    </svg>
-                    Signing In...
-                  </span>
+                  <div className="w-4 h-4 border-2 border-[#CCFF00] border-t-transparent rounded-full animate-spin" />
                 ) : (
-                  <span>Sign In to FASOO</span>
+                  <>
+                    <span>Sign In &amp; Continue</span>
+                    <span>→</span>
+                  </>
                 )}
               </button>
 
@@ -388,7 +682,7 @@ export function AuthModal() {
                     setActiveTab("signup");
                     setErrorMessage(null);
                   }}
-                  className="font-black text-indigo-700 hover:underline cursor-pointer"
+                  className="font-black text-[#0A1068] hover:underline cursor-pointer"
                 >
                   Create an account
                 </button>
@@ -396,86 +690,80 @@ export function AuthModal() {
             </form>
           )}
 
-          {/* VIEW: SIGN UP */}
-          {activeTab === "signup" && (
-            <form onSubmit={handleSignUp} className="space-y-3.5">
+          {/* ================================================================= */}
+          {/* VIEW 3: EMAIL SIGN UP                                             */}
+          {/* ================================================================= */}
+          {authMethod === "email" && activeTab === "signup" && (
+            <form onSubmit={handleSignUp} className="space-y-3.5 pt-1">
               <div>
-                <label className="block text-xs font-black uppercase text-slate-500 mb-1 tracking-wider">
+                <label className="block text-xs font-black text-[#0A1068] mb-1.5 uppercase tracking-wide">
                   Full Name
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                    <IconUser className="w-4 h-4" />
-                  </div>
+                  <IconUser className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     required
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    placeholder="e.g. Regan Hendriques"
-                    className="w-full bg-slate-50 text-xs sm:text-sm font-semibold text-[#0A1068] pl-10 pr-3.5 py-2.5 rounded-2xl border border-slate-200 outline-none focus:border-[#0A1068] focus:bg-white transition-all"
+                    placeholder="Chef Gordon"
+                    className="w-full bg-slate-50 text-xs sm:text-sm font-bold text-[#0A1068] pl-10 pr-3.5 py-2.5 rounded-2xl border border-slate-200 outline-none focus:border-[#0A1068] focus:bg-white transition-all"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-black uppercase text-slate-500 mb-1 tracking-wider">
-                  Mobile Number
-                </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                    <IconPhone className="w-4 h-4" />
-                  </div>
-                  <input
-                    type="tel"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+91 98765 43210"
-                    className="w-full bg-slate-50 text-xs sm:text-sm font-semibold text-[#0A1068] pl-10 pr-3.5 py-2.5 rounded-2xl border border-slate-200 outline-none focus:border-[#0A1068] focus:bg-white transition-all"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-black uppercase text-slate-500 mb-1 tracking-wider">
+                <label className="block text-xs font-black text-[#0A1068] mb-1.5 uppercase tracking-wide">
                   Email Address
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                    <IconMail className="w-4 h-4" />
-                  </div>
+                  <IconMail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="name@example.com"
-                    className="w-full bg-slate-50 text-xs sm:text-sm font-semibold text-[#0A1068] pl-10 pr-3.5 py-2.5 rounded-2xl border border-slate-200 outline-none focus:border-[#0A1068] focus:bg-white transition-all"
+                    placeholder="foodie@fasoo.gourmet"
+                    className="w-full bg-slate-50 text-xs sm:text-sm font-bold text-[#0A1068] pl-10 pr-3.5 py-2.5 rounded-2xl border border-slate-200 outline-none focus:border-[#0A1068] focus:bg-white transition-all"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-black uppercase text-slate-500 mb-1 tracking-wider">
-                  Password (min 6 characters)
+                <label className="block text-xs font-black text-[#0A1068] mb-1.5 uppercase tracking-wide">
+                  Phone Number
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                    <IconLock className="w-4 h-4" />
-                  </div>
+                  <IconPhone className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="tel"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="+91 98765 43210"
+                    className="w-full bg-slate-50 text-xs sm:text-sm font-bold text-[#0A1068] pl-10 pr-3.5 py-2.5 rounded-2xl border border-slate-200 outline-none focus:border-[#0A1068] focus:bg-white transition-all"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-black text-[#0A1068] mb-1.5 uppercase tracking-wide">
+                  Create Password (min. 6 characters)
+                </label>
+                <div className="relative">
+                  <IconLock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type={showPassword ? "text" : "password"}
                     required
                     minLength={6}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Create a strong password"
-                    className="w-full bg-slate-50 text-xs sm:text-sm font-semibold text-[#0A1068] pl-10 pr-10 py-2.5 rounded-2xl border border-slate-200 outline-none focus:border-[#0A1068] focus:bg-white transition-all"
+                    placeholder="Choose a strong password"
+                    className="w-full bg-slate-50 text-xs sm:text-sm font-bold text-[#0A1068] pl-10 pr-10 py-2.5 rounded-2xl border border-slate-200 outline-none focus:border-[#0A1068] focus:bg-white transition-all"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
                   >
                     {showPassword ? <IconEyeOff className="w-4 h-4" /> : <IconEye className="w-4 h-4" />}
                   </button>
@@ -485,55 +773,52 @@ export function AuthModal() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full mt-2 bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-sm py-3.5 rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98 disabled:opacity-50"
+                className="w-full bg-[#0A1068] hover:bg-[#060B68] text-[#CCFF00] font-black text-xs sm:text-sm py-3.5 rounded-2xl shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-50"
               >
                 {isSubmitting ? (
-                  <span className="flex items-center gap-2">
-                    <svg className="animate-spin h-4 w-4 text-[#CCFF00]" viewBox="0 0 24 24" fill="none">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-                    </svg>
-                    Creating Account...
-                  </span>
+                  <div className="w-4 h-4 border-2 border-[#CCFF00] border-t-transparent rounded-full animate-spin" />
                 ) : (
-                  <span>Create FASOO Account</span>
+                  <>
+                    <span>Create Free Account</span>
+                    <span>→</span>
+                  </>
                 )}
               </button>
 
-              <div className="pt-2 text-center text-xs font-semibold text-slate-500">
-                Already registered?{" "}
+              <div className="pt-1 text-center text-xs font-semibold text-slate-500">
+                Already have an account?{" "}
                 <button
                   type="button"
                   onClick={() => {
                     setActiveTab("signin");
                     setErrorMessage(null);
                   }}
-                  className="font-black text-indigo-700 hover:underline cursor-pointer"
+                  className="font-black text-[#0A1068] hover:underline cursor-pointer"
                 >
-                  Sign in here
+                  Sign in
                 </button>
               </div>
             </form>
           )}
 
-          {/* VIEW: FORGOT PASSWORD */}
+          {/* ================================================================= */}
+          {/* VIEW 4: FORGOT PASSWORD                                           */}
+          {/* ================================================================= */}
           {activeTab === "forgot" && (
-            <form onSubmit={handleForgotPassword} className="space-y-4">
+            <form onSubmit={handleForgotPassword} className="space-y-4 pt-1">
               <div>
-                <label className="block text-xs font-black uppercase text-slate-500 mb-1.5 tracking-wider">
+                <label className="block text-xs font-black text-[#0A1068] mb-1.5 uppercase tracking-wide">
                   Registered Email Address
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                    <IconMail className="w-4 h-4" />
-                  </div>
+                  <IconMail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Enter your email"
-                    className="w-full bg-slate-50 text-xs sm:text-sm font-semibold text-[#0A1068] pl-10 pr-3.5 py-3 rounded-2xl border border-slate-200 outline-none focus:border-[#0A1068] focus:bg-white transition-all"
+                    placeholder="Enter your registered email"
+                    className="w-full bg-slate-50 text-xs sm:text-sm font-bold text-[#0A1068] pl-10 pr-3.5 py-3 rounded-2xl border border-slate-200 outline-none focus:border-[#0A1068] focus:bg-white transition-all"
                   />
                 </div>
               </div>
@@ -541,54 +826,66 @@ export function AuthModal() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-sm py-3.5 rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98 disabled:opacity-50"
+                className="w-full bg-[#0A1068] hover:bg-[#060B68] text-[#CCFF00] font-black text-xs sm:text-sm py-3.5 rounded-2xl shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-50"
               >
-                {isSubmitting ? "Sending Reset Link..." : "Send Reset Link"}
+                {isSubmitting ? (
+                  <div className="w-4 h-4 border-2 border-[#CCFF00] border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  <span>Send Recovery Link</span>
+                )}
               </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTab("signin");
-                  setErrorMessage(null);
-                }}
-                className="w-full text-center text-xs font-black text-indigo-700 hover:text-indigo-900 cursor-pointer pt-1"
-              >
-                ← Back to Sign In
-              </button>
+              <div className="text-center text-xs font-semibold text-slate-500">
+                Remember your password?{" "}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab("signin");
+                    setErrorMessage(null);
+                  }}
+                  className="font-black text-[#0A1068] hover:underline cursor-pointer"
+                >
+                  Back to Sign In
+                </button>
+              </div>
             </form>
           )}
 
-          {/* VIEW: EMAIL VERIFICATION NOTICE */}
+          {/* ================================================================= */}
+          {/* VIEW 5: EMAIL VERIFICATION NOTICE                                 */}
+          {/* ================================================================= */}
           {activeTab === "verify_notice" && (
-            <div className="text-center py-4 space-y-4">
-              <div className="w-16 h-16 rounded-full bg-indigo-50 text-indigo-700 mx-auto flex items-center justify-center">
-                <IconMail className="w-8 h-8" />
+            <div className="py-4 text-center space-y-3">
+              <div className="w-14 h-14 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                <IconMail className="w-7 h-7" />
               </div>
-              <div>
-                <h3 className="text-lg font-black text-[#0A1068]">Check Your Inbox!</h3>
-                <p className="text-xs font-semibold text-slate-600 mt-1.5 leading-relaxed">
-                  We have sent a confirmation email to{" "}
-                  <strong className="text-[#0A1068]">{registeredEmail}</strong>.
-                  Please click the link in the email to activate your account, then sign in below.
-                </p>
-              </div>
-
+              <h3 className="text-base font-black text-[#0A1068]">Check Your Inbox</h3>
+              <p className="text-xs text-slate-500 leading-relaxed font-semibold max-w-xs mx-auto">
+                We sent a confirmation link to <span className="font-black text-[#0A1068]">{registeredEmail}</span>. Click the link to verify your email and activate your account.
+              </p>
               <button
                 type="button"
                 onClick={() => {
                   setActiveTab("signin");
                   setErrorMessage(null);
                 }}
-                className="w-full bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-sm py-3.5 rounded-2xl shadow-lg transition-all cursor-pointer"
+                className="mt-2 w-full bg-[#0A1068] text-[#CCFF00] font-black text-xs py-3 rounded-xl transition-all cursor-pointer"
               >
-                Go to Sign In
+                Return to Sign In
               </button>
             </div>
           )}
+        </div>
+
+        {/* Footer info ribbon */}
+        <div className="p-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-semibold flex-shrink-0">
+          <span className="flex items-center gap-1.5">
+            <IconShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+            <span>256-Bit SSL Encrypted</span>
+          </span>
+          <span>FASOO Privacy Guaranteed</span>
         </div>
       </div>
     </div>
   );
 }
-

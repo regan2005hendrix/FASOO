@@ -1462,6 +1462,24 @@ export default function HomePage() {
     }
   }, [supabase, user]);
 
+  // Proactive cleanup: Prune stale OAuth code-verifier cookies to prevent header bloat (HTTP 494)
+  useEffect(() => {
+    if (typeof document !== "undefined") {
+      try {
+        const rawCookies = document.cookie.split(";");
+        const verifiers = rawCookies
+          .map((c) => c.trim().split("=")[0])
+          .filter((name) => name.includes("code-verifier") || name.includes("auth-token-code-verifier"));
+
+        if (verifiers.length > 1) {
+          verifiers.slice(0, verifiers.length - 1).forEach((name) => {
+            document.cookie = `${name}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT;`;
+          });
+        }
+      } catch {}
+    }
+  }, []);
+
   // Fetch past orders to track single-use coupons for the signed-in user
   const [userPastOrders, setUserPastOrders] = useState<any[]>([]);
 

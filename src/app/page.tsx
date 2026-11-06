@@ -1,13 +1,23 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useRef } from "react";
+import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
+import { createClient } from "@/lib/supabase/client";
 
 // =============================================================================
 // BESPOKE SVG ICONS (100% EMOJI-FREE DESIGN SYSTEM)
 // =============================================================================
+
+function IconEdit({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+    </svg>
+  );
+}
 
 function IconSearch({ className = "w-4 h-4" }: { className?: string }) {
   return (
@@ -1417,6 +1427,130 @@ export default function HomePage() {
   const [isSeeAllModalOpen, setIsSeeAllModalOpen] = useState(false);
   const [favoritesActiveTab, setFavoritesActiveTab] = useState<"foods" | "restaurants">("foods");
   const [isDishDetailOpen, setIsDishDetailOpen] = useState(false);
+
+  // Saved Addresses in Account Panel
+  const [supabase] = useState(() => createClient());
+  const [userSavedAddresses, setUserSavedAddresses] = useState<any[]>([]);
+  const [isAddressEditActive, setIsAddressEditActive] = useState(false);
+  const [editingAddressData, setEditingAddressData] = useState({
+    id: "",
+    type: "home" as "home" | "work" | "other",
+    flat_building: "",
+    area_street: "",
+    landmark: "",
+    city: "Mumbai",
+    pincode: "400050",
+    is_default: true,
+  });
+  const [isSavingAddress, setIsSavingAddress] = useState(false);
+
+  const loadUserSavedAddresses = useCallback(async () => {
+    if (!user) return;
+    try {
+      const { data, error } = await supabase
+        .from("addresses")
+        .select("*")
+        .eq("user_id", user.id)
+        .order("is_default", { ascending: false })
+        .order("created_at", { ascending: false });
+
+      if (!error && data) {
+        setUserSavedAddresses(data);
+      }
+    } catch {
+      // ignore
+    }
+  }, [supabase, user]);
+
+  useEffect(() => {
+    if (user && isProfileModalOpen) {
+      loadUserSavedAddresses();
+    }
+  }, [user, isProfileModalOpen, loadUserSavedAddresses]);
+
+  const handleStartEditAddress = (addr?: any) => {
+    if (addr) {
+      setEditingAddressData({
+        id: addr.id || "",
+        type: addr.type || "home",
+        flat_building: addr.flat_building || "",
+        area_street: addr.area_street || "",
+        landmark: addr.landmark || "",
+        city: addr.city || "Mumbai",
+        pincode: addr.pincode || "400050",
+        is_default: Boolean(addr.is_default),
+      });
+    } else {
+      setEditingAddressData({
+        id: "",
+        type: "home",
+        flat_building: "",
+        area_street: currentLocation.name || "Bandra West",
+        landmark: "",
+        city: "Mumbai",
+        pincode: "400050",
+        is_default: userSavedAddresses.length === 0,
+      });
+    }
+    setIsAddressEditActive(true);
+  };
+
+  const handleSaveAddressModal = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) return;
+    setIsSavingAddress(true);
+    try {
+      const payload = {
+        user_id: user.id,
+        type: editingAddressData.type,
+        flat_building: editingAddressData.flat_building.trim(),
+        area_street: editingAddressData.area_street.trim(),
+        landmark: editingAddressData.landmark ? editingAddressData.landmark.trim() : null,
+        city: editingAddressData.city.trim() || "Mumbai",
+        pincode: editingAddressData.pincode.trim() || "400050",
+        state: "Maharashtra",
+        is_default: editingAddressData.is_default,
+      };
+
+      if (editingAddressData.id) {
+        const { error } = await supabase
+          .from("addresses")
+          .update(payload)
+          .eq("id", editingAddressData.id)
+          .eq("user_id", user.id);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase
+          .from("addresses")
+          .insert([payload]);
+        if (error) throw error;
+      }
+
+      const formattedLocName = `${payload.flat_building ? payload.flat_building + ", " : ""}${payload.area_street}, ${payload.city}`;
+      const updatedLoc: LocationItem = {
+        ...currentLocation,
+        id: editingAddressData.id || "loc_custom",
+        name: formattedLocName,
+        shortName: payload.area_street || payload.city,
+        city: payload.city,
+        pincode: payload.pincode,
+        eta: "25–35 min",
+        distance: "1.2 km",
+      };
+      setCurrentLocation(updatedLoc);
+      try {
+        localStorage.setItem("fasoo_location", JSON.stringify(updatedLoc));
+      } catch {}
+
+      await loadUserSavedAddresses();
+      setIsAddressEditActive(false);
+      showToast("Delivery address updated successfully!");
+    } catch (err: any) {
+      showToast(`Failed to save address: ${err?.message || "Please try again"}`);
+    } finally {
+      setIsSavingAddress(false);
+    }
+  };
 
   // Veg Only Toggle Switch (matching video top header and filters)
   const [isVegOnly, setIsVegOnly] = useState(false);
@@ -4887,99 +5021,279 @@ export default function HomePage() {
 
             <div className="p-6 space-y-4">
               {user ? (
-                <>
-                  <div>
-                    <h4 className="text-xs font-black uppercase text-slate-400 tracking-wider mb-2">
-                      Saved Addresses
-                    </h4>
-                    <div className="space-y-2">
-                      <div className="p-3 rounded-2xl border border-purple-100 bg-[#FAF7FD] flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                          <IconHome className="w-5 h-5 text-[#0A1068]" />
-                          <div>
-                            <div className="font-black text-xs text-[#0A1068]">Home</div>
-                            <div className="text-[11px] font-semibold text-slate-500">
-                              {currentLocation.name}
-                            </div>
-                          </div>
-                        </div>
-                        <span className="text-[10px] font-black bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md">
-                          DEFAULT
-                        </span>
+                isAddressEditActive ? (
+                  /* ======================================================== */
+                  /* SUB-VIEW: PRECISE ADDRESS EDITOR                         */
+                  /* ======================================================== */
+                  <div className="space-y-3.5 animate-scale-up">
+                    <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                      <button
+                        type="button"
+                        onClick={() => setIsAddressEditActive(false)}
+                        className="text-xs font-black text-[#0A1068] flex items-center gap-1.5 hover:underline cursor-pointer"
+                      >
+                        <span>←</span>
+                        <span>Back</span>
+                      </button>
+                      <h4 className="text-xs font-black uppercase text-[#0A1068] tracking-wider">
+                        {editingAddressData.id ? "Edit Address Details" : "Add Address Details"}
+                      </h4>
+                    </div>
+
+                    <form onSubmit={handleSaveAddressModal} className="space-y-3">
+                      {/* Address Type Selector */}
+                      <div className="grid grid-cols-3 gap-2">
+                        {(["home", "work", "other"] as const).map((t) => (
+                          <button
+                            key={t}
+                            type="button"
+                            onClick={() => setEditingAddressData({ ...editingAddressData, type: t })}
+                            className={`py-2 px-2.5 rounded-xl border text-xs font-black capitalize flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
+                              editingAddressData.type === t
+                                ? "bg-[#0A1068] text-[#CCFF00] border-[#0A1068]"
+                                : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+                            }`}
+                          >
+                            {t === "home" ? (
+                              <IconHome className="w-3.5 h-3.5" />
+                            ) : t === "work" ? (
+                              <IconBriefcase className="w-3.5 h-3.5" />
+                            ) : (
+                              <IconPin className="w-3.5 h-3.5" />
+                            )}
+                            <span>{t}</span>
+                          </button>
+                        ))}
                       </div>
 
-                      <div className="p-3 rounded-2xl border border-slate-200 flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                          <IconBriefcase className="w-5 h-5 text-[#0A1068]" />
-                          <div>
-                            <div className="font-black text-xs text-[#0A1068]">Work</div>
-                            <div className="text-[11px] font-semibold text-slate-500">
-                              Bandra Kurla Complex, Mumbai
-                            </div>
-                          </div>
+                      {/* Flat / Building */}
+                      <div>
+                        <label className="block text-[11px] font-black uppercase text-slate-500 mb-1">
+                          Flat / House No. / Building
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={editingAddressData.flat_building}
+                          onChange={(e) => setEditingAddressData({ ...editingAddressData, flat_building: e.target.value })}
+                          placeholder="e.g. 402, Highrise Tower"
+                          className="w-full bg-slate-50 text-xs font-bold text-[#0A1068] p-2.5 rounded-xl border border-slate-200 outline-none focus:border-[#0A1068] focus:bg-white"
+                        />
+                      </div>
+
+                      {/* Area / Street */}
+                      <div>
+                        <label className="block text-[11px] font-black uppercase text-slate-500 mb-1">
+                          Area / Street / Sector
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={editingAddressData.area_street}
+                          onChange={(e) => setEditingAddressData({ ...editingAddressData, area_street: e.target.value })}
+                          placeholder="e.g. Hill Road, Bandra West"
+                          className="w-full bg-slate-50 text-xs font-bold text-[#0A1068] p-2.5 rounded-xl border border-slate-200 outline-none focus:border-[#0A1068] focus:bg-white"
+                        />
+                      </div>
+
+                      {/* Landmark */}
+                      <div>
+                        <label className="block text-[11px] font-black uppercase text-slate-500 mb-1">
+                          Landmark (Optional)
+                        </label>
+                        <input
+                          type="text"
+                          value={editingAddressData.landmark}
+                          onChange={(e) => setEditingAddressData({ ...editingAddressData, landmark: e.target.value })}
+                          placeholder="e.g. Near St. Andrews Church"
+                          className="w-full bg-slate-50 text-xs font-bold text-[#0A1068] p-2.5 rounded-xl border border-slate-200 outline-none focus:border-[#0A1068] focus:bg-white"
+                        />
+                      </div>
+
+                      {/* City & Pincode */}
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <label className="block text-[11px] font-black uppercase text-slate-500 mb-1">
+                            City
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={editingAddressData.city}
+                            onChange={(e) => setEditingAddressData({ ...editingAddressData, city: e.target.value })}
+                            className="w-full bg-slate-50 text-xs font-bold text-[#0A1068] p-2.5 rounded-xl border border-slate-200 outline-none focus:border-[#0A1068] focus:bg-white"
+                          />
                         </div>
+                        <div>
+                          <label className="block text-[11px] font-black uppercase text-slate-500 mb-1">
+                            Pincode
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={editingAddressData.pincode}
+                            onChange={(e) => setEditingAddressData({ ...editingAddressData, pincode: e.target.value })}
+                            className="w-full bg-slate-50 text-xs font-bold text-[#0A1068] p-2.5 rounded-xl border border-slate-200 outline-none focus:border-[#0A1068] focus:bg-white"
+                          />
+                        </div>
+                      </div>
+
+                      {/* Submit */}
+                      <div className="pt-1 flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setIsAddressEditActive(false)}
+                          className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs transition-all cursor-pointer"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          disabled={isSavingAddress}
+                          className="flex-1 py-2.5 rounded-xl bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-md disabled:opacity-50"
+                        >
+                          {isSavingAddress ? (
+                            <div className="w-4 h-4 border-2 border-[#CCFF00] border-t-transparent rounded-full animate-spin" />
+                          ) : (
+                            <>
+                              <span>Save Address</span>
+                              <span>✓</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </form>
+                  </div>
+                ) : (
+                  <>
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <h4 className="text-xs font-black uppercase text-slate-400 tracking-wider">
+                          Saved Addresses
+                        </h4>
+                        <button
+                          type="button"
+                          onClick={() => handleStartEditAddress()}
+                          className="text-[11px] font-black text-indigo-700 hover:text-[#0A1068] flex items-center gap-1 cursor-pointer transition-colors"
+                        >
+                          <span>+ Add Address</span>
+                        </button>
+                      </div>
+
+                      <div className="space-y-2">
+                        {userSavedAddresses.length > 0 ? (
+                          userSavedAddresses.map((addr) => (
+                            <div
+                              key={addr.id}
+                              className="p-3 rounded-2xl border border-purple-100 bg-[#FAF7FD] flex items-center justify-between gap-2"
+                            >
+                              <div className="flex items-center gap-3 min-w-0">
+                                {addr.type === "work" ? (
+                                  <IconBriefcase className="w-5 h-5 text-[#0A1068] flex-shrink-0" />
+                                ) : addr.type === "other" ? (
+                                  <IconPin className="w-5 h-5 text-[#0A1068] flex-shrink-0" />
+                                ) : (
+                                  <IconHome className="w-5 h-5 text-[#0A1068] flex-shrink-0" />
+                                )}
+                                <div className="min-w-0">
+                                  <div className="flex items-center gap-1.5">
+                                    <span className="font-black text-xs text-[#0A1068] capitalize">{addr.type}</span>
+                                    {addr.is_default && (
+                                      <span className="text-[9px] font-black bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">
+                                        DEFAULT
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="text-[11px] font-semibold text-slate-500 truncate">
+                                    {addr.flat_building ? `${addr.flat_building}, ` : ""}{addr.area_street}, {addr.city}
+                                  </div>
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => handleStartEditAddress(addr)}
+                                className="flex-shrink-0 py-1.5 px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[#0A1068] font-black text-xs flex items-center gap-1 cursor-pointer transition-all shadow-xs hover:border-[#0A1068]"
+                                title="Edit address precisely"
+                              >
+                                <IconEdit className="w-3.5 h-3.5" />
+                                <span>Edit</span>
+                              </button>
+                            </div>
+                          ))
+                        ) : (
+                          <div className="p-3 rounded-2xl border border-purple-100 bg-[#FAF7FD] flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-3 min-w-0">
+                              <IconHome className="w-5 h-5 text-[#0A1068] flex-shrink-0" />
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-1.5">
+                                  <span className="font-black text-xs text-[#0A1068]">Delivery Location</span>
+                                  <span className="text-[9px] font-black bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">
+                                    CURRENT
+                                  </span>
+                                </div>
+                                <div className="text-[11px] font-semibold text-slate-500 truncate">
+                                  {currentLocation.name}
+                                </div>
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => handleStartEditAddress()}
+                              className="flex-shrink-0 py-1.5 px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[#0A1068] font-black text-xs flex items-center gap-1 cursor-pointer transition-all shadow-xs hover:border-[#0A1068]"
+                              title="Edit address precisely"
+                            >
+                              <IconEdit className="w-3.5 h-3.5" />
+                              <span>Edit</span>
+                            </button>
+                          </div>
+                        )}
                       </div>
                     </div>
-                  </div>
 
-                  <div className="pt-2 border-t border-slate-100 space-y-2">
+                    <div className="pt-2 border-t border-slate-100 space-y-2">
+                      <button
+                        type="button"
+                        onClick={() => showToast("Fasoo Gold gives you 10% cashbacks & free delivery!")}
+                        className="w-full p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 font-black text-xs flex items-center justify-between cursor-pointer"
+                      >
+                        <span className="flex items-center gap-2">
+                          <IconCrown className="w-4 h-4 text-amber-600" />
+                          <span>Fasoo Gold Membership</span>
+                        </span>
+                        <span className="text-amber-800 flex items-center gap-1">
+                          <span>Active</span>
+                          <IconArrowRight className="w-3 h-3" />
+                        </span>
+                      </button>
+                    </div>
+
+                    <Link
+                      href="/profile"
+                      onClick={() => setIsProfileModalOpen(false)}
+                      className="w-full py-3 rounded-xl bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs transition-all cursor-pointer flex items-center justify-center gap-2 shadow-md"
+                    >
+                      <span>Manage Addresses &amp; Order History</span>
+                      <IconArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+
                     <button
                       type="button"
-                      onClick={() => showToast("Fasoo Gold gives you 10% cashbacks & free delivery!")}
-                      className="w-full p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 font-black text-xs flex items-center justify-between cursor-pointer"
+                      onClick={async () => {
+                        await signOut();
+                        setIsProfileModalOpen(false);
+                        showToast("Signed out successfully. See you again soon!");
+                      }}
+                      className="w-full py-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-black text-xs transition-all cursor-pointer flex items-center justify-center gap-2"
                     >
-                      <span className="flex items-center gap-2">
-                        <IconCrown className="w-4 h-4 text-amber-600" />
-                        <span>Fasoo Gold Membership</span>
-                      </span>
-                      <span className="text-amber-800 flex items-center gap-1">
-                        <span>Active</span>
-                        <IconArrowRight className="w-3 h-3" />
-                      </span>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="w-4 h-4">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                        <polyline points="16 17 21 12 16 7" />
+                        <line x1="21" y1="12" x2="9" y2="12" />
+                      </svg>
+                      <span>Sign Out of FASOO</span>
                     </button>
-
-                    <button
-                      type="button"
-                      onClick={() => showToast("Connecting to live concierge agent...")}
-                      className="w-full p-3 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-950 font-black text-xs flex items-center justify-between cursor-pointer"
-                    >
-                      <span className="flex items-center gap-2">
-                        <IconChat className="w-4 h-4 text-indigo-700" />
-                        <span>24/7 Live Customer Support</span>
-                      </span>
-                      <span className="text-indigo-700 flex items-center gap-1">
-                        <span>Chat</span>
-                        <IconArrowRight className="w-3 h-3" />
-                      </span>
-                    </button>
-                  </div>
-
-                  <Link
-                    href="/profile"
-                    onClick={() => setIsProfileModalOpen(false)}
-                    className="w-full py-3 rounded-xl bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs transition-all cursor-pointer flex items-center justify-center gap-2 shadow-md"
-                  >
-                    <span>Manage Addresses &amp; Order History</span>
-                    <IconArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      await signOut();
-                      setIsProfileModalOpen(false);
-                      showToast("Signed out successfully. See you again soon!");
-                    }}
-                    className="w-full py-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-black text-xs transition-all cursor-pointer flex items-center justify-center gap-2"
-                  >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="w-4 h-4">
-                      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                      <polyline points="16 17 21 12 16 7" />
-                      <line x1="21" y1="12" x2="9" y2="12" />
-                    </svg>
-                    <span>Sign Out of FASOO</span>
-                  </button>
-                </>
+                  </>
+                )
               ) : (
                 <div className="py-4 text-center space-y-4">
                   <p className="text-xs text-slate-500 font-semibold leading-relaxed">

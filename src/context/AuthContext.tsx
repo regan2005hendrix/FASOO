@@ -205,6 +205,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
 
       if (data?.url) {
+        // Pre-check whether Google provider is enabled in the Supabase project dashboard
+        try {
+          const testRes = await fetch(data.url, { method: "GET" });
+          if (testRes.status === 400) {
+            const errBody = await testRes.json().catch(() => null);
+            if (errBody?.msg?.toLowerCase().includes("not enabled") || errBody?.error_code === "validation_failed") {
+              return {
+                error: "Google Sign-In is not enabled yet in your Supabase project dashboard (Authentication > Providers > Google). To enable it, provide your Google Cloud Client ID & Secret in the Supabase Dashboard, or sign in using Email / Phone OTP.",
+              };
+            }
+          }
+        } catch {
+          // If preflight check is prevented by browser policy, proceed with redirect
+        }
+
         window.location.href = data.url;
       }
 
@@ -294,6 +309,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             });
 
             if (signUpRes.error) {
+              if (signUpRes.error.message.toLowerCase().includes("database error")) {
+                return {
+                  error: "Supabase database trigger fix required. Please run the SQL migration in your Supabase SQL Editor: supabase/migrations/20261106_fix_auth_trigger.sql",
+                };
+              }
               return { error: signUpRes.error.message };
             }
 
@@ -301,6 +321,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               email: demoEmail,
               password: demoPassword,
             });
+
+            if (res.error) {
+              if (res.error.message.toLowerCase().includes("email not confirmed")) {
+                return {
+                  error: "In Supabase Dashboard (Authentication > Providers > Email), please disable 'Confirm email' to allow immediate sign-in, or run the SQL trigger fix.",
+                };
+              }
+              return { error: res.error.message };
+            }
           }
 
           if (res.data?.session) {
@@ -363,6 +392,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         });
 
         if (error) {
+          if (error.message.toLowerCase().includes("database error")) {
+            return {
+              error: "Supabase database trigger requires migration. Please run 'supabase/migrations/20261106_fix_auth_trigger.sql' in your Supabase SQL editor to enable user registration.",
+              needsEmailVerification: false,
+            };
+          }
           return { error: error.message, needsEmailVerification: false };
         }
 

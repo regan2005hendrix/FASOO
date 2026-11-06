@@ -383,15 +383,31 @@ export function AuthModal() {
 
         {/* Scrollable Body */}
         <div className="p-6 overflow-y-auto space-y-4">
-          {/* Order Checkout Prompt Banner */}
+          {/* Notice or Order Checkout Prompt Banner */}
           {authPromptMessage && (
-            <div className="p-3.5 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/80 rounded-2xl flex items-start gap-3 shadow-xs">
-              <div className="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center flex-shrink-0 mt-0.5">
-                <IconLock className="w-4 h-4" />
+            <div className={`p-3.5 rounded-2xl flex items-start gap-3 shadow-xs border ${
+              authPromptMessage.toLowerCase().includes("error") || authPromptMessage.toLowerCase().includes("failed") || authPromptMessage.toLowerCase().includes("state")
+                ? "bg-rose-50 border-rose-200/80 text-rose-900"
+                : "bg-gradient-to-r from-amber-50 to-orange-50 border-amber-200/80 text-amber-950"
+            }`}>
+              <div className={`w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5 ${
+                authPromptMessage.toLowerCase().includes("error") || authPromptMessage.toLowerCase().includes("failed") || authPromptMessage.toLowerCase().includes("state")
+                  ? "bg-rose-600 text-white"
+                  : "bg-amber-500 text-white"
+              }`}>
+                {authPromptMessage.toLowerCase().includes("error") || authPromptMessage.toLowerCase().includes("failed") || authPromptMessage.toLowerCase().includes("state") ? (
+                  <IconAlertTriangle className="w-4 h-4" />
+                ) : (
+                  <IconLock className="w-4 h-4" />
+                )}
               </div>
               <div>
-                <h4 className="text-xs font-black text-amber-950 uppercase tracking-wide">Sign In Required to Order</h4>
-                <p className="text-[11px] font-semibold text-amber-900 leading-snug mt-0.5">
+                <h4 className="text-xs font-black uppercase tracking-wide">
+                  {authPromptMessage.toLowerCase().includes("error") || authPromptMessage.toLowerCase().includes("failed") || authPromptMessage.toLowerCase().includes("state")
+                    ? "Authentication Notice"
+                    : "Sign In Required to Order"}
+                </h4>
+                <p className="text-[11px] font-semibold leading-snug mt-0.5">
                   {authPromptMessage}
                 </p>
               </div>

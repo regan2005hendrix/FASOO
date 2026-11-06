@@ -107,6 +107,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let mounted = true;
 
+    // Check for auth error in URL params (e.g. from OAuth redirect)
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const errorDesc = params.get("error_description");
+      const authErr = params.get("auth_error");
+      const err = params.get("error");
+
+      if (errorDesc || authErr || err) {
+        const readable = errorDesc
+          ? decodeURIComponent(errorDesc.replace(/\+/g, " "))
+          : authErr === "oauth_failed"
+          ? "Authentication failed during Google OAuth sign in."
+          : (err || "Authentication failed.");
+        setAuthPromptMessage(readable);
+        setIsAuthModalOpen(true);
+        // Clean URL query string without reloading
+        const cleanUrl = window.location.pathname;
+        window.history.replaceState({}, document.title, cleanUrl);
+      }
+    }
+
     // Fetch initial session
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (mounted) {
@@ -205,21 +226,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
 
       if (data?.url) {
-        // Pre-check whether Google provider is enabled in the Supabase project dashboard
-        try {
-          const testRes = await fetch(data.url, { method: "GET" });
-          if (testRes.status === 400) {
-            const errBody = await testRes.json().catch(() => null);
-            if (errBody?.msg?.toLowerCase().includes("not enabled") || errBody?.error_code === "validation_failed") {
-              return {
-                error: "Google Sign-In is not enabled yet in your Supabase project dashboard (Authentication > Providers > Google). To enable it, provide your Google Cloud Client ID & Secret in the Supabase Dashboard, or sign in using Email / Phone OTP.",
-              };
-            }
-          }
-        } catch {
-          // If preflight check is prevented by browser policy, proceed with redirect
-        }
-
+        // Direct redirection: NEVER pre-fetch data.url with fetch(),
+        // because the PKCE state parameter is single-use on Supabase's auth server.
+        // Pre-fetching consumes the state and triggers 'flow_state_already_used'.
         window.location.href = data.url;
       }
 
@@ -251,6 +260,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             return {
               error:
                 "Phone authentication is currently disabled in your Supabase project. In your Supabase Dashboard, go to Authentication > Providers > Phone and turn it ON. You can connect Twilio or add your number under 'Phone Numbers for Testing'.",
+            };
+          }
+          if (
+            lower.includes("trial accounts can only use predefined sms templates") ||
+            lower.includes("572006") ||
+            lower.includes("template name")
+          ) {
+            return {
+              error:
+                "Twilio Trial Restriction: Twilio trial accounts cannot send custom SMS messages to India (Error 572006). In your Supabase Dashboard > Authentication > Providers > Phone, scroll down to 'Phone Numbers for Testing', add your number (+918976030646) with OTP code 123456 to test immediately without SMS fees.",
             };
           }
           return { error: error.message };

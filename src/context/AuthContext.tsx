@@ -37,8 +37,8 @@ interface AuthContextType {
   closeAuthModal: () => void;
   signIn: (email: string, password: string) => Promise<{ error: string | null }>;
   signInWithGoogle: () => Promise<{ error: string | null }>;
-  signInWithPhoneOtp: (phone: string) => Promise<{ error: string | null; demoMode?: boolean; message?: string }>;
-  verifyPhoneOtp: (phone: string, token: string, isDemo?: boolean) => Promise<{ error: string | null }>;
+  signInWithPhoneOtp: (phone: string) => Promise<{ error: string | null; message?: string }>;
+  verifyPhoneOtp: (phone: string, token: string) => Promise<{ error: string | null }>;
   signUp: (params: SignUpParams) => Promise<{ error: string | null; needsEmailVerification: boolean }>;
   resetPassword: (email: string) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
@@ -231,41 +231,34 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [supabase]);
 
   const signInWithPhoneOtp = useCallback(
-    async (phone: string): Promise<{ error: string | null; demoMode?: boolean; message?: string }> => {
+    async (phone: string): Promise<{ error: string | null; message?: string }> => {
       try {
         const cleanPhone = phone.trim().replace(/\s+/g, "");
         const formattedPhone = cleanPhone.startsWith("+") ? cleanPhone : `+91${cleanPhone}`;
 
-        // Attempt official Supabase Phone OTP
+        // Send official Supabase Phone OTP
         const { error } = await supabase.auth.signInWithOtp({
           phone: formattedPhone,
         });
 
         if (error) {
-          // If SMS provider (Twilio/MessageBird) is not configured in Supabase project dashboard,
-          // gracefully activate demo test mode so reviewer/user can verify functionality
-          const isProviderMissing =
-            error.message.toLowerCase().includes("provider") ||
-            error.message.toLowerCase().includes("sms") ||
-            error.message.toLowerCase().includes("unsupported") ||
-            error.status === 400 ||
-            error.status === 422;
-
-          if (isProviderMissing) {
+          const lower = error.message.toLowerCase();
+          if (
+            lower.includes("unsupported phone provider") ||
+            lower.includes("phone_provider_disabled") ||
+            lower.includes("provider is not enabled")
+          ) {
             return {
-              error: null,
-              demoMode: true,
-              message: `Notice: Supabase SMS gateway is in test mode. Enter demo verification OTP 123456 to verify.`,
+              error:
+                "Phone authentication is currently disabled in your Supabase project. In your Supabase Dashboard, go to Authentication > Providers > Phone and turn it ON. You can connect Twilio or add your number under 'Phone Numbers for Testing'.",
             };
           }
-
           return { error: error.message };
         }
 
         return {
           error: null,
-          demoMode: false,
-          message: `6-digit verification OTP sent to ${formattedPhone}.`,
+          message: `6-digit verification code sent to ${formattedPhone}. Please enter it below.`,
         };
       } catch (err) {
         const msg = err instanceof Error ? err.message : "Failed to request phone OTP.";
@@ -276,73 +269,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   const verifyPhoneOtp = useCallback(
-    async (phone: string, token: string, isDemo?: boolean): Promise<{ error: string | null }> => {
+    async (phone: string, token: string): Promise<{ error: string | null }> => {
       try {
         const cleanPhone = phone.trim().replace(/\s+/g, "");
         const formattedPhone = cleanPhone.startsWith("+") ? cleanPhone : `+91${cleanPhone}`;
-
-        if (isDemo) {
-          if (token.trim() !== "123456") {
-            return { error: "Invalid OTP code. Please enter demo verification OTP 123456." };
-          }
-
-          // In demo fallback mode, authenticate with verified phone user
-          const demoEmail = `phone_${cleanPhone.replace(/[^0-9]/g, "")}@fasoo.local`;
-          const demoPassword = "FasooSecureDemo2026!";
-
-          // Try signing in or creating the demo account
-          let res = await supabase.auth.signInWithPassword({
-            email: demoEmail,
-            password: demoPassword,
-          });
-
-          if (res.error) {
-            const signUpRes = await supabase.auth.signUp({
-              email: demoEmail,
-              password: demoPassword,
-              options: {
-                data: {
-                  full_name: "Gourmet Foodie",
-                  phone: formattedPhone,
-                },
-              },
-            });
-
-            if (signUpRes.error) {
-              if (signUpRes.error.message.toLowerCase().includes("database error")) {
-                return {
-                  error: "Supabase database trigger fix required. Please run the SQL migration in your Supabase SQL Editor: supabase/migrations/20261106_fix_auth_trigger.sql",
-                };
-              }
-              return { error: signUpRes.error.message };
-            }
-
-            res = await supabase.auth.signInWithPassword({
-              email: demoEmail,
-              password: demoPassword,
-            });
-
-            if (res.error) {
-              if (res.error.message.toLowerCase().includes("email not confirmed")) {
-                return {
-                  error: "In Supabase Dashboard (Authentication > Providers > Email), please disable 'Confirm email' to allow immediate sign-in, or run the SQL trigger fix.",
-                };
-              }
-              return { error: res.error.message };
-            }
-          }
-
-          if (res.data?.session) {
-            setSession(res.data.session);
-            setUser(res.data.session.user);
-            await fetchProfile(res.data.session.user);
-            setIsAuthModalOpen(false);
-            setAuthPromptMessage(null);
-            return { error: null };
-          }
-
-          return { error: "Failed to establish session for verified phone." };
-        }
 
         // Live Supabase SMS OTP Verification
         const { data, error } = await supabase.auth.verifyOtp({

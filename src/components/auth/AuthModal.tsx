@@ -145,7 +145,6 @@ export function AuthModal() {
   const [otpPhone, setOtpPhone] = useState("");
   const [otpCode, setOtpCode] = useState("");
   const [otpStep, setOtpStep] = useState<"enter_phone" | "enter_otp">("enter_phone");
-  const [isDemoOtp, setIsDemoOtp] = useState(false);
   const [resendCooldown, setResendCooldown] = useState(0);
 
   // General state
@@ -209,13 +208,12 @@ export function AuthModal() {
     setIsSubmitting(true);
     setErrorMessage(null);
 
-    const { error, demoMode, message } = await signInWithPhoneOtp(otpPhone);
+    const { error, message } = await signInWithPhoneOtp(otpPhone);
     setIsSubmitting(false);
 
     if (error) {
       setErrorMessage(error);
     } else {
-      setIsDemoOtp(Boolean(demoMode));
       setOtpStep("enter_otp");
       setResendCooldown(45);
       if (message) {
@@ -235,7 +233,7 @@ export function AuthModal() {
     setIsSubmitting(true);
     setErrorMessage(null);
 
-    const { error } = await verifyPhoneOtp(otpPhone, otpCode, isDemoOtp);
+    const { error } = await verifyPhoneOtp(otpPhone, otpCode);
     setIsSubmitting(false);
 
     if (error) {
@@ -539,18 +537,6 @@ export function AuthModal() {
                       Change
                     </button>
                   </div>
-
-                  {isDemoOtp && (
-                    <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold space-y-1">
-                      <div className="flex items-center gap-1.5 text-amber-800">
-                        <IconShieldCheck className="w-4 h-4 text-amber-600" />
-                        <span>Demo Verification Mode Active</span>
-                      </div>
-                      <p className="text-[11px] text-amber-700 font-normal">
-                        Supabase SMS gateway credentials are in testing mode. Enter demo code <span className="font-mono font-black text-amber-950 bg-amber-200/70 px-1.5 py-0.5 rounded">123456</span> to complete phone verification.
-                      </p>
-                    </div>
-                  )}
 
                   <div>
                     <label className="block text-xs font-black text-[#0A1068] mb-1.5 uppercase tracking-wide">

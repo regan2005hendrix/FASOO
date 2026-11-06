@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useAuth } from "@/context/AuthContext";
 
 // =============================================================================
 // BESPOKE SVG ICONS (100% EMOJI-FREE DESIGN SYSTEM)
@@ -1334,6 +1335,7 @@ const availableCoupons: Coupon[] = [
 // =============================================================================
 
 export default function HomePage() {
+  const { user, openAuthModal, signOut, getUserDisplayName, getUserInitials, getUserPhone } = useAuth();
   const [mounted, setMounted] = useState(false);
   const [currentLocation, setCurrentLocation] = useState<LocationItem>(allLocations[0]);
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -1491,12 +1493,63 @@ export default function HomePage() {
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [cartAnimation, setCartAnimation] = useState(false);
+  const [isPlacingDrawerOrder, setIsPlacingDrawerOrder] = useState(false);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => {
       setToastMessage((prev) => (prev === msg ? null : prev));
     }, 2800);
+  };
+
+  const handleDrawerPlaceOrder = async () => {
+    if (cart.length === 0) return;
+    if (!user) {
+      setIsCartModalOpen(false);
+      openAuthModal("signin");
+      showToast("Please sign in or create an account to place your order.");
+      return;
+    }
+
+    setIsPlacingDrawerOrder(true);
+    try {
+      const res = await fetch("/api/orders/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          items: cart,
+          orderType,
+          couponCode: appliedCoupon?.code || null,
+          tipAmount: 0,
+          cookingInstructions: null,
+        }),
+      });
+
+      const data = await res.json();
+      setIsPlacingDrawerOrder(false);
+
+      if (data.success && data.order) {
+        showToast(
+          orderType === "Pickup"
+            ? `🎉 Order #${data.order.orderNumber} confirmed! Ready in 15 mins.`
+            : `🎉 Order #${data.order.orderNumber} placed! Delivery OTP: ${data.order.deliveryOtp}`
+        );
+        setCart([]);
+        setAppliedCoupon(null);
+        setIsCartModalOpen(false);
+        try {
+          localStorage.removeItem("fasoo_cart");
+          localStorage.setItem("fasoo_cart", JSON.stringify([]));
+          window.dispatchEvent(new Event("storage"));
+          window.dispatchEvent(new CustomEvent("fasoo_cart_cleared"));
+        } catch {}
+      } else {
+        showToast(data.error || "Failed to place order. Please try again.");
+      }
+    } catch {
+      setIsPlacingDrawerOrder(false);
+      showToast("Network error. Please try again.");
+    }
   };
 
   // Real GPS Geolocation Detection
@@ -3079,18 +3132,28 @@ export default function HomePage() {
             type="button"
             onClick={() => {
               setActiveNav("Profile");
-              setIsProfileModalOpen(true);
+              if (user) {
+                setIsProfileModalOpen(true);
+              } else {
+                openAuthModal("signin");
+              }
             }}
             className={`flex flex-col items-center justify-center px-2.5 py-1 transition-all cursor-pointer ${activeNav === "Profile"
               ? "bg-[#CCFF00] text-[#0A1068] rounded-full px-4 py-1 shadow-md"
               : "text-white/80 hover:text-white"
               }`}
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="w-4.5 h-4.5">
-              <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
-              <circle cx="12" cy="7" r="4" />
-            </svg>
-            <span className="text-[10px] font-bold tracking-tight mt-0.5">Profile</span>
+            {user ? (
+              <div className="w-5 h-5 rounded-full bg-[#CCFF00] text-[#0A1068] font-black text-[10px] flex items-center justify-center border border-[#0A1068]">
+                {getUserInitials()}
+              </div>
+            ) : (
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="w-4.5 h-4.5">
+                <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+            )}
+            <span className="text-[10px] font-bold tracking-tight mt-0.5">{user ? "Account" : "Sign In"}</span>
           </button>
         </nav>
       </div>
@@ -3281,14 +3344,38 @@ export default function HomePage() {
 
               <button
                 type="button"
-                onClick={() => setIsProfileModalOpen(true)}
-                className="w-9 h-9 lg:w-10 lg:h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white border border-white/20 transition-all cursor-pointer flex-shrink-0"
-                title="My Account & Past Orders"
+                onClick={() => {
+                  if (user) {
+                    setIsProfileModalOpen(true);
+                  } else {
+                    openAuthModal("signin");
+                  }
+                }}
+                className={`h-9 lg:h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center gap-2 text-white border border-white/20 transition-all cursor-pointer flex-shrink-0 ${
+                  user ? "px-3" : "px-3 sm:px-3.5"
+                }`}
+                title={user ? `${getUserDisplayName()} (My Account)` : "Sign In or Register"}
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="w-4.5 h-4.5">
-                  <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
-                  <circle cx="12" cy="7" r="4" />
-                </svg>
+                {user ? (
+                  <>
+                    <div className="w-6 h-6 rounded-full bg-[#CCFF00] text-[#0A1068] font-black text-xs flex items-center justify-center">
+                      {getUserInitials()}
+                    </div>
+                    <span className="text-xs font-black hidden xl:inline max-w-[110px] truncate text-white">
+                      {getUserDisplayName().split(" ")[0]}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="w-4 h-4">
+                      <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
+                      <circle cx="12" cy="7" r="4" />
+                    </svg>
+                    <span className="text-xs font-black text-[#CCFF00] hidden sm:inline">
+                      Sign In
+                    </span>
+                  </>
+                )}
               </button>
             </div>
           </div>
@@ -4351,31 +4438,29 @@ export default function HomePage() {
               <div className="p-4 border-t border-slate-200 bg-white space-y-2">
                 <button
                   type="button"
-                  onClick={() => {
-                    showToast(
-                      orderType === "Pickup"
-                        ? `Order confirmed for Pickup! Ready in 15 mins at ${currentLocation.shortName}.`
-                        : `Order placed successfully! Delivering to your door in 28 mins.`
-                    );
-                    setCart([]);
-                    setAppliedCoupon(null);
-                    setIsCartModalOpen(false);
-                    try {
-                      localStorage.removeItem("fasoo_cart");
-                      localStorage.setItem("fasoo_cart", JSON.stringify([]));
-                      window.dispatchEvent(new Event("storage"));
-                      window.dispatchEvent(new CustomEvent("fasoo_cart_cleared"));
-                    } catch {}
-                  }}
-                  className="w-full bg-[#0A1068] hover:bg-[#060B68] text-white p-3.5 rounded-2xl font-black text-sm flex items-center justify-between shadow-lg cursor-pointer transition-all active:scale-[0.98]"
+                  disabled={isPlacingDrawerOrder}
+                  onClick={handleDrawerPlaceOrder}
+                  className="w-full bg-[#0A1068] hover:bg-[#060B68] text-white p-3.5 rounded-2xl font-black text-sm flex items-center justify-between shadow-lg cursor-pointer transition-all active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   <div className="text-left">
                     <div className="text-[10px] text-indigo-200 uppercase font-bold">Total to Pay</div>
                     <div className="text-base font-black text-[#CCFF00]">₹{grandTotal.toLocaleString("en-IN")}</div>
                   </div>
                   <div className="flex items-center gap-1.5 bg-[#CCFF00] text-[#0A1068] px-4 py-2 rounded-xl font-black text-xs">
-                    <span>{orderType === "Pickup" ? "Confirm Pickup Order" : "Place Delivery Order"}</span>
-                    <IconArrowRight className="w-3.5 h-3.5" />
+                    {isPlacingDrawerOrder ? (
+                      <span className="flex items-center gap-1.5">
+                        <svg className="animate-spin h-3.5 w-3.5 text-[#0A1068]" viewBox="0 0 24 24" fill="none">
+                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                        </svg>
+                        <span>Placing...</span>
+                      </span>
+                    ) : (
+                      <>
+                        <span>{orderType === "Pickup" ? "Confirm Pickup Order" : "Place Delivery Order"}</span>
+                        <IconArrowRight className="w-3.5 h-3.5" />
+                      </>
+                    )}
                   </div>
                 </button>
 
@@ -4774,89 +4859,137 @@ export default function HomePage() {
 
               <div className="flex items-center gap-3.5">
                 <div className="w-14 h-14 rounded-2xl bg-[#CCFF00] text-[#0A1068] font-black text-2xl flex items-center justify-center shadow-lg">
-                  RH
+                  {user ? getUserInitials() : "F"}
                 </div>
                 <div>
-                  <h3 className="text-xl font-black">Regan Hendriques</h3>
-                  <p className="text-xs text-indigo-200 font-semibold">+91 98765 43210</p>
+                  <h3 className="text-xl font-black">{user ? getUserDisplayName() : "FASOO Foodie"}</h3>
+                  <p className="text-xs text-indigo-200 font-semibold">
+                    {user ? (getUserPhone() || user.email) : "Sign in to access saved addresses & orders"}
+                  </p>
                   <span className="inline-block mt-1 bg-[#CCFF00] text-[#0A1068] text-[9.5px] font-black px-2 py-0.5 rounded-full">
-                    FASOO GOLD MEMBER
+                    {user ? "FASOO GOLD MEMBER" : "GUEST ACCOUNT"}
                   </span>
                 </div>
               </div>
             </div>
 
             <div className="p-6 space-y-4">
-              <div>
-                <h4 className="text-xs font-black uppercase text-slate-400 tracking-wider mb-2">
-                  Saved Addresses
-                </h4>
-                <div className="space-y-2">
-                  <div className="p-3 rounded-2xl border border-purple-100 bg-[#FAF7FD] flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <IconHome className="w-5 h-5 text-[#0A1068]" />
-                      <div>
-                        <div className="font-black text-xs text-[#0A1068]">Home</div>
-                        <div className="text-[11px] font-semibold text-slate-500">
-                          {currentLocation.name}
+              {user ? (
+                <>
+                  <div>
+                    <h4 className="text-xs font-black uppercase text-slate-400 tracking-wider mb-2">
+                      Saved Addresses
+                    </h4>
+                    <div className="space-y-2">
+                      <div className="p-3 rounded-2xl border border-purple-100 bg-[#FAF7FD] flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <IconHome className="w-5 h-5 text-[#0A1068]" />
+                          <div>
+                            <div className="font-black text-xs text-[#0A1068]">Home</div>
+                            <div className="text-[11px] font-semibold text-slate-500">
+                              {currentLocation.name}
+                            </div>
+                          </div>
+                        </div>
+                        <span className="text-[10px] font-black bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md">
+                          DEFAULT
+                        </span>
+                      </div>
+
+                      <div className="p-3 rounded-2xl border border-slate-200 flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <IconBriefcase className="w-5 h-5 text-[#0A1068]" />
+                          <div>
+                            <div className="font-black text-xs text-[#0A1068]">Work</div>
+                            <div className="text-[11px] font-semibold text-slate-500">
+                              Bandra Kurla Complex, Mumbai
+                            </div>
+                          </div>
                         </div>
                       </div>
                     </div>
-                    <span className="text-[10px] font-black bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md">
-                      DEFAULT
-                    </span>
                   </div>
 
-                  <div className="p-3 rounded-2xl border border-slate-200 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <IconBriefcase className="w-5 h-5 text-[#0A1068]" />
-                      <div>
-                        <div className="font-black text-xs text-[#0A1068]">Work</div>
-                        <div className="text-[11px] font-semibold text-slate-500">
-                          Bandra Kurla Complex, Mumbai
-                        </div>
-                      </div>
-                    </div>
+                  <div className="pt-2 border-t border-slate-100 space-y-2">
+                    <button
+                      type="button"
+                      onClick={() => showToast("Fasoo Gold gives you 10% cashbacks & free delivery!")}
+                      className="w-full p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 font-black text-xs flex items-center justify-between cursor-pointer"
+                    >
+                      <span className="flex items-center gap-2">
+                        <IconCrown className="w-4 h-4 text-amber-600" />
+                        <span>Fasoo Gold Membership</span>
+                      </span>
+                      <span className="text-amber-800 flex items-center gap-1">
+                        <span>Active</span>
+                        <IconArrowRight className="w-3 h-3" />
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => showToast("Connecting to live concierge agent...")}
+                      className="w-full p-3 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-950 font-black text-xs flex items-center justify-between cursor-pointer"
+                    >
+                      <span className="flex items-center gap-2">
+                        <IconChat className="w-4 h-4 text-indigo-700" />
+                        <span>24/7 Live Customer Support</span>
+                      </span>
+                      <span className="text-indigo-700 flex items-center gap-1">
+                        <span>Chat</span>
+                        <IconArrowRight className="w-3 h-3" />
+                      </span>
+                    </button>
                   </div>
+
+                  <Link
+                    href="/profile"
+                    onClick={() => setIsProfileModalOpen(false)}
+                    className="w-full py-3 rounded-xl bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs transition-all cursor-pointer flex items-center justify-center gap-2 shadow-md"
+                  >
+                    <span>Manage Addresses &amp; Order History</span>
+                    <IconArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await signOut();
+                      setIsProfileModalOpen(false);
+                      showToast("Signed out successfully. See you again soon!");
+                    }}
+                    className="w-full py-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-black text-xs transition-all cursor-pointer flex items-center justify-center gap-2"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="w-4 h-4">
+                      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                      <polyline points="16 17 21 12 16 7" />
+                      <line x1="21" y1="12" x2="9" y2="12" />
+                    </svg>
+                    <span>Sign Out of FASOO</span>
+                  </button>
+                </>
+              ) : (
+                <div className="py-4 text-center space-y-4">
+                  <p className="text-xs text-slate-500 font-semibold leading-relaxed">
+                    Sign in to your account to track orders in real-time, view past orders, and manage saved delivery addresses.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsProfileModalOpen(false);
+                      openAuthModal("signin");
+                    }}
+                    className="w-full py-3.5 rounded-2xl bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs shadow-lg transition-all cursor-pointer active:scale-98"
+                  >
+                    Sign In or Create Account
+                  </button>
                 </div>
-              </div>
-
-              <div className="pt-2 border-t border-slate-100 space-y-2">
-                <button
-                  type="button"
-                  onClick={() => showToast("Fasoo Gold gives you 10% cashbacks & free delivery!")}
-                  className="w-full p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 font-black text-xs flex items-center justify-between cursor-pointer"
-                >
-                  <span className="flex items-center gap-2">
-                    <IconCrown className="w-4 h-4 text-amber-600" />
-                    <span>Fasoo Gold Membership</span>
-                  </span>
-                  <span className="text-amber-800 flex items-center gap-1">
-                    <span>Active</span>
-                    <IconArrowRight className="w-3 h-3" />
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => showToast("Connecting to live concierge agent...")}
-                  className="w-full p-3 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-950 font-black text-xs flex items-center justify-between cursor-pointer"
-                >
-                  <span className="flex items-center gap-2">
-                    <IconChat className="w-4 h-4 text-indigo-700" />
-                    <span>24/7 Live Customer Support</span>
-                  </span>
-                  <span className="text-indigo-700 flex items-center gap-1">
-                    <span>Chat</span>
-                    <IconArrowRight className="w-3 h-3" />
-                  </span>
-                </button>
-              </div>
+              )}
 
               <button
                 type="button"
                 onClick={() => setIsProfileModalOpen(false)}
-                className="w-full py-3 rounded-xl bg-[#0A1068] text-white font-black text-xs hover:bg-[#060B68] transition-all cursor-pointer"
+                className="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs transition-all cursor-pointer"
               >
                 Close Account Panel
               </button>

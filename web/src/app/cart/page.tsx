@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useAuth } from "@/context/AuthContext";
 
 interface CartItemData {
   id: string;
@@ -17,6 +18,7 @@ interface CartItemData {
 }
 
 export default function CartPage() {
+  const { user, openAuthModal, getUserDisplayName, getUserInitials } = useAuth();
   const [cartItems, setCartItems] = useState<CartItemData[]>([]);
   const [cookingInstructions, setCookingInstructions] = useState("");
   const [selectedInstructionTag, setSelectedInstructionTag] = useState<string | null>(null);
@@ -29,6 +31,10 @@ export default function CartPage() {
   const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
   const [orderPlaced, setOrderPlaced] = useState(false);
   const [confirmedTotal, setConfirmedTotal] = useState(0);
+  const [confirmedOrderNumber, setConfirmedOrderNumber] = useState<string | null>(null);
+  const [confirmedOtp, setConfirmedOtp] = useState<string | null>(null);
+  const [isPlacingOrder, setIsPlacingOrder] = useState(false);
+  const [orderError, setOrderError] = useState<string | null>(null);
   const [orderType, setOrderType] = useState<"Delivery" | "Pickup">("Delivery");
 
   useEffect(() => {
@@ -110,18 +116,52 @@ export default function CartPage() {
   const taxes = cartItems.length === 0 ? 0 : Math.round((itemTotal - discount) * 0.05);
   const finalTotal = cartItems.length === 0 ? 0 : itemTotal - discount + deliveryFee + platformFee + taxes + selectedTip;
 
-  const handlePlaceOrder = () => {
+  const handlePlaceOrder = async () => {
     if (cartItems.length === 0) return;
-    setConfirmedTotal(finalTotal);
-    setOrderPlaced(true);
-    setCartItems([]);
+    if (!user) {
+      openAuthModal("signin");
+      return;
+    }
+
+    setIsPlacingOrder(true);
+    setOrderError(null);
+
     try {
-      localStorage.removeItem("fasoo_cart");
-      localStorage.setItem("fasoo_cart", JSON.stringify([]));
-      window.dispatchEvent(new Event("storage"));
-      window.dispatchEvent(new CustomEvent("fasoo_cart_cleared"));
+      const res = await fetch("/api/orders/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          items: cartItems,
+          orderType,
+          couponCode: appliedCoupon,
+          tipAmount: selectedTip,
+          cookingInstructions: cookingInstructions || null,
+        }),
+      });
+
+      const data = await res.json();
+      setIsPlacingOrder(false);
+
+      if (data.success && data.order) {
+        setConfirmedOrderNumber(data.order.orderNumber);
+        setConfirmedTotal(data.order.grandTotal);
+        setConfirmedOtp(data.order.deliveryOtp);
+        setOrderPlaced(true);
+        setCartItems([]);
+        try {
+          localStorage.removeItem("fasoo_cart");
+          localStorage.setItem("fasoo_cart", JSON.stringify([]));
+          window.dispatchEvent(new Event("storage"));
+          window.dispatchEvent(new CustomEvent("fasoo_cart_cleared"));
+        } catch {
+          // ignore
+        }
+      } else {
+        setOrderError(data.error || "Failed to place order. Please check your items and try again.");
+      }
     } catch {
-      // ignore
+      setIsPlacingOrder(false);
+      setOrderError("Network error. Please verify your connection and try again.");
     }
   };
 
@@ -166,8 +206,14 @@ export default function CartPage() {
           <div className="my-6 p-5 bg-slate-50 rounded-2xl w-full border border-slate-200 text-left text-xs sm:text-sm space-y-2">
             <div className="flex justify-between font-bold text-slate-600">
               <span>Order ID:</span>
-              <span className="font-mono text-[#0A1068] font-black">#FASOO-{Math.floor(100000 + Math.random() * 900000)}</span>
+              <span className="font-mono text-[#0A1068] font-black">{confirmedOrderNumber || "#FASOO-CONFIRMED"}</span>
             </div>
+            {confirmedOtp && (
+              <div className="flex justify-between font-bold text-slate-600">
+                <span>Delivery OTP:</span>
+                <span className="font-mono text-emerald-700 font-black tracking-widest">{confirmedOtp}</span>
+              </div>
+            )}
             <div className="flex justify-between font-bold text-slate-600">
               <span>Order Mode:</span>
               <span className="text-[#0A1068] font-black">{orderType === "Pickup" ? "Self-Pickup (Takeaway)" : "Home Delivery"}</span>
@@ -181,20 +227,29 @@ export default function CartPage() {
               <span className="font-black text-base text-[#0A1068]">₹{confirmedTotal.toLocaleString("en-IN")}</span>
             </div>
           </div>
-          <Link
-            href="/"
-            onClick={() => {
-              try {
-                localStorage.removeItem("fasoo_cart");
-                localStorage.setItem("fasoo_cart", JSON.stringify([]));
-                window.dispatchEvent(new Event("storage"));
-                window.dispatchEvent(new CustomEvent("fasoo_cart_cleared"));
-              } catch {}
-            }}
-            className="w-full bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-sm py-4 rounded-2xl shadow-xl transition-all text-center cursor-pointer"
-          >
-            Back to Explore Menus
-          </Link>
+
+          <div className="w-full space-y-2.5">
+            <Link
+              href="/profile"
+              className="w-full bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-sm py-4 rounded-2xl shadow-xl transition-all text-center cursor-pointer block"
+            >
+              View Order in Dashboard &amp; Track →
+            </Link>
+            <Link
+              href="/"
+              onClick={() => {
+                try {
+                  localStorage.removeItem("fasoo_cart");
+                  localStorage.setItem("fasoo_cart", JSON.stringify([]));
+                  window.dispatchEvent(new Event("storage"));
+                  window.dispatchEvent(new CustomEvent("fasoo_cart_cleared"));
+                } catch {}
+              }}
+              className="w-full bg-slate-100 hover:bg-slate-200 text-[#0A1068] font-black text-xs py-3 rounded-xl transition-all text-center cursor-pointer block"
+            >
+              Back to Explore Menus
+            </Link>
+          </div>
         </div>
 
         {/* Voucher Modal in Order Confirmed State */}
@@ -305,6 +360,28 @@ export default function CartPage() {
             >
               + Add Dishes
             </Link>
+
+            {user ? (
+              <div
+                className="bg-white/10 text-white font-bold text-xs py-1.5 px-3 rounded-full border border-white/20 flex items-center gap-2"
+                title={`Logged in as ${getUserDisplayName()} (${user.email})`}
+              >
+                <div className="w-6 h-6 rounded-full bg-[#CCFF00] text-[#0A1068] font-black text-xs flex items-center justify-center">
+                  {getUserInitials()}
+                </div>
+                <span className="hidden sm:inline max-w-[100px] truncate text-white">
+                  {getUserDisplayName().split(" ")[0]}
+                </span>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => openAuthModal("signin")}
+                className="bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] font-black text-xs py-2 px-3.5 rounded-full transition-all shadow-sm cursor-pointer whitespace-nowrap active:scale-95"
+              >
+                Sign In
+              </button>
+            )}
           </div>
         </div>
       </header>

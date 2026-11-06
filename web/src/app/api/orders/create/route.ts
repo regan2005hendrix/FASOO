@@ -1,0 +1,176 @@
+import { NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import { calculateBill, CartItemInput } from "@/lib/pricing";
+
+export async function POST(req: Request) {
+  try {
+    const supabase = await createClient();
+
+    // 1. Authenticate user
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Please sign in to place your gourmet food order.",
+        },
+        { status: 401 }
+      );
+    }
+
+    // 2. Parse request body
+    const body = await req.json();
+    const {
+      items = [] as CartItemInput[],
+      orderType = "Delivery",
+      couponCode = null,
+      tipAmount = 0,
+      deliveryAddress = null,
+      cookingInstructions = null,
+    } = body;
+
+    if (!Array.isArray(items) || items.length === 0) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Your cart is empty. Please add gourmet dishes to place an order.",
+        },
+        { status: 400 }
+      );
+    }
+
+    // 3. Compute Authoritative Pricing Server-Side
+    const pricing = calculateBill({
+      items,
+      couponCode,
+      orderType,
+      tipAmount,
+    });
+
+    // 4. Resolve Restaurant ID
+    // Look up restaurant by item name or get primary kitchen from DB
+    const { data: restaurants } = await supabase
+      .from("restaurants")
+      .select("id, slug, name")
+      .limit(9);
+
+    const defaultRestaurantId =
+      restaurants && restaurants.length > 0
+        ? restaurants[0].id
+        : "dbb5a793-77b0-4d40-a666-c7bed6c201e5";
+
+    // 5. Fetch available menu items to satisfy foreign key constraint on order_items
+    const { data: dbMenuItems } = await supabase
+      .from("menu_items")
+      .select("id, name, slug, restaurant_id");
+
+    const fallbackMenuItemId =
+      dbMenuItems && dbMenuItems.length > 0
+        ? dbMenuItems[0].id
+        : "647c169f-43b0-4b09-8568-2532fa17d63b";
+
+    // 6. Generate unique order number
+    const randomSuffix = Math.floor(100000 + Math.random() * 900000);
+    const orderNumber = `#FASOO-${randomSuffix}`;
+    const deliveryOtp = Math.floor(1000 + Math.random() * 9000).toString();
+
+    // 7. Insert Order Record
+    const orderPayload = {
+      order_number: orderNumber,
+      user_id: user.id,
+      restaurant_id: defaultRestaurantId,
+      order_type: orderType.toLowerCase() === "pickup" ? "pickup" : "delivery",
+      status: "placed",
+      delivery_address_snapshot: deliveryAddress || {
+        name: user.user_metadata?.full_name || "FASOO Foodie",
+        address: "Bandra West, Mumbai",
+      },
+      item_total: pricing.itemTotal,
+      discount_amount: pricing.discount,
+      applied_coupon_code: pricing.appliedCoupon,
+      delivery_fee: pricing.deliveryFee,
+      platform_fee: pricing.platformFee,
+      taxes_gst: pricing.taxes,
+      tip_amount: pricing.tip,
+      grand_total: pricing.grandTotal,
+      payment_status: "captured",
+      payment_gateway: "razorpay",
+      cooking_instructions: cookingInstructions,
+      delivery_otp: deliveryOtp,
+    };
+
+    const { data: newOrder, error: orderInsertError } = await supabase
+      .from("orders")
+      .insert(orderPayload)
+      .select()
+      .single();
+
+    if (orderInsertError || !newOrder) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: `Failed to create order: ${orderInsertError?.message || "Database error"}`,
+        },
+        { status: 500 }
+      );
+    }
+
+    // 8. Insert Order Items
+    const orderItemRows = items.map((it: CartItemInput) => {
+      // Find matching db menu item or use fallback to satisfy FK
+      const matched = dbMenuItems?.find(
+        (m) =>
+          m.name.toLowerCase().includes(it.name.toLowerCase()) ||
+          it.name.toLowerCase().includes(m.name.toLowerCase())
+      );
+
+      const qty = Math.min(10, Math.max(1, Number(it.quantity) || 1));
+      const unitPrice = Math.max(0, Number(it.price) || 0);
+
+      return {
+        order_id: newOrder.id,
+        menu_item_id: matched ? matched.id : fallbackMenuItemId,
+        item_name: it.name,
+        unit_price: unitPrice,
+        quantity: qty,
+        subtotal: unitPrice * qty,
+        selected_options: it.selectedOptions || [],
+      };
+    });
+
+    const { error: itemsInsertError } = await supabase
+      .from("order_items")
+      .insert(orderItemRows);
+
+    if (itemsInsertError) {
+      console.error("Order items insert warning:", itemsInsertError.message);
+    }
+
+    return NextResponse.json({
+      success: true,
+      order: {
+        id: newOrder.id,
+        orderNumber: newOrder.order_number,
+        status: newOrder.status,
+        grandTotal: newOrder.grand_total,
+        orderType: newOrder.order_type,
+        deliveryOtp: newOrder.delivery_otp,
+        createdAt: newOrder.created_at,
+        pricing,
+      },
+    });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "An unexpected error occurred while placing order.";
+    return NextResponse.json(
+      {
+        success: false,
+        error: message,
+      },
+      { status: 500 }
+    );
+  }
+}

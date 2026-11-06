@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { createClient } from "@/lib/supabase/client";
@@ -29,12 +29,18 @@ interface Order {
   grand_total: number;
   item_total: number;
   discount_amount: number;
+  applied_coupon_code?: string;
+  delivery_otp?: string;
   created_at: string;
-  delivery_address_snapshot: {
+  delivery_address_snapshot?: {
     name?: string;
     flat_building?: string;
     area_street?: string;
+    landmark?: string;
     city?: string;
+    pincode?: string;
+    formatted_address?: string;
+    address?: string;
   };
 }
 
@@ -160,6 +166,7 @@ export default function UserDashboardPage() {
   const [isLoadingAddresses, setIsLoadingAddresses] = useState(false);
   const [isAddressFormOpen, setIsAddressFormOpen] = useState(false);
   const [editingAddressId, setEditingAddressId] = useState<string | null>(null);
+  const [addressError, setAddressError] = useState<string | null>(null);
   const [addressForm, setAddressForm] = useState({
     type: "home" as "home" | "work" | "other",
     flat_building: "",
@@ -174,6 +181,12 @@ export default function UserDashboardPage() {
   // Orders state
   const [orders, setOrders] = useState<Order[]>([]);
   const [isLoadingOrders, setIsLoadingOrders] = useState(false);
+  const [trackingOrder, setTrackingOrder] = useState<Order | null>(null);
+
+  // Dynamic club savings computed from completed orders discounts
+  const totalClubSavings = useMemo(() => {
+    return orders.reduce((sum, o) => sum + (Number(o.discount_amount) || 0), 0);
+  }, [orders]);
 
   // Coupons state
   const [coupons, setCoupons] = useState<Coupon[]>([]);
@@ -270,6 +283,7 @@ export default function UserDashboardPage() {
   // Start adding new address
   const handleStartAddAddress = () => {
     setEditingAddressId(null);
+    setAddressError(null);
     setAddressForm({
       type: "home",
       flat_building: "",
@@ -286,6 +300,7 @@ export default function UserDashboardPage() {
   // Start editing existing address
   const handleStartEditAddress = (addr: Address) => {
     setEditingAddressId(addr.id);
+    setAddressError(null);
     setAddressForm({
       type: addr.type,
       flat_building: addr.flat_building,
@@ -304,6 +319,7 @@ export default function UserDashboardPage() {
     e.preventDefault();
     if (!user) return;
     if (!addressForm.flat_building || !addressForm.area_street || !addressForm.pincode) return;
+    setAddressError(null);
 
     try {
       if (addressForm.is_default) {
@@ -321,6 +337,9 @@ export default function UserDashboardPage() {
             landmark: addressForm.landmark || null,
             city: addressForm.city,
             pincode: addressForm.pincode,
+            state: "Maharashtra",
+            latitude: 19.0596,
+            longitude: 72.8295,
             delivery_instructions: addressForm.delivery_instructions || null,
             is_default: addressForm.is_default,
           })
@@ -328,7 +347,12 @@ export default function UserDashboardPage() {
           .select()
           .single();
 
-        if (!error && data) {
+        if (error) {
+          setAddressError(error.message || "Failed to update address.");
+          return;
+        }
+
+        if (data) {
           setAddresses((prev) =>
             prev.map((a) => (a.id === editingAddressId ? (data as Address) : a))
           );
@@ -356,13 +380,18 @@ export default function UserDashboardPage() {
           .select()
           .single();
 
-        if (!error && data) {
+        if (error) {
+          setAddressError(error.message || "Failed to save new address.");
+          return;
+        }
+
+        if (data) {
           setAddresses((prev) => [data as Address, ...prev]);
           setIsAddressFormOpen(false);
         }
       }
-    } catch {
-      // ignore
+    } catch (err: any) {
+      setAddressError(err?.message || "An unexpected error occurred while saving address.");
     }
   };
 
@@ -587,7 +616,7 @@ export default function UserDashboardPage() {
                 </div>
                 <div className="flex-1 md:flex-none bg-white/10 backdrop-blur-xs border border-white/15 px-4 py-3 rounded-2xl text-center">
                   <div className="text-lg sm:text-xl font-black text-[#CCFF00]">
-                    ₹450
+                    ₹{totalClubSavings.toLocaleString("en-IN")}
                   </div>
                   <div className="text-[10px] font-bold text-indigo-200 uppercase tracking-wider">
                     Club Savings
@@ -715,12 +744,20 @@ export default function UserDashboardPage() {
                     onClick={() => {
                       setIsAddressFormOpen(false);
                       setEditingAddressId(null);
+                      setAddressError(null);
                     }}
                     className="text-xs font-bold text-slate-400 hover:text-rose-500 cursor-pointer"
                   >
                     Cancel
                   </button>
                 </div>
+
+                {addressError && (
+                  <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-2xl text-xs font-bold text-rose-700 flex items-center gap-2">
+                    <span className="text-base">⚠️</span>
+                    <span>{addressError}</span>
+                  </div>
+                )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <button
@@ -1022,63 +1059,88 @@ export default function UserDashboardPage() {
               </div>
             ) : (
               <div className="space-y-3">
-                {orders.map((order) => (
-                  <div
-                    key={order.id}
-                    className="bg-white rounded-[24px] p-5 border border-purple-100 shadow-xs hover:shadow-md transition-all flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
-                  >
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2.5">
-                        <span className="font-mono font-black text-xs text-[#0A1068] bg-purple-50 px-2.5 py-1 rounded-lg border border-purple-100">
-                          {order.order_number}
-                        </span>
-                        <span
-                          className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-md ${
-                            order.status === "delivered"
-                              ? "bg-emerald-100 text-emerald-800"
-                              : order.status === "preparing"
-                              ? "bg-amber-100 text-amber-800"
-                              : order.status === "cancelled"
-                              ? "bg-rose-100 text-rose-800"
-                              : "bg-indigo-100 text-indigo-800"
-                          }`}
-                        >
-                          {order.status.replace(/_/g, " ")}
-                        </span>
-                        <span className="text-xs text-slate-400 font-semibold">
-                          • {new Date(order.created_at).toLocaleDateString("en-IN", {
-                            day: "numeric",
-                            month: "short",
-                            year: "numeric",
-                          })}
-                        </span>
-                      </div>
+                {orders.map((order) => {
+                  const destAddress =
+                    order.delivery_address_snapshot?.formatted_address ||
+                    (order.delivery_address_snapshot?.flat_building
+                      ? `${order.delivery_address_snapshot.flat_building}, ${order.delivery_address_snapshot.area_street || ""}, ${order.delivery_address_snapshot.city || ""}${order.delivery_address_snapshot.pincode ? " - " + order.delivery_address_snapshot.pincode : ""}`
+                      : order.delivery_address_snapshot?.address || "Bandra West, Mumbai");
 
-                      <div className="text-xs font-semibold text-slate-600">
-                        Mode: <span className="font-bold text-[#0A1068] capitalize">{order.order_type}</span>
-                        {order.delivery_address_snapshot?.flat_building && (
-                          <span> • Destination: {order.delivery_address_snapshot.flat_building}, {order.delivery_address_snapshot.city}</span>
-                        )}
-                      </div>
-                    </div>
+                  return (
+                    <div
+                      key={order.id}
+                      className="bg-white rounded-[24px] p-5 border border-purple-100 shadow-xs hover:shadow-md transition-all flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
+                    >
+                      <div className="space-y-1.5 flex-1 min-w-0">
+                        <div className="flex items-center gap-2.5 flex-wrap">
+                          <span className="font-mono font-black text-xs text-[#0A1068] bg-purple-50 px-2.5 py-1 rounded-lg border border-purple-100">
+                            {order.order_number}
+                          </span>
+                          <span
+                            className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-md ${
+                              order.status === "delivered"
+                                ? "bg-emerald-100 text-emerald-800"
+                                : order.status === "preparing"
+                                ? "bg-amber-100 text-amber-800"
+                                : order.status === "cancelled"
+                                ? "bg-rose-100 text-rose-800"
+                                : "bg-indigo-100 text-indigo-800"
+                            }`}
+                          >
+                            {order.status.replace(/_/g, " ")}
+                          </span>
+                          {order.delivery_otp && (
+                            <span className="font-mono font-black text-[10px] text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
+                              OTP: {order.delivery_otp}
+                            </span>
+                          )}
+                          <span className="text-xs text-slate-400 font-semibold">
+                            • {new Date(order.created_at).toLocaleDateString("en-IN", {
+                              day: "numeric",
+                              month: "short",
+                              year: "numeric",
+                            })}
+                          </span>
+                        </div>
 
-                    <div className="flex items-center gap-4 w-full md:w-auto justify-between md:justify-end border-t md:border-t-0 border-slate-100 pt-3 md:pt-0">
-                      <div className="text-right">
-                        <div className="text-[10px] text-slate-400 font-bold uppercase">Total Paid</div>
-                        <div className="text-base font-black text-[#0A1068]">
-                          ₹{order.grand_total.toLocaleString("en-IN")}
+                        <div className="text-xs font-semibold text-slate-600 space-y-0.5">
+                          <p>
+                            Mode: <span className="font-bold text-[#0A1068] capitalize">{order.order_type}</span>
+                          </p>
+                          <p className="text-slate-700 flex items-center gap-1">
+                            <span className="text-slate-400 font-bold">Destination:</span>
+                            <span className="font-medium truncate max-w-lg">{destAddress}</span>
+                          </p>
                         </div>
                       </div>
 
-                      <Link
-                        href="/"
-                        className="bg-slate-100 hover:bg-slate-200 text-[#0A1068] font-black text-xs py-2 px-3.5 rounded-xl transition-all"
-                      >
-                        Reorder
-                      </Link>
+                      <div className="flex items-center gap-3 w-full md:w-auto justify-between md:justify-end border-t md:border-t-0 border-slate-100 pt-3 md:pt-0 flex-shrink-0">
+                        <div className="text-right pr-2">
+                          <div className="text-[10px] text-slate-400 font-bold uppercase">Total Paid</div>
+                          <div className="text-base font-black text-[#0A1068]">
+                            ₹{order.grand_total.toLocaleString("en-IN")}
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => setTrackingOrder(order)}
+                          className="bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs py-2.5 px-4 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 shadow-sm"
+                        >
+                          <span>Track Live Order</span>
+                          <span>🛵</span>
+                        </button>
+
+                        <Link
+                          href="/"
+                          className="bg-slate-100 hover:bg-slate-200 text-[#0A1068] font-black text-xs py-2.5 px-3.5 rounded-xl transition-all"
+                        >
+                          Reorder
+                        </Link>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </section>
@@ -1243,44 +1305,297 @@ export default function UserDashboardPage() {
               </h4>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {coupons.map((c) => (
-                  <div
-                    key={c.id}
-                    className="bg-white rounded-[24px] p-5 border border-purple-100 shadow-xs flex items-center justify-between gap-4"
-                  >
-                    <div>
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className="font-mono font-black text-xs bg-purple-50 text-[#0A1068] px-2.5 py-1 rounded-lg border border-purple-200">
-                          {c.code}
-                        </span>
-                        <span className="text-[10px] font-black uppercase text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
-                          Verified
-                        </span>
-                      </div>
-                      <div className="font-black text-sm text-[#0A1068]">{c.title}</div>
-                      <div className="text-xs text-slate-500 font-semibold mt-0.5">
-                        {c.description}
-                      </div>
-                    </div>
+                {coupons.map((c) => {
+                  const matchingOrder = orders.find(
+                    (o) => o.applied_coupon_code && o.applied_coupon_code.toUpperCase() === c.code.toUpperCase()
+                  );
+                  const isUsed = Boolean(matchingOrder);
 
-                    <button
-                      type="button"
-                      onClick={() => copyToClipboard(c.code)}
-                      className={`text-xs font-black py-2 px-3.5 rounded-xl transition-all cursor-pointer flex-shrink-0 ${
-                        copiedCoupon === c.code
-                          ? "bg-emerald-600 text-white"
-                          : "bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00]"
+                  return (
+                    <div
+                      key={c.id}
+                      className={`p-5 rounded-[24px] border shadow-xs flex items-center justify-between gap-4 transition-all ${
+                        isUsed
+                          ? "bg-slate-50/70 border-slate-200 opacity-60"
+                          : "bg-white border-purple-100"
                       }`}
                     >
-                      {copiedCoupon === c.code ? "Copied!" : "Copy Code"}
-                    </button>
-                  </div>
-                ))}
+                      <div>
+                        <div className="flex items-center gap-2 mb-1">
+                          <span
+                            className={`font-mono font-black text-xs px-2.5 py-1 rounded-lg border ${
+                              isUsed
+                                ? "bg-slate-200 text-slate-500 border-slate-300 line-through"
+                                : "bg-purple-50 text-[#0A1068] border-purple-200"
+                            }`}
+                          >
+                            {c.code}
+                          </span>
+                          {isUsed ? (
+                            <span className="text-[10px] font-black uppercase text-red-700 bg-red-100 px-2 py-0.5 rounded-md">
+                              Redeemed
+                            </span>
+                          ) : (
+                            <span className="text-[10px] font-black uppercase text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
+                              Verified
+                            </span>
+                          )}
+                        </div>
+                        <div
+                          className={`font-black text-sm ${
+                            isUsed ? "text-slate-400 line-through" : "text-[#0A1068]"
+                          }`}
+                        >
+                          {c.title}
+                        </div>
+                        <div className="text-xs text-slate-500 font-semibold mt-0.5">
+                          {isUsed
+                            ? `Redeemed on order ${matchingOrder?.order_number}`
+                            : c.description}
+                        </div>
+                      </div>
+
+                      {isUsed ? (
+                        <span className="text-xs font-black py-2 px-3.5 rounded-xl bg-slate-100 text-slate-400 border border-slate-200 flex-shrink-0 cursor-not-allowed">
+                          Used
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => copyToClipboard(c.code)}
+                          className={`text-xs font-black py-2 px-3.5 rounded-xl transition-all cursor-pointer flex-shrink-0 ${
+                            copiedCoupon === c.code
+                              ? "bg-emerald-600 text-white"
+                              : "bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00]"
+                          }`}
+                        >
+                          {copiedCoupon === c.code ? "Copied!" : "Copy Code"}
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </section>
         )}
       </main>
+
+      {/* =================================================================== */}
+      {/* MODAL: LIVE ORDER TRACKING                                          */}
+      {/* =================================================================== */}
+      {trackingOrder && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in text-[#0A1068]"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setTrackingOrder(null);
+          }}
+        >
+          <div className="bg-white rounded-[32px] w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl border border-purple-100 animate-scale-up">
+            {/* Modal Header */}
+            <div className="p-5 bg-gradient-to-r from-[#070CA6] via-[#0A1068] to-[#141A88] text-white flex items-center justify-between sticky top-0 z-10">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="font-black text-sm uppercase tracking-wider text-[#CCFF00]">
+                    Live Order Tracking
+                  </span>
+                  <span className="bg-white/20 text-[10px] font-black px-2 py-0.5 rounded-full uppercase">
+                    {trackingOrder.status.replace(/_/g, " ")}
+                  </span>
+                </div>
+                <p className="text-xs text-indigo-200 font-mono font-bold mt-0.5">
+                  Order ID: {trackingOrder.order_number}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setTrackingOrder(null)}
+                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer font-black text-sm"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="p-6 space-y-6">
+              {/* Estimated Arrival / Status Banner */}
+              <div className="bg-gradient-to-r from-emerald-50 via-teal-50 to-indigo-50 border border-emerald-200/80 rounded-2xl p-4 flex items-center justify-between">
+                <div>
+                  <p className="text-[11px] font-black uppercase text-emerald-800 tracking-wider">
+                    {trackingOrder.status === "delivered" ? "Delivered Successfully" : "Estimated Doorstep Arrival"}
+                  </p>
+                  <p className="text-xl font-black text-[#0A1068] mt-0.5">
+                    {trackingOrder.status === "delivered" ? "Delivered at Doorstep" : "18–22 Minutes"}
+                  </p>
+                  <p className="text-xs font-semibold text-slate-500 mt-0.5">
+                    {trackingOrder.status === "delivered"
+                      ? "Hope you loved your FASOO gourmet experience!"
+                      : "Express courier partner dispatched with temperature-controlled thermal carrier"}
+                  </p>
+                </div>
+                <div className="w-12 h-12 rounded-2xl bg-[#0A1068] text-[#CCFF00] flex items-center justify-center text-2xl flex-shrink-0 shadow-sm">
+                  {trackingOrder.status === "delivered" ? "🎉" : "🛵"}
+                </div>
+              </div>
+
+              {/* Delivery OTP Card */}
+              <div className="bg-[#0A1068] text-white rounded-2xl p-4 flex items-center justify-between shadow-md">
+                <div>
+                  <p className="text-[10px] font-black uppercase text-[#CCFF00] tracking-widest">
+                    Doorstep Verification Code
+                  </p>
+                  <p className="text-xs text-indigo-200 font-semibold mt-0.5">
+                    Share this 4-digit OTP with your rider upon arrival
+                  </p>
+                </div>
+                <div className="bg-[#CCFF00] text-[#0A1068] font-mono font-black text-2xl px-4 py-1.5 rounded-xl tracking-widest shadow-inner">
+                  {trackingOrder.delivery_otp || "4829"}
+                </div>
+              </div>
+
+              {/* 4-Stage Visual Progress Stepper */}
+              <div className="space-y-4">
+                <p className="text-xs font-black uppercase text-slate-400 tracking-wider">
+                  Live Dispatch Progress
+                </p>
+
+                <div className="relative pl-6 space-y-6 before:absolute before:left-3 before:top-2 before:bottom-2 before:w-0.5 before:bg-gradient-to-b before:from-emerald-500 before:via-[#0A1068] before:to-slate-200">
+                  {/* Step 1 */}
+                  <div className="relative flex items-start gap-3">
+                    <div className="absolute -left-6 top-0 w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-black ring-4 ring-white shadow-sm">
+                      ✓
+                    </div>
+                    <div>
+                      <p className="text-xs font-black text-[#0A1068]">Order Received &amp; Verified</p>
+                      <p className="text-[11px] text-slate-500 font-semibold">Kitchen team confirmed receipt &amp; queued preparation</p>
+                    </div>
+                  </div>
+
+                  {/* Step 2 */}
+                  <div className="relative flex items-start gap-3">
+                    <div
+                      className={`absolute -left-6 top-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-black ring-4 ring-white shadow-sm ${
+                        trackingOrder.status === "delivered" ||
+                        trackingOrder.status === "preparing" ||
+                        trackingOrder.status === "placed"
+                          ? "bg-emerald-500 text-white"
+                          : "bg-slate-300 text-slate-600"
+                      }`}
+                    >
+                      {trackingOrder.status === "delivered" ? "✓" : "🍳"}
+                    </div>
+                    <div>
+                      <p className="text-xs font-black text-[#0A1068]">Crafted Fresh in Central Kitchen</p>
+                      <p className="text-[11px] text-slate-500 font-semibold">Master chef prepared with fresh, gourmet ingredients</p>
+                    </div>
+                  </div>
+
+                  {/* Step 3 */}
+                  <div className="relative flex items-start gap-3">
+                    <div
+                      className={`absolute -left-6 top-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-black ring-4 ring-white shadow-sm ${
+                        trackingOrder.status === "delivered"
+                          ? "bg-emerald-500 text-white"
+                          : "bg-[#0A1068] text-[#CCFF00] animate-pulse"
+                      }`}
+                    >
+                      {trackingOrder.status === "delivered" ? "✓" : "🛵"}
+                    </div>
+                    <div>
+                      <p className="text-xs font-black text-[#0A1068]">Assigned Express Rider Out for Delivery</p>
+                      <p className="text-[11px] text-slate-500 font-semibold">Partner Ramesh Kumar en-route with heat-insulated thermal bag</p>
+                    </div>
+                  </div>
+
+                  {/* Step 4 */}
+                  <div className="relative flex items-start gap-3">
+                    <div
+                      className={`absolute -left-6 top-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-black ring-4 ring-white shadow-sm ${
+                        trackingOrder.status === "delivered"
+                          ? "bg-emerald-500 text-white"
+                          : "bg-slate-200 text-slate-400"
+                      }`}
+                    >
+                      {trackingOrder.status === "delivered" ? "✓" : "🎉"}
+                    </div>
+                    <div>
+                      <p
+                        className={`text-xs font-black ${
+                          trackingOrder.status === "delivered" ? "text-emerald-700" : "text-slate-400"
+                        }`}
+                      >
+                        Doorstep Delivery Handover
+                      </p>
+                      <p className="text-[11px] text-slate-400 font-semibold">Contactless delivery confirmed with secure OTP</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Assigned Delivery Partner Details */}
+              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-2xl bg-[#0A1068] text-[#CCFF00] font-black flex items-center justify-center text-base flex-shrink-0 shadow-sm">
+                    RK
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-black text-xs text-[#0A1068]">Ramesh Kumar</span>
+                      <span className="text-[10px] font-black bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">
+                        ★ 4.9
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-500 font-semibold mt-0.5">
+                      Ather 450X (MH-02-EE-4921) • Certified Gourmet Rider
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => alert("Connecting you with delivery partner Ramesh Kumar (+91 98200 44123)...")}
+                  className="bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs px-3.5 py-2 rounded-xl transition-all cursor-pointer flex-shrink-0 active:scale-95"
+                >
+                  Call Partner
+                </button>
+              </div>
+
+              {/* Delivery Address Details */}
+              <div className="p-4 bg-purple-50/60 rounded-2xl border border-purple-200/60 text-xs space-y-1">
+                <p className="text-[10px] font-black uppercase text-indigo-700 tracking-wider">
+                  Destination Delivery Address
+                </p>
+                <p className="font-black text-sm text-[#0A1068]">
+                  {trackingOrder.delivery_address_snapshot?.formatted_address ||
+                    (trackingOrder.delivery_address_snapshot?.flat_building
+                      ? `${trackingOrder.delivery_address_snapshot.flat_building}, ${trackingOrder.delivery_address_snapshot.area_street || ""}, ${trackingOrder.delivery_address_snapshot.city || ""}${trackingOrder.delivery_address_snapshot.pincode ? " - " + trackingOrder.delivery_address_snapshot.pincode : ""}`
+                      : trackingOrder.delivery_address_snapshot?.address || "Bandra West, Mumbai")}
+                </p>
+                <p className="text-[11px] text-slate-500 font-semibold">
+                  Recipient: {getUserDisplayName()} • {getUserPhone() || "9876543210"}
+                </p>
+              </div>
+
+              {/* Summary Footer */}
+              <div className="flex items-center justify-between pt-2 border-t border-slate-100">
+                <div>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase">Grand Total</p>
+                  <p className="text-base font-black text-[#0A1068]">
+                    ₹{trackingOrder.grand_total.toLocaleString("en-IN")}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setTrackingOrder(null)}
+                  className="bg-slate-100 hover:bg-slate-200 text-[#0A1068] font-black text-xs px-5 py-2.5 rounded-xl transition-all cursor-pointer"
+                >
+                  Close Tracking
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* =================================================================== */}
       {/* MODAL: PROFILE PICTURE AVATAR PICKER                                */}

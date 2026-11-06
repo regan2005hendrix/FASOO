@@ -1462,11 +1462,46 @@ export default function HomePage() {
     }
   }, [supabase, user]);
 
+  // Fetch past orders to track single-use coupons for the signed-in user
+  const [userPastOrders, setUserPastOrders] = useState<any[]>([]);
+
+  const loadUserPastOrders = useCallback(async () => {
+    if (!user) {
+      setUserPastOrders([]);
+      return;
+    }
+    try {
+      const { data } = await supabase
+        .from("orders")
+        .select("id, applied_coupon_code, order_number")
+        .eq("user_id", user.id);
+      if (data) {
+        setUserPastOrders(data);
+      }
+    } catch {
+      // ignore
+    }
+  }, [supabase, user]);
+
+  useEffect(() => {
+    if (user) {
+      loadUserPastOrders();
+    }
+  }, [user, loadUserPastOrders]);
+
+  const usedCouponCodes = useMemo(() => {
+    return userPastOrders
+      .map((o) => o.applied_coupon_code)
+      .filter(Boolean)
+      .map((c: string) => c.toUpperCase());
+  }, [userPastOrders]);
+
   useEffect(() => {
     if (user && isProfileModalOpen) {
       loadUserSavedAddresses();
+      loadUserPastOrders();
     }
-  }, [user, isProfileModalOpen, loadUserSavedAddresses]);
+  }, [user, isProfileModalOpen, loadUserSavedAddresses, loadUserPastOrders]);
 
   const handleStartEditAddress = (addr?: any) => {
     if (addr) {
@@ -1500,6 +1535,13 @@ export default function HomePage() {
     if (!user) return;
     setIsSavingAddress(true);
     try {
+      if (editingAddressData.is_default) {
+        await supabase
+          .from("addresses")
+          .update({ is_default: false })
+          .eq("user_id", user.id);
+      }
+
       const payload = {
         user_id: user.id,
         type: editingAddressData.type,
@@ -1509,6 +1551,8 @@ export default function HomePage() {
         city: editingAddressData.city.trim() || "Mumbai",
         pincode: editingAddressData.pincode.trim() || "400050",
         state: "Maharashtra",
+        latitude: currentLocation.lat || 19.0596,
+        longitude: currentLocation.lng || 72.8295,
         is_default: editingAddressData.is_default,
       };
 
@@ -1647,6 +1691,19 @@ export default function HomePage() {
 
     setIsPlacingDrawerOrder(true);
     try {
+      const primaryAddress = userSavedAddresses.find((a: any) => a.is_default) || userSavedAddresses[0];
+      const deliveryAddressPayload = {
+        name: user ? getUserDisplayName() : "FASOO Foodie",
+        flat_building: primaryAddress?.flat_building || "",
+        area_street: primaryAddress?.area_street || currentLocation.name,
+        landmark: primaryAddress?.landmark || "",
+        city: primaryAddress?.city || currentLocation.city || "Mumbai",
+        pincode: primaryAddress?.pincode || currentLocation.pincode || "400050",
+        formatted_address: primaryAddress
+          ? `${primaryAddress.flat_building ? primaryAddress.flat_building + ", " : ""}${primaryAddress.area_street}, ${primaryAddress.city} - ${primaryAddress.pincode}`
+          : currentLocation.name,
+      };
+
       const res = await fetch("/api/orders/create", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1655,6 +1712,7 @@ export default function HomePage() {
           orderType,
           couponCode: appliedCoupon?.code || null,
           tipAmount: 0,
+          deliveryAddress: deliveryAddressPayload,
           cookingInstructions: null,
         }),
       });
@@ -1671,6 +1729,7 @@ export default function HomePage() {
         setCart([]);
         setAppliedCoupon(null);
         setIsCartModalOpen(false);
+        loadUserPastOrders();
         try {
           localStorage.removeItem("fasoo_cart");
           localStorage.setItem("fasoo_cart", JSON.stringify([]));
@@ -1893,6 +1952,11 @@ export default function HomePage() {
   const totalCartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   const handleApplyCoupon = (coupon: Coupon) => {
+    if (usedCouponCodes.includes(coupon.code.toUpperCase())) {
+      setCouponError(`Coupon "${coupon.code}" has already been used on a previous order.`);
+      showToast(`Coupon "${coupon.code}" already redeemed.`);
+      return;
+    }
     if (cartSubtotal < coupon.minOrder) {
       setCouponError(`Add ₹${coupon.minOrder - cartSubtotal} more to unlock "${coupon.code}"!`);
       return;
@@ -1905,6 +1969,12 @@ export default function HomePage() {
   const handleApplyCustomCouponInput = () => {
     const code = couponInputText.trim().toUpperCase();
     if (!code) return;
+
+    if (usedCouponCodes.includes(code)) {
+      setCouponError(`Coupon "${code}" has already been used on a previous order.`);
+      showToast(`Coupon "${code}" already redeemed.`);
+      return;
+    }
 
     const matched = availableCoupons.find((c) => c.code === code);
     if (!matched) {
@@ -4466,28 +4536,47 @@ export default function HomePage() {
                         Available Offers for you
                       </p>
                       {availableCoupons.map((coupon) => {
+                        const isUsed = usedCouponCodes.includes(coupon.code.toUpperCase());
                         const isCurrentlyApplied = appliedCoupon?.code === coupon.code;
-                        const isEligible = cartSubtotal >= coupon.minOrder;
+                        const isEligible = cartSubtotal >= coupon.minOrder && !isUsed;
 
                         return (
                           <div
                             key={coupon.code}
-                            className={`p-2.5 rounded-2xl border text-xs flex items-center justify-between transition-all ${isCurrentlyApplied
-                              ? "bg-emerald-50 border-emerald-400"
-                              : "bg-white border-slate-200 hover:border-purple-300"
-                              }`}
+                            className={`p-2.5 rounded-2xl border text-xs flex items-center justify-between transition-all ${
+                              isUsed
+                                ? "bg-slate-50 border-slate-200 opacity-60"
+                                : isCurrentlyApplied
+                                ? "bg-emerald-50 border-emerald-400"
+                                : "bg-white border-slate-200 hover:border-purple-300"
+                            }`}
                           >
                             <div className="flex-1 min-w-0 pr-2">
                               <div className="flex items-center gap-1.5">
-                                <span className="bg-[#CCFF00] text-[#0A1068] font-black text-[10px] px-2 py-0.5 rounded-md">
+                                <span
+                                  className={`font-black text-[10px] px-2 py-0.5 rounded-md ${
+                                    isUsed
+                                      ? "bg-slate-200 text-slate-500 line-through"
+                                      : "bg-[#CCFF00] text-[#0A1068]"
+                                  }`}
+                                >
                                   {coupon.code}
                                 </span>
-                                <span className="font-extrabold text-[#0A1068] truncate">
+                                {isUsed && (
+                                  <span className="bg-red-100 text-red-600 font-black text-[9px] px-1.5 py-0.5 rounded uppercase tracking-wider">
+                                    Redeemed
+                                  </span>
+                                )}
+                                <span
+                                  className={`font-extrabold truncate ${
+                                    isUsed ? "text-slate-400 line-through" : "text-[#0A1068]"
+                                  }`}
+                                >
                                   {coupon.title}
                                 </span>
                               </div>
                               <p className="text-[10.5px] text-slate-500 mt-0.5">
-                                {coupon.description}
+                                {isUsed ? "Already used on a previous order" : coupon.description}
                               </p>
                             </div>
 
@@ -4499,14 +4588,19 @@ export default function HomePage() {
                               >
                                 Remove
                               </button>
+                            ) : isUsed ? (
+                              <span className="text-[10px] font-extrabold text-slate-400 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-xl flex-shrink-0 cursor-not-allowed">
+                                Used
+                              </span>
                             ) : (
                               <button
                                 type="button"
                                 onClick={() => handleApplyCoupon(coupon)}
-                                className={`font-black text-[11px] px-3 py-1 rounded-xl cursor-pointer transition-all flex-shrink-0 ${isEligible
-                                  ? "bg-[#0A1068] text-[#CCFF00] hover:scale-105 active:scale-95"
-                                  : "bg-slate-100 text-slate-400 hover:bg-slate-200"
-                                  }`}
+                                className={`font-black text-[11px] px-3 py-1 rounded-xl cursor-pointer transition-all flex-shrink-0 ${
+                                  isEligible
+                                    ? "bg-[#0A1068] text-[#CCFF00] hover:scale-105 active:scale-95"
+                                    : "bg-slate-100 text-slate-400 hover:bg-slate-200"
+                                }`}
                               >
                                 {isEligible ? "APPLY" : `Add ₹${coupon.minOrder - cartSubtotal}`}
                               </button>

@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useAuth } from "@/context/AuthContext";
+import { createClient } from "@/lib/supabase/client";
 
 interface CartItemData {
   id: string;
@@ -36,6 +37,71 @@ export default function CartPage() {
   const [isPlacingOrder, setIsPlacingOrder] = useState(false);
   const [orderError, setOrderError] = useState<string | null>(null);
   const [orderType, setOrderType] = useState<"Delivery" | "Pickup">("Delivery");
+
+  const [supabase] = useState(() => createClient());
+  const [userSavedAddresses, setUserSavedAddresses] = useState<any[]>([]);
+  const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
+  const [isLoadingAddresses, setIsLoadingAddresses] = useState(false);
+  const [usedCouponCodes, setUsedCouponCodes] = useState<string[]>([]);
+
+  // Load Saved Addresses for authenticated user
+  const loadSavedAddresses = useCallback(async () => {
+    if (!user) {
+      setUserSavedAddresses([]);
+      return;
+    }
+    setIsLoadingAddresses(true);
+    try {
+      const { data, error } = await supabase
+        .from("addresses")
+        .select("*")
+        .eq("user_id", user.id)
+        .order("is_default", { ascending: false })
+        .order("created_at", { ascending: false });
+
+      if (!error && data) {
+        setUserSavedAddresses(data);
+        if (data.length > 0 && !selectedAddressId) {
+          const defaultAddr = data.find((a: any) => a.is_default) || data[0];
+          setSelectedAddressId(defaultAddr.id);
+        }
+      }
+    } catch {
+      // ignore
+    } finally {
+      setIsLoadingAddresses(false);
+    }
+  }, [supabase, user, selectedAddressId]);
+
+  // Load user's past redeemed coupons
+  const loadPastCoupons = useCallback(async () => {
+    if (!user) {
+      setUsedCouponCodes([]);
+      return;
+    }
+    try {
+      const { data } = await supabase
+        .from("orders")
+        .select("applied_coupon_code")
+        .eq("user_id", user.id);
+      if (data) {
+        const used = data
+          .map((o) => o.applied_coupon_code)
+          .filter(Boolean)
+          .map((c: string) => c.toUpperCase());
+        setUsedCouponCodes(used);
+      }
+    } catch {
+      // ignore
+    }
+  }, [supabase, user]);
+
+  useEffect(() => {
+    if (user) {
+      loadSavedAddresses();
+      loadPastCoupons();
+    }
+  }, [user, loadSavedAddresses, loadPastCoupons]);
 
   useEffect(() => {
     document.title = "Checkout & Cart | FASOO Gourmet Kitchens";
@@ -129,6 +195,23 @@ export default function CartPage() {
     setOrderError(null);
 
     try {
+      const selectedAddress =
+        userSavedAddresses.find((a: any) => a.id === selectedAddressId) ||
+        userSavedAddresses.find((a: any) => a.is_default) ||
+        userSavedAddresses[0];
+
+      const deliveryAddressPayload = {
+        name: user ? getUserDisplayName() : "FASOO Foodie",
+        flat_building: selectedAddress?.flat_building || "Main Residence",
+        area_street: selectedAddress?.area_street || "Bandra West",
+        landmark: selectedAddress?.landmark || "",
+        city: selectedAddress?.city || "Mumbai",
+        pincode: selectedAddress?.pincode || "400050",
+        formatted_address: selectedAddress
+          ? `${selectedAddress.flat_building ? selectedAddress.flat_building + ", " : ""}${selectedAddress.area_street}, ${selectedAddress.city} - ${selectedAddress.pincode}`
+          : "Bandra West, Mumbai - 400050",
+      };
+
       const res = await fetch("/api/orders/create", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -137,6 +220,7 @@ export default function CartPage() {
           orderType,
           couponCode: appliedCoupon,
           tipAmount: selectedTip,
+          deliveryAddress: deliveryAddressPayload,
           cookingInstructions: cookingInstructions || null,
         }),
       });
@@ -150,6 +234,7 @@ export default function CartPage() {
         setConfirmedOtp(data.order.deliveryOtp);
         setOrderPlaced(true);
         setCartItems([]);
+        loadPastCoupons();
         try {
           localStorage.removeItem("fasoo_cart");
           localStorage.setItem("fasoo_cart", JSON.stringify([]));
@@ -595,6 +680,102 @@ export default function CartPage() {
               )}
             </div>
 
+            {/* Delivery Address Selection Card */}
+            <div className="bg-white rounded-[28px] p-5 sm:p-6 shadow-sm border border-purple-100 space-y-3.5">
+              <div className="flex items-center justify-between border-b border-purple-50 pb-3">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-xl bg-purple-50 flex items-center justify-center text-[#0A1068]">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="w-4 h-4">
+                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                      <circle cx="12" cy="10" r="3" />
+                    </svg>
+                  </div>
+                  <h2 className="text-xs sm:text-sm font-black text-[#0A1068] uppercase tracking-wider">
+                    {orderType === "Pickup" ? "Takeaway Kitchen Hub" : "Delivery Address Destination"}
+                  </h2>
+                </div>
+                {user && (
+                  <Link
+                    href="/profile"
+                    className="text-xs font-black text-indigo-700 hover:text-indigo-900 transition-colors"
+                  >
+                    + Manage Addresses
+                  </Link>
+                )}
+              </div>
+
+              {orderType === "Pickup" ? (
+                <div className="p-3.5 bg-purple-50/70 border border-purple-200/60 rounded-2xl flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-[#0A1068] text-[#CCFF00] flex items-center justify-center font-black text-sm flex-shrink-0">
+                    📍
+                  </div>
+                  <div>
+                    <p className="text-xs font-black text-[#0A1068]">FASOO Central Gourmet Kitchen - Bandra West</p>
+                    <p className="text-[11px] text-slate-500 font-semibold mt-0.5">Plot 42, Waterfield Road, Bandra West, Mumbai 400050</p>
+                    <p className="text-[10px] text-emerald-700 font-bold mt-1">Ready for pickup in 15–20 mins</p>
+                  </div>
+                </div>
+              ) : !user ? (
+                <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 text-center space-y-2">
+                  <p className="text-xs font-bold text-slate-600">Please sign in to choose or add your delivery address.</p>
+                  <button
+                    type="button"
+                    onClick={() => openAuthModal("signin", "Please sign in to confirm your delivery address.")}
+                    className="bg-[#0A1068] text-[#CCFF00] font-black text-xs px-4 py-2 rounded-xl cursor-pointer"
+                  >
+                    Sign In to Select Address
+                  </button>
+                </div>
+              ) : isLoadingAddresses ? (
+                <div className="py-4 text-center text-xs font-bold text-slate-400">Loading delivery addresses...</div>
+              ) : userSavedAddresses.length === 0 ? (
+                <div className="p-4 bg-purple-50/50 rounded-2xl border border-dashed border-purple-200 text-center space-y-2">
+                  <p className="text-xs font-bold text-[#0A1068]">No saved address found</p>
+                  <p className="text-[11px] text-slate-500 font-semibold">Will deliver to default area: Bandra West, Mumbai</p>
+                  <Link
+                    href="/profile"
+                    className="inline-block bg-[#0A1068] text-[#CCFF00] font-black text-xs px-4 py-2 rounded-xl"
+                  >
+                    + Add New Address in Profile
+                  </Link>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {userSavedAddresses.map((addr: any) => {
+                    const isSelected = (selectedAddressId || userSavedAddresses[0]?.id) === addr.id;
+                    return (
+                      <div
+                        key={addr.id}
+                        onClick={() => setSelectedAddressId(addr.id)}
+                        className={`p-3.5 rounded-2xl border cursor-pointer transition-all flex flex-col justify-between ${
+                          isSelected
+                            ? "bg-purple-50/80 border-[#0A1068] ring-2 ring-[#0A1068]/20"
+                            : "bg-slate-50/60 border-slate-200 hover:border-purple-300"
+                        }`}
+                      >
+                        <div>
+                          <div className="flex items-center justify-between mb-1.5">
+                            <span className="font-black text-xs uppercase text-[#0A1068] tracking-wider flex items-center gap-1.5">
+                              <span>{addr.type === "home" ? "🏠" : addr.type === "work" ? "💼" : "📍"}</span>
+                              {addr.type}
+                            </span>
+                            {isSelected && (
+                              <span className="bg-[#0A1068] text-[#CCFF00] text-[9px] font-black px-2 py-0.5 rounded-full uppercase">
+                                Deliver Here
+                              </span>
+                            )}
+                          </div>
+                          <p className="font-black text-xs text-[#0A1068]">{addr.flat_building}</p>
+                          <p className="text-[11px] font-semibold text-slate-500 mt-0.5">{addr.area_street}</p>
+                          <p className="text-[10px] text-slate-400 font-bold">{addr.city} - {addr.pincode}</p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
             {/* Cooking Notes & Delivery Preferences Card */}
             <div className="bg-white rounded-[28px] p-5 sm:p-6 shadow-sm border border-purple-100 space-y-3.5">
               <div className="flex items-center justify-between">
@@ -709,42 +890,69 @@ export default function CartPage() {
                   { code: "FIRST20", label: "20% OFF on your very first order (up to ₹150)", benefit: "20% OFF" },
                   { code: "FREEDEL", label: "Free delivery on orders above ₹399", benefit: "FREE DEL" },
                   { code: "FASOO100", label: "Flat ₹100 instant discount on orders above ₹599", benefit: "FLAT ₹100" },
-                ].map((c) => (
-                  <div
-                    key={c.code}
-                    className={`p-3 rounded-2xl border transition-all flex items-center justify-between gap-2 ${
-                      appliedCoupon === c.code
-                        ? "bg-emerald-50/80 border-emerald-400"
-                        : "bg-slate-50/70 border-slate-200 hover:bg-slate-100/60"
-                    }`}
-                  >
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-black text-xs text-[#0A1068] font-mono tracking-wider">
-                          {c.code}
-                        </span>
-                        <span className="text-[10px] font-black uppercase bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">
-                          {c.benefit}
-                        </span>
-                      </div>
-                      <p className="text-[11px] font-semibold text-slate-500 mt-0.5">
-                        {c.label}
-                      </p>
-                    </div>
+                ].map((c) => {
+                  const isUsed = usedCouponCodes.includes(c.code.toUpperCase());
+                  const isApplied = appliedCoupon === c.code;
 
-                    <button
-                      type="button"
-                      onClick={() => setAppliedCoupon(appliedCoupon === c.code ? null : c.code)}
-                      className={`text-xs font-black px-3 py-1.5 rounded-xl transition-all cursor-pointer active:scale-95 ${
-                        appliedCoupon === c.code
-                          ? "bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100"
-                          : "bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00]"
+                  return (
+                    <div
+                      key={c.code}
+                      className={`p-3 rounded-2xl border transition-all flex items-center justify-between gap-2 ${
+                        isUsed
+                          ? "bg-slate-50/70 border-slate-200 opacity-60"
+                          : isApplied
+                          ? "bg-emerald-50/80 border-emerald-400"
+                          : "bg-slate-50/70 border-slate-200 hover:bg-slate-100/60"
                       }`}
                     >
-                      {appliedCoupon === c.code ? "Remove" : "Apply"}
-                    </button>
-                  </div>
-                ))}
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`font-black text-xs font-mono tracking-wider ${
+                              isUsed ? "text-slate-400 line-through" : "text-[#0A1068]"
+                            }`}
+                          >
+                            {c.code}
+                          </span>
+                          {isUsed ? (
+                            <span className="text-[9px] font-black uppercase bg-red-100 text-red-700 px-2 py-0.5 rounded-full">
+                              Redeemed
+                            </span>
+                          ) : (
+                            <span className="text-[10px] font-black uppercase bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">
+                              {c.benefit}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[11px] font-semibold text-slate-500 mt-0.5">
+                          {isUsed ? "Already used on a previous order" : c.label}
+                        </p>
+                      </div>
+
+                      {isApplied ? (
+                        <button
+                          type="button"
+                          onClick={() => setAppliedCoupon(null)}
+                          className="text-xs font-black px-3 py-1.5 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 transition-all cursor-pointer"
+                        >
+                          Remove
+                        </button>
+                      ) : isUsed ? (
+                        <span className="text-xs font-black px-3 py-1.5 rounded-xl bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed">
+                          Used
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setAppliedCoupon(c.code)}
+                          className="text-xs font-black px-3 py-1.5 rounded-xl bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] transition-all cursor-pointer active:scale-95"
+                        >
+                          Apply
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
 

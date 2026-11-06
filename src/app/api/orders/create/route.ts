@@ -43,6 +43,27 @@ export async function POST(req: Request) {
       );
     }
 
+    // 2b. Check Single-Use Coupon Redemption for Authenticated User
+    if (couponCode && typeof couponCode === "string" && couponCode.trim()) {
+      const cleanCoupon = couponCode.trim().toUpperCase();
+      const { data: previousCouponOrders } = await supabase
+        .from("orders")
+        .select("id, order_number, applied_coupon_code")
+        .eq("user_id", user.id)
+        .ilike("applied_coupon_code", cleanCoupon)
+        .limit(1);
+
+      if (previousCouponOrders && previousCouponOrders.length > 0) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: `Coupon "${cleanCoupon}" has already been used on order ${previousCouponOrders[0].order_number}. Each promo code can only be used once per account.`,
+          },
+          { status: 400 }
+        );
+      }
+    }
+
     // 3. Compute Authoritative Pricing Server-Side
     const pricing = calculateBill({
       items,
@@ -79,16 +100,23 @@ export async function POST(req: Request) {
     const deliveryOtp = Math.floor(1000 + Math.random() * 9000).toString();
 
     // 7. Insert Order Record
+    const formattedAddressSnapshot = deliveryAddress || {
+      name: user.user_metadata?.full_name || "FASOO Foodie",
+      flat_building: "Main Residence",
+      area_street: "Bandra West",
+      city: "Mumbai",
+      pincode: "400050",
+      formatted_address: "Bandra West, Mumbai",
+      address: "Bandra West, Mumbai",
+    };
+
     const orderPayload = {
       order_number: orderNumber,
       user_id: user.id,
       restaurant_id: defaultRestaurantId,
       order_type: orderType.toLowerCase() === "pickup" ? "pickup" : "delivery",
       status: "placed",
-      delivery_address_snapshot: deliveryAddress || {
-        name: user.user_metadata?.full_name || "FASOO Foodie",
-        address: "Bandra West, Mumbai",
-      },
+      delivery_address_snapshot: formattedAddressSnapshot,
       item_total: pricing.itemTotal,
       discount_amount: pricing.discount,
       applied_coupon_code: pricing.appliedCoupon,

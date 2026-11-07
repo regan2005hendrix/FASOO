@@ -125,7 +125,11 @@ function IconClock({ className = "w-4 h-4" }: { className?: string }) {
   );
 }
 
-export default function UserDashboardPage() {
+export default function UserDashboardPage({
+  initialTab = "addresses",
+}: {
+  initialTab?: "addresses" | "orders" | "account" | "rewards";
+} = {}) {
   const {
     user,
     profile,
@@ -140,7 +144,7 @@ export default function UserDashboardPage() {
 
   const [supabase] = useState(() => createClient());
 
-  const [activeTab, setActiveTab] = useState<"addresses" | "orders" | "account" | "rewards">("addresses");
+  const [activeTab, setActiveTab] = useState<"addresses" | "orders" | "account" | "rewards">(initialTab);
 
   // Address state
   const [addresses, setAddresses] = useState<Address[]>([]);
@@ -181,7 +185,6 @@ export default function UserDashboardPage() {
 
 
   useEffect(() => {
-    document.title = "User Dashboard | FASOO Gourmet Kitchens";
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
       const tabParam = params.get("tab");
@@ -192,13 +195,21 @@ export default function UserDashboardPage() {
         tabParam === "rewards"
       ) {
         setActiveTab(tabParam);
+      } else if (initialTab) {
+        setActiveTab(initialTab);
       }
     }
     if (user) {
       setEditName(profile?.full_name || user.user_metadata?.full_name || "");
       setEditPhone(profile?.phone_number || user.user_metadata?.phone || "");
     }
-  }, [user, profile]);
+  }, [user, profile, initialTab]);
+
+  useEffect(() => {
+    document.title = activeTab === "orders"
+      ? "My Orders & Live Tracking | FASOO Gourmet Kitchens"
+      : "User Dashboard | FASOO Gourmet Kitchens";
+  }, [activeTab]);
 
   // Load Addresses
   const loadAddresses = useCallback(async () => {
@@ -1286,9 +1297,9 @@ export default function UserDashboardPage() {
             if (e.target === e.currentTarget) setTrackingOrder(null);
           }}
         >
-          <div className="bg-white rounded-[32px] w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl border border-purple-100 animate-scale-up">
-            {/* Modal Header */}
-            <div className="p-5 bg-gradient-to-r from-[#070CA6] via-[#0A1068] to-[#141A88] text-white flex items-center justify-between sticky top-0 z-10">
+          <div className="bg-white rounded-[32px] w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl border border-purple-100 animate-scale-up overflow-hidden">
+            {/* Modal Header - Fixed at top of modal */}
+            <div className="p-5 bg-gradient-to-r from-[#070CA6] via-[#0A1068] to-[#141A88] text-white flex items-center justify-between shrink-0 z-30 shadow-md">
               <div>
                 <div className="flex items-center gap-2">
                   <span className="font-black text-sm uppercase tracking-wider text-[#CCFF00]">
@@ -1311,7 +1322,8 @@ export default function UserDashboardPage() {
               </button>
             </div>
 
-            <div className="p-6 space-y-6">
+            {/* Scrollable Modal Body - Content stays strictly inside here and never leaks into the header */}
+            <div className="p-6 space-y-6 overflow-y-auto flex-1 relative z-0">
               {/* Estimated Arrival / Status Banner */}
               <div className="bg-gradient-to-r from-emerald-50 via-teal-50 to-indigo-50 border border-emerald-200/80 rounded-2xl p-4 flex items-center justify-between">
                 <div>
@@ -1353,10 +1365,10 @@ export default function UserDashboardPage() {
                   Live Dispatch Progress
                 </p>
 
-                <div className="relative space-y-6 before:absolute before:left-4 before:top-3 before:bottom-3 before:w-0.5 before:bg-gradient-to-b before:from-emerald-500 before:via-[#0A1068] before:to-slate-200">
+                <div className="relative space-y-6 before:absolute before:left-4 before:top-3 before:bottom-3 before:w-0.5 before:bg-gradient-to-b before:from-emerald-500 before:via-[#0A1068] before:to-slate-200 before:z-0">
                   {/* Step 1 */}
                   <div className="flex items-start gap-3.5 relative">
-                    <div className="relative z-10 w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-black ring-4 ring-white shadow-sm flex-shrink-0">
+                    <div className="relative z-[1] w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-black ring-4 ring-white shadow-sm flex-shrink-0">
                       ✓
                     </div>
                     <div className="pt-0.5 flex-1 min-w-0">
@@ -1368,7 +1380,7 @@ export default function UserDashboardPage() {
                   {/* Step 2 */}
                   <div className="flex items-start gap-3.5 relative">
                     <div
-                      className={`relative z-10 w-8 h-8 rounded-full flex items-center justify-center text-xs font-black ring-4 ring-white shadow-sm flex-shrink-0 ${
+                      className={`relative z-[1] w-8 h-8 rounded-full flex items-center justify-center text-xs font-black ring-4 ring-white shadow-sm flex-shrink-0 ${
                         trackingOrder.status === "delivered" ||
                         trackingOrder.status === "preparing" ||
                         trackingOrder.status === "placed"
@@ -1387,7 +1399,7 @@ export default function UserDashboardPage() {
                   {/* Step 3 */}
                   <div className="flex items-start gap-3.5 relative">
                     <div
-                      className={`relative z-10 w-8 h-8 rounded-full flex items-center justify-center text-xs font-black ring-4 ring-white shadow-sm flex-shrink-0 ${
+                      className={`relative z-[1] w-8 h-8 rounded-full flex items-center justify-center text-xs font-black ring-4 ring-white shadow-sm flex-shrink-0 ${
                         trackingOrder.status === "delivered"
                           ? "bg-emerald-500 text-white"
                           : "bg-[#0A1068] text-[#CCFF00] animate-pulse"
@@ -1404,7 +1416,7 @@ export default function UserDashboardPage() {
                   {/* Step 4 */}
                   <div className="flex items-start gap-3.5 relative">
                     <div
-                      className={`relative z-10 w-8 h-8 rounded-full flex items-center justify-center text-xs font-black ring-4 ring-white shadow-sm flex-shrink-0 ${
+                      className={`relative z-[1] w-8 h-8 rounded-full flex items-center justify-center text-xs font-black ring-4 ring-white shadow-sm flex-shrink-0 ${
                         trackingOrder.status === "delivered"
                           ? "bg-emerald-500 text-white"
                           : "bg-slate-200 text-slate-400"

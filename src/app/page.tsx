@@ -3465,11 +3465,10 @@ export default function HomePage() {
             <span className="text-[10px] font-bold tracking-tight mt-0.5">Favourites</span>
           </button>
 
-          <button
-            type="button"
+          <Link
+            href="/orders"
             onClick={() => {
               setActiveNav("Orders");
-              setIsProfileModalOpen(true);
             }}
             className={`flex flex-col items-center justify-center px-2.5 py-1 transition-all cursor-pointer ${activeNav === "Orders"
               ? "bg-[#CCFF00] text-[#0A1068] rounded-full px-4 py-1 shadow-md"
@@ -3478,7 +3477,7 @@ export default function HomePage() {
           >
             <IconBag className="w-4.5 h-4.5" />
             <span className="text-[10px] font-bold tracking-tight mt-0.5">Orders</span>
-          </button>
+          </Link>
 
           <button
             type="button"
@@ -3677,6 +3676,15 @@ export default function HomePage() {
                   </span>
                 )}
               </button>
+
+              <Link
+                href="/orders"
+                className="bg-white/10 hover:bg-white/20 px-3.5 py-1.5 lg:px-4 lg:py-2 rounded-full font-bold text-xs flex items-center gap-1.5 transition-all hover:scale-105 cursor-pointer flex-shrink-0 text-white border border-white/15"
+                title="Track Active Deliveries & View Order History"
+              >
+                <span className="text-sm">🛵</span>
+                <span className="font-black whitespace-nowrap">Track Orders</span>
+              </Link>
 
               <button
                 type="button"
@@ -4514,18 +4522,29 @@ export default function HomePage() {
                     : `Delivering to ${currentLocation.shortName} in ${currentLocation.eta}`}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setIsCartModalOpen(false)}
-                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer"
-              >
-                <IconClose className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-2">
+                <Link
+                  href="/orders"
+                  onClick={() => setIsCartModalOpen(false)}
+                  className="bg-white/10 hover:bg-white/20 text-[#CCFF00] font-black text-xs px-3 py-1.5 rounded-full border border-white/20 transition-all flex items-center gap-1.5 shadow-sm"
+                  title="Track Live Orders & View History"
+                >
+                  <span>🛵</span>
+                  <span className="hidden sm:inline">Orders</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setIsCartModalOpen(false)}
+                  className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer"
+                >
+                  <IconClose className="w-4 h-4" />
+                </button>
+              </div>
             </div>
 
             <div className="flex-1 overflow-y-auto no-scrollbar p-5 space-y-4">
               {cart.length === 0 ? (
-                <div className="text-center py-16">
+                <div className="text-center py-10">
                   <div className="w-16 h-16 mx-auto rounded-full bg-indigo-50 flex items-center justify-center text-slate-400 mb-3">
                     <IconBag className="w-8 h-8 text-indigo-900" />
                   </div>
@@ -4533,6 +4552,27 @@ export default function HomePage() {
                   <p className="text-xs font-semibold text-slate-500 mt-1 max-w-xs mx-auto">
                     Add handcrafted dishes from your favorite local kitchens to get started.
                   </p>
+
+                  {/* Quick Order Tracking Action for User Convenience */}
+                  <div className="mt-8 p-4 rounded-2xl bg-gradient-to-r from-indigo-50 via-purple-50 to-emerald-50 border border-indigo-200/80 text-left shadow-xs">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-[#0A1068] text-[#CCFF00] flex items-center justify-center text-lg shadow-sm flex-shrink-0">
+                        🛵
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-black text-[#0A1068]">Track Your Food Orders</p>
+                        <p className="text-[11px] font-semibold text-slate-500 truncate">Live dispatch progress &amp; order history</p>
+                      </div>
+                    </div>
+                    <Link
+                      href="/orders"
+                      onClick={() => setIsCartModalOpen(false)}
+                      className="mt-3 w-full bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs py-2.5 px-4 rounded-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <span>View Orders &amp; Track Live 🛵</span>
+                      <span>→</span>
+                    </Link>
+                  </div>
                 </div>
               ) : (
                 <>
@@ -4845,7 +4885,7 @@ export default function HomePage() {
                 </button>
 
                 <Link
-                  href="/cart"
+                  href="/checkout"
                   onClick={() => setIsCartModalOpen(false)}
                   className="block text-center text-xs font-bold text-indigo-700 hover:text-indigo-900 py-1 hover:underline cursor-pointer"
                 >
@@ -5250,19 +5290,6 @@ export default function HomePage() {
                       <span>{user ? getUserInitials() : "F"}</span>
                     )}
                   </div>
-                  {user && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAvatarError(null);
-                        setIsAvatarModalOpen(true);
-                      }}
-                      className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-[#0A1068] border-2 border-[#CCFF00] text-[#CCFF00] flex items-center justify-center shadow-md hover:scale-110 active:scale-95 transition-transform cursor-pointer"
-                      title="Change Profile Picture"
-                    >
-                      <IconCamera className="w-3.5 h-3.5" />
-                    </button>
-                  )}
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
@@ -5539,11 +5566,20 @@ export default function HomePage() {
                         </div>
 
                         <Link
-                          href="/profile"
+                          href="/orders"
                           onClick={() => setIsProfileModalOpen(false)}
                           className="w-full py-3 rounded-xl bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs transition-all cursor-pointer flex items-center justify-center gap-2 shadow-md"
                         >
-                          <span>Manage Addresses &amp; Order History</span>
+                          <span>🛵 Track Orders &amp; Past Receipts</span>
+                          <IconArrowRight className="w-3.5 h-3.5" />
+                        </Link>
+
+                        <Link
+                          href="/profile"
+                          onClick={() => setIsProfileModalOpen(false)}
+                          className="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0A1068] font-black text-xs transition-all cursor-pointer flex items-center justify-center gap-2"
+                        >
+                          <span>Manage Delivery Addresses</span>
                           <IconArrowRight className="w-3.5 h-3.5" />
                         </Link>
 

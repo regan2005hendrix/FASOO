@@ -144,6 +144,24 @@ function IconClose({ className = "w-4 h-4" }: { className?: string }) {
   );
 }
 
+function IconCamera({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+      <circle cx="12" cy="13" r="4" />
+    </svg>
+  );
+}
+
+const GOURMET_AVATARS = [
+  { id: "chef", label: "Executive Chef", icon: "👨‍🍳", url: "https://images.unsplash.com/photo-1577219491135-ce391730fb2c?w=150&auto=format&fit=crop&q=80" },
+  { id: "pizza", label: "Sourdough Master", icon: "🍕", url: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=150&auto=format&fit=crop&q=80" },
+  { id: "burger", label: "Burger Artisan", icon: "🍔", url: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=150&auto=format&fit=crop&q=80" },
+  { id: "noodles", label: "Ramen Sensei", icon: "🍜", url: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=150&auto=format&fit=crop&q=80" },
+  { id: "taco", label: "Taco Legend", icon: "🌮", url: "https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?w=150&auto=format&fit=crop&q=80" },
+  { id: "coffee", label: "Master Barista", icon: "☕", url: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=150&auto=format&fit=crop&q=80" },
+];
+
 function IconArrowRight({ className = "w-4 h-4" }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className={className}>
@@ -1345,7 +1363,16 @@ const availableCoupons: Coupon[] = [
 // =============================================================================
 
 export default function HomePage() {
-  const { user, openAuthModal, signOut, getUserDisplayName, getUserInitials, getUserPhone } = useAuth();
+  const {
+    user,
+    openAuthModal,
+    signOut,
+    getUserDisplayName,
+    getUserInitials,
+    getUserPhone,
+    getUserAvatarUrl,
+    updateProfilePic,
+  } = useAuth();
   const [mounted, setMounted] = useState(false);
   const [currentLocation, setCurrentLocation] = useState<LocationItem>(allLocations[0]);
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -1427,6 +1454,112 @@ export default function HomePage() {
   const [isSeeAllModalOpen, setIsSeeAllModalOpen] = useState(false);
   const [favoritesActiveTab, setFavoritesActiveTab] = useState<"foods" | "restaurants">("foods");
   const [isDishDetailOpen, setIsDishDetailOpen] = useState(false);
+
+  // Avatar Picker Modal State
+  const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
+  const [customAvatarUrl, setCustomAvatarUrl] = useState("");
+  const [isSavingAvatar, setIsSavingAvatar] = useState(false);
+  const [avatarError, setAvatarError] = useState<string | null>(null);
+
+  const handleSelectAvatar = async (url: string) => {
+    setIsSavingAvatar(true);
+    setAvatarError(null);
+    const { error } = await updateProfilePic(url);
+    setIsSavingAvatar(false);
+    if (error) {
+      setAvatarError(error);
+    } else {
+      setIsAvatarModalOpen(false);
+      showToast("Profile picture updated!");
+    }
+  };
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+      setAvatarError("Image must be smaller than 5MB.");
+      return;
+    }
+
+    setIsSavingAvatar(true);
+    setAvatarError(null);
+
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const img = new (window as any).Image();
+        img.onload = async () => {
+          const canvas = document.createElement("canvas");
+          const maxDim = 128;
+          let width = img.width;
+          let height = img.height;
+          if (width > height) {
+            if (width > maxDim) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            }
+          } else {
+            if (height > maxDim) {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) {
+            setAvatarError("Failed to process image.");
+            setIsSavingAvatar(false);
+            return;
+          }
+          ctx.drawImage(img, 0, 0, width, height);
+
+          const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.75);
+          let finalAvatarUrl = compressedDataUrl;
+
+          if (user) {
+            try {
+              const blob = await (await fetch(compressedDataUrl)).blob();
+              const fileName = `${user.id}/${Date.now()}.jpg`;
+              const { data: uploadData, error: uploadErr } = await supabase.storage
+                .from("avatars")
+                .upload(fileName, blob, {
+                  contentType: "image/jpeg",
+                  upsert: true,
+                });
+              if (!uploadErr && uploadData?.path) {
+                const { data: pubData } = supabase.storage
+                  .from("avatars")
+                  .getPublicUrl(uploadData.path);
+                if (pubData?.publicUrl) {
+                  finalAvatarUrl = pubData.publicUrl;
+                }
+              }
+            } catch {
+              // fallback
+            }
+          }
+
+          await handleSelectAvatar(finalAvatarUrl);
+        };
+        img.onerror = () => {
+          setAvatarError("Invalid image file.");
+          setIsSavingAvatar(false);
+        };
+        img.src = reader.result as string;
+      } catch {
+        setAvatarError("Error processing image file.");
+        setIsSavingAvatar(false);
+      }
+    };
+    reader.onerror = () => {
+      setAvatarError("Could not read file from device.");
+      setIsSavingAvatar(false);
+    };
+    reader.readAsDataURL(file);
+  };
 
   // Saved Addresses in Account Panel
   const [supabase] = useState(() => createClient());
@@ -1920,7 +2053,6 @@ export default function HomePage() {
 
     setCartAnimation(true);
     setTimeout(() => setCartAnimation(false), 400);
-    showToast(`Added ${Math.min(10, quantity)}x ${item.dishTitle || item.name} to Cart!`);
   };
 
   const updateCartQty = (id: string, delta: number) => {
@@ -2491,8 +2623,6 @@ export default function HomePage() {
         container.scrollTo({ left: Math.max(0, leftPos), behavior: "smooth" });
       }
     }, 60);
-
-    showToast(`Viewing ${dish.dishTitle || dish.name}`);
   };
 
   const scrollTrack = (direction: "left" | "right", isMobileContext = false) => {
@@ -3289,7 +3419,6 @@ export default function HomePage() {
               setActiveNav("Home");
               setSearchQuery("");
               setActiveFilter("All");
-              showToast("You are Home");
             }}
             className={`flex flex-col items-center justify-center transition-all cursor-pointer ${activeNav === "Home"
               ? "bg-[#CCFF00] text-[#0A1068] rounded-full px-4 py-1 shadow-md scale-100"
@@ -3306,7 +3435,6 @@ export default function HomePage() {
               setActiveNav("Search");
               const input = document.querySelector<HTMLInputElement>("input[type='text']");
               input?.focus();
-              showToast("Search dishes & restaurants");
             }}
             className={`flex flex-col items-center justify-center px-2.5 py-1 transition-all cursor-pointer ${activeNav === "Search"
               ? "bg-[#CCFF00] text-[#0A1068] rounded-full px-4 py-1 shadow-md"
@@ -3403,7 +3531,6 @@ export default function HomePage() {
                 onClick={() => {
                   setSearchQuery("");
                   setActiveFilter("All");
-                  showToast("FASOO Gourmet Kitchen");
                 }}
                 className="flex items-center gap-2 cursor-pointer group"
               >
@@ -5116,12 +5243,50 @@ export default function HomePage() {
               </button>
 
               <div className="flex items-center gap-3.5">
-                <div className="w-14 h-14 rounded-2xl bg-[#CCFF00] text-[#0A1068] font-black text-2xl flex items-center justify-center shadow-lg">
-                  {user ? getUserInitials() : "F"}
+                <div className="relative group flex-shrink-0">
+                  <div className="w-14 h-14 rounded-2xl bg-[#CCFF00] text-[#0A1068] font-black text-2xl flex items-center justify-center shadow-lg overflow-hidden border border-white/20">
+                    {getUserAvatarUrl() ? (
+                      <img
+                        src={getUserAvatarUrl()!}
+                        alt={getUserDisplayName()}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <span>{user ? getUserInitials() : "F"}</span>
+                    )}
+                  </div>
+                  {user && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAvatarError(null);
+                        setIsAvatarModalOpen(true);
+                      }}
+                      className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-[#0A1068] border-2 border-[#CCFF00] text-[#CCFF00] flex items-center justify-center shadow-md hover:scale-110 active:scale-95 transition-transform cursor-pointer"
+                      title="Change Profile Picture"
+                    >
+                      <IconCamera className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </div>
-                <div>
-                  <h3 className="text-xl font-black">{user ? getUserDisplayName() : "FASOO Foodie"}</h3>
-                  <p className="text-xs text-indigo-200 font-semibold">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-xl font-black truncate">{user ? getUserDisplayName() : "FASOO Foodie"}</h3>
+                    {user && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAvatarError(null);
+                          setIsAvatarModalOpen(true);
+                        }}
+                        className="text-[10px] text-[#CCFF00] font-black hover:underline cursor-pointer flex items-center gap-0.5 whitespace-nowrap"
+                        title="Change Profile Picture"
+                      >
+                        Edit Pic ✎
+                      </button>
+                    )}
+                  </div>
+                  <p className="text-xs text-indigo-200 font-semibold truncate">
                     {user ? (getUserPhone() || user.email) : "Sign in to access saved addresses & orders"}
                   </p>
                   <span className="inline-block mt-1 bg-[#CCFF00] text-[#0A1068] text-[9.5px] font-black px-2 py-0.5 rounded-full">
@@ -5438,6 +5603,126 @@ export default function HomePage() {
       )}
 
       {/* =======================================================================
+          MODAL: AVATAR PICKER MODAL (From Account Panel)
+         ======================================================================= */}
+      {isAvatarModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsAvatarModalOpen(false);
+          }}
+        >
+          <div className="bg-white rounded-[32px] w-full max-w-md overflow-hidden shadow-2xl border border-purple-100 animate-scale-up text-[#0A1068]">
+            <div className="p-5 bg-gradient-to-r from-[#070CA6] to-[#0A1068] text-white flex items-center justify-between">
+              <div>
+                <h3 className="text-base font-black text-white">Choose Profile Picture</h3>
+                <p className="text-xs text-indigo-200 font-semibold">Select a culinary avatar or upload your photo</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsAvatarModalOpen(false)}
+                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="p-6 space-y-4">
+              {avatarError && (
+                <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs font-bold text-rose-700">
+                  {avatarError}
+                </div>
+              )}
+
+              {/* Curated Gourmet Avatars */}
+              <div>
+                <label className="block text-xs font-black uppercase text-slate-500 mb-2">
+                  Select Culinary Avatar
+                </label>
+                <div className="grid grid-cols-3 gap-2.5">
+                  {GOURMET_AVATARS.map((av) => (
+                    <button
+                      key={av.id}
+                      type="button"
+                      disabled={isSavingAvatar}
+                      onClick={() => handleSelectAvatar(av.url)}
+                      className="p-3 rounded-2xl border border-slate-200 hover:border-[#0A1068] hover:bg-purple-50/50 flex flex-col items-center gap-1.5 transition-all cursor-pointer group active:scale-95"
+                    >
+                      <div className="w-12 h-12 rounded-xl overflow-hidden bg-slate-100 flex items-center justify-center text-2xl group-hover:scale-105 transition-transform">
+                        <img src={av.url} alt={av.label} className="w-full h-full object-cover" />
+                      </div>
+                      <span className="text-[11px] font-black text-slate-700 text-center leading-tight">
+                        {av.label}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Upload Own Picture */}
+              <div className="pt-2 border-t border-slate-100">
+                <label className="block text-xs font-black uppercase text-slate-500 mb-2">
+                  Or Upload From Device (Auto-Optimized)
+                </label>
+                <input
+                  type="file"
+                  accept="image/*"
+                  disabled={isSavingAvatar}
+                  onChange={handleFileUpload}
+                  className="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-[#0A1068] file:text-[#CCFF00] hover:file:bg-[#141A88] file:cursor-pointer cursor-pointer disabled:opacity-50"
+                />
+                {isSavingAvatar && (
+                  <p className="text-[11px] font-bold text-indigo-600 mt-1.5 flex items-center gap-1.5 animate-pulse">
+                    <span>⏳</span> Processing &amp; optimizing picture...
+                  </p>
+                )}
+              </div>
+
+              {/* Custom Image URL */}
+              <div className="pt-2 border-t border-slate-100">
+                <label className="block text-xs font-black uppercase text-slate-500 mb-1.5">
+                  Or Enter Image URL
+                </label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="url"
+                    value={customAvatarUrl}
+                    onChange={(e) => setCustomAvatarUrl(e.target.value)}
+                    placeholder="https://example.com/avatar.jpg"
+                    className="flex-1 bg-slate-50 text-xs font-semibold p-2.5 rounded-xl border border-slate-200 outline-none focus:border-[#0A1068]"
+                  />
+                  <button
+                    type="button"
+                    disabled={!customAvatarUrl.trim() || isSavingAvatar}
+                    onClick={() => handleSelectAvatar(customAvatarUrl.trim())}
+                    className="bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs py-2.5 px-4 rounded-xl cursor-pointer disabled:opacity-50"
+                  >
+                    Apply
+                  </button>
+                </div>
+              </div>
+
+              {/* Reset Avatar Option */}
+              {getUserAvatarUrl() && (
+                <div className="pt-2 border-t border-slate-100 text-center">
+                  <button
+                    type="button"
+                    disabled={isSavingAvatar}
+                    onClick={() => handleSelectAvatar("")}
+                    className="text-xs font-bold text-rose-600 hover:text-rose-700 hover:underline cursor-pointer"
+                  >
+                    Remove profile picture (use initials)
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* =======================================================================
           MODAL 5: SEE ALL RESTAURANTS MODAL
          ======================================================================= */}
       {isSeeAllModalOpen && (
@@ -5524,7 +5809,7 @@ export default function HomePage() {
 
       {/* Global Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 bg-[#0A1068] text-white px-5 py-2.5 rounded-full shadow-2xl border-2 border-[#CCFF00] font-black text-xs flex items-center gap-2 animate-fade-in pointer-events-none">
+        <div className="fixed top-6 left-1/2 -translate-x-1/2 z-50 bg-[#0A1068] text-white px-5 py-2.5 rounded-full shadow-2xl border-2 border-[#CCFF00] font-black text-xs flex items-center gap-2 animate-fade-in pointer-events-none">
           <span className="w-2 h-2 rounded-full bg-[#CCFF00] inline-block animate-ping"></span>
           <span>{toastMessage}</span>
         </div>

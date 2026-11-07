@@ -50,3 +50,4 @@ BEGIN
       USING (bucket_id = 'avatars' AND auth.role() = 'authenticated');
   END IF;
 END $$;
+

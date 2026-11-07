@@ -31,3 +31,4 @@ function testTabParamMapping() {
 testSafeAvatarUrl();
 testTabParamMapping();
 console.log("ALL TESTS PASSED! ✓");
+

@@ -29,6 +29,15 @@ export default function CartPage() {
   const [customTipInput, setCustomTipInput] = useState("");
   const [customTipError, setCustomTipError] = useState<string | null>(null);
   const [showVoucherModal, setShowVoucherModal] = useState(false);
+  const [copiedVoucher, setCopiedVoucher] = useState(false);
+
+  const handleCopyVoucher = () => {
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText("FASOO-DINE-300");
+    }
+    setCopiedVoucher(true);
+    setTimeout(() => setCopiedVoucher(false), 2500);
+  };
   const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
   const [orderPlaced, setOrderPlaced] = useState(false);
   const [confirmedTotal, setConfirmedTotal] = useState(0);
@@ -354,8 +363,40 @@ export default function CartPage() {
               <p className="text-xs text-slate-300 mt-2 leading-relaxed">
                 Enjoy ₹300 off your next dining experience across all partner restaurants!
               </p>
-              <div className="my-3 py-2 px-3 bg-white/10 rounded-xl border border-dashed border-rose-400 font-mono text-sm font-black text-rose-300 tracking-wider">
-                FASOO-DINE-300
+              <div className="my-4 p-3 bg-white/10 rounded-2xl border border-dashed border-rose-400/60 flex items-center justify-between gap-3">
+                <div className="text-left pl-1">
+                  <span className="block text-[10px] uppercase font-black tracking-wider text-rose-300/80">Voucher Code</span>
+                  <span className="font-mono text-base font-black text-rose-200 tracking-wider">
+                    FASOO-DINE-300
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleCopyVoucher}
+                  className={`flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl font-black text-xs cursor-pointer transition-all active:scale-95 shadow-md ${
+                    copiedVoucher
+                      ? "bg-emerald-500 text-white"
+                      : "bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068]"
+                  }`}
+                  title="Copy Coupon Code"
+                >
+                  {copiedVoucher ? (
+                    <>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-4 h-4 text-white">
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                      <span>Copied! ✓</span>
+                    </>
+                  ) : (
+                    <>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                      </svg>
+                      <span>Copy Code</span>
+                    </>
+                  )}
+                </button>
               </div>
               <button
                 type="button"
@@ -1277,8 +1318,40 @@ export default function CartPage() {
             <p className="text-xs text-slate-300 mt-2 leading-relaxed">
               Congratulations! You have received a complimentary FASOO Dining voucher worth ₹300 valid across all gourmet kitchens!
             </p>
-            <div className="my-3 py-2 px-3 bg-white/10 rounded-xl border border-dashed border-rose-400 font-mono text-sm font-black text-rose-300 tracking-wider">
-              FASOO-DINE-300
+            <div className="my-4 p-3 bg-white/10 rounded-2xl border border-dashed border-rose-400/60 flex items-center justify-between gap-3">
+              <div className="text-left pl-1">
+                <span className="block text-[10px] uppercase font-black tracking-wider text-rose-300/80">Voucher Code</span>
+                <span className="font-mono text-base font-black text-rose-200 tracking-wider">
+                  FASOO-DINE-300
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={handleCopyVoucher}
+                className={`flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl font-black text-xs cursor-pointer transition-all active:scale-95 shadow-md ${
+                  copiedVoucher
+                    ? "bg-emerald-500 text-white"
+                    : "bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068]"
+                }`}
+                title="Copy Coupon Code"
+              >
+                {copiedVoucher ? (
+                  <>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-4 h-4 text-white">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                    <span>Copied! ✓</span>
+                  </>
+                ) : (
+                  <>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                    </svg>
+                    <span>Copy Code</span>
+                  </>
+                )}
+              </button>
             </div>
             <button
               type="button"

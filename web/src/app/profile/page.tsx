@@ -581,11 +581,10 @@ export default function UserDashboardPage() {
           <button
             type="button"
             onClick={() => setActiveTab("addresses")}
-            className={`py-2.5 px-5 rounded-2xl font-black text-xs transition-all cursor-pointer whitespace-nowrap flex items-center gap-2 ${
-              activeTab === "addresses"
+            className={`py-2.5 px-5 rounded-2xl font-black text-xs transition-all cursor-pointer whitespace-nowrap flex items-center gap-2 ${activeTab === "addresses"
                 ? "bg-[#0A1068] text-[#CCFF00] shadow-md"
                 : "bg-white text-slate-600 hover:text-[#0A1068] border border-purple-100"
-            }`}
+              }`}
           >
             <IconPin className="w-4 h-4" />
             <span>Saved Addresses ({addresses.length})</span>
@@ -594,11 +593,10 @@ export default function UserDashboardPage() {
           <button
             type="button"
             onClick={() => setActiveTab("orders")}
-            className={`py-2.5 px-5 rounded-2xl font-black text-xs transition-all cursor-pointer whitespace-nowrap flex items-center gap-2 ${
-              activeTab === "orders"
+            className={`py-2.5 px-5 rounded-2xl font-black text-xs transition-all cursor-pointer whitespace-nowrap flex items-center gap-2 ${activeTab === "orders"
                 ? "bg-[#0A1068] text-[#CCFF00] shadow-md"
                 : "bg-white text-slate-600 hover:text-[#0A1068] border border-purple-100"
-            }`}
+              }`}
           >
             <IconClock className="w-4 h-4" />
             <span>Order History ({orders.length})</span>
@@ -607,11 +605,10 @@ export default function UserDashboardPage() {
           <button
             type="button"
             onClick={() => setActiveTab("account")}
-            className={`py-2.5 px-5 rounded-2xl font-black text-xs transition-all cursor-pointer whitespace-nowrap flex items-center gap-2 ${
-              activeTab === "account"
+            className={`py-2.5 px-5 rounded-2xl font-black text-xs transition-all cursor-pointer whitespace-nowrap flex items-center gap-2 ${activeTab === "account"
                 ? "bg-[#0A1068] text-[#CCFF00] shadow-md"
                 : "bg-white text-slate-600 hover:text-[#0A1068] border border-purple-100"
-            }`}
+              }`}
           >
             <IconEdit className="w-4 h-4" />
             <span>Account Details</span>
@@ -620,11 +617,10 @@ export default function UserDashboardPage() {
           <button
             type="button"
             onClick={() => setActiveTab("rewards")}
-            className={`py-2.5 px-5 rounded-2xl font-black text-xs transition-all cursor-pointer whitespace-nowrap flex items-center gap-2 ${
-              activeTab === "rewards"
+            className={`py-2.5 px-5 rounded-2xl font-black text-xs transition-all cursor-pointer whitespace-nowrap flex items-center gap-2 ${activeTab === "rewards"
                 ? "bg-[#0A1068] text-[#CCFF00] shadow-md"
                 : "bg-white text-slate-600 hover:text-[#0A1068] border border-purple-100"
-            }`}
+              }`}
           >
             <IconCrown className="w-4 h-4" />
             <span>Gold Club &amp; Vouchers</span>
@@ -704,33 +700,30 @@ export default function UserDashboardPage() {
                   <button
                     type="button"
                     onClick={() => setAddressForm({ ...addressForm, type: "home" })}
-                    className={`p-3 rounded-2xl border font-black text-xs flex items-center justify-center gap-2 cursor-pointer ${
-                      addressForm.type === "home"
+                    className={`p-3 rounded-2xl border font-black text-xs flex items-center justify-center gap-2 cursor-pointer ${addressForm.type === "home"
                         ? "bg-[#0A1068] text-[#CCFF00] border-[#0A1068]"
                         : "border-slate-200 text-slate-700 bg-slate-50"
-                    }`}
+                      }`}
                   >
                     <IconHome className="w-4 h-4" /> Home
                   </button>
                   <button
                     type="button"
                     onClick={() => setAddressForm({ ...addressForm, type: "work" })}
-                    className={`p-3 rounded-2xl border font-black text-xs flex items-center justify-center gap-2 cursor-pointer ${
-                      addressForm.type === "work"
+                    className={`p-3 rounded-2xl border font-black text-xs flex items-center justify-center gap-2 cursor-pointer ${addressForm.type === "work"
                         ? "bg-[#0A1068] text-[#CCFF00] border-[#0A1068]"
                         : "border-slate-200 text-slate-700 bg-slate-50"
-                    }`}
+                      }`}
                   >
                     <IconBriefcase className="w-4 h-4" /> Work
                   </button>
                   <button
                     type="button"
                     onClick={() => setAddressForm({ ...addressForm, type: "other" })}
-                    className={`p-3 rounded-2xl border font-black text-xs flex items-center justify-center gap-2 cursor-pointer ${
-                      addressForm.type === "other"
+                    className={`p-3 rounded-2xl border font-black text-xs flex items-center justify-center gap-2 cursor-pointer ${addressForm.type === "other"
                         ? "bg-[#0A1068] text-[#CCFF00] border-[#0A1068]"
                         : "border-slate-200 text-slate-700 bg-slate-50"
-                    }`}
+                      }`}
                   >
                     <IconPin className="w-4 h-4" /> Other
                   </button>
@@ -1018,15 +1011,14 @@ export default function UserDashboardPage() {
                             {order.order_number}
                           </span>
                           <span
-                            className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-md ${
-                              order.status === "delivered"
+                            className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-md ${order.status === "delivered"
                                 ? "bg-emerald-100 text-emerald-800"
                                 : order.status === "preparing"
-                                ? "bg-amber-100 text-amber-800"
-                                : order.status === "cancelled"
-                                ? "bg-rose-100 text-rose-800"
-                                : "bg-indigo-100 text-indigo-800"
-                            }`}
+                                  ? "bg-amber-100 text-amber-800"
+                                  : order.status === "cancelled"
+                                    ? "bg-rose-100 text-rose-800"
+                                    : "bg-indigo-100 text-indigo-800"
+                              }`}
                           >
                             {order.status.replace(/_/g, " ")}
                           </span>
@@ -1103,11 +1095,10 @@ export default function UserDashboardPage() {
 
             {profileMessage && (
               <div
-                className={`p-3.5 rounded-xl text-xs font-bold ${
-                  profileMessage.startsWith("Error")
+                className={`p-3.5 rounded-xl text-xs font-bold ${profileMessage.startsWith("Error")
                     ? "bg-rose-50 text-rose-700 border border-rose-200"
                     : "bg-emerald-50 text-emerald-800 border border-emerald-200"
-                }`}
+                  }`}
               >
                 {profileMessage}
               </div>
@@ -1220,20 +1211,18 @@ export default function UserDashboardPage() {
                   return (
                     <div
                       key={c.id}
-                      className={`p-5 rounded-[24px] border shadow-xs flex items-center justify-between gap-4 transition-all ${
-                        isUsed
+                      className={`p-5 rounded-[24px] border shadow-xs flex items-center justify-between gap-4 transition-all ${isUsed
                           ? "bg-slate-50/70 border-slate-200 opacity-60"
                           : "bg-white border-purple-100"
-                      }`}
+                        }`}
                     >
                       <div>
                         <div className="flex items-center gap-2 mb-1">
                           <span
-                            className={`font-mono font-black text-xs px-2.5 py-1 rounded-lg border ${
-                              isUsed
+                            className={`font-mono font-black text-xs px-2.5 py-1 rounded-lg border ${isUsed
                                 ? "bg-slate-200 text-slate-500 border-slate-300 line-through"
                                 : "bg-purple-50 text-[#0A1068] border-purple-200"
-                            }`}
+                              }`}
                           >
                             {c.code}
                           </span>
@@ -1248,9 +1237,8 @@ export default function UserDashboardPage() {
                           )}
                         </div>
                         <div
-                          className={`font-black text-sm ${
-                            isUsed ? "text-slate-400 line-through" : "text-[#0A1068]"
-                          }`}
+                          className={`font-black text-sm ${isUsed ? "text-slate-400 line-through" : "text-[#0A1068]"
+                            }`}
                         >
                           {c.title}
                         </div>
@@ -1269,11 +1257,10 @@ export default function UserDashboardPage() {
                         <button
                           type="button"
                           onClick={() => copyToClipboard(c.code)}
-                          className={`text-xs font-black py-2 px-3.5 rounded-xl transition-all cursor-pointer flex-shrink-0 ${
-                            copiedCoupon === c.code
+                          className={`text-xs font-black py-2 px-3.5 rounded-xl transition-all cursor-pointer flex-shrink-0 ${copiedCoupon === c.code
                               ? "bg-emerald-600 text-white"
                               : "bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00]"
-                          }`}
+                            }`}
                         >
                           {copiedCoupon === c.code ? "Copied!" : "Copy Code"}
                         </button>
@@ -1366,22 +1353,22 @@ export default function UserDashboardPage() {
                   Live Dispatch Progress
                 </p>
 
-                <div className="relative pl-6 space-y-6 before:absolute before:left-3 before:top-2 before:bottom-2 before:w-0.5 before:bg-gradient-to-b before:from-emerald-500 before:via-[#0A1068] before:to-slate-200">
+                <div className="relative space-y-6 before:absolute before:left-4 before:top-3 before:bottom-3 before:w-0.5 before:bg-gradient-to-b before:from-emerald-500 before:via-[#0A1068] before:to-slate-200">
                   {/* Step 1 */}
-                  <div className="relative flex items-start gap-3">
-                    <div className="absolute -left-6 top-0 w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-black ring-4 ring-white shadow-sm">
+                  <div className="flex items-start gap-3.5 relative">
+                    <div className="relative z-10 w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-black ring-4 ring-white shadow-sm flex-shrink-0">
                       ✓
                     </div>
-                    <div>
+                    <div className="pt-0.5 flex-1 min-w-0">
                       <p className="text-xs font-black text-[#0A1068]">Order Received &amp; Verified</p>
-                      <p className="text-[11px] text-slate-500 font-semibold">Kitchen team confirmed receipt &amp; queued preparation</p>
+                      <p className="text-[11px] text-slate-500 font-semibold mt-0.5">Kitchen team confirmed receipt &amp; queued preparation</p>
                     </div>
                   </div>
 
                   {/* Step 2 */}
-                  <div className="relative flex items-start gap-3">
+                  <div className="flex items-start gap-3.5 relative">
                     <div
-                      className={`absolute -left-6 top-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-black ring-4 ring-white shadow-sm ${
+                      className={`relative z-10 w-8 h-8 rounded-full flex items-center justify-center text-xs font-black ring-4 ring-white shadow-sm flex-shrink-0 ${
                         trackingOrder.status === "delivered" ||
                         trackingOrder.status === "preparing" ||
                         trackingOrder.status === "placed"
@@ -1391,16 +1378,16 @@ export default function UserDashboardPage() {
                     >
                       {trackingOrder.status === "delivered" ? "✓" : "🍳"}
                     </div>
-                    <div>
+                    <div className="pt-0.5 flex-1 min-w-0">
                       <p className="text-xs font-black text-[#0A1068]">Crafted Fresh in Central Kitchen</p>
-                      <p className="text-[11px] text-slate-500 font-semibold">Master chef prepared with fresh, gourmet ingredients</p>
+                      <p className="text-[11px] text-slate-500 font-semibold mt-0.5">Master chef prepared with fresh, gourmet ingredients</p>
                     </div>
                   </div>
 
                   {/* Step 3 */}
-                  <div className="relative flex items-start gap-3">
+                  <div className="flex items-start gap-3.5 relative">
                     <div
-                      className={`absolute -left-6 top-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-black ring-4 ring-white shadow-sm ${
+                      className={`relative z-10 w-8 h-8 rounded-full flex items-center justify-center text-xs font-black ring-4 ring-white shadow-sm flex-shrink-0 ${
                         trackingOrder.status === "delivered"
                           ? "bg-emerald-500 text-white"
                           : "bg-[#0A1068] text-[#CCFF00] animate-pulse"
@@ -1408,16 +1395,16 @@ export default function UserDashboardPage() {
                     >
                       {trackingOrder.status === "delivered" ? "✓" : "🛵"}
                     </div>
-                    <div>
+                    <div className="pt-0.5 flex-1 min-w-0">
                       <p className="text-xs font-black text-[#0A1068]">Assigned Express Rider Out for Delivery</p>
-                      <p className="text-[11px] text-slate-500 font-semibold">Partner Ramesh Kumar en-route with heat-insulated thermal bag</p>
+                      <p className="text-[11px] text-slate-500 font-semibold mt-0.5">Partner Ramesh Kumar en-route with heat-insulated thermal bag</p>
                     </div>
                   </div>
 
                   {/* Step 4 */}
-                  <div className="relative flex items-start gap-3">
+                  <div className="flex items-start gap-3.5 relative">
                     <div
-                      className={`absolute -left-6 top-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-black ring-4 ring-white shadow-sm ${
+                      className={`relative z-10 w-8 h-8 rounded-full flex items-center justify-center text-xs font-black ring-4 ring-white shadow-sm flex-shrink-0 ${
                         trackingOrder.status === "delivered"
                           ? "bg-emerald-500 text-white"
                           : "bg-slate-200 text-slate-400"
@@ -1425,7 +1412,7 @@ export default function UserDashboardPage() {
                     >
                       {trackingOrder.status === "delivered" ? "✓" : "🎉"}
                     </div>
-                    <div>
+                    <div className="pt-0.5 flex-1 min-w-0">
                       <p
                         className={`text-xs font-black ${
                           trackingOrder.status === "delivered" ? "text-emerald-700" : "text-slate-400"
@@ -1433,7 +1420,7 @@ export default function UserDashboardPage() {
                       >
                         Doorstep Delivery Handover
                       </p>
-                      <p className="text-[11px] text-slate-400 font-semibold">Contactless delivery confirmed with secure OTP</p>
+                      <p className="text-[11px] text-slate-400 font-semibold mt-0.5">Contactless delivery confirmed with secure OTP</p>
                     </div>
                   </div>
                 </div>

@@ -32,6 +32,17 @@ const tests = [
   {
     name: 'Profile page has no avatar edit section in Tab 3',
     pass: profileContent.includes('Account Details') && !profileContent.includes('Change Profile Picture') && !profileContent.includes('isAvatarModalOpen')
+  },
+  {
+    name: 'Avatar upload displays "Uploading image..." and removes "optimizing picture"',
+    pass: pageContent.includes('Uploading image...') && !pageContent.includes('optimizing picture')
+  },
+  {
+    name: 'Live dispatch progress timeline has uncollapsed layout with proper icon gap',
+    pass: profileContent.includes('Live Dispatch Progress') &&
+          profileContent.includes('flex items-start gap-3.5 relative') &&
+          profileContent.includes('w-8 h-8 rounded-full') &&
+          !profileContent.includes('absolute -left-6 top-0 w-6 h-6')
   }
 ];
 
@@ -42,7 +53,7 @@ tests.forEach(t => {
 });
 
 if (allPassed) {
-  console.log('\nALL 7 VERIFICATION CHECKS PASSED SUCCESSFULLY!');
+  console.log('\nALL 9 VERIFICATION CHECKS PASSED SUCCESSFULLY!');
   process.exit(0);
 } else {
   console.error('\nSOME CHECKS FAILED!');

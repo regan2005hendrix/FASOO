@@ -206,6 +206,18 @@ export default function UserDashboardPage() {
 
   useEffect(() => {
     document.title = "User Dashboard | FASOO Gourmet Kitchens";
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const tabParam = params.get("tab");
+      if (
+        tabParam === "orders" ||
+        tabParam === "addresses" ||
+        tabParam === "account" ||
+        tabParam === "rewards"
+      ) {
+        setActiveTab(tabParam);
+      }
+    }
     if (user) {
       setEditName(profile?.full_name || user.user_metadata?.full_name || "");
       setEditPhone(profile?.phone_number || user.user_metadata?.phone || "");
@@ -460,21 +472,92 @@ export default function UserDashboardPage() {
     }
   };
 
-  // Handle File Upload Avatar
+  // Handle File Upload Avatar with Automatic Client-Side Compression & Storage Upload
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (file.size > 2 * 1024 * 1024) {
-      setAvatarError("Image must be smaller than 2MB.");
+    if (file.size > 5 * 1024 * 1024) {
+      setAvatarError("Image must be smaller than 5MB.");
       return;
     }
 
+    setIsSavingAvatar(true);
+    setAvatarError(null);
+
     const reader = new FileReader();
     reader.onload = async () => {
-      if (typeof reader.result === "string") {
-        await handleSelectAvatar(reader.result);
+      try {
+        const img = new (window as any).Image();
+        img.onload = async () => {
+          // Downscale to max 128x128 thumbnail using Canvas to guarantee small size (<10KB)
+          const canvas = document.createElement("canvas");
+          const maxDim = 128;
+          let width = img.width;
+          let height = img.height;
+          if (width > height) {
+            if (width > maxDim) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            }
+          } else {
+            if (height > maxDim) {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) {
+            setAvatarError("Failed to process image.");
+            setIsSavingAvatar(false);
+            return;
+          }
+          ctx.drawImage(img, 0, 0, width, height);
+
+          // Compress to lightweight JPEG thumbnail (~4KB)
+          const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.75);
+
+          let finalAvatarUrl = compressedDataUrl;
+          if (user) {
+            try {
+              const blob = await (await fetch(compressedDataUrl)).blob();
+              const fileName = `${user.id}/${Date.now()}.jpg`;
+              const { data: uploadData, error: uploadErr } = await supabase.storage
+                .from("avatars")
+                .upload(fileName, blob, {
+                  contentType: "image/jpeg",
+                  upsert: true,
+                });
+              if (!uploadErr && uploadData?.path) {
+                const { data: pubData } = supabase.storage
+                  .from("avatars")
+                  .getPublicUrl(uploadData.path);
+                if (pubData?.publicUrl) {
+                  finalAvatarUrl = pubData.publicUrl;
+                }
+              }
+            } catch {
+              // fallback to compressed thumbnail
+            }
+          }
+
+          await handleSelectAvatar(finalAvatarUrl);
+        };
+        img.onerror = () => {
+          setAvatarError("Invalid image file.");
+          setIsSavingAvatar(false);
+        };
+        img.src = reader.result as string;
+      } catch {
+        setAvatarError("Error processing image file.");
+        setIsSavingAvatar(false);
       }
+    };
+    reader.onerror = () => {
+      setAvatarError("Could not read file from device.");
+      setIsSavingAvatar(false);
     };
     reader.readAsDataURL(file);
   };
@@ -549,8 +632,8 @@ export default function UserDashboardPage() {
         <section className="bg-gradient-to-r from-[#070CA6] to-[#0A1068] text-white rounded-[32px] p-6 sm:p-8 shadow-xl relative overflow-hidden">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative z-10">
             <div className="flex items-center gap-4 sm:gap-5">
-              {/* Profile Picture with Change Badge */}
-              <div className="relative group flex-shrink-0">
+              {/* Profile Avatar Badge */}
+              <div className="flex-shrink-0">
                 <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-[#CCFF00] text-[#0A1068] font-black text-2xl sm:text-3xl flex items-center justify-center shadow-2xl overflow-hidden border-2 border-white/20">
                   {getUserAvatarUrl() ? (
                     <img
@@ -562,19 +645,6 @@ export default function UserDashboardPage() {
                     <span>{user ? getUserInitials() : "F"}</span>
                   )}
                 </div>
-                {user && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAvatarError(null);
-                      setIsAvatarModalOpen(true);
-                    }}
-                    className="absolute -bottom-1.5 -right-1.5 bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] p-2 rounded-xl shadow-lg border-2 border-[#0A1068] cursor-pointer transition-all active:scale-90"
-                    title="Change Profile Picture"
-                  >
-                    <IconCamera className="w-3.5 h-3.5" />
-                  </button>
-                )}
               </div>
 
               <div>
@@ -1659,14 +1729,20 @@ export default function UserDashboardPage() {
               {/* Upload Own Picture */}
               <div className="pt-2 border-t border-slate-100">
                 <label className="block text-xs font-black uppercase text-slate-500 mb-2">
-                  Or Upload From Device (Max 2MB)
+                  Or Upload From Device (Max 5MB)
                 </label>
                 <input
                   type="file"
                   accept="image/*"
+                  disabled={isSavingAvatar}
                   onChange={handleFileUpload}
-                  className="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-[#0A1068] file:text-[#CCFF00] hover:file:bg-[#141A88] file:cursor-pointer cursor-pointer"
+                  className="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-[#0A1068] file:text-[#CCFF00] hover:file:bg-[#141A88] file:cursor-pointer cursor-pointer disabled:opacity-50"
                 />
+                {isSavingAvatar && (
+                  <p className="text-[11px] font-bold text-indigo-600 mt-1.5 flex items-center gap-1.5 animate-pulse">
+                    <span>⏳</span> Processing &amp; optimizing picture...
+                  </p>
+                )}
               </div>
 
               {/* Custom Image URL */}

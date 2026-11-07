@@ -317,7 +317,7 @@ export default function CartPage() {
 
           <div className="w-full space-y-2.5">
             <Link
-              href="/profile"
+              href="/profile?tab=orders"
               className="w-full bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-sm py-4 rounded-2xl shadow-xl transition-all text-center cursor-pointer block"
             >
               View Order in Dashboard &amp; Track →
@@ -696,7 +696,7 @@ export default function CartPage() {
                 </div>
                 {user && (
                   <Link
-                    href="/profile"
+                    href="/profile?tab=addresses"
                     className="text-xs font-black text-indigo-700 hover:text-indigo-900 transition-colors"
                   >
                     + Manage Addresses
@@ -733,7 +733,7 @@ export default function CartPage() {
                   <p className="text-xs font-bold text-[#0A1068]">No saved address found</p>
                   <p className="text-[11px] text-slate-500 font-semibold">Will deliver to default area: Bandra West, Mumbai</p>
                   <Link
-                    href="/profile"
+                    href="/profile?tab=addresses"
                     className="inline-block bg-[#0A1068] text-[#CCFF00] font-black text-xs px-4 py-2 rounded-xl"
                   >
                     + Add New Address in Profile

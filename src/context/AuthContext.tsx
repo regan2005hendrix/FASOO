@@ -75,9 +75,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const meta = currentUser.user_metadata;
         const avatarFromMeta = (meta?.avatar_url as string) || (meta?.picture as string) || null;
 
+        // Auto-purge legacy oversized base64 data URLs from auth user_metadata to keep JWT and cookies tiny (<1KB)
+        if (
+          currentUser.user_metadata?.avatar_url?.startsWith("data:") ||
+          currentUser.user_metadata?.picture?.startsWith("data:")
+        ) {
+          try {
+            await supabase.auth.updateUser({
+              data: { avatar_url: null, picture: null },
+            });
+          } catch {
+            // ignore
+          }
+        }
+
         if (data && !error) {
           const loadedProfile = data as UserProfile;
-          if (!loadedProfile.avatar_url && avatarFromMeta) {
+          if (!loadedProfile.avatar_url && avatarFromMeta && !avatarFromMeta.startsWith("data:")) {
             loadedProfile.avatar_url = avatarFromMeta;
             await supabase.from("profiles").update({ avatar_url: avatarFromMeta }).eq("id", currentUser.id);
           }
@@ -90,7 +104,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             phone_number: (meta?.phone as string) || currentUser.phone || null,
             full_name: (meta?.full_name as string) || (meta?.name as string) || "FASOO Foodie",
             email: currentUser.email || null,
-            avatar_url: avatarFromMeta,
+            avatar_url: avatarFromMeta && !avatarFromMeta.startsWith("data:") ? avatarFromMeta : null,
             is_gold_member: true,
           };
 
@@ -106,6 +120,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let mounted = true;
+
+    // Prune stale or duplicate cookies on startup to prevent header overflow (HTTP 494)
+    if (typeof document !== "undefined") {
+      try {
+        const rawCookies = document.cookie.split(";");
+        const verifiers = rawCookies
+          .map((c) => c.trim().split("=")[0])
+          .filter((name) => name.includes("code-verifier") || name.includes("auth-token-code-verifier"));
+        if (verifiers.length > 1) {
+          verifiers.slice(0, verifiers.length - 1).forEach((name) => {
+            document.cookie = `${name}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT;`;
+          });
+        }
+      } catch {}
+    }
 
     // Check for auth error in URL params (e.g. from OAuth redirect)
     if (typeof window !== "undefined") {
@@ -409,13 +438,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           return { error: dbError.message };
         }
 
-        // Also update auth user metadata
+        // CRITICAL: Update auth user metadata ONLY with standard metadata, NEVER with raw data URLs!
+        // Supabase encodes user_metadata directly into the JWT session cookie.
+        // Storing a data: URL in user_metadata causes the Cookie header to exceed 16KB and triggers Vercel 494 REQUEST_HEADER_TOO_LARGE!
+        const authMetaUpdate: { full_name?: string; phone?: string; avatar_url?: string | null } = {};
+        if (updates.full_name !== undefined) authMetaUpdate.full_name = updates.full_name;
+        if (updates.phone_number !== undefined) authMetaUpdate.phone = updates.phone_number;
+
+        if (updates.avatar_url !== undefined) {
+          if (updates.avatar_url && !updates.avatar_url.startsWith("data:") && updates.avatar_url.length < 500) {
+            authMetaUpdate.avatar_url = updates.avatar_url;
+          } else {
+            authMetaUpdate.avatar_url = null;
+          }
+        }
+
         await supabase.auth.updateUser({
-          data: {
-            full_name: updates.full_name,
-            phone: updates.phone_number,
-            avatar_url: updates.avatar_url,
-          },
+          data: authMetaUpdate,
         });
 
         setProfile((prev) => (prev ? { ...prev, ...updates } : null));
@@ -490,7 +529,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (profile?.avatar_url) return profile.avatar_url;
     if (!user) return null;
     const meta = user.user_metadata;
-    return (meta?.avatar_url as string) || (meta?.picture as string) || null;
+    const metaAvatar = (meta?.avatar_url as string) || (meta?.picture as string) || null;
+    if (metaAvatar && !metaAvatar.startsWith("data:")) return metaAvatar;
+    return null;
   }, [user, profile]);
 
   return (

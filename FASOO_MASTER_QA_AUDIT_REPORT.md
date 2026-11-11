@@ -281,9 +281,9 @@ The application was inspected across modern rendering engines:
 | `X-Content-Type-Options` | `nosniff` | `nosniff` | **PASS** |
 | `X-Frame-Options` | `SAMEORIGIN` | `DENY` or `SAMEORIGIN` | **PASS** |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` | `strict-origin-when-cross-origin` | **PASS** |
-| `Strict-Transport-Security` | Missing in edge response | `max-age=63072000; includeSubDomains; preload` | **DEFECT (BUG-005)** |
-| `Content-Security-Policy` | Missing | Whitelist script/connect domains | **DEFECT (BUG-005)** |
-| `Permissions-Policy` | Missing | `camera=(), microphone=(), geolocation=(self)` | **DEFECT (BUG-005)** |
+| `Strict-Transport-Security` | `max-age=63072000; includeSubDomains; preload` | `max-age=63072000; includeSubDomains; preload` | **PASS (Resolved)** |
+| `Content-Security-Policy` | Strict policy restricting script, style, image, connect, font, and frame origins | Whitelist script/connect domains | **PASS (Resolved)** |
+| `Permissions-Policy` | `camera=(), microphone=(), geolocation=(self), browsing-topics=()` | `camera=(), microphone=(), geolocation=(self)` | **PASS (Resolved)** |
 
 ### 2. Application Hardening
 - **SQL Injection (SQLi):** **IMMUNE** — Supabase PostgREST client utilizes parameterized PostgreSQL prepared statements.
@@ -309,7 +309,7 @@ The application was inspected across modern rendering engines:
 | **BUG-002** | **MEDIUM** | SEO & Schema | **Missing JSON-LD Structured Data**<br>Zero schema markup exists for restaurants, menus, or organizations. | 1. Inspect DOM on `/`.<br>2. Query `script[type="application/ld+json"]`.<br>3. Result is empty. | **RESOLVED & VERIFIED:** Embedded Schema.org JSON-LD (`Organization` & `FoodEstablishment`) in `src/app/layout.tsx`. |
 | **BUG-003** | **MEDIUM** | Social SEO | **Missing OpenGraph and Twitter Metadata**<br>No social cards generated when links are shared on messaging apps. | 1. Inspect `<meta property="og:*">` in `<head>`.<br>2. Notice absence of title, image, and description tags. | **RESOLVED & VERIFIED:** Configured comprehensive Open Graph (`og:*`), Twitter Cards (`summary_large_image`), canonical URLs, and unique route titles/descriptions across all pages. |
 | **BUG-004** | **MEDIUM** | Responsiveness | **Horizontal Overflow on 1024px and 1366px Viewports**<br>Desktop navigation bar elements exceeded viewport width. | 1. Resize browser viewport to 1024 × 768.<br>2. Observe horizontal scrollbar appearing on the page. | **RESOLVED & VERIFIED:** Implemented compact navigation layout and controls scaling for 1024px–1366px with 0px overflow across all breakpoints. |
-| **BUG-005** | **MEDIUM** | Security | **Missing CSP, HSTS & Permissions-Policy Headers**<br>Edge responses lack Content Security Policy and Permissions Policy headers. | 1. Inspect response headers via `curl -I https://fasoofood.vercel.app/`.<br>2. Notice missing security headers. | Configure custom security headers in `next.config.ts`. |
+| **BUG-005** | **MEDIUM** | Security | **Missing CSP, HSTS & Permissions-Policy Headers**<br>Edge responses previously lacked Content Security Policy and Permissions Policy headers. | 1. Inspect response headers via `curl -I https://fasoofood.vercel.app/`.<br>2. Notice missing security headers. | **RESOLVED & VERIFIED:** Implemented robust CSP, HSTS (`max-age=63072000; includeSubDomains; preload`), and Permissions-Policy in `next.config.ts`, verified with zero runtime violations across all routes. |
 | **BUG-006** | **LOW** | On-Page SEO | **Duplicate `<h1>` Tags on Homepage**<br>Two promotional banners render identical H1 elements. | 1. Inspect DOM on homepage.<br>2. Locate two separate `<h1>` tags with text `"Up to 40% off dinner!"`. | Replace promotional H1 tags with a single descriptive brand H1 and convert promo banners to `<h2>`. |
 
 ---

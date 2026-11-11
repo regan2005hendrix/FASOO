@@ -195,7 +195,10 @@ export default function UserDashboardPage({
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
       const tabParam = params.get("tab");
-      if (
+      const orderParam = params.get("order");
+      if (orderParam) {
+        setActiveTab("orders");
+      } else if (
         tabParam === "orders" ||
         tabParam === "addresses" ||
         tabParam === "account" ||
@@ -252,7 +255,20 @@ export default function UserDashboardPage({
         .order("created_at", { ascending: false });
 
       if (!error && data) {
-        setOrders(data as Order[]);
+        const orderList = data as Order[];
+        setOrders(orderList);
+        if (typeof window !== "undefined") {
+          const params = new URLSearchParams(window.location.search);
+          const orderParam = params.get("order");
+          if (orderParam) {
+            const matched = orderList.find(
+              (o) => o.order_number === orderParam || o.id === orderParam
+            );
+            if (matched) {
+              setTrackingOrder(matched);
+            }
+          }
+        }
       }
     } catch {
       // ignore

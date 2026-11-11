@@ -362,7 +362,7 @@ export default function CartPage() {
 
           <div className="w-full space-y-2.5">
             <Link
-              href="/orders"
+              href={confirmedOrderNumber ? `/orders?order=${encodeURIComponent(confirmedOrderNumber)}` : "/orders"}
               className="w-full bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-sm py-4 rounded-2xl shadow-xl transition-all text-center cursor-pointer flex items-center justify-center gap-2"
             >
               <span>View Order &amp; Track Live 🛵 →</span>

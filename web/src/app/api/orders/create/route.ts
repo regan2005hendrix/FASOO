@@ -134,7 +134,6 @@ export async function POST(req: Request) {
       payment_gateway: paymentGateway === "cash_on_delivery" ? "cash_on_delivery" : "razorpay",
       razorpay_order_id: razorpayOrderId,
       razorpay_payment_id: razorpayPaymentId,
-      razorpay_signature: razorpaySignature,
       cooking_instructions: cookingInstructions,
       delivery_otp: deliveryOtp,
     };

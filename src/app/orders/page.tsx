@@ -43,7 +43,7 @@ export default function OrdersPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      <UserDashboardPage initialTab="orders" />;
+      <UserDashboardPage initialTab="orders" />
     </>
   );
 }

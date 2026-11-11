@@ -3961,7 +3961,7 @@ export default function HomePage() {
                         alt={restaurant.name}
                         fill
                         sizes="(min-width: 1536px) 360px, 300px"
-                        className="object-contain p-2 rounded-[18px] group-hover:scale-105 transition-transform"
+                        className="object-cover group-hover:scale-105 transition-transform"
                         onError={(e) => {
                           (e.currentTarget as HTMLImageElement).src = "/assets/food-healthy-clean.png";
                         }}

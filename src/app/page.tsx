@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { createClient } from "@/lib/supabase/client";
+import { useFocusTrap } from "@/lib/useFocusTrap";
 
 // =============================================================================
 // BESPOKE SVG ICONS (100% EMOJI-FREE DESIGN SYSTEM)
@@ -1461,6 +1462,32 @@ export default function HomePage() {
   const [isSavingAvatar, setIsSavingAvatar] = useState(false);
   const [avatarError, setAvatarError] = useState<string | null>(null);
 
+  // Accessible Focus Traps & ESC Key Handlers (WCAG 2.2 AA Dialog Pattern)
+  const dishDetailDialogRef = useFocusTrap({
+    isOpen: isDishDetailOpen,
+    onClose: () => setIsDishDetailOpen(false),
+  });
+  const cartDrawerDialogRef = useFocusTrap({
+    isOpen: isCartModalOpen,
+    onClose: () => setIsCartModalOpen(false),
+  });
+  const favoritesDrawerDialogRef = useFocusTrap({
+    isOpen: isFavoritesModalOpen,
+    onClose: () => setIsFavoritesModalOpen(false),
+  });
+  const locationDialogRef = useFocusTrap({
+    isOpen: isLocationModalOpen,
+    onClose: () => setIsLocationModalOpen(false),
+  });
+  const profileDialogRef = useFocusTrap({
+    isOpen: isProfileModalOpen,
+    onClose: () => setIsProfileModalOpen(false),
+  });
+  const avatarDialogRef = useFocusTrap({
+    isOpen: isAvatarModalOpen,
+    onClose: () => setIsAvatarModalOpen(false),
+  });
+
   const handleSelectAvatar = async (url: string) => {
     setIsSavingAvatar(true);
     setAvatarError(null);
@@ -2676,9 +2703,9 @@ export default function HomePage() {
 
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <h1 className="text-sm sm:text-base font-black text-white leading-tight truncate">
+                  <span className="text-sm sm:text-base font-black text-white leading-tight truncate">
                     {restaurant.name}
-                  </h1>
+                  </span>
                   <span className="bg-[#CCFF00] text-[#0A1068] font-black text-[9px] sm:text-[10px] px-1.5 py-0.2 rounded-full uppercase flex-shrink-0 shadow-xs">
                     Verified
                   </span>
@@ -3142,9 +3169,9 @@ export default function HomePage() {
                       <Sparks color="#CCFF00" className="w-2.5 h-2.5" />
                     </div>
 
-                    <h1 className="text-[22px] xs:text-[25px] sm:text-[27px] font-black text-[#0A1068] leading-[1.08] tracking-tight">
+                    <h2 className="text-[22px] xs:text-[25px] sm:text-[27px] font-black text-[#0A1068] leading-[1.08] tracking-tight">
                       Up to <span className="underline decoration-indigo-800 decoration-wavy decoration-2">40% off</span> dinner!
-                    </h1>
+                    </h2>
 
                     <p className="text-[11px] font-bold text-[#141A66]/90 mt-1 leading-snug max-w-[155px] xs:max-w-[170px]">
                       {orderType === "Pickup"
@@ -3763,9 +3790,9 @@ export default function HomePage() {
                       <Sparks color="#CCFF00" className="w-3.5 h-3.5 2xl:w-4 2xl:h-4" />
                     </div>
 
-                    <h1 className="text-4xl lg:text-5xl 2xl:text-6xl min-[1800px]:text-7xl font-black text-[#0A1068] leading-[1.02] tracking-tight">
+                    <h2 className="text-4xl lg:text-5xl 2xl:text-6xl min-[1800px]:text-7xl font-black text-[#0A1068] leading-[1.02] tracking-tight">
                       Up to <span className="underline decoration-indigo-800 decoration-wavy decoration-2">40% off</span> dinner!
-                    </h1>
+                    </h2>
 
                     <p className="text-base lg:text-lg 2xl:text-xl font-bold text-[#141A66]/90 mt-3 2xl:mt-4 leading-relaxed">
                       {orderType === "Pickup"
@@ -4258,10 +4285,13 @@ export default function HomePage() {
     );
   };
 
-  if (!mounted) return null;
-
   return (
     <div className="min-h-screen bg-[#ECE4F9]">
+      <h1 className="sr-only">
+        {activeRestaurantMenu
+          ? `${activeRestaurantMenu.name} — Handcrafted Gourmet Cloud Kitchen Menu | FASOO`
+          : "FASOO — Handcrafted Gourmet Cloud Kitchens & On-Demand Food Delivery in Mumbai"}
+      </h1>
 
       {/* Viewport Render */}
       <div className="md:hidden">
@@ -4283,7 +4313,12 @@ export default function HomePage() {
           }}
         >
           <div
-            className="relative w-full max-w-lg bg-white rounded-[32px] shadow-2xl flex flex-col max-h-[88vh] overflow-hidden my-auto animate-pop border border-purple-100"
+            ref={dishDetailDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="dish-detail-title"
+            tabIndex={-1}
+            className="relative w-full max-w-lg bg-white rounded-[32px] shadow-2xl flex flex-col max-h-[88vh] overflow-hidden my-auto animate-pop border border-purple-100 focus:outline-none"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Top Banner Image with Close Button, Heart Button & Badges */}
@@ -4301,6 +4336,7 @@ export default function HomePage() {
                 onClick={() => setIsDishDetailOpen(false)}
                 className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-[#0A1068] shadow-md flex items-center justify-center cursor-pointer transition-transform hover:scale-105"
                 title="Close dialog"
+                aria-label="Close dish details"
               >
                 <IconClose className="w-4 h-4" />
               </button>
@@ -4315,6 +4351,7 @@ export default function HomePage() {
                 }
                 className="absolute top-3 left-3 z-10 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-rose-500 shadow-md flex items-center justify-center cursor-pointer transition-transform hover:scale-105"
                 title="Save to Favourites"
+                aria-label="Save to favourites"
               >
                 <IconHeart className="w-4 h-4 text-rose-500" filled={favoriteIds.includes(selectedFoodItem.id)} />
               </button>
@@ -4342,9 +4379,9 @@ export default function HomePage() {
                   <div className="text-xs font-black text-indigo-700 uppercase tracking-wider">
                     {selectedFoodItem.restaurantName}
                   </div>
-                  <h3 className="text-xl sm:text-2xl font-black text-[#0A1068] tracking-tight leading-snug mt-0.5">
+                  <h2 id="dish-detail-title" className="text-xl sm:text-2xl font-black text-[#0A1068] tracking-tight leading-snug mt-0.5">
                     {selectedFoodItem.dishTitle || selectedFoodItem.name}
-                  </h3>
+                  </h2>
                 </div>
                 <div className="text-right flex-shrink-0">
                   <div className="text-2xl font-black text-[#0A1068]">
@@ -4512,12 +4549,25 @@ export default function HomePage() {
           MODAL 1: INTERACTIVE CART DRAWER (OFFERS & COUPONS SECTION)
          ======================================================================= */}
       {isCartModalOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs animate-fade-in">
-          <div className="bg-white w-full max-w-md h-full flex flex-col shadow-2xl animate-slide-right">
+        <div
+          className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs animate-fade-in"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsCartModalOpen(false);
+          }}
+        >
+          <div
+            ref={cartDrawerDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="cart-drawer-title"
+            tabIndex={-1}
+            className="bg-white w-full max-w-md h-full flex flex-col shadow-2xl animate-slide-right focus:outline-none"
+            onClick={(e) => e.stopPropagation()}
+          >
 
             <div className="p-5 bg-[#070CA6] text-white flex items-center justify-between">
               <div>
-                <h2 className="text-xl font-black tracking-tight flex items-center gap-2">
+                <h2 id="cart-drawer-title" className="text-xl font-black tracking-tight flex items-center gap-2">
                   <IconCart className="w-5 h-5 text-[#CCFF00]" />
                   <span>Your Order Cart</span>
                   <span className="bg-[#CCFF00] text-[#0A1068] text-xs px-2 py-0.5 rounded-full font-black">
@@ -4542,6 +4592,7 @@ export default function HomePage() {
                 </Link>
                 <button
                   type="button"
+                  aria-label="Close cart drawer"
                   onClick={() => setIsCartModalOpen(false)}
                   className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer"
                 >
@@ -4910,12 +4961,25 @@ export default function HomePage() {
           MODAL 2: FAVOURITES DRAWER
          ======================================================================= */}
       {isFavoritesModalOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs animate-fade-in">
-          <div className="bg-white w-full max-w-md h-full flex flex-col shadow-2xl animate-slide-right">
+        <div
+          className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs animate-fade-in"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsFavoritesModalOpen(false);
+          }}
+        >
+          <div
+            ref={favoritesDrawerDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="favorites-drawer-title"
+            tabIndex={-1}
+            className="bg-white w-full max-w-md h-full flex flex-col shadow-2xl animate-slide-right focus:outline-none"
+            onClick={(e) => e.stopPropagation()}
+          >
 
             <div className="p-5 bg-gradient-to-r from-[#EA384D] to-[#FF5C77] text-white flex items-center justify-between">
               <div>
-                <h2 className="text-xl font-black tracking-tight flex items-center gap-2">
+                <h2 id="favorites-drawer-title" className="text-xl font-black tracking-tight flex items-center gap-2">
                   <IconHeart className="w-5 h-5 text-white" filled />
                   <span>Your Favourites</span>
                   <span className="bg-white text-[#EA384D] text-xs px-2 py-0.5 rounded-full font-black">
@@ -4928,6 +4992,7 @@ export default function HomePage() {
               </div>
               <button
                 type="button"
+                aria-label="Close favourites drawer"
                 onClick={() => setIsFavoritesModalOpen(false)}
                 className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white cursor-pointer"
               >
@@ -5111,21 +5176,35 @@ export default function HomePage() {
           MODAL 3: LOCATION SELECTOR & REAL GPS DETECTOR
          ======================================================================= */}
       {isLocationModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs animate-fade-in p-4">
-          <div className="bg-white rounded-[32px] w-full max-w-lg overflow-hidden shadow-2xl animate-slide-up flex flex-col max-h-[85vh]">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs animate-fade-in p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsLocationModalOpen(false);
+          }}
+        >
+          <div
+            ref={locationDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="location-modal-title"
+            tabIndex={-1}
+            className="bg-white rounded-[32px] w-full max-w-lg overflow-hidden shadow-2xl animate-slide-up flex flex-col max-h-[85vh] focus:outline-none"
+            onClick={(e) => e.stopPropagation()}
+          >
 
             <div className="p-5 bg-gradient-to-r from-[#070CA6] to-[#0A1068] text-white flex items-center justify-between">
               <div>
-                <h3 className="text-xl font-black tracking-tight flex items-center gap-2">
+                <h2 id="location-modal-title" className="text-xl font-black tracking-tight flex items-center gap-2">
                   <IconPin className="w-5 h-5 text-[#CCFF00]" />
                   <span>Select Delivery Location</span>
-                </h3>
+                </h2>
                 <p className="text-xs text-indigo-200 mt-0.5">
                   Menus, discounts & delivery times adapt to your neighborhood
                 </p>
               </div>
               <button
                 type="button"
+                aria-label="Close location selector"
                 onClick={() => setIsLocationModalOpen(false)}
                 className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer"
               >
@@ -5273,12 +5352,26 @@ export default function HomePage() {
           MODAL 4: PROFILE & ORDERS MODAL
          ======================================================================= */}
       {isProfileModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs animate-fade-in p-4">
-          <div className="bg-white rounded-[32px] w-full max-w-md overflow-hidden shadow-2xl animate-scale-up">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs animate-fade-in p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsProfileModalOpen(false);
+          }}
+        >
+          <div
+            ref={profileDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="profile-modal-title"
+            tabIndex={-1}
+            className="bg-white rounded-[32px] w-full max-w-md overflow-hidden shadow-2xl animate-scale-up focus:outline-none"
+            onClick={(e) => e.stopPropagation()}
+          >
 
             <div className="p-6 bg-gradient-to-r from-[#070CA6] to-[#0A1068] text-white relative">
               <button
                 type="button"
+                aria-label="Close profile modal"
                 onClick={() => setIsProfileModalOpen(false)}
                 className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer"
               >
@@ -5301,7 +5394,7 @@ export default function HomePage() {
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <h3 className="text-xl font-black truncate">{user ? getUserDisplayName() : "FASOO Foodie"}</h3>
+                    <h2 id="profile-modal-title" className="text-xl font-black truncate">{user ? getUserDisplayName() : "FASOO Foodie"}</h2>
                     {user && (
                       <button
                         type="button"
@@ -5645,21 +5738,28 @@ export default function HomePage() {
          ======================================================================= */}
             {isAvatarModalOpen && (
               <div
-                role="dialog"
-                aria-modal="true"
                 className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in"
                 onClick={(e) => {
                   if (e.target === e.currentTarget) setIsAvatarModalOpen(false);
                 }}
               >
-                <div className="bg-white rounded-[32px] w-full max-w-md overflow-hidden shadow-2xl border border-purple-100 animate-scale-up text-[#0A1068]">
+                <div
+                  ref={avatarDialogRef}
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="avatar-modal-title"
+                  tabIndex={-1}
+                  className="bg-white rounded-[32px] w-full max-w-md overflow-hidden shadow-2xl border border-purple-100 animate-scale-up text-[#0A1068] focus:outline-none"
+                  onClick={(e) => e.stopPropagation()}
+                >
                   <div className="p-5 bg-gradient-to-r from-[#070CA6] to-[#0A1068] text-white flex items-center justify-between">
                     <div>
-                      <h3 className="text-base font-black text-white">Choose Profile Picture</h3>
+                      <h2 id="avatar-modal-title" className="text-base font-black text-white">Choose Profile Picture</h2>
                       <p className="text-xs text-indigo-200 font-semibold">Select a culinary avatar or upload your photo</p>
                     </div>
                     <button
                       type="button"
+                      aria-label="Close avatar picker"
                       onClick={() => setIsAvatarModalOpen(false)}
                       className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer"
                     >

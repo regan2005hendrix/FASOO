@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useAuth, AuthModalView } from "@/context/AuthContext";
+import { useFocusTrap } from "@/lib/useFocusTrap";
 
 function IconClose({ className = "w-4 h-4" }: { className?: string }) {
   return (
@@ -263,16 +264,26 @@ export function AuthModal() {
     }
   };
 
+  const authDialogRef = useFocusTrap({
+    isOpen: isAuthModalOpen,
+    onClose: closeAuthModal,
+  });
+
   return (
     <div
-      role="dialog"
-      aria-modal="true"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in"
       onClick={(e) => {
         if (e.target === e.currentTarget) closeAuthModal();
       }}
     >
-      <div className="bg-white rounded-[32px] w-full max-w-md overflow-hidden shadow-2xl border border-purple-100 animate-scale-up text-[#0A1068] relative max-h-[92vh] flex flex-col">
+      <div
+        ref={authDialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="auth-modal-title"
+        tabIndex={-1}
+        className="bg-white rounded-[32px] w-full max-w-md overflow-hidden shadow-2xl border border-purple-100 animate-scale-up text-[#0A1068] relative max-h-[92vh] flex flex-col focus:outline-none"
+      >
         {/* Header Ribbon */}
         <div className="p-6 bg-gradient-to-r from-[#070CA6] to-[#0A1068] text-white relative flex-shrink-0">
           <button
@@ -289,7 +300,7 @@ export function AuthModal() {
               F
             </div>
             <div>
-              <h2 className="text-xl font-black tracking-tight text-white">
+              <h2 id="auth-modal-title" className="text-xl font-black tracking-tight text-white">
                 {activeTab === "signin"
                   ? "Welcome to FASOO"
                   : activeTab === "signup"

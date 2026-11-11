@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { createClient } from "@/lib/supabase/client";
+import { useFocusTrap } from "@/lib/useFocusTrap";
 
 interface Address {
   id: string;
@@ -167,6 +168,12 @@ export default function UserDashboardPage({
   const [orders, setOrders] = useState<Order[]>([]);
   const [isLoadingOrders, setIsLoadingOrders] = useState(false);
   const [trackingOrder, setTrackingOrder] = useState<Order | null>(null);
+
+  // Live Tracking Modal Focus Trap & Keyboard Navigation (WCAG 2.2 AA)
+  const trackingDialogRef = useFocusTrap({
+    isOpen: trackingOrder !== null,
+    onClose: () => setTrackingOrder(null),
+  });
 
   // Dynamic club savings computed from completed orders discounts
   const totalClubSavings = useMemo(() => {
@@ -1290,21 +1297,27 @@ export default function UserDashboardPage({
       {/* =================================================================== */}
       {trackingOrder && (
         <div
-          role="dialog"
-          aria-modal="true"
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in text-[#0A1068]"
           onClick={(e) => {
             if (e.target === e.currentTarget) setTrackingOrder(null);
           }}
         >
-          <div className="bg-white rounded-[32px] w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl border border-purple-100 animate-scale-up overflow-hidden">
+          <div
+            ref={trackingDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="tracking-modal-title"
+            tabIndex={-1}
+            className="bg-white rounded-[32px] w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl border border-purple-100 animate-scale-up overflow-hidden focus:outline-none"
+            onClick={(e) => e.stopPropagation()}
+          >
             {/* Modal Header - Fixed at top of modal */}
             <div className="p-5 bg-gradient-to-r from-[#070CA6] via-[#0A1068] to-[#141A88] text-white flex items-center justify-between shrink-0 z-30 shadow-md">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="font-black text-sm uppercase tracking-wider text-[#CCFF00]">
+                  <h2 id="tracking-modal-title" className="font-black text-sm uppercase tracking-wider text-[#CCFF00]">
                     Live Order Tracking
-                  </span>
+                  </h2>
                   <span className="bg-white/20 text-[10px] font-black px-2 py-0.5 rounded-full uppercase">
                     {trackingOrder.status.replace(/_/g, " ")}
                   </span>
@@ -1315,6 +1328,7 @@ export default function UserDashboardPage({
               </div>
               <button
                 type="button"
+                aria-label="Close tracking details"
                 onClick={() => setTrackingOrder(null)}
                 className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer font-black text-sm"
               >

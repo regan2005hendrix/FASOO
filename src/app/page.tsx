@@ -3198,7 +3198,7 @@ export default function HomePage() {
                       src="/assets/hero-dish-clean.png"
                       alt="Dinner spaghetti offer"
                       fill
-                      sizes="170px"
+                      sizes="(min-width: 768px) 0px, (max-width: 480px) 170px, 200px"
                       className="object-contain object-bottom-right"
                       priority
                     />
@@ -3233,6 +3233,8 @@ export default function HomePage() {
                           alt={cat.label}
                           fill
                           sizes="62px"
+                          loading="lazy"
+                          decoding="async"
                           className="object-contain rounded-[12px]"
                           onError={(e) => {
                             (e.currentTarget as HTMLImageElement).src = "/assets/food-healthy-clean.png";
@@ -3302,6 +3304,8 @@ export default function HomePage() {
                         alt={restaurant.name}
                         fill
                         sizes="72px"
+                        loading="lazy"
+                        decoding="async"
                         className="object-contain p-0.5 rounded-[16px] group-hover:scale-105 transition-transform"
                         onError={(e) => {
                           (e.currentTarget as HTMLImageElement).src = "/assets/food-healthy-clean.png";
@@ -3831,7 +3835,7 @@ export default function HomePage() {
                       src="/assets/hero-dish-clean.png"
                       alt="Dinner spaghetti offer"
                       fill
-                      sizes="(min-width: 1536px) 640px, 420px"
+                      sizes="(max-width: 767px) 0px, (min-width: 1536px) 640px, 420px"
                       className="object-contain object-right"
                       priority
                     />

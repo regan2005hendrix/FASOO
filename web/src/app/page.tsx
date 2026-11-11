@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { createClient } from "@/lib/supabase/client";
+import { useFocusTrap } from "@/lib/useFocusTrap";
 
 // =============================================================================
 // BESPOKE SVG ICONS (100% EMOJI-FREE DESIGN SYSTEM)
@@ -1461,6 +1462,32 @@ export default function HomePage() {
   const [isSavingAvatar, setIsSavingAvatar] = useState(false);
   const [avatarError, setAvatarError] = useState<string | null>(null);
 
+  // Accessible Focus Traps & ESC Key Handlers (WCAG 2.2 AA Dialog Pattern)
+  const dishDetailDialogRef = useFocusTrap({
+    isOpen: isDishDetailOpen,
+    onClose: () => setIsDishDetailOpen(false),
+  });
+  const cartDrawerDialogRef = useFocusTrap({
+    isOpen: isCartModalOpen,
+    onClose: () => setIsCartModalOpen(false),
+  });
+  const favoritesDrawerDialogRef = useFocusTrap({
+    isOpen: isFavoritesModalOpen,
+    onClose: () => setIsFavoritesModalOpen(false),
+  });
+  const locationDialogRef = useFocusTrap({
+    isOpen: isLocationModalOpen,
+    onClose: () => setIsLocationModalOpen(false),
+  });
+  const profileDialogRef = useFocusTrap({
+    isOpen: isProfileModalOpen,
+    onClose: () => setIsProfileModalOpen(false),
+  });
+  const avatarDialogRef = useFocusTrap({
+    isOpen: isAvatarModalOpen,
+    onClose: () => setIsAvatarModalOpen(false),
+  });
+
   const handleSelectAvatar = async (url: string) => {
     setIsSavingAvatar(true);
     setAvatarError(null);
@@ -2676,9 +2703,9 @@ export default function HomePage() {
 
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <h1 className="text-sm sm:text-base font-black text-white leading-tight truncate">
+                  <span className="text-sm sm:text-base font-black text-white leading-tight truncate">
                     {restaurant.name}
-                  </h1>
+                  </span>
                   <span className="bg-[#CCFF00] text-[#0A1068] font-black text-[9px] sm:text-[10px] px-1.5 py-0.2 rounded-full uppercase flex-shrink-0 shadow-xs">
                     Verified
                   </span>
@@ -3142,9 +3169,9 @@ export default function HomePage() {
                       <Sparks color="#CCFF00" className="w-2.5 h-2.5" />
                     </div>
 
-                    <h1 className="text-[22px] xs:text-[25px] sm:text-[27px] font-black text-[#0A1068] leading-[1.08] tracking-tight">
+                    <h2 className="text-[22px] xs:text-[25px] sm:text-[27px] font-black text-[#0A1068] leading-[1.08] tracking-tight">
                       Up to <span className="underline decoration-indigo-800 decoration-wavy decoration-2">40% off</span> dinner!
-                    </h1>
+                    </h2>
 
                     <p className="text-[11px] font-bold text-[#141A66]/90 mt-1 leading-snug max-w-[155px] xs:max-w-[170px]">
                       {orderType === "Pickup"
@@ -3171,7 +3198,7 @@ export default function HomePage() {
                       src="/assets/hero-dish-clean.png"
                       alt="Dinner spaghetti offer"
                       fill
-                      sizes="170px"
+                      sizes="(min-width: 768px) 0px, (max-width: 480px) 170px, 200px"
                       className="object-contain object-bottom-right"
                       priority
                     />
@@ -3206,6 +3233,8 @@ export default function HomePage() {
                           alt={cat.label}
                           fill
                           sizes="62px"
+                          loading="lazy"
+                          decoding="async"
                           className="object-contain rounded-[12px]"
                           onError={(e) => {
                             (e.currentTarget as HTMLImageElement).src = "/assets/food-healthy-clean.png";
@@ -3275,6 +3304,8 @@ export default function HomePage() {
                         alt={restaurant.name}
                         fill
                         sizes="72px"
+                        loading="lazy"
+                        decoding="async"
                         className="object-contain p-0.5 rounded-[16px] group-hover:scale-105 transition-transform"
                         onError={(e) => {
                           (e.currentTarget as HTMLImageElement).src = "/assets/food-healthy-clean.png";
@@ -3465,11 +3496,10 @@ export default function HomePage() {
             <span className="text-[10px] font-bold tracking-tight mt-0.5">Favourites</span>
           </button>
 
-          <button
-            type="button"
+          <Link
+            href="/orders"
             onClick={() => {
               setActiveNav("Orders");
-              setIsProfileModalOpen(true);
             }}
             className={`flex flex-col items-center justify-center px-2.5 py-1 transition-all cursor-pointer ${activeNav === "Orders"
               ? "bg-[#CCFF00] text-[#0A1068] rounded-full px-4 py-1 shadow-md"
@@ -3478,7 +3508,7 @@ export default function HomePage() {
           >
             <IconBag className="w-4.5 h-4.5" />
             <span className="text-[10px] font-bold tracking-tight mt-0.5">Orders</span>
-          </button>
+          </Link>
 
           <button
             type="button"
@@ -3524,11 +3554,11 @@ export default function HomePage() {
       <div className="min-h-screen bg-[#ECE4F9] text-[#0A1068] flex flex-col">
 
         {/* Desktop Header - Rock Solid Responsive, Never Breaks */}
-        <nav aria-label="Desktop Navigation" className="sticky top-0 z-40 bg-[#070CA6] text-white shadow-xl">
-          <div className="max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] mx-auto px-4 sm:px-6 2xl:px-8 py-2.5 2xl:py-3.5 min-h-[72px] 2xl:min-h-[80px] flex items-center justify-between gap-3 lg:gap-5 2xl:gap-8 flex-wrap lg:flex-nowrap">
+        <nav aria-label="Desktop Navigation" className="sticky top-0 z-40 bg-[#070CA6] text-white shadow-xl overflow-x-clip">
+          <div className="max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] mx-auto px-3 sm:px-4 lg:px-6 2xl:px-8 py-2 xl:py-2.5 2xl:py-3.5 min-h-[64px] lg:min-h-[70px] 2xl:min-h-[80px] flex items-center justify-between gap-2 lg:gap-2.5 xl:gap-3.5 2xl:gap-8 flex-wrap lg:flex-nowrap">
 
             {/* Left: Logo & Location */}
-            <div className="flex items-center gap-3 lg:gap-4 flex-shrink-0">
+            <div className="flex items-center gap-2 lg:gap-3 flex-shrink-0">
               <div
                 onClick={() => {
                   setSearchQuery("");
@@ -3537,12 +3567,12 @@ export default function HomePage() {
                 }}
                 className="flex items-center gap-2 cursor-pointer group"
               >
-                <div className="w-10 h-10 lg:w-11 lg:h-11 rounded-2xl bg-[#CCFF00] flex items-center justify-center text-[#0A1068] font-black text-xl lg:text-2xl shadow-lg group-hover:scale-105 transition-transform">
+                <div className="w-9 h-9 lg:w-10 lg:h-10 2xl:w-11 2xl:h-11 rounded-2xl bg-[#CCFF00] flex items-center justify-center text-[#0A1068] font-black text-lg lg:text-xl 2xl:text-2xl shadow-lg group-hover:scale-105 transition-transform flex-shrink-0">
                   F
                 </div>
                 <div>
-                  <span className="text-xl lg:text-2xl font-black tracking-tight text-white">FASOO.</span>
-                  <span className="block text-[8px] lg:text-[9px] font-extrabold tracking-widest text-[#CCFF00] uppercase">
+                  <span className="text-lg lg:text-xl 2xl:text-2xl font-black tracking-tight text-white leading-none">FASOO.</span>
+                  <span className="hidden xl:block text-[8px] lg:text-[9px] font-extrabold tracking-widest text-[#CCFF00] uppercase">
                     Gourmet Kitchens
                   </span>
                 </div>
@@ -3551,15 +3581,15 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => setIsLocationModalOpen(true)}
-                className="hidden md:flex items-center gap-2 bg-white/10 hover:bg-white/20 px-3.5 py-1.5 rounded-full border border-white/15 transition-all text-left cursor-pointer flex-shrink-0 max-w-[190px] lg:max-w-[230px]"
+                className="hidden md:flex items-center gap-1.5 xl:gap-2 bg-white/10 hover:bg-white/20 px-2.5 xl:px-3.5 py-1.5 rounded-full border border-white/15 transition-all text-left cursor-pointer flex-shrink-0 max-w-[130px] lg:max-w-[150px] xl:max-w-[200px] 2xl:max-w-[240px]"
                 title="Change Delivery Location"
               >
                 <IconPin className="w-3.5 h-3.5 text-[#CCFF00] flex-shrink-0" />
-                <div className="min-w-0">
-                  <div className="text-[8.5px] font-black uppercase tracking-wider text-indigo-200 leading-none mb-0.5">
+                <div className="min-w-0 flex-1">
+                  <div className="hidden xl:block text-[8px] 2xl:text-[8.5px] font-black uppercase tracking-wider text-indigo-200 leading-none mb-0.5">
                     Delivering to
                   </div>
-                  <div className="text-xs font-black text-white flex items-center gap-1">
+                  <div className="text-[11px] xl:text-xs font-black text-white flex items-center gap-1">
                     <span className="truncate">{currentLocation.name}</span>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-3 h-3 text-indigo-300 flex-shrink-0">
                       <path d="M6 9l6 6 6-6" />
@@ -3570,9 +3600,9 @@ export default function HomePage() {
             </div>
 
             {/* Center: Search Bar */}
-            <div className="flex-1 min-w-[200px] max-w-lg 2xl:max-w-xl min-[1800px]:max-w-2xl order-last lg:order-none w-full lg:w-auto relative">
-              <div className="w-full bg-white rounded-full py-2 2xl:py-2.5 px-4 2xl:px-5 flex items-center gap-2.5 shadow-md focus-within:ring-2 focus-within:ring-[#CCFF00] transition-all">
-                <IconSearch className="w-4 h-4 text-[#0A0FD7] flex-shrink-0" />
+            <div className="flex-1 min-w-[140px] max-w-sm lg:max-w-md xl:max-w-lg 2xl:max-w-xl min-[1800px]:max-w-2xl order-last lg:order-none w-full lg:w-auto relative">
+              <div className="w-full bg-white rounded-full py-1.5 xl:py-2 2xl:py-2.5 px-3.5 xl:px-4 2xl:px-5 flex items-center gap-2 xl:gap-2.5 shadow-md focus-within:ring-2 focus-within:ring-[#CCFF00] transition-all">
+                <IconSearch className="w-3.5 h-3.5 xl:w-4 xl:h-4 text-[#0A0FD7] flex-shrink-0" />
                 <input
                   type="text"
                   value={searchQuery}
@@ -3582,9 +3612,9 @@ export default function HomePage() {
                     setSearchQuery(e.target.value);
                     setIsSearchFocused(true);
                   }}
-                  placeholder="Search dishes, restaurants or cuisines..."
+                  placeholder="Search dishes, restaurants..."
                   aria-label="Search dishes, restaurants or cuisines"
-                  className="w-full bg-transparent text-[#0A1068] placeholder-slate-400 text-xs sm:text-sm font-semibold outline-none"
+                  className="w-full bg-transparent text-[#0A1068] placeholder-slate-400 text-xs xl:text-sm font-semibold outline-none truncate"
                 />
                 {searchQuery && (
                   <button
@@ -3593,7 +3623,7 @@ export default function HomePage() {
                       setSearchQuery("");
                       setIsSearchFocused(false);
                     }}
-                    className="text-slate-400 hover:text-slate-600 text-xs font-black cursor-pointer"
+                    className="text-slate-400 hover:text-slate-600 text-xs font-black cursor-pointer flex-shrink-0"
                   >
                     <IconClose className="w-3.5 h-3.5" />
                   </button>
@@ -3602,9 +3632,9 @@ export default function HomePage() {
               {renderSearchDropdown(false)}
             </div>
 
-            {/* Right Controls: Veg Switch, Delivery Toggle, Favourites, Cart, Profile */}
-            <div className="flex items-center gap-2 lg:gap-3 flex-shrink-0">
-              {/* Desktop VEG Slider Switch (Matching Video at 00:00 & Image 3) */}
+            {/* Right Controls: Veg Switch, Delivery Toggle, Favourites, Track Orders, Cart, Profile */}
+            <div className="flex items-center gap-1.5 lg:gap-2 xl:gap-2.5 2xl:gap-3 flex-shrink-0">
+              {/* Desktop VEG Slider Switch */}
               <div
                 onClick={() => {
                   setIsVegOnly((prev) => {
@@ -3613,40 +3643,42 @@ export default function HomePage() {
                     return next;
                   });
                 }}
-                className={`cursor-pointer flex items-center gap-2 px-3 py-1.5 rounded-full border transition-all select-none shadow-sm ${isVegOnly
+                className={`cursor-pointer flex items-center gap-1.5 xl:gap-2 px-2.5 xl:px-3 py-1.5 rounded-full border transition-all select-none shadow-sm flex-shrink-0 ${isVegOnly
                   ? "bg-emerald-950/80 border-emerald-400 ring-2 ring-emerald-400/40 text-emerald-300"
                   : "bg-white/10 hover:bg-white/15 text-white border-white/20"
                   }`}
                 title="Toggle Pure Veg Only"
               >
-                <span className="w-3.5 h-3.5 border-2 border-emerald-500 rounded-xs flex items-center justify-center p-0.5 bg-white">
+                <span className="w-3.5 h-3.5 border-2 border-emerald-500 rounded-xs flex items-center justify-center p-0.5 bg-white flex-shrink-0">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
                 </span>
-                <span className={`text-xs font-black tracking-wider uppercase ${isVegOnly ? "text-emerald-300" : "text-white"}`}>
+                <span className={`text-[11px] xl:text-xs font-black tracking-wider uppercase ${isVegOnly ? "text-emerald-300" : "text-white"}`}>
                   VEG
                 </span>
                 <div
-                  className={`w-7 h-4 rounded-full p-0.5 transition-colors duration-200 flex items-center ${isVegOnly ? "bg-emerald-400 justify-end" : "bg-white/30 justify-start"
+                  className={`hidden xl:flex w-6 xl:w-7 h-3.5 xl:h-4 rounded-full p-0.5 transition-colors duration-200 items-center ${isVegOnly ? "bg-emerald-400 justify-end" : "bg-white/30 justify-start"
                     }`}
                 >
-                  <div className="w-3 h-3 rounded-full bg-white shadow-xs"></div>
+                  <div className="w-2.5 xl:w-3 h-2.5 xl:h-3 rounded-full bg-white shadow-xs"></div>
                 </div>
               </div>
 
-              <div className="flex items-center bg-white/10 p-0.5 rounded-full border border-white/15">
+              {/* Delivery / Pickup Mode Toggle */}
+              <div className="flex items-center bg-white/10 p-0.5 rounded-full border border-white/15 flex-shrink-0">
                 <button
                   type="button"
                   onClick={() => {
                     handleSetOrderType("Delivery");
                     showToast("Switched to Delivery mode");
                   }}
-                  className={`flex items-center gap-1.5 py-1 px-3 rounded-full font-black text-xs transition-all cursor-pointer ${orderType === "Delivery"
+                  className={`flex items-center gap-1 xl:gap-1.5 py-1 px-2 xl:px-3 rounded-full font-black text-xs transition-all cursor-pointer ${orderType === "Delivery"
                     ? "bg-[#CCFF00] text-[#0A1068] shadow-md scale-102"
                     : "text-white/80 hover:text-white"
                     }`}
+                  title="Delivery Mode"
                 >
-                  <IconDeliveryBike className="w-3.5 h-3.5" />
-                  <span>Delivery</span>
+                  <IconDeliveryBike className="w-3.5 h-3.5 flex-shrink-0" />
+                  <span className="hidden xl:inline">Delivery</span>
                 </button>
                 <button
                   type="button"
@@ -3654,45 +3686,60 @@ export default function HomePage() {
                     handleSetOrderType("Pickup");
                     showToast("Switched to Self-Pickup mode (Zero delivery fee!)");
                   }}
-                  className={`flex items-center gap-1.5 py-1 px-3 rounded-full font-black text-xs transition-all cursor-pointer ${orderType === "Pickup"
+                  className={`flex items-center gap-1 xl:gap-1.5 py-1 px-2 xl:px-3 rounded-full font-black text-xs transition-all cursor-pointer ${orderType === "Pickup"
                     ? "bg-[#CCFF00] text-[#0A1068] shadow-md scale-102"
                     : "text-white/80 hover:text-white"
                     }`}
+                  title="Self-Pickup Mode"
                 >
-                  <IconBag className="w-3.5 h-3.5" />
-                  <span>Pickup</span>
+                  <IconBag className="w-3.5 h-3.5 flex-shrink-0" />
+                  <span className="hidden xl:inline">Pickup</span>
                 </button>
               </div>
 
+              {/* Favorites Button */}
               <button
                 type="button"
                 onClick={() => setIsFavoritesModalOpen(true)}
-                className="relative w-9 h-9 lg:w-10 lg:h-10 rounded-full bg-[#CCFF00] flex items-center justify-center text-[#0A1068] shadow-md hover:scale-105 active:scale-95 transition-transform cursor-pointer flex-shrink-0"
+                className="relative w-8 h-8 lg:w-9 lg:h-9 xl:w-10 xl:h-10 rounded-full bg-[#CCFF00] flex items-center justify-center text-[#0A1068] shadow-md hover:scale-105 active:scale-95 transition-transform cursor-pointer flex-shrink-0"
                 title="View Favourite Foods & Restaurants"
               >
-                <IconHeart className="w-4.5 h-4.5 text-[#0A1068]" filled={favoriteIds.length > 0} />
+                <IconHeart className="w-4 h-4 xl:w-4.5 xl:h-4.5 text-[#0A1068]" filled={favoriteIds.length > 0} />
                 {favoriteIds.length > 0 && (
-                  <span className="absolute -top-1 -right-1 w-4.5 h-4.5 rounded-full bg-[#EA384D] text-white font-black text-[9.5px] flex items-center justify-center border-2 border-[#070CA6]">
+                  <span className="absolute -top-1 -right-1 w-4 h-4 xl:w-4.5 xl:h-4.5 rounded-full bg-[#EA384D] text-white font-black text-[9px] xl:text-[9.5px] flex items-center justify-center border-2 border-[#070CA6]">
                     {favoriteIds.length}
                   </span>
                 )}
               </button>
 
+              {/* Track Orders Button */}
+              <Link
+                href="/orders"
+                className="bg-white/10 hover:bg-white/20 px-2.5 lg:px-3 xl:px-4 py-1.5 lg:py-2 rounded-full font-bold text-xs flex items-center gap-1.5 transition-all hover:scale-105 cursor-pointer flex-shrink-0 text-white border border-white/15"
+                title="Track Active Deliveries & View Order History"
+              >
+                <span className="text-sm">🛵</span>
+                <span className="font-black whitespace-nowrap hidden lg:inline xl:hidden">Orders</span>
+                <span className="font-black whitespace-nowrap hidden xl:inline">Track Orders</span>
+              </Link>
+
+              {/* Cart Button */}
               <button
                 type="button"
                 onClick={() => setIsCartModalOpen(true)}
-                className={`bg-white/10 hover:bg-white/20 px-3.5 py-1.5 lg:px-4 lg:py-2 rounded-full font-bold text-xs flex items-center gap-2 transition-all hover:scale-105 cursor-pointer flex-shrink-0 whitespace-nowrap min-w-0 ${cartAnimation ? "animate-pop bg-[#CCFF00] text-[#0A1068]" : "text-white"
+                className={`bg-white/10 hover:bg-white/20 px-2.5 lg:px-3 xl:px-4 py-1.5 lg:py-2 rounded-full font-bold text-xs flex items-center gap-1.5 xl:gap-2 transition-all hover:scale-105 cursor-pointer flex-shrink-0 whitespace-nowrap min-w-0 ${cartAnimation ? "animate-pop bg-[#CCFF00] text-[#0A1068]" : "text-white"
                   }`}
               >
                 <IconCart className="w-4 h-4 flex-shrink-0" />
                 <span className="whitespace-nowrap">Cart ({totalCartCount})</span>
                 {totalCartCount > 0 && (
-                  <span className="bg-[#CCFF00] text-[#0A1068] font-black text-[11px] px-2 py-0.5 rounded-full whitespace-nowrap">
+                  <span className="hidden xl:inline-block bg-[#CCFF00] text-[#0A1068] font-black text-[11px] px-2 py-0.5 rounded-full whitespace-nowrap">
                     ₹{grandTotal.toLocaleString("en-IN")}
                   </span>
                 )}
               </button>
 
+              {/* Profile / Sign In Button */}
               <button
                 type="button"
                 onClick={() => {
@@ -3702,22 +3749,22 @@ export default function HomePage() {
                     openAuthModal("signin");
                   }
                 }}
-                className={`h-9 lg:h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center gap-2 text-white border border-white/20 transition-all cursor-pointer flex-shrink-0 ${user ? "px-3" : "px-3 sm:px-3.5"
+                className={`h-8 lg:h-9 xl:h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center gap-1.5 xl:gap-2 text-white border border-white/20 transition-all cursor-pointer flex-shrink-0 ${user ? "px-2.5 xl:px-3" : "px-2.5 sm:px-3.5"
                   }`}
                 title={user ? `${getUserDisplayName()} (My Account)` : "Sign In or Register"}
               >
                 {user ? (
                   <>
-                    <div className="w-6 h-6 rounded-full bg-[#CCFF00] text-[#0A1068] font-black text-xs flex items-center justify-center">
+                    <div className="w-5 h-5 xl:w-6 xl:h-6 rounded-full bg-[#CCFF00] text-[#0A1068] font-black text-[11px] xl:text-xs flex items-center justify-center flex-shrink-0">
                       {getUserInitials()}
                     </div>
-                    <span className="text-xs font-black hidden xl:inline max-w-[110px] truncate text-white">
+                    <span className="text-xs font-black hidden xl:inline max-w-[100px] truncate text-white">
                       {getUserDisplayName().split(" ")[0]}
                     </span>
                   </>
                 ) : (
                   <>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="w-4 h-4">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="w-4 h-4 flex-shrink-0">
                       <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
                       <circle cx="12" cy="7" r="4" />
                     </svg>
@@ -3747,9 +3794,9 @@ export default function HomePage() {
                       <Sparks color="#CCFF00" className="w-3.5 h-3.5 2xl:w-4 2xl:h-4" />
                     </div>
 
-                    <h1 className="text-4xl lg:text-5xl 2xl:text-6xl min-[1800px]:text-7xl font-black text-[#0A1068] leading-[1.02] tracking-tight">
+                    <h2 className="text-4xl lg:text-5xl 2xl:text-6xl min-[1800px]:text-7xl font-black text-[#0A1068] leading-[1.02] tracking-tight">
                       Up to <span className="underline decoration-indigo-800 decoration-wavy decoration-2">40% off</span> dinner!
-                    </h1>
+                    </h2>
 
                     <p className="text-base lg:text-lg 2xl:text-xl font-bold text-[#141A66]/90 mt-3 2xl:mt-4 leading-relaxed">
                       {orderType === "Pickup"
@@ -3788,7 +3835,7 @@ export default function HomePage() {
                       src="/assets/hero-dish-clean.png"
                       alt="Dinner spaghetti offer"
                       fill
-                      sizes="(min-width: 1536px) 640px, 420px"
+                      sizes="(max-width: 767px) 0px, (min-width: 1536px) 640px, 420px"
                       className="object-contain object-right"
                       priority
                     />
@@ -4242,10 +4289,13 @@ export default function HomePage() {
     );
   };
 
-  if (!mounted) return null;
-
   return (
     <div className="min-h-screen bg-[#ECE4F9]">
+      <h1 className="sr-only">
+        {activeRestaurantMenu
+          ? `${activeRestaurantMenu.name} — Handcrafted Gourmet Cloud Kitchen Menu | FASOO`
+          : "FASOO — Handcrafted Gourmet Cloud Kitchens & On-Demand Food Delivery in Mumbai"}
+      </h1>
 
       {/* Viewport Render */}
       <div className="md:hidden">
@@ -4267,7 +4317,12 @@ export default function HomePage() {
           }}
         >
           <div
-            className="relative w-full max-w-lg bg-white rounded-[32px] shadow-2xl flex flex-col max-h-[88vh] overflow-hidden my-auto animate-pop border border-purple-100"
+            ref={dishDetailDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="dish-detail-title"
+            tabIndex={-1}
+            className="relative w-full max-w-lg bg-white rounded-[32px] shadow-2xl flex flex-col max-h-[88vh] overflow-hidden my-auto animate-pop border border-purple-100 focus:outline-none"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Top Banner Image with Close Button, Heart Button & Badges */}
@@ -4285,6 +4340,7 @@ export default function HomePage() {
                 onClick={() => setIsDishDetailOpen(false)}
                 className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-[#0A1068] shadow-md flex items-center justify-center cursor-pointer transition-transform hover:scale-105"
                 title="Close dialog"
+                aria-label="Close dish details"
               >
                 <IconClose className="w-4 h-4" />
               </button>
@@ -4299,6 +4355,7 @@ export default function HomePage() {
                 }
                 className="absolute top-3 left-3 z-10 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-rose-500 shadow-md flex items-center justify-center cursor-pointer transition-transform hover:scale-105"
                 title="Save to Favourites"
+                aria-label="Save to favourites"
               >
                 <IconHeart className="w-4 h-4 text-rose-500" filled={favoriteIds.includes(selectedFoodItem.id)} />
               </button>
@@ -4326,9 +4383,9 @@ export default function HomePage() {
                   <div className="text-xs font-black text-indigo-700 uppercase tracking-wider">
                     {selectedFoodItem.restaurantName}
                   </div>
-                  <h3 className="text-xl sm:text-2xl font-black text-[#0A1068] tracking-tight leading-snug mt-0.5">
+                  <h2 id="dish-detail-title" className="text-xl sm:text-2xl font-black text-[#0A1068] tracking-tight leading-snug mt-0.5">
                     {selectedFoodItem.dishTitle || selectedFoodItem.name}
-                  </h3>
+                  </h2>
                 </div>
                 <div className="text-right flex-shrink-0">
                   <div className="text-2xl font-black text-[#0A1068]">
@@ -4496,12 +4553,25 @@ export default function HomePage() {
           MODAL 1: INTERACTIVE CART DRAWER (OFFERS & COUPONS SECTION)
          ======================================================================= */}
       {isCartModalOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs animate-fade-in">
-          <div className="bg-white w-full max-w-md h-full flex flex-col shadow-2xl animate-slide-right">
+        <div
+          className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs animate-fade-in"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsCartModalOpen(false);
+          }}
+        >
+          <div
+            ref={cartDrawerDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="cart-drawer-title"
+            tabIndex={-1}
+            className="bg-white w-full max-w-md h-full flex flex-col shadow-2xl animate-slide-right focus:outline-none"
+            onClick={(e) => e.stopPropagation()}
+          >
 
             <div className="p-5 bg-[#070CA6] text-white flex items-center justify-between">
               <div>
-                <h2 className="text-xl font-black tracking-tight flex items-center gap-2">
+                <h2 id="cart-drawer-title" className="text-xl font-black tracking-tight flex items-center gap-2">
                   <IconCart className="w-5 h-5 text-[#CCFF00]" />
                   <span>Your Order Cart</span>
                   <span className="bg-[#CCFF00] text-[#0A1068] text-xs px-2 py-0.5 rounded-full font-black">
@@ -4514,18 +4584,30 @@ export default function HomePage() {
                     : `Delivering to ${currentLocation.shortName} in ${currentLocation.eta}`}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setIsCartModalOpen(false)}
-                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer"
-              >
-                <IconClose className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-2">
+                <Link
+                  href="/orders"
+                  onClick={() => setIsCartModalOpen(false)}
+                  className="bg-white/10 hover:bg-white/20 text-[#CCFF00] font-black text-xs px-3 py-1.5 rounded-full border border-white/20 transition-all flex items-center gap-1.5 shadow-sm"
+                  title="Track Live Orders & View History"
+                >
+                  <span>🛵</span>
+                  <span className="hidden sm:inline">Orders</span>
+                </Link>
+                <button
+                  type="button"
+                  aria-label="Close cart drawer"
+                  onClick={() => setIsCartModalOpen(false)}
+                  className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer"
+                >
+                  <IconClose className="w-4 h-4" />
+                </button>
+              </div>
             </div>
 
             <div className="flex-1 overflow-y-auto no-scrollbar p-5 space-y-4">
               {cart.length === 0 ? (
-                <div className="text-center py-16">
+                <div className="text-center py-10">
                   <div className="w-16 h-16 mx-auto rounded-full bg-indigo-50 flex items-center justify-center text-slate-400 mb-3">
                     <IconBag className="w-8 h-8 text-indigo-900" />
                   </div>
@@ -4533,6 +4615,27 @@ export default function HomePage() {
                   <p className="text-xs font-semibold text-slate-500 mt-1 max-w-xs mx-auto">
                     Add handcrafted dishes from your favorite local kitchens to get started.
                   </p>
+
+                  {/* Quick Order Tracking Action for User Convenience */}
+                  <div className="mt-8 p-4 rounded-2xl bg-gradient-to-r from-indigo-50 via-purple-50 to-emerald-50 border border-indigo-200/80 text-left shadow-xs">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-[#0A1068] text-[#CCFF00] flex items-center justify-center text-lg shadow-sm flex-shrink-0">
+                        🛵
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-black text-[#0A1068]">Track Your Food Orders</p>
+                        <p className="text-[11px] font-semibold text-slate-500 truncate">Live dispatch progress &amp; order history</p>
+                      </div>
+                    </div>
+                    <Link
+                      href="/orders"
+                      onClick={() => setIsCartModalOpen(false)}
+                      className="mt-3 w-full bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs py-2.5 px-4 rounded-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <span>View Orders &amp; Track Live 🛵</span>
+                      <span>→</span>
+                    </Link>
+                  </div>
                 </div>
               ) : (
                 <>
@@ -4845,7 +4948,7 @@ export default function HomePage() {
                 </button>
 
                 <Link
-                  href="/cart"
+                  href="/checkout"
                   onClick={() => setIsCartModalOpen(false)}
                   className="block text-center text-xs font-bold text-indigo-700 hover:text-indigo-900 py-1 hover:underline cursor-pointer"
                 >
@@ -4862,12 +4965,25 @@ export default function HomePage() {
           MODAL 2: FAVOURITES DRAWER
          ======================================================================= */}
       {isFavoritesModalOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs animate-fade-in">
-          <div className="bg-white w-full max-w-md h-full flex flex-col shadow-2xl animate-slide-right">
+        <div
+          className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs animate-fade-in"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsFavoritesModalOpen(false);
+          }}
+        >
+          <div
+            ref={favoritesDrawerDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="favorites-drawer-title"
+            tabIndex={-1}
+            className="bg-white w-full max-w-md h-full flex flex-col shadow-2xl animate-slide-right focus:outline-none"
+            onClick={(e) => e.stopPropagation()}
+          >
 
             <div className="p-5 bg-gradient-to-r from-[#EA384D] to-[#FF5C77] text-white flex items-center justify-between">
               <div>
-                <h2 className="text-xl font-black tracking-tight flex items-center gap-2">
+                <h2 id="favorites-drawer-title" className="text-xl font-black tracking-tight flex items-center gap-2">
                   <IconHeart className="w-5 h-5 text-white" filled />
                   <span>Your Favourites</span>
                   <span className="bg-white text-[#EA384D] text-xs px-2 py-0.5 rounded-full font-black">
@@ -4880,6 +4996,7 @@ export default function HomePage() {
               </div>
               <button
                 type="button"
+                aria-label="Close favourites drawer"
                 onClick={() => setIsFavoritesModalOpen(false)}
                 className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white cursor-pointer"
               >
@@ -5063,21 +5180,35 @@ export default function HomePage() {
           MODAL 3: LOCATION SELECTOR & REAL GPS DETECTOR
          ======================================================================= */}
       {isLocationModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs animate-fade-in p-4">
-          <div className="bg-white rounded-[32px] w-full max-w-lg overflow-hidden shadow-2xl animate-slide-up flex flex-col max-h-[85vh]">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs animate-fade-in p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsLocationModalOpen(false);
+          }}
+        >
+          <div
+            ref={locationDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="location-modal-title"
+            tabIndex={-1}
+            className="bg-white rounded-[32px] w-full max-w-lg overflow-hidden shadow-2xl animate-slide-up flex flex-col max-h-[85vh] focus:outline-none"
+            onClick={(e) => e.stopPropagation()}
+          >
 
             <div className="p-5 bg-gradient-to-r from-[#070CA6] to-[#0A1068] text-white flex items-center justify-between">
               <div>
-                <h3 className="text-xl font-black tracking-tight flex items-center gap-2">
+                <h2 id="location-modal-title" className="text-xl font-black tracking-tight flex items-center gap-2">
                   <IconPin className="w-5 h-5 text-[#CCFF00]" />
                   <span>Select Delivery Location</span>
-                </h3>
+                </h2>
                 <p className="text-xs text-indigo-200 mt-0.5">
                   Menus, discounts & delivery times adapt to your neighborhood
                 </p>
               </div>
               <button
                 type="button"
+                aria-label="Close location selector"
                 onClick={() => setIsLocationModalOpen(false)}
                 className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer"
               >
@@ -5225,12 +5356,26 @@ export default function HomePage() {
           MODAL 4: PROFILE & ORDERS MODAL
          ======================================================================= */}
       {isProfileModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs animate-fade-in p-4">
-          <div className="bg-white rounded-[32px] w-full max-w-md overflow-hidden shadow-2xl animate-scale-up">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs animate-fade-in p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsProfileModalOpen(false);
+          }}
+        >
+          <div
+            ref={profileDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="profile-modal-title"
+            tabIndex={-1}
+            className="bg-white rounded-[32px] w-full max-w-md overflow-hidden shadow-2xl animate-scale-up focus:outline-none"
+            onClick={(e) => e.stopPropagation()}
+          >
 
             <div className="p-6 bg-gradient-to-r from-[#070CA6] to-[#0A1068] text-white relative">
               <button
                 type="button"
+                aria-label="Close profile modal"
                 onClick={() => setIsProfileModalOpen(false)}
                 className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer"
               >
@@ -5250,23 +5395,10 @@ export default function HomePage() {
                       <span>{user ? getUserInitials() : "F"}</span>
                     )}
                   </div>
-                  {user && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAvatarError(null);
-                        setIsAvatarModalOpen(true);
-                      }}
-                      className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-[#0A1068] border-2 border-[#CCFF00] text-[#CCFF00] flex items-center justify-center shadow-md hover:scale-110 active:scale-95 transition-transform cursor-pointer"
-                      title="Change Profile Picture"
-                    >
-                      <IconCamera className="w-3.5 h-3.5" />
-                    </button>
-                  )}
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <h3 className="text-xl font-black truncate">{user ? getUserDisplayName() : "FASOO Foodie"}</h3>
+                    <h2 id="profile-modal-title" className="text-xl font-black truncate">{user ? getUserDisplayName() : "FASOO Foodie"}</h2>
                     {user && (
                       <button
                         type="button"
@@ -5539,11 +5671,20 @@ export default function HomePage() {
                         </div>
 
                         <Link
-                          href="/profile"
+                          href="/orders"
                           onClick={() => setIsProfileModalOpen(false)}
                           className="w-full py-3 rounded-xl bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs transition-all cursor-pointer flex items-center justify-center gap-2 shadow-md"
                         >
-                          <span>Manage Addresses &amp; Order History</span>
+                          <span>🛵 Track Orders &amp; Past Receipts</span>
+                          <IconArrowRight className="w-3.5 h-3.5" />
+                        </Link>
+
+                        <Link
+                          href="/profile"
+                          onClick={() => setIsProfileModalOpen(false)}
+                          className="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0A1068] font-black text-xs transition-all cursor-pointer flex items-center justify-center gap-2"
+                        >
+                          <span>Manage Delivery Addresses</span>
                           <IconArrowRight className="w-3.5 h-3.5" />
                         </Link>
 
@@ -5601,21 +5742,28 @@ export default function HomePage() {
          ======================================================================= */}
             {isAvatarModalOpen && (
               <div
-                role="dialog"
-                aria-modal="true"
                 className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in"
                 onClick={(e) => {
                   if (e.target === e.currentTarget) setIsAvatarModalOpen(false);
                 }}
               >
-                <div className="bg-white rounded-[32px] w-full max-w-md overflow-hidden shadow-2xl border border-purple-100 animate-scale-up text-[#0A1068]">
+                <div
+                  ref={avatarDialogRef}
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="avatar-modal-title"
+                  tabIndex={-1}
+                  className="bg-white rounded-[32px] w-full max-w-md overflow-hidden shadow-2xl border border-purple-100 animate-scale-up text-[#0A1068] focus:outline-none"
+                  onClick={(e) => e.stopPropagation()}
+                >
                   <div className="p-5 bg-gradient-to-r from-[#070CA6] to-[#0A1068] text-white flex items-center justify-between">
                     <div>
-                      <h3 className="text-base font-black text-white">Choose Profile Picture</h3>
+                      <h2 id="avatar-modal-title" className="text-base font-black text-white">Choose Profile Picture</h2>
                       <p className="text-xs text-indigo-200 font-semibold">Select a culinary avatar or upload your photo</p>
                     </div>
                     <button
                       type="button"
+                      aria-label="Close avatar picker"
                       onClick={() => setIsAvatarModalOpen(false)}
                       className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer"
                     >

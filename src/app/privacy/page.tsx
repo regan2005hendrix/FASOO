@@ -1,9 +1,33 @@
 import React from "react";
 import Link from "next/link";
+import type { Metadata } from "next";
 
-export const metadata = {
-  title: "Privacy Policy | FASOO Gourmet Kitchens",
-  description: "Privacy Policy, data usage, and user protection standards for FASOO Food Technologies Pvt Ltd.",
+export const metadata: Metadata = {
+  title: "Privacy Policy & Data Protection",
+  description: "Privacy policy, user data handling, and encryption standards for FASOO Food Technologies Pvt Ltd.",
+  alternates: {
+    canonical: "/privacy",
+  },
+  openGraph: {
+    title: "Privacy Policy & Data Protection | FASOO",
+    description: "Privacy policy, user data handling, and encryption standards for FASOO Food Technologies Pvt Ltd.",
+    url: "/privacy",
+    type: "website",
+    images: [
+      {
+        url: "/assets/hero-banner-perfect.png",
+        width: 1200,
+        height: 630,
+        alt: "FASOO Privacy Policy",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Privacy Policy & Data Protection | FASOO",
+    description: "Privacy policy, user data handling, and encryption standards for FASOO Food Technologies Pvt Ltd.",
+    images: ["/assets/hero-banner-perfect.png"],
+  },
 };
 
 export default function PrivacyPage() {

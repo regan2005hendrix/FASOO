@@ -1,9 +1,33 @@
 import React from "react";
 import Link from "next/link";
+import type { Metadata } from "next";
 
-export const metadata = {
-  title: "Security & Hygiene Standards | FASOO Gourmet Kitchens",
-  description: "Learn about FASOO's 100% hygienic kitchen certifications, tamper-proof packaging, and enterprise-grade data security protocols.",
+export const metadata: Metadata = {
+  title: "Hygiene & Food Security Standards",
+  description: "Learn about FASOO's 100% hygienic kitchen certifications, temperature-controlled transit, tamper-proof packaging, and rider safety protocols.",
+  alternates: {
+    canonical: "/security",
+  },
+  openGraph: {
+    title: "Hygiene & Food Security Standards | FASOO",
+    description: "Learn about FASOO's 100% hygienic kitchen certifications, temperature-controlled transit, tamper-proof packaging, and rider safety protocols.",
+    url: "/security",
+    type: "website",
+    images: [
+      {
+        url: "/assets/hero-banner-perfect.png",
+        width: 1200,
+        height: 630,
+        alt: "FASOO Hygiene & Food Security Standards",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Hygiene & Food Security Standards | FASOO",
+    description: "Learn about FASOO's 100% hygienic kitchen certifications, temperature-controlled transit, tamper-proof packaging, and rider safety protocols.",
+    images: ["/assets/hero-banner-perfect.png"],
+  },
 };
 
 export default function SecurityPage() {

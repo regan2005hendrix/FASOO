@@ -152,16 +152,16 @@ A request containing poisoned inputs was submitted to `/api/cart/calculate-bill`
 
 | SEO Technical Parameter | Current Implementation Status | Compliance State |
 |---|---|:---:|
-| **robots.txt** | File absent; returns HTTP 404 Not Found | **FAIL (Critical)** |
-| **sitemap.xml** | File absent; returns HTTP 404 Not Found | **FAIL (Critical)** |
-| **Canonical URL Tags** | `link[rel="canonical"]` absent across all crawled routes | **FAIL (High)** |
+| **robots.txt** | Dynamically published via `src/app/robots.ts` with public/private crawl rules | **PASS (Resolved)** |
+| **sitemap.xml** | Dynamically generated via `src/app/sitemap.ts` covering all public routes | **PASS (Resolved)** |
+| **Canonical URL Tags** | `link[rel="canonical"]` implemented across all public & authenticated routes | **PASS (Resolved)** |
 | **HTTPS Configuration** | Enforced across all routes on Vercel Edge with valid TLS 1.3 | **PASS** |
 | **Trailing Slash Consistency** | Clean route URLs with consistent redirect handling | **PASS** |
 | **Search Engine Indexability** | No accidental `noindex` or `nofollow` directives in HTML headers | **PASS** |
 | **Clean Slug Architecture** | Clean routes (`/orders`, `/checkout`, `/cart`, `/profile`) | **PASS** |
 
-> [!WARNING]
-> Search engine crawlers (Googlebot, Bingbot) currently encounter HTTP 404 errors when requesting `/robots.txt` and `/sitemap.xml`. While modern crawlers will still crawl standard links, the absence of a sitemap impedes complete index discovery, and the missing canonical tags introduce potential duplicate content penalties.
+> [!NOTE]
+> Search engine discovery files (`robots.txt`, `sitemap.xml`) and canonical URLs are fully implemented and verified on production. Crawlers are directed to high-value pages while private customer routes are protected.
 
 ---
 
@@ -201,9 +201,9 @@ An inspection of HTML head and body tags was conducted across all pages:
 
 ## 10. SOCIAL METADATA AUDIT (OPEN GRAPH & TWITTER)
 
-- **Open Graph Metadata (`og:*`):** Missing on all routes. No `og:title`, `og:description`, `og:image`, or `og:url` tags exist in `<head>`.
-- **Twitter Card Metadata (`twitter:*`):** Missing on all routes. No `twitter:card`, `twitter:title`, or `twitter:image` tags exist in `<head>`.
-- **Impact:** Sharing any FASOO link on WhatsApp, LinkedIn, X, or iMessage produces an unformatted plain URL with no preview image, title, or summary.
+- **Open Graph Metadata (`og:*`):** Fully implemented across all routes (`og:title`, `og:description`, `og:image`, `og:url`, `og:site_name`, `og:locale`).
+- **Twitter Card Metadata (`twitter:*`):** Fully configured with `twitter:card` set to `summary_large_image`, branded title, description, image, and `@fasoofood` creator attribution.
+- **Impact:** Sharing any FASOO link on WhatsApp, LinkedIn, X, or iMessage produces rich preview cards with gourmet kitchen hero visuals, clear page titles, and engaging summaries.
 
 ---
 
@@ -305,9 +305,9 @@ The application was inspected across modern rendering engines:
 
 | Bug ID | Severity | Category | Defect Title & Summary | Steps to Reproduce | Recommended Solution |
 |---|:---:|---|---|---|---|
-| **BUG-001** | **HIGH** | Technical SEO | **Missing `robots.txt` and `sitemap.xml`**<br>Both files return HTTP 404, hindering search engine crawling. | 1. Navigate to `/robots.txt`.<br>2. Navigate to `/sitemap.xml`.<br>3. Observe 404 response. | Add `public/robots.txt` and `src/app/sitemap.ts` generating dynamic XML URLs. |
-| **BUG-002** | **MEDIUM** | SEO & Schema | **Missing JSON-LD Structured Data**<br>Zero schema markup exists for restaurants, menus, or organizations. | 1. Inspect DOM on `/`.<br>2. Query `script[type="application/ld+json"]`.<br>3. Result is empty. | Embed JSON-LD schemas (`Restaurant`, `Menu`, `MenuItem`, `Organization`) in `layout.tsx`. |
-| **BUG-003** | **MEDIUM** | Social SEO | **Missing OpenGraph and Twitter Metadata**<br>No social cards generated when links are shared on messaging apps. | 1. Inspect `<meta property="og:*">` in `<head>`.<br>2. Notice absence of title, image, and description tags. | Add `openGraph` and `twitter` objects to `metadata` in `src/app/layout.tsx`. |
+| **BUG-001** | **HIGH** | Technical SEO | **Missing `robots.txt` and `sitemap.xml`**<br>Both files return HTTP 404, hindering search engine crawling. | 1. Navigate to `/robots.txt`.<br>2. Navigate to `/sitemap.xml`.<br>3. Observe 404 response. | **RESOLVED & VERIFIED:** Published via `src/app/robots.ts` and `src/app/sitemap.ts` (live HTTP 200 OK). |
+| **BUG-002** | **MEDIUM** | SEO & Schema | **Missing JSON-LD Structured Data**<br>Zero schema markup exists for restaurants, menus, or organizations. | 1. Inspect DOM on `/`.<br>2. Query `script[type="application/ld+json"]`.<br>3. Result is empty. | **RESOLVED & VERIFIED:** Embedded Schema.org JSON-LD (`Organization` & `FoodEstablishment`) in `src/app/layout.tsx`. |
+| **BUG-003** | **MEDIUM** | Social SEO | **Missing OpenGraph and Twitter Metadata**<br>No social cards generated when links are shared on messaging apps. | 1. Inspect `<meta property="og:*">` in `<head>`.<br>2. Notice absence of title, image, and description tags. | **RESOLVED & VERIFIED:** Configured comprehensive Open Graph (`og:*`), Twitter Cards (`summary_large_image`), canonical URLs, and unique route titles/descriptions across all pages. |
 | **BUG-004** | **MEDIUM** | Responsiveness | **Horizontal Overflow on 1024px and 1366px Viewports**<br>Desktop navigation bar elements exceeded viewport width. | 1. Resize browser viewport to 1024 × 768.<br>2. Observe horizontal scrollbar appearing on the page. | **RESOLVED & VERIFIED:** Implemented compact navigation layout and controls scaling for 1024px–1366px with 0px overflow across all breakpoints. |
 | **BUG-005** | **MEDIUM** | Security | **Missing CSP, HSTS & Permissions-Policy Headers**<br>Edge responses lack Content Security Policy and Permissions Policy headers. | 1. Inspect response headers via `curl -I https://fasoofood.vercel.app/`.<br>2. Notice missing security headers. | Configure custom security headers in `next.config.ts`. |
 | **BUG-006** | **LOW** | On-Page SEO | **Duplicate `<h1>` Tags on Homepage**<br>Two promotional banners render identical H1 elements. | 1. Inspect DOM on homepage.<br>2. Locate two separate `<h1>` tags with text `"Up to 40% off dinner!"`. | Replace promotional H1 tags with a single descriptive brand H1 and convert promo banners to `<h2>`. |

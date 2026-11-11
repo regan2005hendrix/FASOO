@@ -298,6 +298,15 @@ export default function CartPage() {
     }
   };
 
+  useEffect(() => {
+    if (orderPlaced && confirmedOrderNumber) {
+      const redirectTimer = setTimeout(() => {
+        window.location.href = `/orders?order=${encodeURIComponent(confirmedOrderNumber)}`;
+      }, 2500);
+      return () => clearTimeout(redirectTimer);
+    }
+  }, [orderPlaced, confirmedOrderNumber]);
+
   if (orderPlaced) {
     return (
       <div className="min-h-screen bg-[#ECE4F9] text-[#0A1068] flex flex-col items-center justify-center p-6 text-center">
@@ -368,6 +377,11 @@ export default function CartPage() {
             >
               <span>View Order &amp; Track Live 🛵 →</span>
             </Link>
+
+            <div className="text-center text-xs font-bold text-slate-500 flex items-center justify-center gap-1.5 py-1">
+              <div className="w-2.5 h-2.5 border-2 border-[#0A1068] border-t-transparent rounded-full animate-spin" />
+              <span>Redirecting to Live Order Tracking in 2 seconds...</span>
+            </div>
             <Link
               href="/"
               onClick={() => {

@@ -3339,7 +3339,7 @@ export default function HomePage() {
                     <div className="flex-1 min-w-0 pr-1">
                       <div className="flex items-center gap-1.5">
                         <h3 className="font-black text-[15px] text-[#0A1068] tracking-tight leading-tight truncate">
-                          {restaurant.name}
+                          {restaurant.dishTitle ? `${restaurant.dishTitle} — ${restaurant.name}` : restaurant.name}
                         </h3>
                       </div>
 
@@ -3984,6 +3984,8 @@ export default function HomePage() {
                         alt={restaurant.name}
                         fill
                         sizes="(min-width: 1536px) 360px, 300px"
+                        loading="lazy"
+                        decoding="async"
                         className={
                           restaurant.image.includes("biryani") || restaurant.image.includes("colddrinks")
                             ? "object-contain p-2 group-hover:scale-105 transition-transform drop-shadow-sm"
@@ -4033,9 +4035,16 @@ export default function HomePage() {
                     {/* Info details */}
                     <div className="mt-4 flex-1 cursor-pointer" onClick={() => setActiveRestaurantMenu(restaurant)}>
                       <div className="flex items-center justify-between">
-                        <h3 className="font-black text-xl text-[#0A1068] tracking-tight group-hover:text-indigo-600 transition-colors">
-                          {restaurant.name}
-                        </h3>
+                        <div>
+                          <h3 className="font-black text-xl text-[#0A1068] tracking-tight group-hover:text-indigo-600 transition-colors">
+                            {restaurant.dishTitle || restaurant.name}
+                          </h3>
+                          {restaurant.dishTitle && (
+                            <span className="text-[11px] font-black uppercase text-indigo-700 tracking-wider">
+                              {restaurant.name}
+                            </span>
+                          )}
+                        </div>
                         <div className="flex items-center gap-1 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
                           <IconStar className="w-3.5 h-3.5 text-amber-500" />
                           <span className="font-extrabold text-xs text-amber-900">{restaurant.rating}</span>

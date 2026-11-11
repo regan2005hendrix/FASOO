@@ -4345,18 +4345,18 @@ export default function HomePage() {
                     }}
                     className="space-y-2"
                   >
-                    <div className="flex items-center gap-1.5 bg-white/10 rounded-xl p-1 border border-white/20 focus-within:border-[#CCFF00] transition-colors">
+                    <div className="flex items-center gap-1.5 bg-white/10 rounded-xl p-1.5 border border-white/20 focus-within:border-[#CCFF00] transition-colors">
                       <input
                         type="email"
                         required
                         value={newsletterEmail}
                         onChange={(e) => setNewsletterEmail(e.target.value)}
                         placeholder="Enter your email"
-                        className="bg-transparent text-xs text-white px-2.5 py-1.5 outline-none w-full placeholder:text-indigo-300"
+                        className="bg-transparent text-xs text-white px-3 py-2 outline-none w-full placeholder:text-indigo-300"
                       />
                       <button
                         type="submit"
-                        className="bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] font-black text-xs px-3.5 py-1.5 rounded-lg transition-transform active:scale-95 cursor-pointer flex-shrink-0"
+                        className="bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] font-black text-xs px-4 py-2.5 rounded-lg transition-transform active:scale-95 cursor-pointer flex-shrink-0 min-h-[38px]"
                       >
                         Join
                       </button>

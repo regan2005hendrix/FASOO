@@ -1398,11 +1398,21 @@ export default function HomePage() {
     updateProfilePic,
   } = useAuth();
   const [mounted, setMounted] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(false);
   const [currentLocation, setCurrentLocation] = useState<LocationItem>(allLocations[0]);
   const [cart, setCart] = useState<CartItem[]>([]);
 
   useEffect(() => {
     setMounted(true);
+    const handleResize = () => {
+      if (typeof window !== "undefined") {
+        setIsDesktop(window.innerWidth >= 768);
+      }
+    };
+    if (typeof window !== "undefined") {
+      setIsDesktop(window.innerWidth >= 768);
+      window.addEventListener("resize", handleResize);
+    }
     try {
       const savedLoc = localStorage.getItem("fasoo_location");
       if (savedLoc) {
@@ -1435,6 +1445,12 @@ export default function HomePage() {
     } catch {
       // ignore
     }
+
+    return () => {
+      if (typeof window !== "undefined") {
+        window.removeEventListener("resize", handleResize);
+      }
+    };
   }, []);
 
   const [orderType, setOrderType] = useState<"Delivery" | "Pickup">("Delivery");
@@ -3218,9 +3234,10 @@ export default function HomePage() {
                     title="Tap to focus on Chef's Spaghetti Pomodoro"
                   >
                     <Image
-                      src="/assets/hero-dish-clean.png"
+                      src="/assets/hero-dish-clean.webp"
                       alt="Dinner spaghetti offer"
                       fill
+                      unoptimized
                       sizes="(min-width: 768px) 0px, (max-width: 480px) 170px, 200px"
                       className="object-contain object-bottom-right"
                       priority
@@ -3864,9 +3881,10 @@ export default function HomePage() {
                     title="Click to view Chef's Trattoria Menu"
                   >
                     <Image
-                      src="/assets/hero-dish-clean.png"
+                      src="/assets/hero-dish-clean.webp"
                       alt="Dinner spaghetti offer"
                       fill
+                      unoptimized
                       sizes="(max-width: 767px) 0px, (min-width: 1536px) 640px, 420px"
                       className="object-contain object-right"
                       priority
@@ -4434,13 +4452,17 @@ export default function HomePage() {
       </h1>
 
       {/* Viewport Render */}
-      <div className="md:hidden">
-        {renderMobileView()}
-      </div>
+      {(!mounted || !isDesktop) && (
+        <div className="md:hidden">
+          {renderMobileView()}
+        </div>
+      )}
 
-      <div className="hidden md:block">
-        {renderDesktopView()}
-      </div>
+      {mounted && isDesktop && (
+        <div className="hidden md:block">
+          {renderDesktopView()}
+        </div>
+      )}
 
       {/* =======================================================================
           MODAL: FOOD DETAIL & RECIPE CUSTOMIZER (PROPERLY ALIGNED & NEVER CLIPPED)

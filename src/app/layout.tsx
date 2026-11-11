@@ -2,15 +2,15 @@ import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
-import { AuthModal } from "@/components/auth/AuthModal";
+import { AuthModal } from "@/components/auth/AuthModalClient";
 import { getRootGraphSchema, BASE_URL } from "@/lib/schema";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["400", "600", "700", "800"],
   variable: "--font-jakarta",
-  display: "optional",
-  preload: true,
+  display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -87,8 +87,8 @@ export default function RootLayout({
         <link
           rel="preload"
           as="image"
-          href="/assets/hero-dish-clean.png"
-          type="image/png"
+          href="/assets/hero-dish-clean.webp"
+          type="image/webp"
           fetchPriority="high"
         />
         <script

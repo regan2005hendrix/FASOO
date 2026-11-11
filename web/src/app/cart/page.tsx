@@ -274,6 +274,112 @@ export default function CartPage() {
     }
   };
 
+  const launchRazorpayCheckout = async (methodLabel: string) => {
+    setIsPlacingOrder(true);
+    setOrderError(null);
+    try {
+      const res = await fetch("/api/payment/create-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          amount: finalTotal,
+          currency: "INR",
+          receipt: `rcpt_${Date.now()}`,
+        }),
+      });
+      const orderData = await res.json();
+
+      if (!orderData.success || orderData.isTrialSandbox) {
+        setIsPlacingOrder(false);
+        setPaymentModalMode("razorpay_card");
+        setIsPaymentModalOpen(true);
+        return;
+      }
+
+      const scriptLoaded = await new Promise<boolean>((resolve) => {
+        if (typeof window !== "undefined" && (window as unknown as { Razorpay?: unknown }).Razorpay) {
+          resolve(true);
+          return;
+        }
+        const script = document.createElement("script");
+        script.src = "https://checkout.razorpay.com/v1/checkout.js";
+        script.async = true;
+        script.onload = () => resolve(true);
+        script.onerror = () => resolve(false);
+        document.body.appendChild(script);
+      });
+
+      if (!scriptLoaded || !(window as unknown as { Razorpay?: unknown }).Razorpay) {
+        setIsPlacingOrder(false);
+        setPaymentModalMode("razorpay_card");
+        setIsPaymentModalOpen(true);
+        return;
+      }
+
+      const RazorpayCtor = (window as unknown as { Razorpay: new (opts: Record<string, unknown>) => { open: () => void } }).Razorpay;
+      const rzp = new RazorpayCtor({
+        key: orderData.keyId,
+        amount: orderData.amount,
+        currency: orderData.currency || "INR",
+        name: "FASOO Gourmet Kitchens",
+        description: `Gourmet Order • ${cartItems.length} item(s)`,
+        order_id: orderData.orderId,
+        handler: async (response: {
+          razorpay_payment_id: string;
+          razorpay_order_id: string;
+          razorpay_signature: string;
+        }) => {
+          setIsPlacingOrder(true);
+          try {
+            const verifyRes = await fetch("/api/payment/verify", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                razorpayOrderId: response.razorpay_order_id,
+                razorpayPaymentId: response.razorpay_payment_id,
+                razorpaySignature: response.razorpay_signature,
+              }),
+            });
+            const verifyData = await verifyRes.json();
+            if (verifyData.success && verifyData.verified) {
+              await placeFinalOrder({
+                paymentGateway: "razorpay",
+                paymentStatus: "captured",
+                razorpayOrderId: response.razorpay_order_id,
+                razorpayPaymentId: response.razorpay_payment_id,
+                paymentMethodName: `${methodLabel} (Verified)`,
+              });
+            } else {
+              setOrderError(verifyData.error || "Payment verification failed.");
+              setIsPlacingOrder(false);
+            }
+          } catch {
+            setOrderError("Failed to verify Razorpay signature.");
+            setIsPlacingOrder(false);
+          }
+        },
+        prefill: {
+          name: user?.user_metadata?.full_name || "FASOO Guest",
+          email: user?.email || "guest@fasoofood.com",
+          contact: user?.phone || "9876543210",
+        },
+        theme: {
+          color: "#0A1068",
+        },
+        modal: {
+          ondismiss: () => {
+            setIsPlacingOrder(false);
+          },
+        },
+      });
+      rzp.open();
+    } catch {
+      setIsPlacingOrder(false);
+      setPaymentModalMode("razorpay_card");
+      setIsPaymentModalOpen(true);
+    }
+  };
+
   const handlePlaceOrder = async () => {
     if (cartItems.length === 0) return;
     if (!user) {
@@ -293,8 +399,7 @@ export default function CartPage() {
       setPaymentModalMode("upi_qr");
       setIsPaymentModalOpen(true);
     } else if (paymentMethod === "razorpay") {
-      setPaymentModalMode("razorpay_card");
-      setIsPaymentModalOpen(true);
+      await launchRazorpayCheckout("Razorpay Test Gateway");
     }
   };
 
@@ -302,7 +407,7 @@ export default function CartPage() {
     if (orderPlaced && confirmedOrderNumber) {
       const redirectTimer = setTimeout(() => {
         window.location.href = `/orders?order=${encodeURIComponent(confirmedOrderNumber)}`;
-      }, 2500);
+      }, 1200);
       return () => clearTimeout(redirectTimer);
     }
   }, [orderPlaced, confirmedOrderNumber]);
@@ -380,7 +485,7 @@ export default function CartPage() {
 
             <div className="text-center text-xs font-bold text-slate-500 flex items-center justify-center gap-1.5 py-1">
               <div className="w-2.5 h-2.5 border-2 border-[#0A1068] border-t-transparent rounded-full animate-spin" />
-              <span>Redirecting to Live Order Tracking in 2 seconds...</span>
+              <span>Redirecting to Live Order Tracking in 1 second...</span>
             </div>
             <Link
               href="/"
@@ -1241,14 +1346,14 @@ export default function CartPage() {
                       <div className="flex-1">
                         <div className="flex items-center justify-between flex-wrap gap-1">
                           <span className="font-black text-xs text-[#0A1068]">
-                            💳 Cards &amp; NetBanking
+                            💳 Razorpay Online Gateway (Cards, UPI &amp; NetBanking)
                           </span>
-                          <span className="text-[9px] font-black uppercase bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-md">
-                            Razorpay Trial
+                          <span className="text-[9px] font-black uppercase bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md">
+                            Test Mode Active
                           </span>
                         </div>
                         <p className="text-[11px] font-semibold text-slate-500 mt-0.5">
-                          Visa, Mastercard, RuPay &amp; 50+ Banks via Sandbox Gateway
+                          Official Razorpay Test Gateway with simulated UPI QR, Test Cards &amp; instant redirect
                         </p>
                       </div>
                     </div>

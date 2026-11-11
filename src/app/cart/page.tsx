@@ -1246,7 +1246,7 @@ export default function CartPage() {
                   F
                 </div>
                 <div>
-                  <span className="font-black text-white text-sm">FASOO GOURMET</span> • 100% Secure Bank-Grade Checkout
+                  <span className="font-black text-white text-sm">FASOO GOURMET</span> • Verified Partner Kitchens &amp; Express Hygiene Handover
                 </div>
               </div>
               <div className="flex items-center gap-6">

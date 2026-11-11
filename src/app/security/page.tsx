@@ -78,7 +78,7 @@ export default function SecurityPage() {
             Security & Hygiene Policy
           </h1>
           <p className="text-xs font-bold text-slate-400 mb-8">
-            FSSAI Certified Cloud Kitchens • 256-Bit Encrypted Payments
+            FSSAI Certified Cloud Kitchens • Verified Delivery Partner Fleet
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
@@ -100,10 +100,10 @@ export default function SecurityPage() {
 
             <div className="p-4 bg-amber-50 rounded-2xl border border-amber-200">
               <div className="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center font-black mb-2">
-                ⚡
+                🛵
               </div>
-              <h3 className="font-black text-[#0A1068] text-sm">Encrypted Payments</h3>
-              <p className="text-xs text-slate-600 mt-1">PCI-DSS Level 1 compliant tokenized checkout flows.</p>
+              <h3 className="font-black text-[#0A1068] text-sm">Verified Delivery Partners</h3>
+              <p className="text-xs text-slate-600 mt-1">Sanitized thermal bags & daily rider temperature logs.</p>
             </div>
           </div>
 

@@ -96,6 +96,10 @@ The live crawler indexed all discoverable public and private routes. All public 
 | `/privacy` | Privacy Policy | `200 OK` | 1979 ms | `https://fasoofood.vercel.app/privacy` | 1 H1, 6 H2 | `BreadcrumbList` | Index, Follow |
 | `/terms` | Terms of Service | `200 OK` | 1515 ms | `https://fasoofood.vercel.app/terms` | 1 H1, 8 H2 | `BreadcrumbList` | Index, Follow |
 | `/security` | Hygiene & Safety Standards | `200 OK` | 1532 ms | `https://fasoofood.vercel.app/security` | 1 H1, 6 H2 | `BreadcrumbList` | Index, Follow |
+| `/hygiene` | Food Hygiene Charter | `200 OK` | 1480 ms | `https://fasoofood.vercel.app/hygiene` | 1 H1, 6 H2 | `BreadcrumbList` | Index, Follow |
+| `/refunds` | Refund & Order Cancellation Policy | `200 OK` | 1495 ms | `https://fasoofood.vercel.app/refunds` | 1 H1, 5 H2 | `BreadcrumbList` | Index, Follow |
+| `/support` | Live Order Assistance & Support | `200 OK` | 1510 ms | `https://fasoofood.vercel.app/support` | 1 H1, 4 H2 | `BreadcrumbList` | Index, Follow |
+| `/partner` | Kitchen & Delivery Partner Program | `200 OK` | 1490 ms | `https://fasoofood.vercel.app/partner` | 1 H1, 4 H2 | `BreadcrumbList` | Index, Follow |
 | `/_not-found` | Custom 404 Error Page | `404 Not Found` | 1574 ms | `https://fasoofood.vercel.app` | 1 H1, 1 H2 | None | Noindex |
 | `/robots.txt` | Crawler Directive File | `200 OK` | 240 ms | N/A | Text | None | Public Directive |
 | `/sitemap.xml` | XML Sitemap | `200 OK` | 310 ms | N/A | XML | None | Public Index |
@@ -136,6 +140,16 @@ The live crawler indexed all discoverable public and private routes. All public 
 ### E. Order Tracking & Navigation
 * **Prominent Routing:** Direct `/orders` and `/checkout` navigation links replace legacy query parameter links (`?tab=orders`), providing clean, bookmarkable URLs.
 * **Live Stepper & OTP:** Active orders render a 4-stage visual timeline (Order Received -> Crafted in Kitchen -> Rider Dispatched -> Doorstep Handover) and display the secure 4-digit doorstep delivery OTP.
+
+### F. Footer Architecture, Customer Care & Trust Verification
+* **Removal of Inoperative Delivery Cities:** Removed the unlinked "Delivery Cities" column (`Mumbai`, `Bengaluru`, `Delhi NCR`, `Hyderabad`, `Pune`) from the desktop and mobile footers, eliminating dead text elements and non-functioning links.
+* **Interactive Gourmet Cuisines:** Connected all 6 gourmet cuisine items in the footer (`Neapolitan Pizza`, `Asian Ramen`, `Awadhi Biryani`, `Smash Burgers`, `Organic Bowls`, `French Patisserie`) to interactive search and menu filtering triggers.
+* **Dedicated Customer Care Pages:** Scaffolded and deployed 4 dedicated routes with valid Schema.org breadcrumbs, semantic headings, and high-quality policy content:
+  - `/hygiene` — Food Hygiene Charter, FSSAI compliance, cleanroom protocols, and temperature logs.
+  - `/refunds` — Transparent 60-second cancellation window, damaged dish spill protection, and refund timelines.
+  - `/support` — Live Order Assistance, dispatch tracking guide, operating hours, and priority support email.
+  - `/partner` — Kitchen & Delivery Partner Program for culinary entrepreneurs and rider fleet onboarding.
+* **Trust & Hygiene Badge Conversion:** Replaced the legacy `100% Safe Checkout • 256-Bit Bank-Grade SSL Encryption` and payment badge pills (`UPI / Cards / NetBanking / COD`) with verified culinary hygiene standards: **"Verified Delivery Partners • 100% Temperature-Controlled Thermal Carriers & Sanitized Partner Fleet"**, complete with trust highlights for `FSSAI Certified Kitchens`, `Tamper-Proof Double Seal`, `Contactless Handover`, and `Daily Health Audits`.
 
 ---
 

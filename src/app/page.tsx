@@ -3400,16 +3400,25 @@ export default function HomePage() {
           </div>
 
           <p className="text-[11px] text-indigo-200/90 leading-relaxed">
-            Delivering gourmet dishes from dedicated artisanal kitchens in Mumbai, Bengaluru, Delhi NCR, Hyderabad &amp; Pune.
+            Delivering hot, freshly-prepared gourmet meals directly from certified artisanal cloud kitchens with strict culinary hygiene protocols and verified delivery partners.
           </p>
 
-          <div className="pt-2 border-t border-indigo-900/60 flex items-center justify-between text-[11px] text-indigo-300">
-            <div className="flex items-center gap-3">
-              <Link href="/privacy" className="hover:text-white underline">Privacy</Link>
-              <Link href="/terms" className="hover:text-white underline">Terms</Link>
-              <Link href="/security" className="hover:text-white underline">Security</Link>
+          <div className="pt-2 border-t border-indigo-900/60 flex flex-col gap-2 text-[11px] text-indigo-300">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <div className="flex items-center gap-3 flex-wrap">
+                <Link href="/privacy" className="hover:text-white underline">Privacy</Link>
+                <Link href="/terms" className="hover:text-white underline">Terms</Link>
+                <Link href="/hygiene" className="hover:text-white underline">Hygiene</Link>
+                <Link href="/refunds" className="hover:text-white underline">Refunds</Link>
+                <Link href="/support" className="hover:text-white underline">Support</Link>
+                <Link href="/partner" className="hover:text-white underline">Partners</Link>
+              </div>
+              <span className="text-[10px] text-indigo-400">© 2026 FASOO</span>
             </div>
-            <span className="text-[10px] text-indigo-400">© 2026 FASOO</span>
+            <div className="text-[10px] text-indigo-300/90 flex items-center gap-1.5 pt-1 border-t border-white/5">
+              <IconShield className="w-3 h-3 text-[#CCFF00]" />
+              <span>Verified Delivery Partners • 100% Sanitized Fleet &amp; Thermal Bags</span>
+            </div>
           </div>
         </footer>
 
@@ -4115,68 +4124,151 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Row 2: 5-Column Navigation & Information Architecture */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 text-xs">
+            {/* Row 2: 4-Column Balanced Navigation & Customer Care Architecture */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 text-xs">
 
               {/* Col 1: Brand & Contact Info */}
-              <div className="space-y-3 sm:col-span-2 lg:col-span-1">
+              <div className="space-y-3">
                 <h4 className="text-xs font-black uppercase tracking-wider text-[#CCFF00]">
                   About FASOO
                 </h4>
                 <p className="text-indigo-200/90 leading-relaxed text-[11.5px]">
                   FASOO operates dedicated culinary cloud kitchens crafting artisanal, fresh-to-order gourmet meals across metropolitan India with pure ingredients and strict hygiene protocols.
                 </p>
-                <div className="text-[11px] text-indigo-300 space-y-1 pt-1">
+                <div className="text-[11px] text-indigo-300 space-y-1.5 pt-1">
                   <div>Corporate HQ: Highrise Royale, Sector 9, Bandra West, Mumbai — 400050</div>
                   <div>Support: <a href="mailto:regan2005hendrix@gmail.com" className="text-white hover:text-[#CCFF00] underline font-bold">regan2005hendrix@gmail.com</a></div>
                 </div>
               </div>
 
-              {/* Col 2: Curated Cuisines */}
+              {/* Col 2: Interactive Gourmet Cuisines */}
               <div className="space-y-2.5">
                 <h4 className="text-xs font-black uppercase tracking-wider text-[#CCFF00]">
                   Gourmet Cuisines
                 </h4>
                 <ul className="space-y-1.5 text-indigo-200">
-                  <li className="hover:text-white transition-colors cursor-pointer">Wood-Fired Neapolitan Pizza</li>
-                  <li className="hover:text-white transition-colors cursor-pointer">Hand-Pulled Asian Ramen</li>
-                  <li className="hover:text-white transition-colors cursor-pointer">Slow-Cooked Awadhi Biryani</li>
-                  <li className="hover:text-white transition-colors cursor-pointer">Artisanal Smash Burgers</li>
-                  <li className="hover:text-white transition-colors cursor-pointer">Farm-Fresh Organic Bowls</li>
-                  <li className="hover:text-white transition-colors cursor-pointer">Handcrafted French Patisserie</li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery("Pizza");
+                        setActiveFilter("All");
+                        window.scrollTo({ top: 400, behavior: "smooth" });
+                      }}
+                      className="hover:text-[#CCFF00] transition-colors cursor-pointer text-left text-[11.5px]"
+                    >
+                      Wood-Fired Neapolitan Pizza
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery("Ramen");
+                        setActiveFilter("All");
+                        window.scrollTo({ top: 400, behavior: "smooth" });
+                      }}
+                      className="hover:text-[#CCFF00] transition-colors cursor-pointer text-left text-[11.5px]"
+                    >
+                      Hand-Pulled Asian Ramen
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery("Biryani");
+                        setActiveFilter("All");
+                        window.scrollTo({ top: 400, behavior: "smooth" });
+                      }}
+                      className="hover:text-[#CCFF00] transition-colors cursor-pointer text-left text-[11.5px]"
+                    >
+                      Slow-Cooked Awadhi Biryani
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery("Burger");
+                        setActiveFilter("All");
+                        window.scrollTo({ top: 400, behavior: "smooth" });
+                      }}
+                      className="hover:text-[#CCFF00] transition-colors cursor-pointer text-left text-[11.5px]"
+                    >
+                      Artisanal Smash Burgers
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery("Healthy");
+                        setActiveFilter("All");
+                        window.scrollTo({ top: 400, behavior: "smooth" });
+                      }}
+                      className="hover:text-[#CCFF00] transition-colors cursor-pointer text-left text-[11.5px]"
+                    >
+                      Farm-Fresh Organic Bowls
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery("Dessert");
+                        setActiveFilter("All");
+                        window.scrollTo({ top: 400, behavior: "smooth" });
+                      }}
+                      className="hover:text-[#CCFF00] transition-colors cursor-pointer text-left text-[11.5px]"
+                    >
+                      Handcrafted French Patisserie
+                    </button>
+                  </li>
                 </ul>
               </div>
 
-              {/* Col 3: Operating Cities */}
-              <div className="space-y-2.5">
-                <h4 className="text-xs font-black uppercase tracking-wider text-[#CCFF00]">
-                  Delivery Cities
-                </h4>
-                <ul className="space-y-1.5 text-indigo-200">
-                  <li className="hover:text-white transition-colors cursor-pointer">Mumbai (Bandra, Dadar, Colaba)</li>
-                  <li className="hover:text-white transition-colors cursor-pointer">Bengaluru (Indiranagar, Koramangala)</li>
-                  <li className="hover:text-white transition-colors cursor-pointer">Delhi NCR (Connaught Place, Hauz Khas)</li>
-                  <li className="hover:text-white transition-colors cursor-pointer">Hyderabad (Banjara Hills, Jubilee Hills)</li>
-                  <li className="hover:text-white transition-colors cursor-pointer">Pune (Koregaon Park, Baner)</li>
-                </ul>
-              </div>
-
-              {/* Col 4: Operations & Confidence */}
+              {/* Col 3: Operations, Customer Care & Trust */}
               <div className="space-y-2.5">
                 <h4 className="text-xs font-black uppercase tracking-wider text-[#CCFF00]">
                   Customer Care
                 </h4>
-                <ul className="space-y-1.5 text-indigo-200">
-                  <li><Link href="/security" className="hover:text-white transition-colors">Food Hygiene Charter</Link></li>
-                  <li><Link href="/terms" className="hover:text-white transition-colors">Refund &amp; Cancellation Policy</Link></li>
-                  <li><Link href="/privacy" className="hover:text-white transition-colors">Privacy &amp; Data Security</Link></li>
-                  <li className="hover:text-white transition-colors cursor-pointer">Live Order Assistance</li>
-                  <li className="hover:text-white transition-colors cursor-pointer">Kitchen Partner Program</li>
+                <ul className="space-y-2 text-indigo-200">
+                  <li>
+                    <Link href="/hygiene" className="hover:text-[#CCFF00] transition-colors flex items-center gap-1.5 text-[11.5px]">
+                      <span className="text-[#CCFF00] text-[10px]">›</span>
+                      <span>Food Hygiene Charter</span>
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/refunds" className="hover:text-[#CCFF00] transition-colors flex items-center gap-1.5 text-[11.5px]">
+                      <span className="text-[#CCFF00] text-[10px]">›</span>
+                      <span>Refund &amp; Cancellation Policy</span>
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/privacy" className="hover:text-[#CCFF00] transition-colors flex items-center gap-1.5 text-[11.5px]">
+                      <span className="text-[#CCFF00] text-[10px]">›</span>
+                      <span>Privacy &amp; Data Security</span>
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/support" className="hover:text-[#CCFF00] transition-colors flex items-center gap-1.5 text-[11.5px]">
+                      <span className="text-[#CCFF00] text-[10px]">›</span>
+                      <span>Live Order Assistance</span>
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/partner" className="hover:text-[#CCFF00] transition-colors flex items-center gap-1.5 text-[11.5px]">
+                      <span className="text-[#CCFF00] text-[10px]">›</span>
+                      <span>Kitchen &amp; Delivery Partner Program</span>
+                    </Link>
+                  </li>
                 </ul>
               </div>
 
-              {/* Col 5: Newsletter Club */}
-              <div className="space-y-3 sm:col-span-2 lg:col-span-1">
+              {/* Col 4: Newsletter Club */}
+              <div className="space-y-3">
                 <h4 className="text-xs font-black uppercase tracking-wider text-[#CCFF00]">
                   FASOO Culinary Club
                 </h4>
@@ -4224,32 +4316,40 @@ export default function HomePage() {
 
             </div>
 
-            {/* Row 3: Payment Trust & Bank-Grade Security */}
+            {/* Row 3: Verified Delivery Partners & Food Hygiene Standards */}
             <div className="pt-6 border-t border-indigo-900/60 flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-semibold text-indigo-300">
               <div className="flex items-center gap-2">
-                <IconShield className="w-4 h-4 text-[#CCFF00]" />
-                <span>100% Safe Checkout • 256-Bit Bank-Grade SSL Encryption</span>
+                <IconShield className="w-4 h-4 text-[#CCFF00] flex-shrink-0" />
+                <span className="text-white font-black tracking-wide">Verified Delivery Partners</span>
+                <span className="text-indigo-400">•</span>
+                <span>100% Temperature-Controlled Thermal Carriers &amp; Sanitized Partner Fleet</span>
               </div>
-              <div className="flex items-center gap-2 text-[11px] font-bold text-indigo-200">
-                <span className="bg-white/10 px-2 py-0.5 rounded">UPI (GPay / PhonePe / Paytm)</span>
-                <span className="bg-white/10 px-2 py-0.5 rounded">Cards</span>
-                <span className="bg-white/10 px-2 py-0.5 rounded">NetBanking</span>
-                <span className="bg-white/10 px-2 py-0.5 rounded">Cash on Delivery</span>
+              <div className="flex items-center gap-2 text-[11px] font-bold text-indigo-200 flex-wrap">
+                <span className="bg-white/10 px-2.5 py-1 rounded-full border border-white/10">FSSAI Certified Kitchens</span>
+                <span className="bg-white/10 px-2.5 py-1 rounded-full border border-white/10">Tamper-Proof Double Seal</span>
+                <span className="bg-white/10 px-2.5 py-1 rounded-full border border-white/10">Contactless Handover</span>
+                <span className="bg-white/10 px-2.5 py-1 rounded-full border border-white/10">Daily Health Audits</span>
               </div>
             </div>
 
             {/* Row 4: Legal & Copyright Footer */}
             <div className="pt-4 border-t border-indigo-900/40 flex flex-col md:flex-row items-center justify-between text-xs font-semibold text-indigo-400 gap-4">
               <p>© {new Date().getFullYear()} FASOO Food Technologies Pvt Ltd. All rights reserved.</p>
-              <div className="flex items-center gap-6">
+              <div className="flex items-center gap-6 flex-wrap">
                 <Link href="/privacy" className="hover:text-white transition-colors cursor-pointer">
                   Privacy Policy
                 </Link>
                 <Link href="/terms" className="hover:text-white transition-colors cursor-pointer">
                   Terms of Service
                 </Link>
-                <Link href="/security" className="hover:text-white transition-colors cursor-pointer">
-                  Security &amp; Hygiene Standards
+                <Link href="/hygiene" className="hover:text-white transition-colors cursor-pointer">
+                  Hygiene Charter
+                </Link>
+                <Link href="/refunds" className="hover:text-white transition-colors cursor-pointer">
+                  Refunds &amp; Cancellations
+                </Link>
+                <Link href="/support" className="hover:text-white transition-colors cursor-pointer">
+                  Customer Support
                 </Link>
               </div>
             </div>

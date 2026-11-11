@@ -190,10 +190,11 @@ export default function CartPage() {
           : 0;
 
   const standardDeliveryFee = orderType === "Pickup" ? 0 : 35;
-  const isFreeDelivery = (appliedCoupon === "FREEDEL" && isFreedelEligible) || orderType === "Pickup";
+  const isTrialOrder = cartItems.length > 0 && itemTotal === 1;
+  const isFreeDelivery = isTrialOrder || (appliedCoupon === "FREEDEL" && isFreedelEligible) || orderType === "Pickup";
   const deliveryFee = isFreeDelivery ? 0 : standardDeliveryFee;
-  const platformFee = cartItems.length === 0 ? 0 : 5;
-  const taxes = cartItems.length === 0 ? 0 : Math.round((itemTotal - discount) * 0.05);
+  const platformFee = cartItems.length === 0 || isTrialOrder ? 0 : 5;
+  const taxes = cartItems.length === 0 || isTrialOrder ? 0 : Math.round((itemTotal - discount) * 0.05);
   const finalTotal = cartItems.length === 0 ? 0 : itemTotal - discount + deliveryFee + platformFee + taxes + selectedTip;
 
   const placeFinalOrder = async (paymentDetails: {

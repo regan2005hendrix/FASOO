@@ -583,29 +583,29 @@ const allRestaurants: FoodItem[] = [
   {
     id: "cold-bar-beverages",
     name: "The Chilled Drink Bar",
-    dishTitle: "Fresh Alphonso Mango & Mint Cooler",
+    dishTitle: "Thums Up Coke (Chilled Can)",
     restaurantId: "cold-bar-beverages",
     restaurantName: "The Chilled Drink Bar",
     cuisine: "Cold Drinks",
-    price: 160,
-    originalPrice: 200,
-    rating: "4.7",
-    ratingCount: "2.1K+",
-    timing: "15–20 min",
+    price: 1,
+    originalPrice: 40,
+    rating: "4.9",
+    ratingCount: "2.4K+",
+    timing: "10–15 min",
     pickupTiming: "5–10 min",
     deliveryFee: "₹0 delivery",
     hasOffer: true,
+    discountBadge: "Special ₹1 Offer",
     tagType: "popular",
-    tagLabel: "Popular near you",
+    tagLabel: "₹1 Special Offer",
     image: "/assets/food-colddrinks-clean.png",
     isVeg: true,
     hasEgg: false,
-    description: "Thick hand-churned Ratnagiri Alphonso mango pulp blended with chilled cream, mint, and crushed mountain ice cubes.",
-    ingredients: ["Ratnagiri Alphonso mango", "Chilled cream", "Organic mint leaves", "Lime zest", "Mountain ice"],
+    description: "Ice-cold fizzy Thums Up Coke served chilled with lemon twist. Special ₹1 real payment verification test drink.",
+    ingredients: ["Carbonated water", "Thums Up Coke syrup", "Mountain ice cubes", "Fresh lemon twist"],
     options: [
-      { name: "Extra Mango Chunks & Basil Seeds", extraPrice: 25 },
-      { name: "Sparkling Soda Twist", extraPrice: 20 },
-      { name: "Vanilla Ice Cream Scoop", extraPrice: 35 },
+      { name: "Extra Chilled Ice", extraPrice: 0 },
+      { name: "Paper Straw", extraPrice: 0 },
     ],
   },
 ];
@@ -1137,6 +1137,29 @@ const restaurantMenus: Record<string, FoodItem[]> = {
     },
   ],
   "cold-bar-beverages": [
+    {
+      id: "cold-bar-thumbs-up",
+      name: "Thums Up Coke",
+      dishTitle: "Thums Up Coke (Chilled)",
+      restaurantId: "cold-bar-beverages",
+      restaurantName: "The Chilled Drink Bar",
+      cuisine: "Cold Drinks",
+      price: 1,
+      originalPrice: 40,
+      rating: "4.9",
+      ratingCount: "2.4K+",
+      timing: "10–15 min",
+      deliveryFee: "₹0 delivery",
+      image: "/assets/food-colddrinks-clean.png",
+      isVeg: true,
+      hasEgg: false,
+      description: "Crisp, bold, ice-cold fizzy Thums Up Coke. Specially priced at ₹1 for real payment verification and live order testing.",
+      ingredients: ["Carbonated water", "Thums Up Coke syrup", "Mountain ice cubes", "Fresh lemon twist"],
+      options: [
+        { name: "Extra Chilled Ice", extraPrice: 0 },
+        { name: "Paper Straw", extraPrice: 0 },
+      ],
+    },
     {
       id: "cold-bar-1",
       name: "Fresh Alphonso Mango Smoothie",
@@ -2443,7 +2466,7 @@ export default function HomePage() {
                 <h3 className="text-xs lg:text-sm font-black uppercase text-[#0A1068] tracking-wider flex items-center gap-2">
                   <span>Matching Dishes ({searchResults.matchedDishes.length})</span>
                 </h3>
-                <span className="text-[11px] font-bold text-slate-400">
+                <span className="text-[11px] font-extrabold text-slate-700">
                   Tap any dish to customize recipe &amp; add-ons
                 </span>
               </div>
@@ -2522,7 +2545,7 @@ export default function HomePage() {
                 <h3 className="text-xs lg:text-sm font-black uppercase text-[#0A1068] tracking-wider flex items-center gap-2">
                   <span>Matching Kitchens &amp; Restaurants ({searchResults.matchedRestaurants.length})</span>
                 </h3>
-                <span className="text-[11px] font-bold text-slate-400">
+                <span className="text-[11px] font-extrabold text-slate-700">
                   Tap to explore kitchen menu
                 </span>
               </div>
@@ -3215,7 +3238,7 @@ export default function HomePage() {
                     </h2>
                     <Sparks color="#CCFF00" className="w-3.5 h-3.5" />
                   </div>
-                  <span className="text-[10px] font-bold text-slate-500">Tap to scroll</span>
+                  <span className="text-[10px] font-black text-slate-800 tracking-wide">Tap to scroll</span>
                 </div>
 
                 <div className="mt-2.5 flex items-center gap-3 overflow-x-auto no-scrollbar scroll-smooth pb-1 px-1">
@@ -3260,10 +3283,10 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => setIsSeeAllModalOpen(true)}
-                className="text-[#EA384D] font-black text-[13px] flex items-center gap-1 hover:underline active:scale-95 transition-all cursor-pointer"
+                className="text-[#991B1B] hover:text-[#EA384D] font-black text-[13px] flex items-center gap-1 hover:underline active:scale-95 transition-all cursor-pointer"
               >
                 <span>See all</span>
-                <IconArrowRight className="w-3.5 h-3.5 text-[#EA384D]" />
+                <IconArrowRight className="w-3.5 h-3.5 text-[#991B1B]" />
               </button>
             </div>
 
@@ -3961,7 +3984,11 @@ export default function HomePage() {
                         alt={restaurant.name}
                         fill
                         sizes="(min-width: 1536px) 360px, 300px"
-                        className="object-cover group-hover:scale-105 transition-transform"
+                        className={
+                          restaurant.image.includes("biryani") || restaurant.image.includes("colddrinks")
+                            ? "object-contain p-2 group-hover:scale-105 transition-transform drop-shadow-sm"
+                            : "object-cover group-hover:scale-105 transition-transform"
+                        }
                         onError={(e) => {
                           (e.currentTarget as HTMLImageElement).src = "/assets/food-healthy-clean.png";
                         }}

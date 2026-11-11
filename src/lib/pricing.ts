@@ -95,15 +95,16 @@ export function calculateBill({
 
   // 4. Delivery Fee Calculation
   const isPickup = orderType === "Pickup";
-  const isFreeDelivery = isPickup || (appliedCoupon === "FREEDEL" && itemTotal >= 399);
+  const isTrialItem = items.length > 0 && itemTotal === 1;
+  const isFreeDelivery = isPickup || isTrialItem || (appliedCoupon === "FREEDEL" && itemTotal >= 399);
   const deliveryFee = items.length === 0 ? 0 : isFreeDelivery ? 0 : 35;
 
   // 5. Platform Fee
-  const platformFee = items.length === 0 ? 0 : 5;
+  const platformFee = items.length === 0 ? 0 : isTrialItem ? 0 : 5;
 
   // 6. Taxes (GST 5% on discounted item total)
   const taxableAmount = Math.max(0, itemTotal - discount);
-  const taxes = items.length === 0 ? 0 : Math.round(taxableAmount * 0.05);
+  const taxes = items.length === 0 ? 0 : isTrialItem ? 0 : Math.round(taxableAmount * 0.05);
 
   // 7. Grand Total
   const grandTotal = items.length === 0 ? 0 : itemTotal - discount + deliveryFee + platformFee + taxes + tip;

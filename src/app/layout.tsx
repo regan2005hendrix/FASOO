@@ -3,14 +3,13 @@ import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { AuthModal } from "@/components/auth/AuthModal";
+import { getRootGraphSchema, BASE_URL } from "@/lib/schema";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
   variable: "--font-jakarta",
 });
-
-const BASE_URL = "https://fasoofood.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
@@ -73,47 +72,19 @@ export const metadata: Metadata = {
   },
 };
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Organization",
-      "@id": "https://fasoofood.vercel.app/#organization",
-      name: "FASOO Food Technologies Pvt Ltd",
-      url: "https://fasoofood.vercel.app",
-      logo: "https://fasoofood.vercel.app/assets/hero-banner-perfect.png",
-      description: "FASOO delivers handcrafted gourmet cuisines, artisanal burgers, stone-baked pizzas, and authentic biryanis straight from master cloud kitchens to your doorstep.",
-    },
-    {
-      "@type": "FoodEstablishment",
-      "@id": "https://fasoofood.vercel.app/#restaurant",
-      name: "FASOO Gourmet Kitchens",
-      url: "https://fasoofood.vercel.app",
-      image: "https://fasoofood.vercel.app/assets/hero-banner-perfect.png",
-      description: "Premium multi-cuisine cloud kitchen network offering artisanal stone-baked pizzas, slow-cooked royal biryanis, smash burgers, and handcrafted desserts.",
-      servesCuisine: ["Italian", "Indian", "American", "Asian", "Desserts", "Healthy"],
-      priceRange: "₹₹",
-      address: {
-        "@type": "PostalAddress",
-        addressLocality: "Mumbai",
-        addressRegion: "Maharashtra",
-        addressCountry: "IN",
-      },
-    },
-  ],
-};
-
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const rootSchema = getRootGraphSchema();
+
   return (
     <html lang="en" className={`${jakarta.variable} font-sans`}>
       <head>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(rootSchema) }}
         />
       </head>
       <body className="min-h-screen bg-[#ECE4F9] text-[#0A1068] antialiased">

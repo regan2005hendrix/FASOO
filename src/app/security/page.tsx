@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { getBreadcrumbSchema } from "@/lib/schema";
 
 export const metadata: Metadata = {
   title: "Hygiene & Food Security Standards",
@@ -30,9 +31,18 @@ export const metadata: Metadata = {
   },
 };
 
+const breadcrumbSchema = getBreadcrumbSchema([
+  { name: "Home", url: "/" },
+  { name: "Hygiene & Food Security", url: "/security" },
+]);
+
 export default function SecurityPage() {
   return (
     <div className="min-h-screen bg-[#ECE4F9] text-[#0A1068] flex flex-col">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
       {/* Top Navigation */}
       <header className="sticky top-0 z-40 bg-[#070CA6] text-white shadow-xl">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between">

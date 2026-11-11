@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import UserDashboardPage from "../profile/page";
+import { getBreadcrumbSchema } from "@/lib/schema";
 
 export const metadata: Metadata = {
   title: "Live Order Tracking & History",
@@ -29,6 +30,20 @@ export const metadata: Metadata = {
   },
 };
 
+const breadcrumbSchema = getBreadcrumbSchema([
+  { name: "Home", url: "/" },
+  { name: "My Account", url: "/profile" },
+  { name: "Live Orders & Tracking", url: "/orders" },
+]);
+
 export default function OrdersPage() {
-  return <UserDashboardPage initialTab="orders" />;
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
+      <UserDashboardPage initialTab="orders" />;
+    </>
+  );
 }

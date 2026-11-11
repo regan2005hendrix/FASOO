@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import CartPage from "../cart/page";
+import { getBreadcrumbSchema } from "@/lib/schema";
 
 export const metadata: Metadata = {
   title: "Secure Order Checkout",
@@ -29,6 +30,20 @@ export const metadata: Metadata = {
   },
 };
 
+const breadcrumbSchema = getBreadcrumbSchema([
+  { name: "Home", url: "/" },
+  { name: "Cart", url: "/cart" },
+  { name: "Checkout", url: "/checkout" },
+]);
+
 export default function CheckoutPage() {
-  return <CartPage />;
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
+      <CartPage />
+    </>
+  );
 }

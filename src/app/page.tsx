@@ -3523,11 +3523,11 @@ export default function HomePage() {
       <div className="min-h-screen bg-[#ECE4F9] text-[#0A1068] flex flex-col">
 
         {/* Desktop Header - Rock Solid Responsive, Never Breaks */}
-        <nav aria-label="Desktop Navigation" className="sticky top-0 z-40 bg-[#070CA6] text-white shadow-xl">
-          <div className="max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] mx-auto px-4 sm:px-6 2xl:px-8 py-2.5 2xl:py-3.5 min-h-[72px] 2xl:min-h-[80px] flex items-center justify-between gap-3 lg:gap-5 2xl:gap-8 flex-wrap lg:flex-nowrap">
+        <nav aria-label="Desktop Navigation" className="sticky top-0 z-40 bg-[#070CA6] text-white shadow-xl overflow-x-clip">
+          <div className="max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] mx-auto px-3 sm:px-4 lg:px-6 2xl:px-8 py-2 xl:py-2.5 2xl:py-3.5 min-h-[64px] lg:min-h-[70px] 2xl:min-h-[80px] flex items-center justify-between gap-2 lg:gap-2.5 xl:gap-3.5 2xl:gap-8 flex-wrap lg:flex-nowrap">
 
             {/* Left: Logo & Location */}
-            <div className="flex items-center gap-3 lg:gap-4 flex-shrink-0">
+            <div className="flex items-center gap-2 lg:gap-3 flex-shrink-0">
               <div
                 onClick={() => {
                   setSearchQuery("");
@@ -3536,12 +3536,12 @@ export default function HomePage() {
                 }}
                 className="flex items-center gap-2 cursor-pointer group"
               >
-                <div className="w-10 h-10 lg:w-11 lg:h-11 rounded-2xl bg-[#CCFF00] flex items-center justify-center text-[#0A1068] font-black text-xl lg:text-2xl shadow-lg group-hover:scale-105 transition-transform">
+                <div className="w-9 h-9 lg:w-10 lg:h-10 2xl:w-11 2xl:h-11 rounded-2xl bg-[#CCFF00] flex items-center justify-center text-[#0A1068] font-black text-lg lg:text-xl 2xl:text-2xl shadow-lg group-hover:scale-105 transition-transform flex-shrink-0">
                   F
                 </div>
                 <div>
-                  <span className="text-xl lg:text-2xl font-black tracking-tight text-white">FASOO.</span>
-                  <span className="block text-[8px] lg:text-[9px] font-extrabold tracking-widest text-[#CCFF00] uppercase">
+                  <span className="text-lg lg:text-xl 2xl:text-2xl font-black tracking-tight text-white leading-none">FASOO.</span>
+                  <span className="hidden xl:block text-[8px] lg:text-[9px] font-extrabold tracking-widest text-[#CCFF00] uppercase">
                     Gourmet Kitchens
                   </span>
                 </div>
@@ -3550,15 +3550,15 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => setIsLocationModalOpen(true)}
-                className="hidden md:flex items-center gap-2 bg-white/10 hover:bg-white/20 px-3.5 py-1.5 rounded-full border border-white/15 transition-all text-left cursor-pointer flex-shrink-0 max-w-[190px] lg:max-w-[230px]"
+                className="hidden md:flex items-center gap-1.5 xl:gap-2 bg-white/10 hover:bg-white/20 px-2.5 xl:px-3.5 py-1.5 rounded-full border border-white/15 transition-all text-left cursor-pointer flex-shrink-0 max-w-[130px] lg:max-w-[150px] xl:max-w-[200px] 2xl:max-w-[240px]"
                 title="Change Delivery Location"
               >
                 <IconPin className="w-3.5 h-3.5 text-[#CCFF00] flex-shrink-0" />
-                <div className="min-w-0">
-                  <div className="text-[8.5px] font-black uppercase tracking-wider text-indigo-200 leading-none mb-0.5">
+                <div className="min-w-0 flex-1">
+                  <div className="hidden xl:block text-[8px] 2xl:text-[8.5px] font-black uppercase tracking-wider text-indigo-200 leading-none mb-0.5">
                     Delivering to
                   </div>
-                  <div className="text-xs font-black text-white flex items-center gap-1">
+                  <div className="text-[11px] xl:text-xs font-black text-white flex items-center gap-1">
                     <span className="truncate">{currentLocation.name}</span>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-3 h-3 text-indigo-300 flex-shrink-0">
                       <path d="M6 9l6 6 6-6" />
@@ -3569,9 +3569,9 @@ export default function HomePage() {
             </div>
 
             {/* Center: Search Bar */}
-            <div className="flex-1 min-w-[200px] max-w-lg 2xl:max-w-xl min-[1800px]:max-w-2xl order-last lg:order-none w-full lg:w-auto relative">
-              <div className="w-full bg-white rounded-full py-2 2xl:py-2.5 px-4 2xl:px-5 flex items-center gap-2.5 shadow-md focus-within:ring-2 focus-within:ring-[#CCFF00] transition-all">
-                <IconSearch className="w-4 h-4 text-[#0A0FD7] flex-shrink-0" />
+            <div className="flex-1 min-w-[140px] max-w-sm lg:max-w-md xl:max-w-lg 2xl:max-w-xl min-[1800px]:max-w-2xl order-last lg:order-none w-full lg:w-auto relative">
+              <div className="w-full bg-white rounded-full py-1.5 xl:py-2 2xl:py-2.5 px-3.5 xl:px-4 2xl:px-5 flex items-center gap-2 xl:gap-2.5 shadow-md focus-within:ring-2 focus-within:ring-[#CCFF00] transition-all">
+                <IconSearch className="w-3.5 h-3.5 xl:w-4 xl:h-4 text-[#0A0FD7] flex-shrink-0" />
                 <input
                   type="text"
                   value={searchQuery}
@@ -3581,9 +3581,9 @@ export default function HomePage() {
                     setSearchQuery(e.target.value);
                     setIsSearchFocused(true);
                   }}
-                  placeholder="Search dishes, restaurants or cuisines..."
+                  placeholder="Search dishes, restaurants..."
                   aria-label="Search dishes, restaurants or cuisines"
-                  className="w-full bg-transparent text-[#0A1068] placeholder-slate-400 text-xs sm:text-sm font-semibold outline-none"
+                  className="w-full bg-transparent text-[#0A1068] placeholder-slate-400 text-xs xl:text-sm font-semibold outline-none truncate"
                 />
                 {searchQuery && (
                   <button
@@ -3592,7 +3592,7 @@ export default function HomePage() {
                       setSearchQuery("");
                       setIsSearchFocused(false);
                     }}
-                    className="text-slate-400 hover:text-slate-600 text-xs font-black cursor-pointer"
+                    className="text-slate-400 hover:text-slate-600 text-xs font-black cursor-pointer flex-shrink-0"
                   >
                     <IconClose className="w-3.5 h-3.5" />
                   </button>
@@ -3601,9 +3601,9 @@ export default function HomePage() {
               {renderSearchDropdown(false)}
             </div>
 
-            {/* Right Controls: Veg Switch, Delivery Toggle, Favourites, Cart, Profile */}
-            <div className="flex items-center gap-2 lg:gap-3 flex-shrink-0">
-              {/* Desktop VEG Slider Switch (Matching Video at 00:00 & Image 3) */}
+            {/* Right Controls: Veg Switch, Delivery Toggle, Favourites, Track Orders, Cart, Profile */}
+            <div className="flex items-center gap-1.5 lg:gap-2 xl:gap-2.5 2xl:gap-3 flex-shrink-0">
+              {/* Desktop VEG Slider Switch */}
               <div
                 onClick={() => {
                   setIsVegOnly((prev) => {
@@ -3612,40 +3612,42 @@ export default function HomePage() {
                     return next;
                   });
                 }}
-                className={`cursor-pointer flex items-center gap-2 px-3 py-1.5 rounded-full border transition-all select-none shadow-sm ${isVegOnly
+                className={`cursor-pointer flex items-center gap-1.5 xl:gap-2 px-2.5 xl:px-3 py-1.5 rounded-full border transition-all select-none shadow-sm flex-shrink-0 ${isVegOnly
                   ? "bg-emerald-950/80 border-emerald-400 ring-2 ring-emerald-400/40 text-emerald-300"
                   : "bg-white/10 hover:bg-white/15 text-white border-white/20"
                   }`}
                 title="Toggle Pure Veg Only"
               >
-                <span className="w-3.5 h-3.5 border-2 border-emerald-500 rounded-xs flex items-center justify-center p-0.5 bg-white">
+                <span className="w-3.5 h-3.5 border-2 border-emerald-500 rounded-xs flex items-center justify-center p-0.5 bg-white flex-shrink-0">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
                 </span>
-                <span className={`text-xs font-black tracking-wider uppercase ${isVegOnly ? "text-emerald-300" : "text-white"}`}>
+                <span className={`text-[11px] xl:text-xs font-black tracking-wider uppercase ${isVegOnly ? "text-emerald-300" : "text-white"}`}>
                   VEG
                 </span>
                 <div
-                  className={`w-7 h-4 rounded-full p-0.5 transition-colors duration-200 flex items-center ${isVegOnly ? "bg-emerald-400 justify-end" : "bg-white/30 justify-start"
+                  className={`hidden xl:flex w-6 xl:w-7 h-3.5 xl:h-4 rounded-full p-0.5 transition-colors duration-200 items-center ${isVegOnly ? "bg-emerald-400 justify-end" : "bg-white/30 justify-start"
                     }`}
                 >
-                  <div className="w-3 h-3 rounded-full bg-white shadow-xs"></div>
+                  <div className="w-2.5 xl:w-3 h-2.5 xl:h-3 rounded-full bg-white shadow-xs"></div>
                 </div>
               </div>
 
-              <div className="flex items-center bg-white/10 p-0.5 rounded-full border border-white/15">
+              {/* Delivery / Pickup Mode Toggle */}
+              <div className="flex items-center bg-white/10 p-0.5 rounded-full border border-white/15 flex-shrink-0">
                 <button
                   type="button"
                   onClick={() => {
                     handleSetOrderType("Delivery");
                     showToast("Switched to Delivery mode");
                   }}
-                  className={`flex items-center gap-1.5 py-1 px-3 rounded-full font-black text-xs transition-all cursor-pointer ${orderType === "Delivery"
+                  className={`flex items-center gap-1 xl:gap-1.5 py-1 px-2 xl:px-3 rounded-full font-black text-xs transition-all cursor-pointer ${orderType === "Delivery"
                     ? "bg-[#CCFF00] text-[#0A1068] shadow-md scale-102"
                     : "text-white/80 hover:text-white"
                     }`}
+                  title="Delivery Mode"
                 >
-                  <IconDeliveryBike className="w-3.5 h-3.5" />
-                  <span>Delivery</span>
+                  <IconDeliveryBike className="w-3.5 h-3.5 flex-shrink-0" />
+                  <span className="hidden xl:inline">Delivery</span>
                 </button>
                 <button
                   type="button"
@@ -3653,54 +3655,60 @@ export default function HomePage() {
                     handleSetOrderType("Pickup");
                     showToast("Switched to Self-Pickup mode (Zero delivery fee!)");
                   }}
-                  className={`flex items-center gap-1.5 py-1 px-3 rounded-full font-black text-xs transition-all cursor-pointer ${orderType === "Pickup"
+                  className={`flex items-center gap-1 xl:gap-1.5 py-1 px-2 xl:px-3 rounded-full font-black text-xs transition-all cursor-pointer ${orderType === "Pickup"
                     ? "bg-[#CCFF00] text-[#0A1068] shadow-md scale-102"
                     : "text-white/80 hover:text-white"
                     }`}
+                  title="Self-Pickup Mode"
                 >
-                  <IconBag className="w-3.5 h-3.5" />
-                  <span>Pickup</span>
+                  <IconBag className="w-3.5 h-3.5 flex-shrink-0" />
+                  <span className="hidden xl:inline">Pickup</span>
                 </button>
               </div>
 
+              {/* Favorites Button */}
               <button
                 type="button"
                 onClick={() => setIsFavoritesModalOpen(true)}
-                className="relative w-9 h-9 lg:w-10 lg:h-10 rounded-full bg-[#CCFF00] flex items-center justify-center text-[#0A1068] shadow-md hover:scale-105 active:scale-95 transition-transform cursor-pointer flex-shrink-0"
+                className="relative w-8 h-8 lg:w-9 lg:h-9 xl:w-10 xl:h-10 rounded-full bg-[#CCFF00] flex items-center justify-center text-[#0A1068] shadow-md hover:scale-105 active:scale-95 transition-transform cursor-pointer flex-shrink-0"
                 title="View Favourite Foods & Restaurants"
               >
-                <IconHeart className="w-4.5 h-4.5 text-[#0A1068]" filled={favoriteIds.length > 0} />
+                <IconHeart className="w-4 h-4 xl:w-4.5 xl:h-4.5 text-[#0A1068]" filled={favoriteIds.length > 0} />
                 {favoriteIds.length > 0 && (
-                  <span className="absolute -top-1 -right-1 w-4.5 h-4.5 rounded-full bg-[#EA384D] text-white font-black text-[9.5px] flex items-center justify-center border-2 border-[#070CA6]">
+                  <span className="absolute -top-1 -right-1 w-4 h-4 xl:w-4.5 xl:h-4.5 rounded-full bg-[#EA384D] text-white font-black text-[9px] xl:text-[9.5px] flex items-center justify-center border-2 border-[#070CA6]">
                     {favoriteIds.length}
                   </span>
                 )}
               </button>
 
+              {/* Track Orders Button */}
               <Link
                 href="/orders"
-                className="bg-white/10 hover:bg-white/20 px-3.5 py-1.5 lg:px-4 lg:py-2 rounded-full font-bold text-xs flex items-center gap-1.5 transition-all hover:scale-105 cursor-pointer flex-shrink-0 text-white border border-white/15"
+                className="bg-white/10 hover:bg-white/20 px-2.5 lg:px-3 xl:px-4 py-1.5 lg:py-2 rounded-full font-bold text-xs flex items-center gap-1.5 transition-all hover:scale-105 cursor-pointer flex-shrink-0 text-white border border-white/15"
                 title="Track Active Deliveries & View Order History"
               >
                 <span className="text-sm">🛵</span>
-                <span className="font-black whitespace-nowrap">Track Orders</span>
+                <span className="font-black whitespace-nowrap hidden lg:inline xl:hidden">Orders</span>
+                <span className="font-black whitespace-nowrap hidden xl:inline">Track Orders</span>
               </Link>
 
+              {/* Cart Button */}
               <button
                 type="button"
                 onClick={() => setIsCartModalOpen(true)}
-                className={`bg-white/10 hover:bg-white/20 px-3.5 py-1.5 lg:px-4 lg:py-2 rounded-full font-bold text-xs flex items-center gap-2 transition-all hover:scale-105 cursor-pointer flex-shrink-0 whitespace-nowrap min-w-0 ${cartAnimation ? "animate-pop bg-[#CCFF00] text-[#0A1068]" : "text-white"
+                className={`bg-white/10 hover:bg-white/20 px-2.5 lg:px-3 xl:px-4 py-1.5 lg:py-2 rounded-full font-bold text-xs flex items-center gap-1.5 xl:gap-2 transition-all hover:scale-105 cursor-pointer flex-shrink-0 whitespace-nowrap min-w-0 ${cartAnimation ? "animate-pop bg-[#CCFF00] text-[#0A1068]" : "text-white"
                   }`}
               >
                 <IconCart className="w-4 h-4 flex-shrink-0" />
                 <span className="whitespace-nowrap">Cart ({totalCartCount})</span>
                 {totalCartCount > 0 && (
-                  <span className="bg-[#CCFF00] text-[#0A1068] font-black text-[11px] px-2 py-0.5 rounded-full whitespace-nowrap">
+                  <span className="hidden xl:inline-block bg-[#CCFF00] text-[#0A1068] font-black text-[11px] px-2 py-0.5 rounded-full whitespace-nowrap">
                     ₹{grandTotal.toLocaleString("en-IN")}
                   </span>
                 )}
               </button>
 
+              {/* Profile / Sign In Button */}
               <button
                 type="button"
                 onClick={() => {
@@ -3710,22 +3718,22 @@ export default function HomePage() {
                     openAuthModal("signin");
                   }
                 }}
-                className={`h-9 lg:h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center gap-2 text-white border border-white/20 transition-all cursor-pointer flex-shrink-0 ${user ? "px-3" : "px-3 sm:px-3.5"
+                className={`h-8 lg:h-9 xl:h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center gap-1.5 xl:gap-2 text-white border border-white/20 transition-all cursor-pointer flex-shrink-0 ${user ? "px-2.5 xl:px-3" : "px-2.5 sm:px-3.5"
                   }`}
                 title={user ? `${getUserDisplayName()} (My Account)` : "Sign In or Register"}
               >
                 {user ? (
                   <>
-                    <div className="w-6 h-6 rounded-full bg-[#CCFF00] text-[#0A1068] font-black text-xs flex items-center justify-center">
+                    <div className="w-5 h-5 xl:w-6 xl:h-6 rounded-full bg-[#CCFF00] text-[#0A1068] font-black text-[11px] xl:text-xs flex items-center justify-center flex-shrink-0">
                       {getUserInitials()}
                     </div>
-                    <span className="text-xs font-black hidden xl:inline max-w-[110px] truncate text-white">
+                    <span className="text-xs font-black hidden xl:inline max-w-[100px] truncate text-white">
                       {getUserDisplayName().split(" ")[0]}
                     </span>
                   </>
                 ) : (
                   <>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="w-4 h-4">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="w-4 h-4 flex-shrink-0">
                       <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
                       <circle cx="12" cy="7" r="4" />
                     </svg>

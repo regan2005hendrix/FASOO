@@ -31,6 +31,11 @@ export async function POST(req: Request) {
       tipAmount = 0,
       deliveryAddress = null,
       cookingInstructions = null,
+      paymentGateway = "razorpay",
+      paymentStatus = "captured",
+      razorpayOrderId = null,
+      razorpayPaymentId = null,
+      razorpaySignature = null,
     } = body;
 
     if (!Array.isArray(items) || items.length === 0) {
@@ -125,8 +130,11 @@ export async function POST(req: Request) {
       taxes_gst: pricing.taxes,
       tip_amount: pricing.tip,
       grand_total: pricing.grandTotal,
-      payment_status: "captured",
-      payment_gateway: "razorpay",
+      payment_status: paymentGateway === "cash_on_delivery" ? "pending" : (paymentStatus || "captured"),
+      payment_gateway: paymentGateway === "cash_on_delivery" ? "cash_on_delivery" : "razorpay",
+      razorpay_order_id: razorpayOrderId,
+      razorpay_payment_id: razorpayPaymentId,
+      razorpay_signature: razorpaySignature,
       cooking_instructions: cookingInstructions,
       delivery_otp: deliveryOtp,
     };

@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useAuth } from "@/context/AuthContext";
 import { createClient } from "@/lib/supabase/client";
+import PaymentModal from "@/components/PaymentModal";
 
 interface CartItemData {
   id: string;
@@ -46,6 +47,10 @@ export default function CartPage() {
   const [isPlacingOrder, setIsPlacingOrder] = useState(false);
   const [orderError, setOrderError] = useState<string | null>(null);
   const [orderType, setOrderType] = useState<"Delivery" | "Pickup">("Delivery");
+  const [paymentMethod, setPaymentMethod] = useState<"upi_qr" | "razorpay" | "cod">("upi_qr");
+  const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
+  const [paymentModalMode, setPaymentModalMode] = useState<"upi_qr" | "razorpay_card">("upi_qr");
+  const [confirmedPaymentMethod, setConfirmedPaymentMethod] = useState<string>("Cash on Delivery");
 
   const [supabase] = useState(() => createClient());
   const [userSavedAddresses, setUserSavedAddresses] = useState<any[]>([]);
@@ -191,15 +196,14 @@ export default function CartPage() {
   const taxes = cartItems.length === 0 ? 0 : Math.round((itemTotal - discount) * 0.05);
   const finalTotal = cartItems.length === 0 ? 0 : itemTotal - discount + deliveryFee + platformFee + taxes + selectedTip;
 
-  const handlePlaceOrder = async () => {
-    if (cartItems.length === 0) return;
-    if (!user) {
-      const signInNotice = "Please sign in or create an account to confirm your delivery address and complete your gourmet order.";
-      setOrderError(signInNotice);
-      openAuthModal("signin", signInNotice);
-      return;
-    }
-
+  const placeFinalOrder = async (paymentDetails: {
+    paymentGateway: "cash_on_delivery" | "razorpay";
+    paymentStatus: "pending" | "captured";
+    razorpayOrderId?: string;
+    razorpayPaymentId?: string;
+    razorpaySignature?: string;
+    paymentMethodName: string;
+  }) => {
     setIsPlacingOrder(true);
     setOrderError(null);
 
@@ -231,16 +235,23 @@ export default function CartPage() {
           tipAmount: selectedTip,
           deliveryAddress: deliveryAddressPayload,
           cookingInstructions: cookingInstructions || null,
+          paymentGateway: paymentDetails.paymentGateway,
+          paymentStatus: paymentDetails.paymentStatus,
+          razorpayOrderId: paymentDetails.razorpayOrderId || null,
+          razorpayPaymentId: paymentDetails.razorpayPaymentId || null,
+          razorpaySignature: paymentDetails.razorpaySignature || null,
         }),
       });
 
       const data = await res.json();
       setIsPlacingOrder(false);
+      setIsPaymentModalOpen(false);
 
       if (data.success && data.order) {
         setConfirmedOrderNumber(data.order.orderNumber);
         setConfirmedTotal(data.order.grandTotal);
         setConfirmedOtp(data.order.deliveryOtp);
+        setConfirmedPaymentMethod(paymentDetails.paymentMethodName);
         setOrderPlaced(true);
         setCartItems([]);
         loadPastCoupons();
@@ -257,7 +268,32 @@ export default function CartPage() {
       }
     } catch {
       setIsPlacingOrder(false);
+      setIsPaymentModalOpen(false);
       setOrderError("Network error. Please verify your connection and try again.");
+    }
+  };
+
+  const handlePlaceOrder = async () => {
+    if (cartItems.length === 0) return;
+    if (!user) {
+      const signInNotice = "Please sign in or create an account to confirm your delivery address and complete your gourmet order.";
+      setOrderError(signInNotice);
+      openAuthModal("signin", signInNotice);
+      return;
+    }
+
+    if (paymentMethod === "cod") {
+      await placeFinalOrder({
+        paymentGateway: "cash_on_delivery",
+        paymentStatus: "pending",
+        paymentMethodName: "Cash on Delivery (Pay upon Handover)",
+      });
+    } else if (paymentMethod === "upi_qr") {
+      setPaymentModalMode("upi_qr");
+      setIsPaymentModalOpen(true);
+    } else if (paymentMethod === "razorpay") {
+      setPaymentModalMode("razorpay_card");
+      setIsPaymentModalOpen(true);
     }
   };
 
@@ -316,7 +352,7 @@ export default function CartPage() {
             </div>
             <div className="flex justify-between font-bold text-slate-600">
               <span>Payment Mode:</span>
-              <span className="text-emerald-700 font-black">Online / UPI Paid</span>
+              <span className="text-emerald-700 font-black">{confirmedPaymentMethod}</span>
             </div>
             <div className="flex justify-between font-bold text-slate-600 border-t border-slate-200 pt-2">
               <span>Total Paid:</span>
@@ -326,10 +362,10 @@ export default function CartPage() {
 
           <div className="w-full space-y-2.5">
             <Link
-              href="/profile?tab=orders"
-              className="w-full bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-sm py-4 rounded-2xl shadow-xl transition-all text-center cursor-pointer block"
+              href="/orders"
+              className="w-full bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-sm py-4 rounded-2xl shadow-xl transition-all text-center cursor-pointer flex items-center justify-center gap-2"
             >
-              View Order in Dashboard &amp; Track →
+              <span>View Order &amp; Track Live 🛵 →</span>
             </Link>
             <Link
               href="/"
@@ -1121,6 +1157,121 @@ export default function CartPage() {
                   )}
                 </div>
 
+                {/* Payment Method Selection Card */}
+                <div className="bg-white rounded-[28px] p-5 sm:p-6 shadow-sm border border-purple-100 space-y-3">
+                  <div className="flex items-center justify-between border-b border-purple-50 pb-3">
+                    <div>
+                      <h2 className="text-xs sm:text-sm font-black text-[#0A1068] uppercase tracking-wider">
+                        Select Payment Method
+                      </h2>
+                      <p className="text-[11px] font-semibold text-slate-500">
+                        Trial sandbox &amp; live methods available
+                      </p>
+                    </div>
+                    <span className="text-[10px] font-black uppercase bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">
+                      100% Secure
+                    </span>
+                  </div>
+
+                  <div className="space-y-2.5 pt-1">
+                    {/* 1. UPI & Dynamic QR */}
+                    <div
+                      onClick={() => setPaymentMethod("upi_qr")}
+                      className={`p-3.5 rounded-2xl border-2 transition-all flex items-start gap-3 cursor-pointer ${
+                        paymentMethod === "upi_qr"
+                          ? "bg-purple-50/80 border-[#0A1068] shadow-xs"
+                          : "bg-slate-50/70 border-slate-200 hover:bg-slate-100/60"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="paymentMethod"
+                        value="upi_qr"
+                        checked={paymentMethod === "upi_qr"}
+                        onChange={() => setPaymentMethod("upi_qr")}
+                        className="mt-1 accent-[#0A1068] cursor-pointer"
+                      />
+                      <div className="flex-1">
+                        <div className="flex items-center justify-between flex-wrap gap-1">
+                          <span className="font-black text-xs text-[#0A1068]">
+                            ⚡ UPI &amp; Dynamic QR Code
+                          </span>
+                          <span className="text-[9px] font-black uppercase bg-[#0A1068] text-[#CCFF00] px-2 py-0.5 rounded-md">
+                            Instant • Free
+                          </span>
+                        </div>
+                        <p className="text-[11px] font-semibold text-slate-500 mt-0.5">
+                          Scan with Google Pay, PhonePe, Paytm, BHIM, or FamPay
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* 2. Cards & NetBanking (Razorpay) */}
+                    <div
+                      onClick={() => setPaymentMethod("razorpay")}
+                      className={`p-3.5 rounded-2xl border-2 transition-all flex items-start gap-3 cursor-pointer ${
+                        paymentMethod === "razorpay"
+                          ? "bg-purple-50/80 border-[#0A1068] shadow-xs"
+                          : "bg-slate-50/70 border-slate-200 hover:bg-slate-100/60"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="paymentMethod"
+                        value="razorpay"
+                        checked={paymentMethod === "razorpay"}
+                        onChange={() => setPaymentMethod("razorpay")}
+                        className="mt-1 accent-[#0A1068] cursor-pointer"
+                      />
+                      <div className="flex-1">
+                        <div className="flex items-center justify-between flex-wrap gap-1">
+                          <span className="font-black text-xs text-[#0A1068]">
+                            💳 Cards &amp; NetBanking
+                          </span>
+                          <span className="text-[9px] font-black uppercase bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-md">
+                            Razorpay Trial
+                          </span>
+                        </div>
+                        <p className="text-[11px] font-semibold text-slate-500 mt-0.5">
+                          Visa, Mastercard, RuPay &amp; 50+ Banks via Sandbox Gateway
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* 3. Cash on Delivery (COD) */}
+                    <div
+                      onClick={() => setPaymentMethod("cod")}
+                      className={`p-3.5 rounded-2xl border-2 transition-all flex items-start gap-3 cursor-pointer ${
+                        paymentMethod === "cod"
+                          ? "bg-purple-50/80 border-[#0A1068] shadow-xs"
+                          : "bg-slate-50/70 border-slate-200 hover:bg-slate-100/60"
+                        }`}
+                    >
+                      <input
+                        type="radio"
+                        name="paymentMethod"
+                        value="cod"
+                        checked={paymentMethod === "cod"}
+                        onChange={() => setPaymentMethod("cod")}
+                        className="mt-1 accent-[#0A1068] cursor-pointer"
+                      />
+                      <div className="flex-1">
+                        <div className="flex items-center justify-between flex-wrap gap-1">
+                          <span className="font-black text-xs text-[#0A1068]">
+                            💵 Cash on Delivery (COD)
+                          </span>
+                          <span className="text-[9px] font-black uppercase bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md">
+                            Zero Extra Fee
+                          </span>
+                        </div>
+                        <p className="text-[11px] font-semibold text-slate-500 mt-0.5">
+                          Pay cash or UPI to delivery rider at your doorstep upon handover
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
                 {/* Bill Details Breakdown */}
                 <div className="bg-white rounded-[28px] p-5 sm:p-6 shadow-sm border border-purple-100 space-y-3 text-xs sm:text-sm font-semibold text-slate-600">
                   <h2 className="text-sm sm:text-base font-black text-[#0A1068] uppercase tracking-wider border-b border-purple-50 pb-3">
@@ -1226,7 +1377,7 @@ export default function CartPage() {
                       </>
                     ) : (
                       <>
-                        <span>{orderType === "Pickup" ? "Confirm & Place Pickup Order" : "Confirm & Place Order"} (₹{finalTotal.toLocaleString("en-IN")})</span>
+                        <span>{orderType === "Pickup" ? "Confirm & Place Pickup Order" : paymentMethod === "cod" ? "Place Cash on Delivery Order" : paymentMethod === "upi_qr" ? "Proceed to Pay via UPI" : "Proceed to Pay with Cards"} (₹{finalTotal.toLocaleString("en-IN")})</span>
                         <span>→</span>
                       </>
                     )}
@@ -1246,7 +1397,7 @@ export default function CartPage() {
                   F
                 </div>
                 <div>
-                  <span className="font-black text-white text-sm">FASOO GOURMET</span> • 100% Secure Bank-Grade Checkout
+                  <span className="font-black text-white text-sm">FASOO GOURMET</span> • Verified Partner Kitchens &amp; Express Hygiene Handover
                 </div>
               </div>
               <div className="flex items-center gap-6">
@@ -1283,7 +1434,7 @@ export default function CartPage() {
                   ) : !user ? (
                     <span>Sign In to Order (₹{finalTotal.toLocaleString("en-IN")}) →</span>
                   ) : (
-                    <span>{orderType === "Pickup" ? "Place Pickup Order" : "Place Order"} (₹{finalTotal.toLocaleString("en-IN")}) →</span>
+                    <span>{paymentMethod === "cod" ? "Place COD Order" : paymentMethod === "upi_qr" ? "Pay via UPI" : "Pay with Card"} (₹{finalTotal.toLocaleString("en-IN")}) →</span>
                   )}
                 </button>
               </div>
@@ -1349,6 +1500,20 @@ export default function CartPage() {
                 </div>
               </div>
       )}
-            </div>
-          );
+
+      {/* Payment Modal for UPI QR & Sandbox Card */}
+      <PaymentModal
+        isOpen={isPaymentModalOpen}
+        onClose={() => setIsPaymentModalOpen(false)}
+        amount={finalTotal}
+        orderNumber={confirmedOrderNumber || `FASOO-${Math.floor(100000 + Math.random() * 900000)}`}
+        mode={paymentModalMode}
+        userName={user?.user_metadata?.full_name || (user?.email ? user.email.split("@")[0] : "FASOO Gourmet")}
+        userEmail={user?.email || "guest@fasoofood.com"}
+        onSuccess={async (details) => {
+          await placeFinalOrder(details);
+        }}
+      />
+    </div>
+  );
 }

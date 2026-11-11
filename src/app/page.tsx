@@ -3329,7 +3329,7 @@ export default function HomePage() {
                           <span>{restaurant.rating}</span>
                           <IconStar className="w-2.5 h-2.5 text-amber-500" />
                         </span>
-                        <span className="text-slate-400">({restaurant.ratingCount})</span>
+                        <span className="text-slate-600 font-semibold">({restaurant.ratingCount})</span>
                       </div>
 
                       <div className="flex items-center gap-2 mt-1">
@@ -3894,7 +3894,7 @@ export default function HomePage() {
                       <span className="font-black text-base 2xl:text-lg text-[#0A1068] mt-2 2xl:mt-2.5 group-hover:text-indigo-600 transition-colors">
                         {cat.label}
                       </span>
-                      <span className="text-[11px] 2xl:text-xs font-semibold text-slate-400 mt-0.5">
+                      <span className="text-[11px] 2xl:text-xs font-bold text-slate-600 mt-0.5">
                         {cat.count}
                       </span>
                     </button>

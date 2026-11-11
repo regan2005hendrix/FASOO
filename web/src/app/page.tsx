@@ -3445,13 +3445,13 @@ export default function HomePage() {
 
           <div className="pt-2 border-t border-indigo-900/60 flex flex-col gap-2 text-[11px] text-indigo-300">
             <div className="flex items-center justify-between flex-wrap gap-2">
-              <div className="flex items-center gap-3 flex-wrap">
-                <Link href="/privacy" className="hover:text-white underline">Privacy</Link>
-                <Link href="/terms" className="hover:text-white underline">Terms</Link>
-                <Link href="/hygiene" className="hover:text-white underline">Hygiene</Link>
-                <Link href="/refunds" className="hover:text-white underline">Refunds</Link>
-                <Link href="/support" className="hover:text-white underline">Support</Link>
-                <Link href="/partner" className="hover:text-white underline">Partners</Link>
+              <div className="flex items-center gap-2 flex-wrap">
+                <Link href="/privacy" className="py-2 px-1.5 hover:text-white underline inline-flex items-center min-h-[36px]">Privacy</Link>
+                <Link href="/terms" className="py-2 px-1.5 hover:text-white underline inline-flex items-center min-h-[36px]">Terms</Link>
+                <Link href="/hygiene" className="py-2 px-1.5 hover:text-white underline inline-flex items-center min-h-[36px]">Hygiene</Link>
+                <Link href="/refunds" className="py-2 px-1.5 hover:text-white underline inline-flex items-center min-h-[36px]">Refunds</Link>
+                <Link href="/support" className="py-2 px-1.5 hover:text-white underline inline-flex items-center min-h-[36px]">Support</Link>
+                <Link href="/partner" className="py-2 px-1.5 hover:text-white underline inline-flex items-center min-h-[36px]">Partners</Link>
               </div>
               <span className="text-[10px] text-indigo-400">© 2026 FASOO</span>
             </div>
@@ -4200,7 +4200,7 @@ export default function HomePage() {
                 <h4 className="text-xs font-black uppercase tracking-wider text-[#CCFF00]">
                   Gourmet Cuisines
                 </h4>
-                <ul className="space-y-1.5 text-indigo-200">
+                <ul className="space-y-1 text-indigo-100">
                   <li>
                     <button
                       type="button"
@@ -4209,7 +4209,7 @@ export default function HomePage() {
                         setActiveFilter("All");
                         window.scrollTo({ top: 400, behavior: "smooth" });
                       }}
-                      className="hover:text-[#CCFF00] transition-colors cursor-pointer text-left text-[11.5px]"
+                      className="w-full py-2.5 px-2 hover:text-[#CCFF00] hover:bg-white/5 rounded-lg transition-colors cursor-pointer text-left text-[13px] font-semibold flex items-center min-h-[44px]"
                     >
                       Wood-Fired Neapolitan Pizza
                     </button>
@@ -4222,7 +4222,7 @@ export default function HomePage() {
                         setActiveFilter("All");
                         window.scrollTo({ top: 400, behavior: "smooth" });
                       }}
-                      className="hover:text-[#CCFF00] transition-colors cursor-pointer text-left text-[11.5px]"
+                      className="w-full py-2.5 px-2 hover:text-[#CCFF00] hover:bg-white/5 rounded-lg transition-colors cursor-pointer text-left text-[13px] font-semibold flex items-center min-h-[44px]"
                     >
                       Hand-Pulled Asian Ramen
                     </button>
@@ -4235,7 +4235,7 @@ export default function HomePage() {
                         setActiveFilter("All");
                         window.scrollTo({ top: 400, behavior: "smooth" });
                       }}
-                      className="hover:text-[#CCFF00] transition-colors cursor-pointer text-left text-[11.5px]"
+                      className="w-full py-2.5 px-2 hover:text-[#CCFF00] hover:bg-white/5 rounded-lg transition-colors cursor-pointer text-left text-[13px] font-semibold flex items-center min-h-[44px]"
                     >
                       Slow-Cooked Awadhi Biryani
                     </button>
@@ -4248,7 +4248,7 @@ export default function HomePage() {
                         setActiveFilter("All");
                         window.scrollTo({ top: 400, behavior: "smooth" });
                       }}
-                      className="hover:text-[#CCFF00] transition-colors cursor-pointer text-left text-[11.5px]"
+                      className="w-full py-2.5 px-2 hover:text-[#CCFF00] hover:bg-white/5 rounded-lg transition-colors cursor-pointer text-left text-[13px] font-semibold flex items-center min-h-[44px]"
                     >
                       Artisanal Smash Burgers
                     </button>
@@ -4261,7 +4261,7 @@ export default function HomePage() {
                         setActiveFilter("All");
                         window.scrollTo({ top: 400, behavior: "smooth" });
                       }}
-                      className="hover:text-[#CCFF00] transition-colors cursor-pointer text-left text-[11.5px]"
+                      className="w-full py-2.5 px-2 hover:text-[#CCFF00] hover:bg-white/5 rounded-lg transition-colors cursor-pointer text-left text-[13px] font-semibold flex items-center min-h-[44px]"
                     >
                       Farm-Fresh Organic Bowls
                     </button>
@@ -4274,7 +4274,7 @@ export default function HomePage() {
                         setActiveFilter("All");
                         window.scrollTo({ top: 400, behavior: "smooth" });
                       }}
-                      className="hover:text-[#CCFF00] transition-colors cursor-pointer text-left text-[11.5px]"
+                      className="w-full py-2.5 px-2 hover:text-[#CCFF00] hover:bg-white/5 rounded-lg transition-colors cursor-pointer text-left text-[13px] font-semibold flex items-center min-h-[44px]"
                     >
                       Handcrafted French Patisserie
                     </button>
@@ -4287,34 +4287,34 @@ export default function HomePage() {
                 <h4 className="text-xs font-black uppercase tracking-wider text-[#CCFF00]">
                   Customer Care
                 </h4>
-                <ul className="space-y-2 text-indigo-200">
+                <ul className="space-y-1 text-indigo-100">
                   <li>
-                    <Link href="/hygiene" className="hover:text-[#CCFF00] transition-colors flex items-center gap-1.5 text-[11.5px]">
-                      <span className="text-[#CCFF00] text-[10px]">›</span>
+                    <Link href="/hygiene" className="w-full py-2.5 px-2 hover:text-[#CCFF00] hover:bg-white/5 rounded-lg transition-colors flex items-center gap-2 text-[13px] font-semibold min-h-[44px]">
+                      <span className="text-[#CCFF00] text-xs font-black">›</span>
                       <span>Food Hygiene Charter</span>
                     </Link>
                   </li>
                   <li>
-                    <Link href="/refunds" className="hover:text-[#CCFF00] transition-colors flex items-center gap-1.5 text-[11.5px]">
-                      <span className="text-[#CCFF00] text-[10px]">›</span>
+                    <Link href="/refunds" className="w-full py-2.5 px-2 hover:text-[#CCFF00] hover:bg-white/5 rounded-lg transition-colors flex items-center gap-2 text-[13px] font-semibold min-h-[44px]">
+                      <span className="text-[#CCFF00] text-xs font-black">›</span>
                       <span>Refund &amp; Cancellation Policy</span>
                     </Link>
                   </li>
                   <li>
-                    <Link href="/privacy" className="hover:text-[#CCFF00] transition-colors flex items-center gap-1.5 text-[11.5px]">
-                      <span className="text-[#CCFF00] text-[10px]">›</span>
+                    <Link href="/privacy" className="w-full py-2.5 px-2 hover:text-[#CCFF00] hover:bg-white/5 rounded-lg transition-colors flex items-center gap-2 text-[13px] font-semibold min-h-[44px]">
+                      <span className="text-[#CCFF00] text-xs font-black">›</span>
                       <span>Privacy &amp; Data Security</span>
                     </Link>
                   </li>
                   <li>
-                    <Link href="/support" className="hover:text-[#CCFF00] transition-colors flex items-center gap-1.5 text-[11.5px]">
-                      <span className="text-[#CCFF00] text-[10px]">›</span>
+                    <Link href="/support" className="w-full py-2.5 px-2 hover:text-[#CCFF00] hover:bg-white/5 rounded-lg transition-colors flex items-center gap-2 text-[13px] font-semibold min-h-[44px]">
+                      <span className="text-[#CCFF00] text-xs font-black">›</span>
                       <span>Live Order Assistance</span>
                     </Link>
                   </li>
                   <li>
-                    <Link href="/partner" className="hover:text-[#CCFF00] transition-colors flex items-center gap-1.5 text-[11.5px]">
-                      <span className="text-[#CCFF00] text-[10px]">›</span>
+                    <Link href="/partner" className="w-full py-2.5 px-2 hover:text-[#CCFF00] hover:bg-white/5 rounded-lg transition-colors flex items-center gap-2 text-[13px] font-semibold min-h-[44px]">
+                      <span className="text-[#CCFF00] text-xs font-black">›</span>
                       <span>Kitchen &amp; Delivery Partner Program</span>
                     </Link>
                   </li>
@@ -4389,20 +4389,20 @@ export default function HomePage() {
             {/* Row 4: Legal & Copyright Footer */}
             <div className="pt-4 border-t border-indigo-900/40 flex flex-col md:flex-row items-center justify-between text-xs font-semibold text-indigo-400 gap-4">
               <p>© {new Date().getFullYear()} FASOO Food Technologies Pvt Ltd. All rights reserved.</p>
-              <div className="flex items-center gap-6 flex-wrap">
-                <Link href="/privacy" className="hover:text-white transition-colors cursor-pointer">
+              <div className="flex items-center gap-4 flex-wrap">
+                <Link href="/privacy" className="py-2 px-1 hover:text-white transition-colors cursor-pointer inline-flex items-center min-h-[36px]">
                   Privacy Policy
                 </Link>
-                <Link href="/terms" className="hover:text-white transition-colors cursor-pointer">
+                <Link href="/terms" className="py-2 px-1 hover:text-white transition-colors cursor-pointer inline-flex items-center min-h-[36px]">
                   Terms of Service
                 </Link>
-                <Link href="/hygiene" className="hover:text-white transition-colors cursor-pointer">
+                <Link href="/hygiene" className="py-2 px-1 hover:text-white transition-colors cursor-pointer inline-flex items-center min-h-[36px]">
                   Hygiene Charter
                 </Link>
-                <Link href="/refunds" className="hover:text-white transition-colors cursor-pointer">
+                <Link href="/refunds" className="py-2 px-1 hover:text-white transition-colors cursor-pointer inline-flex items-center min-h-[36px]">
                   Refunds &amp; Cancellations
                 </Link>
-                <Link href="/support" className="hover:text-white transition-colors cursor-pointer">
+                <Link href="/support" className="py-2 px-1 hover:text-white transition-colors cursor-pointer inline-flex items-center min-h-[36px]">
                   Customer Support
                 </Link>
               </div>

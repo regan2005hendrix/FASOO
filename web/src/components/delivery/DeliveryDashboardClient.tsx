@@ -373,7 +373,7 @@ export function DeliveryDashboardClient() {
       const json = await res.json();
       if (!res.ok) {
         setBannerError(json.error || "COD collection confirmation failed.");
-        if (json.mismatch) {
+        if (json.partialFlagged || json.mismatch) {
           setCodOrderModal(null);
           await fetchDashboardData();
         }

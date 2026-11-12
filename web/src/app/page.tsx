@@ -1826,6 +1826,7 @@ export default function HomePage() {
     if (!mounted) return;
     try {
       localStorage.setItem("fasoo_location", JSON.stringify(currentLocation));
+      window.dispatchEvent(new Event("fasoo_location_updated"));
     } catch {
       // ignore
     }

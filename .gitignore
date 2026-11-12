@@ -41,3 +41,5 @@ Thumbs.db
 .env*
 RAZORPAY*.txt
 razorpay*.txt
+Supabase key.txt
+*key*.txt

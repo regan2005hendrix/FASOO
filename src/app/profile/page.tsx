@@ -1395,64 +1395,87 @@ export default function UserDashboardPage({
                   Live Dispatch Progress
                 </p>
 
-                <div className="relative space-y-6 before:absolute before:left-4 before:top-3 before:bottom-3 before:w-0.5 before:bg-gradient-to-b before:from-emerald-500 before:via-[#0A1068] before:to-slate-200 before:z-0">
+                <div className="flex flex-col">
                   {/* Step 1 */}
-                  <div className="flex items-start gap-3.5 relative">
-                    <div className="relative z-[1] w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-black ring-4 ring-white shadow-sm flex-shrink-0">
-                      ✓
+                  <div className="flex items-stretch gap-3.5">
+                    <div className="flex flex-col items-center flex-shrink-0 w-8">
+                      <div className="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-black shadow-sm flex-shrink-0">
+                        ✓
+                      </div>
+                      <div className="w-0.5 flex-1 bg-emerald-500" />
                     </div>
-                    <div className="pt-0.5 flex-1 min-w-0">
+                    <div className="pt-0.5 pb-6 flex-1 min-w-0">
                       <p className="text-xs font-black text-[#0A1068]">Order Received &amp; Verified</p>
                       <p className="text-[11px] text-slate-500 font-semibold mt-0.5">Kitchen team confirmed receipt &amp; queued preparation</p>
                     </div>
                   </div>
 
                   {/* Step 2 */}
-                  <div className="flex items-start gap-3.5 relative">
-                    <div
-                      className={`relative z-[1] w-8 h-8 rounded-full flex items-center justify-center text-xs font-black ring-4 ring-white shadow-sm flex-shrink-0 ${
-                        trackingOrder.status === "delivered" ||
-                        trackingOrder.status === "preparing" ||
-                        trackingOrder.status === "placed"
-                          ? "bg-emerald-500 text-white"
-                          : "bg-slate-300 text-slate-600"
-                      }`}
-                    >
-                      {trackingOrder.status === "delivered" ? "✓" : "🍳"}
+                  <div className="flex items-stretch gap-3.5">
+                    <div className="flex flex-col items-center flex-shrink-0 w-8">
+                      <div
+                        className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-black shadow-sm flex-shrink-0 ${
+                          trackingOrder.status === "delivered" ||
+                          trackingOrder.status === "preparing" ||
+                          trackingOrder.status === "placed"
+                            ? "bg-emerald-500 text-white"
+                            : "bg-slate-300 text-slate-600"
+                        }`}
+                      >
+                        {trackingOrder.status === "delivered" ? "✓" : "🍳"}
+                      </div>
+                      <div
+                        className={`w-0.5 flex-1 ${
+                          trackingOrder.status === "delivered"
+                            ? "bg-emerald-500"
+                            : "bg-gradient-to-b from-emerald-500 to-[#0A1068]"
+                        }`}
+                      />
                     </div>
-                    <div className="pt-0.5 flex-1 min-w-0">
+                    <div className="pt-0.5 pb-6 flex-1 min-w-0">
                       <p className="text-xs font-black text-[#0A1068]">Crafted Fresh in Central Kitchen</p>
                       <p className="text-[11px] text-slate-500 font-semibold mt-0.5">Master chef prepared with fresh, gourmet ingredients</p>
                     </div>
                   </div>
 
                   {/* Step 3 */}
-                  <div className="flex items-start gap-3.5 relative">
-                    <div
-                      className={`relative z-[1] w-8 h-8 rounded-full flex items-center justify-center text-xs font-black ring-4 ring-white shadow-sm flex-shrink-0 ${
-                        trackingOrder.status === "delivered"
-                          ? "bg-emerald-500 text-white"
-                          : "bg-[#0A1068] text-[#CCFF00] animate-pulse"
-                      }`}
-                    >
-                      {trackingOrder.status === "delivered" ? "✓" : "🛵"}
+                  <div className="flex items-stretch gap-3.5">
+                    <div className="flex flex-col items-center flex-shrink-0 w-8">
+                      <div
+                        className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-black shadow-sm flex-shrink-0 ${
+                          trackingOrder.status === "delivered"
+                            ? "bg-emerald-500 text-white"
+                            : "bg-[#0A1068] text-[#CCFF00] border-2 border-[#CCFF00]"
+                        }`}
+                      >
+                        {trackingOrder.status === "delivered" ? "✓" : "🛵"}
+                      </div>
+                      <div
+                        className={`w-0.5 flex-1 ${
+                          trackingOrder.status === "delivered"
+                            ? "bg-emerald-500"
+                            : "bg-gradient-to-b from-[#0A1068] to-slate-200"
+                        }`}
+                      />
                     </div>
-                    <div className="pt-0.5 flex-1 min-w-0">
+                    <div className="pt-0.5 pb-6 flex-1 min-w-0">
                       <p className="text-xs font-black text-[#0A1068]">Assigned Express Rider Out for Delivery</p>
                       <p className="text-[11px] text-slate-500 font-semibold mt-0.5">Partner Ramesh Kumar en-route with heat-insulated thermal bag</p>
                     </div>
                   </div>
 
                   {/* Step 4 */}
-                  <div className="flex items-start gap-3.5 relative">
-                    <div
-                      className={`relative z-[1] w-8 h-8 rounded-full flex items-center justify-center text-xs font-black ring-4 ring-white shadow-sm flex-shrink-0 ${
-                        trackingOrder.status === "delivered"
-                          ? "bg-emerald-500 text-white"
-                          : "bg-slate-200 text-slate-400"
-                      }`}
-                    >
-                      {trackingOrder.status === "delivered" ? "✓" : "🎉"}
+                  <div className="flex items-stretch gap-3.5">
+                    <div className="flex flex-col items-center flex-shrink-0 w-8">
+                      <div
+                        className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-black shadow-sm flex-shrink-0 ${
+                          trackingOrder.status === "delivered"
+                            ? "bg-emerald-500 text-white"
+                            : "bg-slate-200 text-slate-400"
+                        }`}
+                      >
+                        {trackingOrder.status === "delivered" ? "✓" : "🎉"}
+                      </div>
                     </div>
                     <div className="pt-0.5 flex-1 min-w-0">
                       <p

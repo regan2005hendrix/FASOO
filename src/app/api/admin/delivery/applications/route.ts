@@ -125,8 +125,20 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ success: false, error: "Application not found." }, { status: 404 });
     }
 
+    const currentMeta = (existing.metadata as Record<string, unknown>) || {};
+    const currentStatus = typeof currentMeta.status === "string" ? currentMeta.status : "pending";
+    if (currentStatus !== "pending") {
+      return NextResponse.json(
+        {
+          success: false,
+          error: `This application was already marked "${currentStatus}" and moved out of Pending Requests.`,
+        },
+        { status: 409 }
+      );
+    }
+
     const updatedMeta = {
-      ...((existing.metadata as Record<string, unknown>) || {}),
+      ...currentMeta,
       status,
       reviewedAt: new Date().toISOString(),
       reviewedBy: "regan_admin_hq",

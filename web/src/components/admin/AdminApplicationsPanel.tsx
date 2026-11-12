@@ -5,16 +5,18 @@ import { createClient } from "@/lib/supabase/client";
 import { formatIstDateTime } from "@/lib/deliveryWorkflow";
 import type { AdminPartnerApplicationItem } from "@/app/api/admin/delivery/applications/route";
 
+type ApplicationTab = "pending" | "approved" | "rejected";
+
 /**
- * Admin Partner Applications section featuring two collapsible dropdown tracks
- * (Gourmet Kitchen Partners and Delivery Partners) with live status updates.
+ * Admin Partner Applications section featuring Requests (Pending), Approved, and Rejected tabs
+ * with Gourmet Kitchen Partner and Delivery Partner collapsible dropdowns.
  */
 export function AdminApplicationsPanel() {
   const [applications, setApplications] = useState<AdminPartnerApplicationItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
-  const [statusFilter, setStatusFilter] = useState<"all" | "pending" | "approved" | "rejected">("all");
+  const [activeTab, setActiveTab] = useState<ApplicationTab>("pending");
   const [kitchenOpen, setKitchenOpen] = useState(true);
   const [deliveryOpen, setDeliveryOpen] = useState(true);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
@@ -40,7 +42,7 @@ export function AdminApplicationsPanel() {
     void loadApplications();
   }, [loadApplications]);
 
-  // Real-time stream whenever someone submits on /partner
+  // Real-time stream whenever someone submits or reviews a partner application
   useEffect(() => {
     const supabase = createClient();
     const channel = supabase
@@ -59,29 +61,33 @@ export function AdminApplicationsPanel() {
     };
   }, [loadApplications]);
 
-  const filteredApps = useMemo(() => {
-    if (statusFilter === "all") return applications;
-    return applications.filter((a) => a.status === statusFilter);
-  }, [applications, statusFilter]);
+  const counts = useMemo(
+    () => ({
+      pending: applications.filter((a) => a.status === "pending").length,
+      approved: applications.filter((a) => a.status === "approved").length,
+      rejected: applications.filter((a) => a.status === "rejected").length,
+    }),
+    [applications]
+  );
+
+  const tabApps = useMemo(
+    () => applications.filter((a) => a.status === activeTab),
+    [applications, activeTab]
+  );
 
   const kitchenApps = useMemo(
-    () => filteredApps.filter((a) => a.partnerType === "kitchen"),
-    [filteredApps]
+    () => tabApps.filter((a) => a.partnerType === "kitchen"),
+    [tabApps]
   );
 
   const deliveryApps = useMemo(
-    () => filteredApps.filter((a) => a.partnerType === "delivery"),
-    [filteredApps]
-  );
-
-  const pendingCount = useMemo(
-    () => applications.filter((a) => a.status === "pending").length,
-    [applications]
+    () => tabApps.filter((a) => a.partnerType === "delivery"),
+    [tabApps]
   );
 
   const handleSetStatus = async (
     app: AdminPartnerApplicationItem,
-    status: "approved" | "rejected" | "pending"
+    status: "approved" | "rejected"
   ) => {
     setUpdatingId(app.id);
     setErrorMsg("");
@@ -96,7 +102,11 @@ export function AdminApplicationsPanel() {
       if (!res.ok || !json.success) {
         setErrorMsg(json.error || "Could not update status.");
       } else {
-        setSuccessMsg(`${app.referenceCode} (${app.fullName}) marked ${status}.`);
+        setSuccessMsg(
+          `${app.referenceCode} (${app.fullName}) moved to ${
+            status === "approved" ? "Approved" : "Rejected"
+          }.`
+        );
         await loadApplications();
       }
     } catch {
@@ -137,42 +147,52 @@ export function AdminApplicationsPanel() {
       {/* Summary Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <SummaryCard label="Total Applications" value={applications.length} />
-        <SummaryCard
-          label="Gourmet Kitchen Requests"
-          value={applications.filter((a) => a.partnerType === "kitchen").length}
-        />
-        <SummaryCard
-          label="Delivery Partner Requests"
-          value={applications.filter((a) => a.partnerType === "delivery").length}
-        />
-        <SummaryCard label="Pending Review" value={pendingCount} warn={pendingCount > 0} />
+        <SummaryCard label="Pending Requests" value={counts.pending} warn={counts.pending > 0} />
+        <SummaryCard label="Approved" value={counts.approved} />
+        <SummaryCard label="Rejected" value={counts.rejected} />
       </div>
 
-      {/* Filter & Refresh Bar */}
+      {/* Status Tabs: Requests (Pending) | Approved | Rejected */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <label htmlFor="admin-app-filter" className="text-xs font-extrabold text-[#0A1068]">
-            Filter Status:
-          </label>
-          <select
-            id="admin-app-filter"
-            value={statusFilter}
-            onChange={(e) =>
-              setStatusFilter(e.target.value as "all" | "pending" | "approved" | "rejected")
-            }
-            className="rounded-xl bg-white border border-[#0A1068]/20 px-3 py-2 text-xs font-bold text-[#0A1068] cursor-pointer"
-          >
-            <option value="all">All Applications</option>
-            <option value="pending">Pending Review</option>
-            <option value="approved">Approved</option>
-            <option value="rejected">Rejected</option>
-          </select>
+        <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Application status tabs">
+          {(
+            [
+              { id: "pending", label: "Requests", count: counts.pending },
+              { id: "approved", label: "Approved", count: counts.approved },
+              { id: "rejected", label: "Rejected", count: counts.rejected },
+            ] as const
+          ).map((t) => {
+            const active = activeTab === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setActiveTab(t.id)}
+                className={`min-h-[40px] px-4 rounded-xl text-xs font-extrabold transition-colors cursor-pointer flex items-center gap-2 ${
+                  active
+                    ? "bg-[#0A1068] text-[#CCFF00]"
+                    : "bg-white text-[#0A1068] border border-[#0A1068]/15 hover:bg-[#ECE4F9]/60"
+                }`}
+              >
+                <span>{t.label}</span>
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[10px] tabular-nums ${
+                    active ? "bg-white/20 text-white" : "bg-[#ECE4F9] text-[#0A1068]"
+                  }`}
+                >
+                  {t.count}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
         <button
           type="button"
           onClick={() => void loadApplications()}
-          className="min-h-[36px] px-4 rounded-xl bg-white border border-[#0A1068]/15 text-[#0A1068] text-xs font-extrabold hover:bg-[#ECE4F9]/60 cursor-pointer"
+          className="min-h-[38px] px-4 rounded-xl bg-white border border-[#0A1068]/15 text-[#0A1068] text-xs font-extrabold hover:bg-[#ECE4F9]/60 cursor-pointer"
         >
           Refresh Applications
         </button>
@@ -192,10 +212,14 @@ export function AdminApplicationsPanel() {
             </span>
             <div>
               <h2 className="text-base font-black text-[#0A1068]">
-                Gourmet Kitchen Partner Applications ({kitchenApps.length})
+                Gourmet Kitchen Partner ({kitchenApps.length})
               </h2>
               <p className="text-xs text-[#0A1068]/65">
-                Cloud kitchen brands &amp; FSSAI onboarding submissions from /partner
+                {activeTab === "pending"
+                  ? "Pending Gourmet Kitchen review requests"
+                  : activeTab === "approved"
+                  ? "Approved Gourmet Kitchen partners"
+                  : "Rejected Gourmet Kitchen applications"}
               </p>
             </div>
           </div>
@@ -208,7 +232,7 @@ export function AdminApplicationsPanel() {
           <div className="p-4 sm:p-5 space-y-3">
             {kitchenApps.length === 0 ? (
               <p className="text-center py-6 text-xs font-bold text-[#0A1068]/60">
-                No Gourmet Kitchen applications match this filter.
+                No {activeTab} Gourmet Kitchen applications.
               </p>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -240,10 +264,14 @@ export function AdminApplicationsPanel() {
             </span>
             <div>
               <h2 className="text-base font-black text-[#0A1068]">
-                Delivery Partner Applications ({deliveryApps.length})
+                Delivery Partner ({deliveryApps.length})
               </h2>
               <p className="text-xs text-[#0A1068]/65">
-                Two-wheeler courier &amp; fleet submissions with registration plate details
+                {activeTab === "pending"
+                  ? "Pending Delivery Partner review requests"
+                  : activeTab === "approved"
+                  ? "Approved Delivery Partner applications"
+                  : "Rejected Delivery Partner applications"}
               </p>
             </div>
           </div>
@@ -256,7 +284,7 @@ export function AdminApplicationsPanel() {
           <div className="p-4 sm:p-5 space-y-3">
             {deliveryApps.length === 0 ? (
               <p className="text-center py-6 text-xs font-bold text-[#0A1068]/60">
-                No Delivery Partner applications match this filter.
+                No {activeTab} Delivery Partner applications.
               </p>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -284,7 +312,7 @@ function ApplicationCard({
 }: {
   app: AdminPartnerApplicationItem;
   isBusy: boolean;
-  onUpdateStatus: (app: AdminPartnerApplicationItem, s: "approved" | "rejected" | "pending") => void;
+  onUpdateStatus: (app: AdminPartnerApplicationItem, s: "approved" | "rejected") => void;
 }) {
   const statusStyles =
     app.status === "approved"
@@ -335,10 +363,12 @@ function ApplicationCard({
 
       <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#0A1068]/10">
         <span className="text-[10px] font-semibold text-[#0A1068]/55">
-          {formatIstDateTime(app.submittedAt)}
+          {formatIstDateTime(app.reviewedAt || app.submittedAt)}
         </span>
-        <div className="flex items-center gap-1.5">
-          {app.status !== "approved" && (
+
+        {/* Action buttons appear ONLY for Pending requests; Approved/Rejected are finalized */}
+        {app.status === "pending" && (
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               disabled={isBusy}
@@ -347,8 +377,6 @@ function ApplicationCard({
             >
               Approve
             </button>
-          )}
-          {app.status !== "rejected" && (
             <button
               type="button"
               disabled={isBusy}
@@ -357,8 +385,8 @@ function ApplicationCard({
             >
               Reject
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </div>
   );

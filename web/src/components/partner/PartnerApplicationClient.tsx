@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 
 type PartnerTrack = "kitchen" | "delivery";
@@ -8,9 +8,9 @@ type PartnerTrack = "kitchen" | "delivery";
 interface ApplicationReceipt {
   referenceCode: string;
   roleLabel: string;
-  applicantEmail: string;
-  emailSent: boolean;
 }
+
+const APPLIED_STORAGE_KEY = "fasoo_partner_applied_tracks_v1";
 
 const TWO_WHEELER_VEHICLES = [
   { value: "Electric Scooter", label: "Electric Scooter (Ather, Ola, TVS iQube, Chetak)", requiresPlate: true },
@@ -68,21 +68,47 @@ export function PartnerApplicationClient() {
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
-  const [receipt, setReceipt] = useState<ApplicationReceipt | null>(null);
+  const [receiptsByTrack, setReceiptsByTrack] = useState<Partial<Record<PartnerTrack, ApplicationReceipt>>>({});
   const formRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(APPLIED_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as Partial<Record<PartnerTrack, ApplicationReceipt>>;
+        if (parsed && typeof parsed === "object") {
+          setReceiptsByTrack(parsed);
+        }
+      }
+    } catch {
+      // Ignore storage access errors in restricted contexts
+    }
+  }, []);
+
+  const persistTrackReceipt = (track: PartnerTrack, nextReceipt: ApplicationReceipt) => {
+    setReceiptsByTrack((prev) => {
+      const updated = { ...prev, [track]: nextReceipt };
+      try {
+        window.localStorage.setItem(APPLIED_STORAGE_KEY, JSON.stringify(updated));
+      } catch {
+        // Safe fallback
+      }
+      return updated;
+    });
+  };
+
+  const activeReceipt = receiptsByTrack[selectedTrack] || null;
 
   const chooseTrack = (track: PartnerTrack) => {
     setSelectedTrack(track);
-    setReceipt(null);
     setErrorMsg("");
     formRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (submitting) return;
+    if (submitting || activeReceipt) return;
     setErrorMsg("");
-    setReceipt(null);
 
     if (selectedTrack === "delivery") {
       const chosenVehicle = TWO_WHEELER_VEHICLES.find((v) => v.value === vehicleType);
@@ -115,14 +141,19 @@ export function PartnerApplicationClient() {
         }),
       });
       const json = await res.json();
-      if (!res.ok || !json.success) {
+      if (res.status === 409 && json.alreadySubmitted) {
+        persistTrackReceipt(selectedTrack, {
+          referenceCode: json.referenceCode || "RECEIVED",
+          roleLabel:
+            json.roleLabel ||
+            (selectedTrack === "kitchen" ? "Gourmet Kitchen Partner" : "Delivery Partner"),
+        });
+      } else if (!res.ok || !json.success) {
         setErrorMsg(json.error || "Could not submit your application. Please check your entries.");
       } else {
-        setReceipt({
+        persistTrackReceipt(selectedTrack, {
           referenceCode: json.referenceCode,
           roleLabel: json.roleLabel,
-          applicantEmail: email,
-          emailSent: Boolean(json.emailSent),
         });
       }
     } catch {
@@ -274,25 +305,21 @@ export function PartnerApplicationClient() {
           </div>
         )}
 
-        {receipt && (
-          <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 space-y-2">
+        {activeReceipt ? (
+          <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-5 space-y-2">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <p className="text-sm font-black text-emerald-950">
-                Application Sent to FASOO Admin — {receipt.referenceCode}
+                Application Submitted — {activeReceipt.referenceCode}
               </p>
               <span className="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black uppercase">
-                {receipt.roleLabel}
+                {activeReceipt.roleLabel}
               </span>
             </div>
             <p className="text-xs text-emerald-900 leading-relaxed">
-              Your {receipt.roleLabel} application ({receipt.referenceCode}) has been submitted directly to the FASOO Admin Team for review.{" "}
-              {receipt.emailSent
-                ? `A confirmation copy was also emailed to ${receipt.applicantEmail}.`
-                : `Our onboarding team will review it in the Admin Portal and contact you at ${receipt.applicantEmail}.`}
+              Your {activeReceipt.roleLabel} application has already been submitted ({activeReceipt.referenceCode}). We will reach out to you shortly.
             </p>
           </div>
-        )}
-
+        ) : (
         <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-[11px] font-extrabold text-[#0A1068] mb-1">
@@ -461,6 +488,7 @@ export function PartnerApplicationClient() {
             </button>
           </div>
         </form>
+        )}
       </div>
     </div>
   );

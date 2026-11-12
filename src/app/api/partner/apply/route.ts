@@ -59,9 +59,46 @@ export async function POST(req: Request) {
     }
 
     const adminClient = createSupabaseAdminClient();
+    const roleLabel = partnerType === "kitchen" ? "Gourmet Kitchen Partner" : "Delivery Partner";
+
+    // Prevent duplicate submissions from the same email or mobile number for the same program track
+    const normDigits = phone.replace(/\D/g, "").slice(-10);
+    const { data: priorApps } = await adminClient
+      .from("delivery_audit_logs")
+      .select("entity_id, metadata")
+      .eq("entity_type", "partner_application")
+      .limit(500);
+
+    const existingDup = (priorApps || []).find((row) => {
+      const m = (row.metadata || {}) as Record<string, unknown>;
+      if (m.partnerType !== partnerType) return false;
+      const prevEmail = typeof m.email === "string" ? m.email.trim().toLowerCase() : "";
+      const prevDigits = typeof m.phone === "string" ? m.phone.replace(/\D/g, "").slice(-10) : "";
+      const emailMatch = prevEmail === email;
+      const phoneMatch = normDigits.length >= 8 && prevDigits === normDigits;
+      return emailMatch || phoneMatch;
+    });
+
+    if (existingDup) {
+      const m = (existingDup.metadata || {}) as Record<string, unknown>;
+      const existingRef =
+        typeof m.referenceCode === "string"
+          ? m.referenceCode
+          : `FASOO-APP-${String(existingDup.entity_id).slice(0, 6).toUpperCase()}`;
+      return NextResponse.json(
+        {
+          success: false,
+          alreadySubmitted: true,
+          referenceCode: existingRef,
+          roleLabel,
+          error: "You have already submitted an application for this program. We will reach out to you shortly.",
+        },
+        { status: 409 }
+      );
+    }
+
     const applicationId = randomUUID();
     const referenceCode = `FASOO-APP-${applicationId.slice(0, 6).toUpperCase()}`;
-    const roleLabel = partnerType === "kitchen" ? "Gourmet Kitchen Partner" : "Delivery Partner";
 
     await insertDeliveryAuditLog(adminClient, {
       entityType: "partner_application",

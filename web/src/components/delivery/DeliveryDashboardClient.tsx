@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/client";
+import { useAuth } from "@/context/AuthContext";
 import { OrderChatDrawer } from "@/components/OrderChatDrawer";
 import { DeliveryCharts } from "@/components/delivery/DeliveryCharts";
 import {
@@ -164,6 +165,7 @@ function stageLabel(stage: string | null | undefined): string {
  * 7-stage sequential actions, COD verification, performance analytics, and customer chat.
  */
 export function DeliveryDashboardClient() {
+  const { user, openAuthModal } = useAuth();
   const [section, setSection] = useState<DashboardSection>("overview");
   const [loading, setLoading] = useState(true);
   const [authRequired, setAuthRequired] = useState(false);
@@ -228,7 +230,7 @@ export function DeliveryDashboardClient() {
 
   useEffect(() => {
     void fetchDashboardData();
-  }, [fetchDashboardData]);
+  }, [fetchDashboardData, user?.id]);
 
   // Real-time Supabase subscriptions for immediate order, COD, rating, and message updates
   useEffect(() => {
@@ -466,12 +468,15 @@ export function DeliveryDashboardClient() {
             Sign in with your assigned FASOO rider account to manage live orders, COD cash collection, and ratings.
           </p>
           <div className="mt-6 flex flex-col gap-3">
-            <Link
-              href="/login?next=/delivery"
-              className="w-full rounded-xl bg-[#0A1068] text-[#CCFF00] py-3.5 font-extrabold text-sm hover:bg-[#0d1582] transition-colors"
+            <button
+              type="button"
+              onClick={() =>
+                openAuthModal("signin", "Sign in with your registered FASOO delivery partner account")
+              }
+              className="w-full rounded-xl bg-[#0A1068] text-[#CCFF00] py-3.5 font-extrabold text-sm hover:bg-[#0d1582] transition-colors cursor-pointer"
             >
               Sign In to Delivery Portal
-            </Link>
+            </button>
             <Link
               href="/"
               className="w-full rounded-xl bg-[#ECE4F9]/60 text-[#0A1068] py-3 font-bold text-xs hover:bg-[#ECE4F9] transition-colors"

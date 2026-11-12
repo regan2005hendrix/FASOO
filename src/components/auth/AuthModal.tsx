@@ -167,6 +167,11 @@ export function AuthModal() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isAuthModalOpen, closeAuthModal]);
 
+  const authDialogRef = useFocusTrap({
+    isOpen: isAuthModalOpen,
+    onClose: closeAuthModal,
+  });
+
   if (!isAuthModalOpen) return null;
 
   // Handle Google OAuth
@@ -263,11 +268,6 @@ export function AuthModal() {
       setSuccessMessage(`Password recovery link has been sent to ${email}. Please check your inbox.`);
     }
   };
-
-  const authDialogRef = useFocusTrap({
-    isOpen: isAuthModalOpen,
-    onClose: closeAuthModal,
-  });
 
   return (
     <div

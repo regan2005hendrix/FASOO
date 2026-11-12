@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import type { AdminAnalyticsPayload, AdminCustomerRow } from "@/lib/adminAnalytics";
 import { SalesTrendDiagram, PaymentBreakdownDonut } from "./SalesCharts";
+import { AdminDeliveryManager } from "./AdminDeliveryManager";
 
 interface LiveVisitor {
   sessionId: string;
@@ -84,9 +85,11 @@ export function AdminDashboardClient({
   const [currentPage, setCurrentPage] = useState(1);
   const [liveVisitors, setLiveVisitors] = useState<LiveVisitor[]>([]);
   const [showLiveDrawer, setShowLiveDrawer] = useState(false);
+  const [activeModule, setActiveModule] = useState<"sales" | "delivery">("sales");
 
   const pageSize = 20;
 
+  // Subscribe to Supabase Realtime Presence channel to count live active visitors
   useEffect(() => {
     const supabase = createClient();
     const channel = supabase.channel("fasoo-live-presence");
@@ -167,7 +170,8 @@ export function AdminDashboardClient({
   const { foodItemsSold, orders, revenue } = data.summary;
 
   return (
-    <div className="min-h-screen bg-[#ECE4F9] text-[#0A1068]">
+    <div className="min-h-screen bg-[#ECE4F9] text-[#0A1068] overflow-x-hidden">
+      {/* Dark Indigo Operations Command Bar */}
       <header className="bg-[#0A1068] text-white border-b border-indigo-900">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -216,15 +220,44 @@ export function AdminDashboardClient({
             </button>
           </div>
         </div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-3 flex flex-wrap items-center gap-2 border-t border-white/10 pt-2.5">
+          <button
+            type="button"
+            onClick={() => setActiveModule("sales")}
+            className={`min-h-[36px] px-4 rounded-xl text-xs font-extrabold transition-colors cursor-pointer ${
+              activeModule === "sales"
+                ? "bg-[#CCFF00] text-[#0A1068]"
+                : "text-white/80 hover:bg-white/10 hover:text-white"
+            }`}
+          >
+            Sales &amp; Customer Analytics
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveModule("delivery")}
+            className={`min-h-[36px] px-4 rounded-xl text-xs font-extrabold transition-colors cursor-pointer ${
+              activeModule === "delivery"
+                ? "bg-[#CCFF00] text-[#0A1068]"
+                : "text-white/80 hover:bg-white/10 hover:text-white"
+            }`}
+          >
+            Delivery Fleet, COD &amp; Ratings
+          </button>
+        </div>
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+        {activeModule === "delivery" ? (
+          <AdminDeliveryManager />
+        ) : (
+          <>
         {refreshError && (
           <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs font-bold">
             {refreshError}
           </div>
         )}
 
+        {/* Expandable Active Live Visitors Tray */}
         {showLiveDrawer && (
           <section className="bg-white rounded-2xl border border-indigo-200 p-4 sm:p-5">
             <div className="flex items-center justify-between mb-3">
@@ -268,10 +301,12 @@ export function AdminDashboardClient({
           </section>
         )}
 
+        {/* Unified Operations Strip */}
         <section
           aria-label="Key operational metrics"
           className="bg-white rounded-2xl border border-indigo-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-indigo-100"
         >
+          {/* Cell 1: Today vs Yesterday Revenue */}
           <div className="p-5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold text-indigo-900/75">Today&apos;s Revenue</span>
@@ -299,6 +334,7 @@ export function AdminDashboardClient({
             </div>
           </div>
 
+          {/* Cell 2: Food Items Sold Today / Week / Year */}
           <div className="p-5">
             <span className="text-xs font-bold text-indigo-900/75">Food Items Sold</span>
             <div className="text-2xl sm:text-3xl font-extrabold text-[#0A1068] mt-2 tabular-nums">
@@ -321,6 +357,7 @@ export function AdminDashboardClient({
             </div>
           </div>
 
+          {/* Cell 3: Orders Done Today */}
           <div className="p-5">
             <span className="text-xs font-bold text-indigo-900/75">Orders Today</span>
             <div className="text-2xl sm:text-3xl font-extrabold text-[#0A1068] mt-2 tabular-nums">
@@ -336,6 +373,7 @@ export function AdminDashboardClient({
             </div>
           </div>
 
+          {/* Cell 4: Live Users & Customer Directory Count */}
           <div className="p-5">
             <span className="text-xs font-bold text-indigo-900/75">Website Audience</span>
             <div className="text-2xl sm:text-3xl font-extrabold text-[#0A1068] mt-2 tabular-nums flex items-baseline gap-2">
@@ -348,6 +386,7 @@ export function AdminDashboardClient({
           </div>
         </section>
 
+        {/* Main Charts & Payments Split */}
         <section className="grid grid-cols-1 xl:grid-cols-12 gap-6">
           <div className="xl:col-span-7">
             <SalesTrendDiagram
@@ -436,7 +475,9 @@ export function AdminDashboardClient({
           </div>
         </section>
 
+        {/* Top Food Items Sold + Recent Orders Stream */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Top Food Items Sold */}
           <div className="lg:col-span-5 bg-white rounded-2xl border border-indigo-100 p-5 sm:p-6">
             <h2 className="text-base font-extrabold text-[#0A1068] tracking-tight mb-1">
               Food Items Sold Breakdown
@@ -487,6 +528,7 @@ export function AdminDashboardClient({
             )}
           </div>
 
+          {/* Recent Orders */}
           <div className="lg:col-span-7 bg-white rounded-2xl border border-indigo-100 p-5 sm:p-6">
             <h2 className="text-base font-extrabold text-[#0A1068] tracking-tight mb-1">
               Recent Orders &amp; Payment Status
@@ -558,6 +600,7 @@ export function AdminDashboardClient({
           </div>
         </section>
 
+        {/* Customer Directory (Supports 10 / 100 / 500+ Signed-In Users) */}
         <section className="bg-white rounded-2xl border border-indigo-100 p-5 sm:p-6">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
             <div>
@@ -670,6 +713,8 @@ export function AdminDashboardClient({
             </div>
           )}
         </section>
+          </>
+        )}
       </main>
     </div>
   );

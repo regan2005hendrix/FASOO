@@ -185,6 +185,28 @@ export async function POST(req: Request) {
       console.error("Order items insert warning:", itemsInsertError.message);
     }
 
+    // 9. Seed initial tracking timeline and COD ledger entry when delivery tables exist
+    try {
+      await supabase.from("order_tracking_events").insert({
+        order_id: newOrder.id,
+        delivery_stage: "placed",
+        title: "Order Confirmed",
+        description: "Kitchen received your order and queued preparation",
+        actor_id: user.id,
+        actor_role: "customer",
+      });
+      if (paymentGateway === "cash_on_delivery") {
+        await supabase.from("cod_collections").insert({
+          order_id: newOrder.id,
+          expected_amount: pricing.grandTotal,
+          collected_amount: 0,
+          status: "pending",
+        });
+      }
+    } catch {
+      // Safe fallback prior to delivery migration execution
+    }
+
     return NextResponse.json({
       success: true,
       order: {

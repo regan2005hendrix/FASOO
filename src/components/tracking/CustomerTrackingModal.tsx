@@ -1,0 +1,672 @@
+"use client";
+
+import React, { useState, useEffect, useCallback } from "react";
+import Image from "next/image";
+import { createClient } from "@/lib/supabase/client";
+import { useFocusTrap } from "@/lib/useFocusTrap";
+import { OrderChatDrawer } from "@/components/OrderChatDrawer";
+import {
+  RATING_LABELS,
+  formatInr,
+  formatIstDateTime,
+  type SanitizedPublicPartner,
+} from "@/lib/deliveryWorkflow";
+
+interface TrackingTimelineStep {
+  id: string;
+  rank: number;
+  title: string;
+  subtitle: string;
+  state: "completed" | "active" | "upcoming";
+}
+
+interface TrackingEventRow {
+  id: string;
+  delivery_stage: string;
+  title: string;
+  description: string | null;
+  actor_role: string;
+  created_at: string;
+}
+
+interface TrackingItemRow {
+  id: string;
+  item_name: string;
+  unit_price: number;
+  quantity: number;
+  subtotal: number;
+}
+
+interface TrackingOrderFallback {
+  id: string;
+  order_number: string;
+  status: string;
+  delivery_stage?: string | null;
+  grand_total: number;
+  payment_gateway?: string;
+  payment_status?: string;
+  delivery_otp?: string | null;
+  delivery_address_snapshot?: {
+    formatted_address?: string;
+    flat_building?: string;
+    area_street?: string;
+    city?: string;
+    pincode?: string;
+    address?: string;
+  } | null;
+}
+
+interface TrackingDataPayload {
+  order: TrackingOrderFallback & {
+    delivery_partner_id?: string | null;
+    delivered_at?: string | null;
+    cod_collected_amount?: number | null;
+    cod_collected_at?: string | null;
+  };
+  items: TrackingItemRow[];
+  timeline: TrackingTimelineStep[];
+  events: TrackingEventRow[];
+  deliveryPartner: SanitizedPublicPartner | null;
+  codCollection: {
+    status: string;
+    expected_amount: number;
+    collected_amount: number;
+    collected_at: string | null;
+  } | null;
+  rating: {
+    id: string;
+    rating: number;
+    rating_label: string;
+    review_text: string | null;
+    created_at: string;
+  } | null;
+  canRate: boolean;
+  unreadMessagesCount: number;
+}
+
+interface CustomerTrackingModalProps {
+  orderId: string;
+  initialOrder: TrackingOrderFallback;
+  recipientName: string;
+  recipientPhone: string;
+  onClose: () => void;
+  onOrderUpdated?: () => void;
+}
+
+/**
+ * Live Realtime Customer Order Tracking Modal with 7-stage progress, verified Delivery Partner card,
+ * COD Payment Received sync, Customer-Rider live chat, and post-delivery rating submission.
+ */
+export function CustomerTrackingModal({
+  orderId,
+  initialOrder,
+  recipientName,
+  recipientPhone,
+  onClose,
+  onOrderUpdated,
+}: CustomerTrackingModalProps) {
+  const dialogRef = useFocusTrap({ isOpen: true, onClose });
+  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState<TrackingDataPayload | null>(null);
+  const [errorMsg, setErrorMsg] = useState("");
+  const [chatOpen, setChatOpen] = useState(false);
+
+  // Rating form state
+  const [selectedStar, setSelectedStar] = useState<number>(5);
+  const [reviewText, setReviewText] = useState("");
+  const [submittingRating, setSubmittingRating] = useState(false);
+  const [ratingError, setRatingError] = useState("");
+  const [ratingSuccess, setRatingSuccess] = useState("");
+
+  const fetchTracking = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/orders/${orderId}/tracking`, { cache: "no-store" });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        setErrorMsg(json.error || "Could not load live tracking details.");
+      } else {
+        setData(json.data);
+        setErrorMsg("");
+      }
+    } catch {
+      setErrorMsg("Unable to sync tracking state. Please retry.");
+    } finally {
+      setLoading(false);
+    }
+  }, [orderId]);
+
+  useEffect(() => {
+    void fetchTracking();
+  }, [fetchTracking]);
+
+  // Real-time Postgres change listeners on orders, order_tracking_events, and order_messages
+  useEffect(() => {
+    const supabase = createClient();
+    const channel = supabase
+      .channel(`customer-tracking-${orderId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "orders",
+          filter: `id=eq.${orderId}`,
+        },
+        () => {
+          void fetchTracking();
+          onOrderUpdated?.();
+        }
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "order_tracking_events",
+          filter: `order_id=eq.${orderId}`,
+        },
+        () => {
+          void fetchTracking();
+        }
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "order_messages",
+          filter: `order_id=eq.${orderId}`,
+        },
+        () => {
+          void fetchTracking();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [orderId, fetchTracking, onOrderUpdated]);
+
+  const handleSubmitRating = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (submittingRating) return;
+    setSubmittingRating(true);
+    setRatingError("");
+    setRatingSuccess("");
+    try {
+      const res = await fetch(`/api/orders/${orderId}/rating`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          rating: selectedStar,
+          reviewText: reviewText.trim(),
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        setRatingError(json.error || "Failed to submit rating.");
+      } else {
+        setRatingSuccess("Thank you! Your delivery partner rating has been recorded.");
+        await fetchTracking();
+        onOrderUpdated?.();
+      }
+    } catch {
+      setRatingError("Network error while submitting review.");
+    } finally {
+      setSubmittingRating(false);
+    }
+  };
+
+  const order = data?.order || initialOrder;
+  const currentStatus = (order.status || "placed").toLowerCase();
+  const isClosed = ["delivered", "cancelled", "refunded", "payment_failed"].includes(currentStatus);
+  const partner = data?.deliveryPartner || null;
+  const timeline = data?.timeline || [];
+  const events = data?.events || [];
+
+  const isCodOrder = order.payment_gateway === "cash_on_delivery";
+  const isCodPaid =
+    isCodOrder &&
+    (order.payment_status === "captured" ||
+      data?.codCollection?.status === "collected" ||
+      data?.codCollection?.status === "reconciled");
+
+  const snap = order.delivery_address_snapshot;
+  const formattedAddress =
+    snap?.formatted_address ||
+    [snap?.flat_building, snap?.area_street, snap?.city, snap?.pincode]
+      .filter(Boolean)
+      .join(", ") ||
+    snap?.address ||
+    "Mumbai";
+
+  return (
+    <>
+      <div
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in text-[#0A1068]"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose();
+        }}
+      >
+        <div
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="tracking-modal-title"
+          tabIndex={-1}
+          className="bg-white rounded-[28px] w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl border border-[#0A1068]/15 overflow-hidden focus:outline-none"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Header */}
+          <div className="p-5 bg-gradient-to-r from-[#070CA6] via-[#0A1068] to-[#141A88] text-white flex items-center justify-between shrink-0 shadow-md">
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2
+                  id="tracking-modal-title"
+                  className="font-black text-sm uppercase tracking-wider text-[#CCFF00]"
+                >
+                  Live Order Tracking
+                </h2>
+                <span className="bg-white/20 text-[10px] font-black px-2 py-0.5 rounded-full uppercase">
+                  {(order.delivery_stage || order.status).replace(/_/g, " ")}
+                </span>
+              </div>
+              <p className="text-xs text-indigo-200 font-mono font-bold mt-0.5">
+                Order ID: #{order.order_number}
+              </p>
+            </div>
+            <button
+              type="button"
+              aria-label="Close tracking details"
+              onClick={onClose}
+              className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer font-black text-sm"
+            >
+              ✕
+            </button>
+          </div>
+
+          {/* Scrollable Body */}
+          <div className="p-5 sm:p-6 space-y-5 overflow-y-auto flex-1">
+            {errorMsg && (
+              <div className="rounded-xl bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs font-bold text-red-700">
+                {errorMsg}
+              </div>
+            )}
+
+            {/* Status Banner */}
+            <div className="bg-gradient-to-r from-emerald-50 via-teal-50 to-indigo-50 border border-emerald-200/80 rounded-2xl p-4 flex items-center justify-between gap-3">
+              <div>
+                <p className="text-[11px] font-black uppercase text-emerald-800 tracking-wider">
+                  {currentStatus === "delivered"
+                    ? "Delivered Successfully"
+                    : currentStatus === "cancelled"
+                    ? "Order Cancelled"
+                    : "Estimated Doorstep Arrival"}
+                </p>
+                <p className="text-lg sm:text-xl font-black text-[#0A1068] mt-0.5">
+                  {currentStatus === "delivered"
+                    ? "Enjoy Your FASOO Meal"
+                    : currentStatus === "cancelled"
+                    ? "Dispatch Closed"
+                    : "Live Express Dispatch"}
+                </p>
+                <p className="text-xs font-semibold text-slate-600 mt-0.5">
+                  Real-time updates stream automatically — no refresh needed.
+                </p>
+              </div>
+              <div className="w-12 h-12 rounded-2xl bg-[#0A1068] text-[#CCFF00] flex items-center justify-center shrink-0 shadow-sm">
+                <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                  {currentStatus === "delivered" ? (
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M20 6L9 17l-5-5" />
+                  ) : (
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 17h14M7 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM5 17V9h9l4 4v4" />
+                  )}
+                </svg>
+              </div>
+            </div>
+
+            {/* Doorstep OTP Card (active orders only) */}
+            {!isClosed && order.delivery_otp && (
+              <div className="bg-[#0A1068] text-white rounded-2xl p-4 flex items-center justify-between gap-3 shadow-sm">
+                <div>
+                  <p className="text-[10px] font-black uppercase text-[#CCFF00] tracking-widest">
+                    Doorstep Verification Code
+                  </p>
+                  <p className="text-xs text-indigo-200 font-semibold mt-0.5">
+                    Share this 4-digit OTP with your rider upon arrival
+                  </p>
+                </div>
+                <div className="bg-[#CCFF00] text-[#0A1068] font-mono font-black text-2xl px-4 py-1.5 rounded-xl tracking-widest tabular-nums shrink-0">
+                  {order.delivery_otp}
+                </div>
+              </div>
+            )}
+
+            {/* COD / Payment Sync Status Card */}
+            <div
+              className={`rounded-2xl p-3.5 border flex items-center justify-between gap-3 ${
+                isCodPaid || (!isCodOrder && order.payment_status === "captured")
+                  ? "bg-emerald-50 border-emerald-200"
+                  : "bg-amber-50 border-amber-200"
+              }`}
+            >
+              <div>
+                <p className="text-[11px] font-black uppercase tracking-wider text-[#0A1068]/70">
+                  {isCodOrder ? "Cash on Delivery" : "Online Payment"}
+                </p>
+                <p className="text-xs font-extrabold text-[#0A1068] mt-0.5">
+                  {isCodPaid
+                    ? "Payment Received by Delivery Partner"
+                    : isCodOrder
+                    ? `Keep ${formatInr(order.grand_total)} ready for doorstep handover`
+                    : order.payment_status === "captured"
+                    ? "Payment Verified"
+                    : `Payment status: ${order.payment_status || "pending"}`}
+                </p>
+              </div>
+              <span
+                className={`px-2.5 py-1 rounded-full text-[11px] font-black uppercase shrink-0 ${
+                  isCodPaid || (!isCodOrder && order.payment_status === "captured")
+                    ? "bg-emerald-600 text-white"
+                    : "bg-amber-200 text-amber-900"
+                }`}
+              >
+                {isCodPaid ? "Payment Received" : isCodOrder ? "COD Pending" : order.payment_status}
+              </span>
+            </div>
+
+            {/* Your Delivery Partner Card */}
+            {partner ? (
+              <div className="rounded-2xl border border-[#0A1068]/15 bg-[#ECE4F9]/35 p-4 space-y-3">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    {partner.avatarUrl ? (
+                      <Image
+                        src={partner.avatarUrl}
+                        alt={partner.fullName}
+                        width={48}
+                        height={48}
+                        className="w-12 h-12 rounded-2xl object-cover border border-[#0A1068]/15 shrink-0"
+                      />
+                    ) : (
+                      <div className="w-12 h-12 rounded-2xl bg-[#0A1068] text-[#CCFF00] font-black text-base flex items-center justify-center shrink-0">
+                        {partner.fullName.slice(0, 2).toUpperCase()}
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-black uppercase tracking-wider text-[#0A1068]/60">
+                        Your Delivery Partner • {partner.partnerCode}
+                      </p>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <p className="text-sm font-black text-[#0A1068] truncate">
+                          {partner.fullName}
+                        </p>
+                        <span className="px-2 py-0.5 rounded-lg bg-[#CCFF00] text-[#0A1068] text-[11px] font-black tabular-nums">
+                          ★ {partner.rating > 0 ? partner.rating.toFixed(1) : "New"} ({partner.totalReviews})
+                        </span>
+                      </div>
+                      <p className="text-xs font-semibold text-[#0A1068]/70 mt-0.5 truncate">
+                        {partner.vehicleType}
+                        {partner.vehicleRegistration ? ` (${partner.vehicleRegistration})` : ""} •{" "}
+                        {partner.completedDeliveries} deliveries
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {partner.contactPhone ? (
+                    <a
+                      href={`tel:${partner.contactPhone}`}
+                      className="flex-1 min-h-[42px] px-4 rounded-xl bg-[#0A1068] text-[#CCFF00] text-xs font-extrabold flex items-center justify-center gap-1.5 hover:bg-[#0d1582] transition-colors"
+                    >
+                      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.37 1.9.72 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.35 1.85.59 2.81.72A2 2 0 0 1 22 16.92z" />
+                      </svg>
+                      Call Partner
+                    </a>
+                  ) : (
+                    <span className="flex-1 min-h-[42px] px-3 rounded-xl bg-slate-100 text-slate-500 text-[11px] font-bold flex items-center justify-center">
+                      Calling disabled on closed orders
+                    </span>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => setChatOpen(true)}
+                    className="flex-1 min-h-[42px] px-4 rounded-xl bg-white border border-[#0A1068]/20 text-[#0A1068] text-xs font-extrabold flex items-center justify-center gap-1.5 hover:bg-[#ECE4F9]/60 transition-colors cursor-pointer"
+                  >
+                    <span>Message Partner</span>
+                    {(data?.unreadMessagesCount || 0) > 0 && (
+                      <span className="px-1.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] tabular-nums">
+                        {data?.unreadMessagesCount}
+                      </span>
+                    )}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              !isClosed && (
+                <div className="rounded-2xl border border-dashed border-[#0A1068]/25 bg-[#ECE4F9]/30 p-4 text-xs font-bold text-[#0A1068]/75">
+                  Dispatch desk is assigning a verified FASOO delivery partner to your order.
+                </div>
+              )
+            )}
+
+            {/* 7-Stage Vertical Timeline (line connects strictly border-to-border outside circles) */}
+            <div className="space-y-3">
+              <p className="text-xs font-black uppercase text-slate-500 tracking-wider">
+                Live Dispatch Progress
+              </p>
+
+              {loading && timeline.length === 0 ? (
+                <div className="py-6 text-center text-xs font-bold text-slate-500">
+                  Syncing timeline stages...
+                </div>
+              ) : (
+                <div className="flex flex-col">
+                  {timeline.map((step, idx) => {
+                    const isLast = idx === timeline.length - 1;
+                    const circleStyle =
+                      step.state === "completed"
+                        ? "bg-emerald-600 text-white border-emerald-600"
+                        : step.state === "active"
+                        ? "bg-[#0A1068] text-[#CCFF00] border-[#0A1068] ring-4 ring-[#CCFF00]/45"
+                        : "bg-slate-100 text-slate-400 border-slate-200";
+                    return (
+                      <div key={step.id} className="flex items-stretch gap-3.5">
+                        <div className="flex flex-col items-center shrink-0">
+                          <div
+                            className={`w-7 h-7 rounded-full border-2 flex items-center justify-center text-[11px] font-black ${circleStyle}`}
+                          >
+                            {step.state === "completed" ? "✓" : idx + 1}
+                          </div>
+                          {!isLast && (
+                            <div
+                              className={`w-0.5 flex-1 min-h-[20px] my-1 ${
+                                step.state === "completed" ? "bg-emerald-500" : "bg-slate-200"
+                              }`}
+                            />
+                          )}
+                        </div>
+                        <div className="pb-4 pt-0.5 min-w-0">
+                          <p
+                            className={`text-sm font-black leading-snug ${
+                              step.state === "upcoming" ? "text-slate-400" : "text-[#0A1068]"
+                            }`}
+                          >
+                            {step.title}
+                          </p>
+                          <p className="text-xs text-slate-500 font-medium mt-0.5">
+                            {step.subtitle}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Post-Delivery Rating & Feedback Section */}
+            {data?.canRate && !data?.rating && (
+              <form
+                onSubmit={handleSubmitRating}
+                className="rounded-2xl bg-[#ECE4F9]/60 border border-[#0A1068]/15 p-4 space-y-3"
+              >
+                <div>
+                  <p className="text-xs font-black uppercase tracking-wider text-[#0A1068]">
+                    Rate Your Delivery Partner
+                  </p>
+                  <p className="text-xs text-[#0A1068]/70 mt-0.5">
+                    Share your feedback for {partner?.fullName || "your rider"} (1 to 5 stars).
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                      key={star}
+                      type="button"
+                      onClick={() => setSelectedStar(star)}
+                      className={`w-10 h-10 rounded-xl font-black text-base transition-transform cursor-pointer ${
+                        star <= selectedStar
+                          ? "bg-[#0A1068] text-[#CCFF00] scale-105"
+                          : "bg-white text-slate-400 border border-slate-200"
+                      }`}
+                      aria-label={`Rate ${star} stars`}
+                    >
+                      ★
+                    </button>
+                  ))}
+                  <span className="ml-2 text-xs font-black text-[#0A1068]">
+                    {RATING_LABELS[selectedStar]}
+                  </span>
+                </div>
+
+                <textarea
+                  rows={2}
+                  maxLength={500}
+                  value={reviewText}
+                  onChange={(e) => setReviewText(e.target.value)}
+                  placeholder="Optional feedback on delivery speed, politeness, or packaging..."
+                  className="w-full rounded-xl bg-white border border-[#0A1068]/15 p-3 text-xs font-semibold text-[#0A1068] focus:outline-none focus:border-[#0A1068]"
+                />
+
+                {ratingError && (
+                  <p className="text-xs font-bold text-red-700">{ratingError}</p>
+                )}
+                {ratingSuccess && (
+                  <p className="text-xs font-bold text-emerald-700">{ratingSuccess}</p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={submittingRating}
+                  className="w-full min-h-[42px] rounded-xl bg-[#0A1068] text-[#CCFF00] text-xs font-black hover:bg-[#0d1582] transition-colors disabled:opacity-50 cursor-pointer"
+                >
+                  {submittingRating ? "Submitting Review..." : "Submit Delivery Rating"}
+                </button>
+              </form>
+            )}
+
+            {data?.rating && (
+              <div className="rounded-2xl bg-[#CCFF00]/25 border border-[#0A1068]/15 p-4 space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-black text-[#0A1068]">
+                    Your Rating: {data.rating.rating}★ ({data.rating.rating_label})
+                  </span>
+                  <span className="text-[11px] font-semibold text-[#0A1068]/60">
+                    {formatIstDateTime(data.rating.created_at)}
+                  </span>
+                </div>
+                {data.rating.review_text && (
+                  <p className="text-xs text-[#0A1068]/85">&ldquo;{data.rating.review_text}&rdquo;</p>
+                )}
+              </div>
+            )}
+
+            {/* Tracking Audit Events */}
+            {events.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-xs font-black uppercase text-slate-400 tracking-wider">
+                  Activity Log
+                </p>
+                <div className="rounded-2xl bg-slate-50 border border-slate-100 p-3 space-y-2">
+                  {events.map((ev) => (
+                    <div key={ev.id} className="flex items-start justify-between gap-3 text-[11px]">
+                      <div>
+                        <p className="font-bold text-[#0A1068]">{ev.title}</p>
+                        {ev.description && (
+                          <p className="text-slate-500">{ev.description}</p>
+                        )}
+                      </div>
+                      <span className="text-slate-400 whitespace-nowrap shrink-0">
+                        {formatIstDateTime(ev.created_at)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Address & Items Summary */}
+            <div className="rounded-2xl bg-slate-50 border border-slate-100 p-4 space-y-2">
+              <p className="text-[10px] font-black uppercase text-slate-400 tracking-wider">
+                Delivery Address & Items
+              </p>
+              <p className="text-xs font-bold text-[#0A1068] leading-relaxed">
+                {formattedAddress}
+              </p>
+              <p className="text-[11px] text-slate-500 font-semibold">
+                Recipient: {recipientName} • {recipientPhone}
+              </p>
+              {data?.items && data.items.length > 0 && (
+                <div className="pt-2 border-t border-slate-200/70 space-y-1">
+                  {data.items.map((it) => (
+                    <div key={it.id} className="flex justify-between text-xs font-semibold text-[#0A1068]">
+                      <span>
+                        {it.quantity}x {it.item_name}
+                      </span>
+                      <span className="tabular-nums">{formatInr(it.subtotal)}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Footer */}
+            <div className="flex items-center justify-between pt-2 border-t border-slate-100">
+              <div>
+                <p className="text-[10px] font-bold text-slate-400 uppercase">Grand Total</p>
+                <p className="text-base font-black text-[#0A1068] tabular-nums">
+                  {formatInr(order.grand_total)}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                className="bg-slate-100 hover:bg-slate-200 text-[#0A1068] font-black text-xs px-5 py-2.5 rounded-xl transition-all cursor-pointer"
+              >
+                Close Tracking
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {chatOpen && partner && (
+        <OrderChatDrawer
+          orderId={order.id}
+          orderNumber={order.order_number}
+          peerName={partner.fullName}
+          viewerRole="customer"
+          isClosedOrder={isClosed}
+          onClose={() => setChatOpen(false)}
+          onMessagesRead={() => void fetchTracking()}
+        />
+      )}
+    </>
+  );
+}

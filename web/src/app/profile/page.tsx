@@ -4,7 +4,7 @@ import React, { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { createClient } from "@/lib/supabase/client";
-import { useFocusTrap } from "@/lib/useFocusTrap";
+import { CustomerTrackingModal } from "@/components/tracking/CustomerTrackingModal";
 
 interface Address {
   id: string;
@@ -168,12 +168,6 @@ export default function UserDashboardPage({
   const [orders, setOrders] = useState<Order[]>([]);
   const [isLoadingOrders, setIsLoadingOrders] = useState(false);
   const [trackingOrder, setTrackingOrder] = useState<Order | null>(null);
-
-  // Live Tracking Modal Focus Trap & Keyboard Navigation (WCAG 2.2 AA)
-  const trackingDialogRef = useFocusTrap({
-    isOpen: trackingOrder !== null,
-    onClose: () => setTrackingOrder(null),
-  });
 
   // Dynamic club savings computed from completed orders discounts
   const totalClubSavings = useMemo(() => {
@@ -412,8 +406,9 @@ export default function UserDashboardPage({
           setIsAddressFormOpen(false);
         }
       }
-    } catch (err: any) {
-      setAddressError(err?.message || "An unexpected error occurred while saving address.");
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "An unexpected error occurred while saving address.";
+      setAddressError(msg);
     }
   };
 
@@ -1312,247 +1307,14 @@ export default function UserDashboardPage({
       {/* MODAL: LIVE ORDER TRACKING                                          */}
       {/* =================================================================== */}
       {trackingOrder && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in text-[#0A1068]"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setTrackingOrder(null);
-          }}
-        >
-          <div
-            ref={trackingDialogRef}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="tracking-modal-title"
-            tabIndex={-1}
-            className="bg-white rounded-[32px] w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl border border-purple-100 animate-scale-up overflow-hidden focus:outline-none"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Modal Header - Fixed at top of modal */}
-            <div className="p-5 bg-gradient-to-r from-[#070CA6] via-[#0A1068] to-[#141A88] text-white flex items-center justify-between shrink-0 z-30 shadow-md">
-              <div>
-                <div className="flex items-center gap-2">
-                  <h2 id="tracking-modal-title" className="font-black text-sm uppercase tracking-wider text-[#CCFF00]">
-                    Live Order Tracking
-                  </h2>
-                  <span className="bg-white/20 text-[10px] font-black px-2 py-0.5 rounded-full uppercase">
-                    {trackingOrder.status.replace(/_/g, " ")}
-                  </span>
-                </div>
-                <p className="text-xs text-indigo-200 font-mono font-bold mt-0.5">
-                  Order ID: {trackingOrder.order_number}
-                </p>
-              </div>
-              <button
-                type="button"
-                aria-label="Close tracking details"
-                onClick={() => setTrackingOrder(null)}
-                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer font-black text-sm"
-              >
-                ✕
-              </button>
-            </div>
-
-            {/* Scrollable Modal Body - Content stays strictly inside here and never leaks into the header */}
-            <div className="p-6 space-y-6 overflow-y-auto flex-1 relative z-0">
-              {/* Estimated Arrival / Status Banner */}
-              <div className="bg-gradient-to-r from-emerald-50 via-teal-50 to-indigo-50 border border-emerald-200/80 rounded-2xl p-4 flex items-center justify-between">
-                <div>
-                  <p className="text-[11px] font-black uppercase text-emerald-800 tracking-wider">
-                    {trackingOrder.status === "delivered" ? "Delivered Successfully" : "Estimated Doorstep Arrival"}
-                  </p>
-                  <p className="text-xl font-black text-[#0A1068] mt-0.5">
-                    {trackingOrder.status === "delivered" ? "Delivered at Doorstep" : "18–22 Minutes"}
-                  </p>
-                  <p className="text-xs font-semibold text-slate-500 mt-0.5">
-                    {trackingOrder.status === "delivered"
-                      ? "Hope you loved your FASOO gourmet experience!"
-                      : "Express courier partner dispatched with temperature-controlled thermal carrier"}
-                  </p>
-                </div>
-                <div className="w-12 h-12 rounded-2xl bg-[#0A1068] text-[#CCFF00] flex items-center justify-center text-2xl flex-shrink-0 shadow-sm">
-                  {trackingOrder.status === "delivered" ? "🎉" : "🛵"}
-                </div>
-              </div>
-
-              {/* Delivery OTP Card */}
-              <div className="bg-[#0A1068] text-white rounded-2xl p-4 flex items-center justify-between shadow-md">
-                <div>
-                  <p className="text-[10px] font-black uppercase text-[#CCFF00] tracking-widest">
-                    Doorstep Verification Code
-                  </p>
-                  <p className="text-xs text-indigo-200 font-semibold mt-0.5">
-                    Share this 4-digit OTP with your rider upon arrival
-                  </p>
-                </div>
-                <div className="bg-[#CCFF00] text-[#0A1068] font-mono font-black text-2xl px-4 py-1.5 rounded-xl tracking-widest shadow-inner">
-                  {trackingOrder.delivery_otp || "4829"}
-                </div>
-              </div>
-
-              {/* 4-Stage Visual Progress Stepper */}
-              <div className="space-y-4">
-                <p className="text-xs font-black uppercase text-slate-400 tracking-wider">
-                  Live Dispatch Progress
-                </p>
-
-                <div className="flex flex-col">
-                  {/* Step 1 */}
-                  <div className="flex items-stretch gap-3.5">
-                    <div className="flex flex-col items-center flex-shrink-0 w-8">
-                      <div className="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-black shadow-sm flex-shrink-0">
-                        ✓
-                      </div>
-                      <div className="w-0.5 flex-1 bg-emerald-500" />
-                    </div>
-                    <div className="pt-0.5 pb-6 flex-1 min-w-0">
-                      <p className="text-xs font-black text-[#0A1068]">Order Received &amp; Verified</p>
-                      <p className="text-[11px] text-slate-500 font-semibold mt-0.5">Kitchen team confirmed receipt &amp; queued preparation</p>
-                    </div>
-                  </div>
-
-                  {/* Step 2 */}
-                  <div className="flex items-stretch gap-3.5">
-                    <div className="flex flex-col items-center flex-shrink-0 w-8">
-                      <div
-                        className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-black shadow-sm flex-shrink-0 ${
-                          trackingOrder.status === "delivered" ||
-                          trackingOrder.status === "preparing" ||
-                          trackingOrder.status === "placed"
-                            ? "bg-emerald-500 text-white"
-                            : "bg-slate-300 text-slate-600"
-                        }`}
-                      >
-                        {trackingOrder.status === "delivered" ? "✓" : "🍳"}
-                      </div>
-                      <div
-                        className={`w-0.5 flex-1 ${
-                          trackingOrder.status === "delivered"
-                            ? "bg-emerald-500"
-                            : "bg-gradient-to-b from-emerald-500 to-[#0A1068]"
-                        }`}
-                      />
-                    </div>
-                    <div className="pt-0.5 pb-6 flex-1 min-w-0">
-                      <p className="text-xs font-black text-[#0A1068]">Crafted Fresh in Central Kitchen</p>
-                      <p className="text-[11px] text-slate-500 font-semibold mt-0.5">Master chef prepared with fresh, gourmet ingredients</p>
-                    </div>
-                  </div>
-
-                  {/* Step 3 */}
-                  <div className="flex items-stretch gap-3.5">
-                    <div className="flex flex-col items-center flex-shrink-0 w-8">
-                      <div
-                        className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-black shadow-sm flex-shrink-0 ${
-                          trackingOrder.status === "delivered"
-                            ? "bg-emerald-500 text-white"
-                            : "bg-[#0A1068] text-[#CCFF00] border-2 border-[#CCFF00]"
-                        }`}
-                      >
-                        {trackingOrder.status === "delivered" ? "✓" : "🛵"}
-                      </div>
-                      <div
-                        className={`w-0.5 flex-1 ${
-                          trackingOrder.status === "delivered"
-                            ? "bg-emerald-500"
-                            : "bg-gradient-to-b from-[#0A1068] to-slate-200"
-                        }`}
-                      />
-                    </div>
-                    <div className="pt-0.5 pb-6 flex-1 min-w-0">
-                      <p className="text-xs font-black text-[#0A1068]">Assigned Express Rider Out for Delivery</p>
-                      <p className="text-[11px] text-slate-500 font-semibold mt-0.5">Partner Ramesh Kumar en-route with heat-insulated thermal bag</p>
-                    </div>
-                  </div>
-
-                  {/* Step 4 */}
-                  <div className="flex items-stretch gap-3.5">
-                    <div className="flex flex-col items-center flex-shrink-0 w-8">
-                      <div
-                        className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-black shadow-sm flex-shrink-0 ${
-                          trackingOrder.status === "delivered"
-                            ? "bg-emerald-500 text-white"
-                            : "bg-slate-200 text-slate-400"
-                        }`}
-                      >
-                        {trackingOrder.status === "delivered" ? "✓" : "🎉"}
-                      </div>
-                    </div>
-                    <div className="pt-0.5 flex-1 min-w-0">
-                      <p
-                        className={`text-xs font-black ${
-                          trackingOrder.status === "delivered" ? "text-emerald-700" : "text-slate-400"
-                        }`}
-                      >
-                        Doorstep Delivery Handover
-                      </p>
-                      <p className="text-[11px] text-slate-400 font-semibold mt-0.5">Contactless delivery confirmed with secure OTP</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Assigned Delivery Partner Details */}
-              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-2xl bg-[#0A1068] text-[#CCFF00] font-black flex items-center justify-center text-base flex-shrink-0 shadow-sm">
-                    RK
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-black text-xs text-[#0A1068]">Ramesh Kumar</span>
-                      <span className="text-[10px] font-black bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">
-                        ★ 4.9
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-slate-500 font-semibold mt-0.5">
-                      Ather 450X (MH-02-EE-4921) • Certified Gourmet Rider
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => alert("Connecting you with delivery partner Ramesh Kumar (+91 98200 44123)...")}
-                  className="bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs px-3.5 py-2 rounded-xl transition-all cursor-pointer flex-shrink-0 active:scale-95"
-                >
-                  Call Partner
-                </button>
-              </div>
-
-              {/* Delivery Address Details */}
-              <div className="p-4 bg-purple-50/60 rounded-2xl border border-purple-200/60 text-xs space-y-1">
-                <p className="text-[10px] font-black uppercase text-indigo-700 tracking-wider">
-                  Destination Delivery Address
-                </p>
-                <p className="font-black text-sm text-[#0A1068]">
-                  {trackingOrder.delivery_address_snapshot?.formatted_address ||
-                    (trackingOrder.delivery_address_snapshot?.flat_building
-                      ? `${trackingOrder.delivery_address_snapshot.flat_building}, ${trackingOrder.delivery_address_snapshot.area_street || ""}, ${trackingOrder.delivery_address_snapshot.city || ""}${trackingOrder.delivery_address_snapshot.pincode ? " - " + trackingOrder.delivery_address_snapshot.pincode : ""}`
-                      : trackingOrder.delivery_address_snapshot?.address || "Bandra West, Mumbai")}
-                </p>
-                <p className="text-[11px] text-slate-500 font-semibold">
-                  Recipient: {getUserDisplayName()} • {getUserPhone() || "9876543210"}
-                </p>
-              </div>
-
-              {/* Summary Footer */}
-              <div className="flex items-center justify-between pt-2 border-t border-slate-100">
-                <div>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase">Grand Total</p>
-                  <p className="text-base font-black text-[#0A1068]">
-                    ₹{trackingOrder.grand_total.toLocaleString("en-IN")}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setTrackingOrder(null)}
-                  className="bg-slate-100 hover:bg-slate-200 text-[#0A1068] font-black text-xs px-5 py-2.5 rounded-xl transition-all cursor-pointer"
-                >
-                  Close Tracking
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+        <CustomerTrackingModal
+          orderId={trackingOrder.id}
+          initialOrder={trackingOrder}
+          recipientName={getUserDisplayName()}
+          recipientPhone={getUserPhone() || "9876543210"}
+          onClose={() => setTrackingOrder(null)}
+          onOrderUpdated={() => void loadOrders()}
+        />
       )}
 
       {/* Footer */}

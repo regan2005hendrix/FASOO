@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import type { AdminAnalyticsPayload, AdminCustomerRow } from "@/lib/adminAnalytics";
 import { SalesTrendDiagram, PaymentBreakdownDonut } from "./SalesCharts";
+import { AdminDeliveryManager } from "./AdminDeliveryManager";
 
 interface LiveVisitor {
   sessionId: string;
@@ -84,6 +85,7 @@ export function AdminDashboardClient({
   const [currentPage, setCurrentPage] = useState(1);
   const [liveVisitors, setLiveVisitors] = useState<LiveVisitor[]>([]);
   const [showLiveDrawer, setShowLiveDrawer] = useState(false);
+  const [activeModule, setActiveModule] = useState<"sales" | "delivery">("sales");
 
   const pageSize = 20;
 
@@ -168,7 +170,7 @@ export function AdminDashboardClient({
   const { foodItemsSold, orders, revenue } = data.summary;
 
   return (
-    <div className="min-h-screen bg-[#ECE4F9] text-[#0A1068]">
+    <div className="min-h-screen bg-[#ECE4F9] text-[#0A1068] overflow-x-hidden">
       {/* Dark Indigo Operations Command Bar */}
       <header className="bg-[#0A1068] text-white border-b border-indigo-900">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
@@ -218,9 +220,37 @@ export function AdminDashboardClient({
             </button>
           </div>
         </div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-3 flex flex-wrap items-center gap-2 border-t border-white/10 pt-2.5">
+          <button
+            type="button"
+            onClick={() => setActiveModule("sales")}
+            className={`min-h-[36px] px-4 rounded-xl text-xs font-extrabold transition-colors cursor-pointer ${
+              activeModule === "sales"
+                ? "bg-[#CCFF00] text-[#0A1068]"
+                : "text-white/80 hover:bg-white/10 hover:text-white"
+            }`}
+          >
+            Sales &amp; Customer Analytics
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveModule("delivery")}
+            className={`min-h-[36px] px-4 rounded-xl text-xs font-extrabold transition-colors cursor-pointer ${
+              activeModule === "delivery"
+                ? "bg-[#CCFF00] text-[#0A1068]"
+                : "text-white/80 hover:bg-white/10 hover:text-white"
+            }`}
+          >
+            Delivery Fleet, COD &amp; Ratings
+          </button>
+        </div>
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+        {activeModule === "delivery" ? (
+          <AdminDeliveryManager />
+        ) : (
+          <>
         {refreshError && (
           <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs font-bold">
             {refreshError}
@@ -683,6 +713,8 @@ export function AdminDashboardClient({
             </div>
           )}
         </section>
+          </>
+        )}
       </main>
     </div>
   );

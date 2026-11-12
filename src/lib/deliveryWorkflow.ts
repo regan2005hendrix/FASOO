@@ -28,41 +28,41 @@ export const DELIVERY_WORKFLOW_STEPS: DeliveryStageStep[] = [
     key: "assigned",
     partnerActionLabel: "Order Assigned",
     customerTitle: "Delivery Partner Assigned",
-    customerSubtitle: "Verified delivery partner assigned to your order",
+    customerSubtitle: "Verified delivery partner assigned to pick up your food order",
     orderIndex: 1,
   },
   {
     key: "accepted",
-    partnerActionLabel: "Accept Order",
-    customerTitle: "Partner Accepted Order",
-    customerSubtitle: "Delivery partner confirmed and heading to the kitchen",
+    partnerActionLabel: "Confirm Order",
+    customerTitle: "Order Confirmed",
+    customerSubtitle: "Your food order is confirmed with the restaurant and delivery partner",
     orderIndex: 2,
   },
   {
     key: "reached_restaurant",
-    partnerActionLabel: "Reached Restaurant",
-    customerTitle: "Partner at Kitchen",
-    customerSubtitle: "Partner arrived at the kitchen to collect your hot meal",
+    partnerActionLabel: "Restaurant Picking",
+    customerTitle: "Restaurant Picking",
+    customerSubtitle: "Restaurant is packing your fresh food for delivery partner pickup",
     orderIndex: 3,
   },
   {
     key: "picked_up",
     partnerActionLabel: "Order Picked Up",
     customerTitle: "Order Picked Up",
-    customerSubtitle: "Sealed safely inside a sanitized thermal delivery bag",
+    customerSubtitle: "Sealed safely inside a sanitized thermal food carrier bag",
     orderIndex: 4,
   },
   {
     key: "out_for_delivery",
     partnerActionLabel: "Start Delivery",
     customerTitle: "Out for Delivery",
-    customerSubtitle: "Partner is en route toward your delivery address",
+    customerSubtitle: "Your hot meal is on the way toward your doorstep",
     orderIndex: 5,
   },
   {
     key: "reached_customer",
     partnerActionLabel: "Reached Customer Location",
-    customerTitle: "Partner Reached Your Location",
+    customerTitle: "Delivery Partner Reached Your Location",
     customerSubtitle: "Partner is at your doorstep — share the 4-digit OTP",
     orderIndex: 6,
   },
@@ -70,7 +70,7 @@ export const DELIVERY_WORKFLOW_STEPS: DeliveryStageStep[] = [
     key: "delivered",
     partnerActionLabel: "Mark Delivered",
     customerTitle: "Order Delivered Successfully",
-    customerSubtitle: "Delivered safely — enjoy your FASOO gourmet meal",
+    customerSubtitle: "Delivered fresh and hot — enjoy your FASOO meal",
     orderIndex: 7,
   },
 ];
@@ -128,10 +128,10 @@ export function buildCustomerTimeline(
   const stageRank: Record<string, number> = {
     created: 0,
     placed: 1,
-    preparing: 2,
-    ready_for_pickup: 2,
-    assigned: 3,
+    assigned: 2,
     accepted: 3,
+    preparing: 3,
+    ready_for_pickup: 3,
     reached_restaurant: 3,
     picked_up: 4,
     out_for_delivery: 5,
@@ -141,43 +141,43 @@ export function buildCustomerTimeline(
 
   let currentRank = stageRank[stage] ?? 1;
   if (orderStatus === "delivered") currentRank = 7;
-  if (hasPartner && currentRank < 3) currentRank = 3;
+  if (hasPartner && currentRank < 2) currentRank = 2;
 
   const milestones = [
     {
-      id: "confirmed",
-      rank: 1,
-      title: "Order Confirmed",
-      subtitle: "Kitchen received your order and verified items",
-    },
-    {
-      id: "preparing",
-      rank: 2,
-      title: "Restaurant Preparing",
-      subtitle: "Chefs are freshly preparing your dishes",
-    },
-    {
       id: "assigned",
-      rank: 3,
+      rank: 1,
       title: "Delivery Partner Assigned",
+      subtitle: hasPartner
+        ? "Verified delivery partner assigned to collect your order"
+        : "Finding a nearby delivery partner for your food order",
+    },
+    {
+      id: "confirmed",
+      rank: 2,
+      title: "Order Confirmed",
+      subtitle: "Your delivery partner and kitchen have confirmed your food order",
+    },
+    {
+      id: "restaurant_picking",
+      rank: 3,
+      title: "Restaurant Picking",
       subtitle:
         stage === "reached_restaurant"
-          ? "Partner arrived at kitchen for pickup"
-          : stage === "accepted"
-          ? "Partner accepted and heading to kitchen"
-          : "Rider assigned to pick up your order",
+          ? "Delivery partner is at the restaurant picking up your hot food"
+          : "Kitchen is freshly packing your dishes for pickup",
     },
     {
       id: "picked_up",
       rank: 4,
       title: "Order Picked Up",
-      subtitle: "Order packed in sanitized thermal carrier",
+      subtitle: "Order packed safely in a sanitized thermal food carrier",
     },
     {
       id: "out_for_delivery",
       rank: 5,
       title: "Out for Delivery",
-      subtitle: "Your delivery partner is on the way",
+      subtitle: "Your delivery partner is on the way with your food",
     },
     {
       id: "reached_customer",
@@ -189,7 +189,7 @@ export function buildCustomerTimeline(
       id: "delivered",
       rank: 7,
       title: "Order Delivered Successfully",
-      subtitle: "Delivered safely — rate your delivery experience below",
+      subtitle: "Delivered fresh — rate your delivery experience below",
     },
   ];
 

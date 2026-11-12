@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getBreadcrumbSchema } from "@/lib/schema";
+import { PartnerApplicationClient } from "@/components/partner/PartnerApplicationClient";
 
 export const metadata: Metadata = {
   title: "Kitchen & Delivery Partner Program",
@@ -81,40 +82,8 @@ export default function PartnerPage() {
             Empowering Artisanal Cloud Kitchens &amp; Professional Delivery Fleets Across Mumbai
           </p>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-            <div className="p-6 bg-purple-50/70 rounded-3xl border border-purple-100 flex flex-col justify-between">
-              <div>
-                <div className="w-10 h-10 rounded-2xl bg-[#0A1068] text-[#CCFF00] flex items-center justify-center font-black text-lg mb-3">
-                  🍳
-                </div>
-                <h3 className="font-black text-[#0A1068] text-base mb-1">For Cloud Kitchen Operators</h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  Join our curated network of gourmet cloud kitchens. Gain access to premium customer demand, end-to-end order dispatch logistics, and dedicated brand placement without exorbitant commission structures.
-                </p>
-                <ul className="mt-3 space-y-1.5 text-xs font-bold text-[#0A1068]">
-                  <li className="flex items-center gap-2"><span>✓</span> Zero onboarding fees for verified kitchens</li>
-                  <li className="flex items-center gap-2"><span>✓</span> FSSAI hygiene audit support &amp; packaging supply</li>
-                  <li className="flex items-center gap-2"><span>✓</span> Weekly direct settlement payouts</li>
-                </ul>
-              </div>
-            </div>
-
-            <div className="p-6 bg-indigo-50/70 rounded-3xl border border-indigo-100 flex flex-col justify-between">
-              <div>
-                <div className="w-10 h-10 rounded-2xl bg-[#0A1068] text-white flex items-center justify-center font-black text-lg mb-3">
-                  🛵
-                </div>
-                <h3 className="font-black text-[#0A1068] text-base mb-1">For Delivery Partners</h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  Deliver with pride as a verified FASOO delivery professional. Benefit from competitive per-delivery payouts, 100% of customer tips passed directly to you, and insulated thermal equipment.
-                </p>
-                <ul className="mt-3 space-y-1.5 text-xs font-bold text-[#0A1068]">
-                  <li className="flex items-center gap-2"><span>✓</span> 100% direct tip retention (zero deductions)</li>
-                  <li className="flex items-center gap-2"><span>✓</span> Flexible shift scheduling &amp; local routing</li>
-                  <li className="flex items-center gap-2"><span>✓</span> Free sanitized thermal delivery bag &amp; uniform</li>
-                </ul>
-              </div>
-            </div>
+          <div className="mb-10">
+            <PartnerApplicationClient />
           </div>
 
           <div className="space-y-8 text-slate-700 leading-relaxed text-sm">

@@ -16,6 +16,7 @@ import {
 
 type DashboardSection =
   | "overview"
+  | "available"
   | "my_orders"
   | "active"
   | "completed"
@@ -23,6 +24,23 @@ type DashboardSection =
   | "performance"
   | "ratings"
   | "history";
+
+interface AvailableOrder {
+  id: string;
+  order_number: string;
+  status: string;
+  delivery_stage: string | null;
+  order_type: string;
+  grand_total: number;
+  item_total: number;
+  payment_status: string;
+  payment_gateway: string;
+  cooking_instructions: string | null;
+  created_at: string;
+  customerName: string;
+  addressText: string;
+  items: Array<{ item_name: string; quantity: number; subtotal: number }>;
+}
 
 interface PartnerRecord {
   id: string;
@@ -123,6 +141,7 @@ interface AssignedOrder {
 
 const SECTION_TABS: Array<{ id: DashboardSection; label: string }> = [
   { id: "overview", label: "Overview" },
+  { id: "available", label: "Available Orders" },
   { id: "active", label: "Active" },
   { id: "my_orders", label: "My Orders" },
   { id: "cod", label: "COD Ledger" },
@@ -155,9 +174,11 @@ export function DeliveryDashboardClient() {
   const [charts, setCharts] = useState<PartnerCharts | null>(null);
   const [reviews, setReviews] = useState<PartnerReview[]>([]);
   const [orders, setOrders] = useState<AssignedOrder[]>([]);
+  const [availableOrders, setAvailableOrders] = useState<AvailableOrder[]>([]);
   const [bannerError, setBannerError] = useState("");
   const [bannerSuccess, setBannerSuccess] = useState("");
   const [actionOrderId, setActionOrderId] = useState<string | null>(null);
+  const [claimingOrderId, setClaimingOrderId] = useState<string | null>(null);
   const [togglingDuty, setTogglingDuty] = useState(false);
   const [otpInputs, setOtpInputs] = useState<Record<string, string>>({});
   const [codOrderModal, setCodOrderModal] = useState<AssignedOrder | null>(null);
@@ -196,6 +217,7 @@ export function DeliveryDashboardClient() {
       if (ordRes.ok) {
         const ordJson = await ordRes.json();
         setOrders(ordJson.orders || []);
+        setAvailableOrders(ordJson.availableOrders || []);
       }
     } catch {
       setBannerError("Could not sync delivery workspace. Pull or click Refresh.");
@@ -221,7 +243,6 @@ export function DeliveryDashboardClient() {
           event: "*",
           schema: "public",
           table: "orders",
-          filter: `delivery_partner_id=eq.${partner.id}`,
         },
         () => {
           void fetchDashboardData();
@@ -317,6 +338,39 @@ export function DeliveryDashboardClient() {
       setBannerError("Network error updating availability.");
     } finally {
       setTogglingDuty(false);
+    }
+  };
+
+  const handleClaimOrder = async (order: AvailableOrder) => {
+    if (claimingOrderId) return;
+    setClaimingOrderId(order.id);
+    setBannerError("");
+    setBannerSuccess("");
+    try {
+      const res = await fetch(`/api/delivery/orders/${order.id}/claim`, {
+        method: "POST",
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        if (json.alreadyClaimed) {
+          setAvailableOrders((prev) => prev.filter((o) => o.id !== order.id));
+        }
+        setBannerError(
+          json.error || "Sorry, this order was already taken by another delivery partner."
+        );
+        await fetchDashboardData();
+      } else {
+        setAvailableOrders((prev) => prev.filter((o) => o.id !== order.id));
+        setBannerSuccess(
+          `Order #${order.order_number.replace(/^#+/, "")} selected! Added to your Active Deliveries.`
+        );
+        await fetchDashboardData();
+      }
+    } catch {
+      setBannerError("Network error while claiming order. Refreshing open orders...");
+      await fetchDashboardData();
+    } finally {
+      setClaimingOrderId(null);
     }
   };
 
@@ -537,7 +591,9 @@ export function DeliveryDashboardClient() {
             {SECTION_TABS.map((t) => {
               const isSelected = section === t.id;
               const badgeCount =
-                t.id === "active"
+                t.id === "available"
+                  ? availableOrders.length
+                  : t.id === "active"
                   ? activeOrders.length
                   : t.id === "cod"
                   ? stats.pendingCodCount
@@ -677,7 +733,7 @@ export function DeliveryDashboardClient() {
 
               {activeOrders.length === 0 ? (
                 <div className="rounded-2xl bg-[#ECE4F9]/50 p-6 text-center text-sm text-[#0A1068]/65 font-semibold">
-                  No active deliveries right now. Keep duty Online to receive dispatch assignments.
+                  No active deliveries right now. Keep duty Online or claim an open order below.
                 </div>
               ) : (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -699,7 +755,88 @@ export function DeliveryDashboardClient() {
                 </div>
               )}
             </section>
+
+            {/* Open Food Orders Pool (Self-Selection) */}
+            <section className="rounded-3xl bg-white border border-[#0A1068]/10 p-5 shadow-xs space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-lg font-black text-[#0A1068]">
+                    Open Food Orders Ready to Pick ({availableOrders.length})
+                  </h2>
+                  <p className="text-xs text-[#0A1068]/65">
+                    Choose an unassigned order to deliver. First partner to claim locks it immediately across all devices.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSection("available")}
+                  className="min-h-[36px] px-3.5 rounded-xl bg-[#CCFF00] text-[#0A1068] text-xs font-extrabold hover:bg-[#b8e600] transition-colors cursor-pointer shrink-0"
+                >
+                  View Pool
+                </button>
+              </div>
+
+              {availableOrders.length === 0 ? (
+                <div className="rounded-2xl bg-[#ECE4F9]/40 p-5 text-center text-xs text-[#0A1068]/65 font-semibold">
+                  No unassigned open orders right now. New customer orders appear here in real time.
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  {availableOrders.map((ord) => (
+                    <AvailableOrderCard
+                      key={ord.id}
+                      order={ord}
+                      isAccountActive={partner.account_status === "active"}
+                      isOnline={partner.is_online}
+                      isClaiming={claimingOrderId === ord.id}
+                      onClaim={handleClaimOrder}
+                    />
+                  ))}
+                </div>
+              )}
+            </section>
           </div>
+        )}
+
+        {/* AVAILABLE OPEN ORDERS */}
+        {section === "available" && (
+          <section className="space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h2 className="text-xl font-black text-[#0A1068]">
+                  Available Open Orders ({availableOrders.length})
+                </h2>
+                <p className="text-xs text-[#0A1068]/65">
+                  Tap Select &amp; Deliver Order to claim it for your route. Already claimed orders lock within a second.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => void fetchDashboardData()}
+                className="min-h-[38px] px-4 rounded-xl bg-white border border-[#0A1068]/15 text-[#0A1068] text-xs font-extrabold cursor-pointer"
+              >
+                Refresh
+              </button>
+            </div>
+            {availableOrders.length === 0 ? (
+              <div className="rounded-3xl bg-white p-10 border border-[#0A1068]/10 text-center text-sm font-semibold text-[#0A1068]/65">
+                All incoming orders are currently claimed. Stay Online to catch the next order.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                {availableOrders.map((ord) => (
+                  <AvailableOrderCard
+                    key={ord.id}
+                    order={ord}
+                    isAccountActive={partner.account_status === "active"}
+                    isOnline={partner.is_online}
+                    isClaiming={claimingOrderId === ord.id}
+                    onClaim={handleClaimOrder}
+                  />
+                ))}
+              </div>
+            )}
+          </section>
         )}
 
         {/* ACTIVE DELIVERIES */}
@@ -1048,6 +1185,11 @@ export function DeliveryDashboardClient() {
           onClick={() => setSection("overview")}
         />
         <MobileDockButton
+          label={`Open (${availableOrders.length})`}
+          active={section === "available"}
+          onClick={() => setSection("available")}
+        />
+        <MobileDockButton
           label={`Active (${activeOrders.length})`}
           active={section === "active"}
           onClick={() => setSection("active")}
@@ -1056,11 +1198,6 @@ export function DeliveryDashboardClient() {
           label="COD"
           active={section === "cod"}
           onClick={() => setSection("cod")}
-        />
-        <MobileDockButton
-          label="Stats"
-          active={section === "performance"}
-          onClick={() => setSection("performance")}
         />
         <Link
           href="/delivery/profile"
@@ -1218,6 +1355,72 @@ function MobileDockButton({
     >
       {label}
     </button>
+  );
+}
+
+function AvailableOrderCard({
+  order,
+  isAccountActive,
+  isOnline,
+  isClaiming,
+  onClaim,
+}: {
+  order: AvailableOrder;
+  isAccountActive: boolean;
+  isOnline: boolean;
+  isClaiming: boolean;
+  onClaim: (order: AvailableOrder) => void;
+}) {
+  return (
+    <div className="rounded-2xl bg-[#ECE4F9]/30 border border-[#0A1068]/15 p-4 sm:p-5 space-y-3 shadow-xs">
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="font-black text-base text-[#0A1068]">
+              #{order.order_number.replace(/^#+/, "")}
+            </span>
+            <span className="px-2.5 py-0.5 rounded-full bg-[#CCFF00] text-[#0A1068] text-[10px] font-black uppercase">
+              Open To Claim
+            </span>
+            <span className="px-2 py-0.5 rounded-full bg-white text-[#0A1068] border border-[#0A1068]/15 text-[10px] font-extrabold">
+              {order.payment_gateway === "cash_on_delivery" ? "COD" : "Prepaid"} •{" "}
+              {formatInr(order.grand_total)}
+            </span>
+          </div>
+          <p className="text-xs font-bold text-[#0A1068] mt-1.5">{order.customerName}</p>
+          <p className="text-xs text-[#0A1068]/70 leading-snug mt-0.5">{order.addressText}</p>
+        </div>
+        <span className="text-[11px] font-semibold text-[#0A1068]/55 whitespace-nowrap">
+          {formatIstDateTime(order.created_at)}
+        </span>
+      </div>
+
+      {order.items.length > 0 && (
+        <div className="rounded-xl bg-white px-3 py-2 text-xs space-y-1 border border-[#0A1068]/10">
+          {order.items.map((item, idx) => (
+            <div key={idx} className="flex justify-between gap-2 font-semibold text-[#0A1068]">
+              <span>
+                {item.quantity}x {item.item_name}
+              </span>
+              <span className="tabular-nums">{formatInr(item.subtotal)}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <button
+        type="button"
+        disabled={!isAccountActive || !isOnline || isClaiming}
+        onClick={() => onClaim(order)}
+        className="w-full min-h-[44px] px-4 rounded-xl bg-[#0A1068] text-[#CCFF00] text-xs font-black hover:bg-[#0d1582] transition-colors disabled:opacity-45 cursor-pointer"
+      >
+        {isClaiming
+          ? "Claiming Order..."
+          : !isOnline
+          ? "Switch Online to Select Order"
+          : "Select & Deliver Order"}
+      </button>
+    </div>
   );
 }
 

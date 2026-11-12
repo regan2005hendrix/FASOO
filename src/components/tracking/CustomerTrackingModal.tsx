@@ -273,7 +273,7 @@ export function CustomerTrackingModal({
                 </span>
               </div>
               <p className="text-xs text-indigo-200 font-mono font-bold mt-0.5">
-                Order ID: #{order.order_number}
+                Order ID: #{order.order_number.replace(/^#+/, "")}
               </p>
             </div>
             <button
@@ -299,20 +299,28 @@ export function CustomerTrackingModal({
               <div>
                 <p className="text-[11px] font-black uppercase text-emerald-800 tracking-wider">
                   {currentStatus === "delivered"
-                    ? "Delivered Successfully"
+                    ? "Order Delivered"
                     : currentStatus === "cancelled"
                     ? "Order Cancelled"
-                    : "Estimated Doorstep Arrival"}
+                    : "Fresh Food Delivery Status"}
                 </p>
                 <p className="text-lg sm:text-xl font-black text-[#0A1068] mt-0.5">
                   {currentStatus === "delivered"
-                    ? "Enjoy Your FASOO Meal"
+                    ? "Your Meal Has Arrived Fresh"
                     : currentStatus === "cancelled"
-                    ? "Dispatch Closed"
-                    : "Live Express Dispatch"}
+                    ? "Order Cancelled"
+                    : ["picked_up", "out_for_delivery", "reached_customer"].includes(
+                        (order.delivery_stage || currentStatus).toLowerCase()
+                      )
+                    ? "Your Hot Meal Is On Its Way"
+                    : "Preparing Your Freshly Cooked Meal"}
                 </p>
                 <p className="text-xs font-semibold text-slate-600 mt-0.5">
-                  Real-time updates stream automatically — no refresh needed.
+                  {currentStatus === "delivered"
+                    ? "We hope you enjoy your freshly prepared food from FASOO."
+                    : currentStatus === "cancelled"
+                    ? "This food order has been cancelled and will not be delivered."
+                    : "Your freshly prepared food is packed in a warm insulated bag and tracked live."}
                 </p>
               </div>
               <div className="w-12 h-12 rounded-2xl bg-[#0A1068] text-[#CCFF00] flex items-center justify-center shrink-0 shadow-sm">
@@ -457,7 +465,7 @@ export function CustomerTrackingModal({
             {/* 7-Stage Vertical Timeline (line connects strictly border-to-border outside circles) */}
             <div className="space-y-3">
               <p className="text-xs font-black uppercase text-slate-500 tracking-wider">
-                Live Dispatch Progress
+                Live Food Order Progress
               </p>
 
               {loading && timeline.length === 0 ? (

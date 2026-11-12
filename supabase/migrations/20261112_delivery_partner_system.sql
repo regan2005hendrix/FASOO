@@ -6,12 +6,12 @@
 --              real-time order chat, audit logs, RLS, Realtime, and Storage.
 -- =============================================================================
 
--- 1. Extend order_status enum safely
-DO $$ BEGIN ALTER TYPE public.order_status ADD VALUE IF NOT EXISTS 'assigned'; EXCEPTION WHEN duplicate_object THEN null; END $$;
-DO $$ BEGIN ALTER TYPE public.order_status ADD VALUE IF NOT EXISTS 'accepted'; EXCEPTION WHEN duplicate_object THEN null; END $$;
-DO $$ BEGIN ALTER TYPE public.order_status ADD VALUE IF NOT EXISTS 'reached_restaurant'; EXCEPTION WHEN duplicate_object THEN null; END $$;
-DO $$ BEGIN ALTER TYPE public.order_status ADD VALUE IF NOT EXISTS 'picked_up'; EXCEPTION WHEN duplicate_object THEN null; END $$;
-DO $$ BEGIN ALTER TYPE public.order_status ADD VALUE IF NOT EXISTS 'reached_customer'; EXCEPTION WHEN duplicate_object THEN null; END $$;
+-- 1. Extend order_status enum safely (top-level statements with IF NOT EXISTS avoid PL/pgSQL savepoint issues)
+ALTER TYPE public.order_status ADD VALUE IF NOT EXISTS 'assigned';
+ALTER TYPE public.order_status ADD VALUE IF NOT EXISTS 'accepted';
+ALTER TYPE public.order_status ADD VALUE IF NOT EXISTS 'reached_restaurant';
+ALTER TYPE public.order_status ADD VALUE IF NOT EXISTS 'picked_up';
+ALTER TYPE public.order_status ADD VALUE IF NOT EXISTS 'reached_customer';
 
 -- 2. Custom enums for delivery ecosystem
 DO $$ BEGIN
@@ -26,7 +26,7 @@ EXCEPTION WHEN duplicate_object THEN null; END $$;
 -- 3. DELIVERY PARTNERS TABLE
 -- =============================================================================
 CREATE TABLE IF NOT EXISTS public.delivery_partners (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL UNIQUE REFERENCES public.profiles(id) ON DELETE CASCADE,
   partner_code VARCHAR(24) NOT NULL UNIQUE,
   full_name VARCHAR(120) NOT NULL,
@@ -75,7 +75,7 @@ CREATE INDEX IF NOT EXISTS idx_orders_delivery_stage ON public.orders(delivery_s
 -- 5. ORDER TRACKING EVENTS (CHRONOLOGICAL TIMELINE & AUDIT TRAIL)
 -- =============================================================================
 CREATE TABLE IF NOT EXISTS public.order_tracking_events (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   order_id UUID NOT NULL REFERENCES public.orders(id) ON DELETE CASCADE,
   delivery_stage VARCHAR(32) NOT NULL,
   title VARCHAR(120) NOT NULL,
@@ -91,7 +91,7 @@ CREATE INDEX IF NOT EXISTS idx_order_tracking_events_order_id ON public.order_tr
 -- 6. DELIVERY RATINGS & REVIEWS (STRICT ONE RATING PER COMPLETED ORDER)
 -- =============================================================================
 CREATE TABLE IF NOT EXISTS public.delivery_ratings (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   order_id UUID NOT NULL UNIQUE REFERENCES public.orders(id) ON DELETE CASCADE,
   customer_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
   delivery_partner_id UUID NOT NULL REFERENCES public.delivery_partners(id) ON DELETE CASCADE,
@@ -140,7 +140,7 @@ CREATE TRIGGER trg_recalculate_partner_rating
 -- 7. COD COLLECTIONS TABLE (PAYMENT LEDGER & RECONCILIATION)
 -- =============================================================================
 CREATE TABLE IF NOT EXISTS public.cod_collections (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   order_id UUID NOT NULL UNIQUE REFERENCES public.orders(id) ON DELETE CASCADE,
   delivery_partner_id UUID REFERENCES public.delivery_partners(id) ON DELETE SET NULL,
   expected_amount NUMERIC(10, 2) NOT NULL CHECK (expected_amount >= 0),
@@ -160,7 +160,7 @@ CREATE INDEX IF NOT EXISTS idx_cod_collections_partner_status ON public.cod_coll
 -- 8. REAL-TIME CUSTOMER <-> DELIVERY PARTNER ORDER MESSAGES
 -- =============================================================================
 CREATE TABLE IF NOT EXISTS public.order_messages (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   order_id UUID NOT NULL REFERENCES public.orders(id) ON DELETE CASCADE,
   sender_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
   sender_role VARCHAR(24) NOT NULL CHECK (sender_role IN ('customer', 'delivery_partner')),
@@ -175,7 +175,7 @@ CREATE INDEX IF NOT EXISTS idx_order_messages_order_id ON public.order_messages(
 -- 9. DELIVERY AUDIT LOGS (IMMUTABLE TRACEABILITY)
 -- =============================================================================
 CREATE TABLE IF NOT EXISTS public.delivery_audit_logs (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   entity_type VARCHAR(40) NOT NULL,
   entity_id UUID NOT NULL,
   action VARCHAR(60) NOT NULL,
@@ -293,44 +293,44 @@ CREATE POLICY "Participants send order messages" ON public.order_messages
 -- 11. REALTIME PUBLICATION SETUP
 -- =============================================================================
 DO $$
+DECLARE
+  tbl TEXT;
 BEGIN
-  ALTER PUBLICATION supabase_realtime ADD TABLE public.orders;
-EXCEPTION WHEN duplicate_object THEN null; WHEN undefined_object THEN null; END $$;
-DO $$
-BEGIN
-  ALTER PUBLICATION supabase_realtime ADD TABLE public.order_tracking_events;
-EXCEPTION WHEN duplicate_object THEN null; WHEN undefined_object THEN null; END $$;
-DO $$
-BEGIN
-  ALTER PUBLICATION supabase_realtime ADD TABLE public.delivery_ratings;
-EXCEPTION WHEN duplicate_object THEN null; WHEN undefined_object THEN null; END $$;
-DO $$
-BEGIN
-  ALTER PUBLICATION supabase_realtime ADD TABLE public.cod_collections;
-EXCEPTION WHEN duplicate_object THEN null; WHEN undefined_object THEN null; END $$;
-DO $$
-BEGIN
-  ALTER PUBLICATION supabase_realtime ADD TABLE public.order_messages;
-EXCEPTION WHEN duplicate_object THEN null; WHEN undefined_object THEN null; END $$;
+  FOREACH tbl IN ARRAY ARRAY[
+    'orders',
+    'order_tracking_events',
+    'delivery_ratings',
+    'cod_collections',
+    'order_messages'
+  ]
+  LOOP
+    BEGIN
+      EXECUTE format('ALTER PUBLICATION supabase_realtime ADD TABLE public.%I', tbl);
+    EXCEPTION
+      WHEN duplicate_object THEN NULL;
+      WHEN undefined_object THEN NULL;
+    END;
+  END LOOP;
+END $$;
 
 -- =============================================================================
 -- 12. STORAGE BUCKET ('avatars') WITH SIZE & MIME CONSTRAINTS
 -- =============================================================================
-INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-VALUES (
-  'avatars',
-  'avatars',
-  true,
-  5242880,
-  ARRAY['image/jpeg', 'image/png', 'image/webp']
-)
-ON CONFLICT (id) DO UPDATE SET
-  public = true,
-  file_size_limit = 5242880,
-  allowed_mime_types = ARRAY['image/jpeg', 'image/png', 'image/webp'];
-
 DO $$
 BEGIN
+  INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+  VALUES (
+    'avatars',
+    'avatars',
+    true,
+    5242880,
+    ARRAY['image/jpeg', 'image/png', 'image/webp']
+  )
+  ON CONFLICT (id) DO UPDATE SET
+    public = true,
+    file_size_limit = 5242880,
+    allowed_mime_types = ARRAY['image/jpeg', 'image/png', 'image/webp'];
+
   IF NOT EXISTS (
     SELECT 1 FROM pg_policies
     WHERE tablename = 'objects' AND schemaname = 'storage' AND policyname = 'Public Read Avatars'
@@ -338,4 +338,6 @@ BEGIN
     CREATE POLICY "Public Read Avatars" ON storage.objects
       FOR SELECT USING (bucket_id = 'avatars');
   END IF;
+EXCEPTION
+  WHEN insufficient_privilege THEN NULL;
 END $$;

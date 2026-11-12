@@ -10,7 +10,45 @@ interface ApplicationReceipt {
   roleLabel: string;
   applicantEmail: string;
   emailSent: boolean;
-  mailtoUrl: string;
+}
+
+const TWO_WHEELER_VEHICLES = [
+  { value: "Electric Scooter", label: "Electric Scooter (Ather, Ola, TVS iQube, Chetak)", requiresPlate: true },
+  { value: "Petrol Scooter", label: "Petrol Scooter / Moped (Activa, Access, Jupiter)", requiresPlate: true },
+  { value: "Petrol Motorcycle", label: "Petrol Motorcycle / Bike (Splendor, Pulsar, Shine)", requiresPlate: true },
+  { value: "Electric Bicycle", label: "Electric Bicycle / E-Bike (Yulu, E-Cycle)", requiresPlate: false },
+  { value: "Bicycle", label: "Standard Bicycle (Short-Distance Zone)", requiresPlate: false },
+];
+
+const PLATE_REGEX = /^[A-Z]{2}-\d{2}-[A-Z]{1,2}-\d{4}$/;
+
+/**
+ * Formats an Indian vehicle registration plate progressively into XX-00-XX-0000 (e.g. MH-02-AB-1234).
+ */
+function formatIndianVehiclePlate(raw: string): string {
+  const upper = raw.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  let s1 = "";
+  let s2 = "";
+  let s3 = "";
+  let s4 = "";
+
+  for (const ch of upper) {
+    if (s1.length < 2) {
+      if (/[A-Z]/.test(ch)) s1 += ch;
+    } else if (s2.length < 2) {
+      if (/[0-9]/.test(ch)) s2 += ch;
+    } else if (s3.length < 2 && s4.length === 0) {
+      if (/[A-Z]/.test(ch)) {
+        s3 += ch;
+      } else if (/[0-9]/.test(ch) && s3.length >= 1) {
+        s4 += ch;
+      }
+    } else if (s4.length < 4) {
+      if (/[0-9]/.test(ch)) s4 += ch;
+    }
+  }
+
+  return [s1, s2, s3, s4].filter((seg) => seg.length > 0).join("-");
 }
 
 /**
@@ -43,9 +81,21 @@ export function PartnerApplicationClient() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (submitting) return;
-    setSubmitting(true);
     setErrorMsg("");
     setReceipt(null);
+
+    if (selectedTrack === "delivery") {
+      const chosenVehicle = TWO_WHEELER_VEHICLES.find((v) => v.value === vehicleType);
+      const needsPlate = chosenVehicle ? chosenVehicle.requiresPlate : true;
+      if (needsPlate && !PLATE_REGEX.test(vehicleRegistration)) {
+        setErrorMsg(
+          "Enter a valid Indian vehicle registration number in XX-00-XX-0000 format (for example, MH-02-AB-1234)."
+        );
+        return;
+      }
+    }
+
+    setSubmitting(true);
 
     try {
       const res = await fetch("/api/partner/apply", {
@@ -73,7 +123,6 @@ export function PartnerApplicationClient() {
           roleLabel: json.roleLabel,
           applicantEmail: email,
           emailSent: Boolean(json.emailSent),
-          mailtoUrl: json.mailtoUrl,
         });
       }
     } catch {
@@ -226,28 +275,21 @@ export function PartnerApplicationClient() {
         )}
 
         {receipt && (
-          <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 space-y-2.5">
+          <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 space-y-2">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <p className="text-sm font-black text-emerald-950">
-                Application Submitted — {receipt.referenceCode}
+                Application Sent to FASOO Admin — {receipt.referenceCode}
               </p>
               <span className="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black uppercase">
                 {receipt.roleLabel}
               </span>
             </div>
             <p className="text-xs text-emerald-900 leading-relaxed">
+              Your {receipt.roleLabel} application ({receipt.referenceCode}) has been submitted directly to the FASOO Admin Team for review.{" "}
               {receipt.emailSent
-                ? `A confirmation email has been sent to ${receipt.applicantEmail} and the FASOO Partner Desk.`
-                : `Your ${receipt.roleLabel} application is saved cleanly under reference ${receipt.referenceCode}. Automated confirmation email is awaiting RESEND_API_KEY configuration—you can also send your email confirmation directly right now:`}
+                ? `A confirmation copy was also emailed to ${receipt.applicantEmail}.`
+                : `Our onboarding team will review it in the Admin Portal and contact you at ${receipt.applicantEmail}.`}
             </p>
-            {!receipt.emailSent && (
-              <a
-                href={receipt.mailtoUrl}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0A1068] text-[#CCFF00] text-xs font-black hover:bg-[#0d1582] transition-colors"
-              >
-                Open Email Confirmation Draft →
-              </a>
-            )}
           </div>
         )}
 
@@ -339,29 +381,53 @@ export function PartnerApplicationClient() {
           ) : (
             <>
               <div>
-                <label className="block text-[11px] font-extrabold text-[#0A1068] mb-1">
-                  Vehicle Type
+                <label
+                  htmlFor="partner-vehicle-type"
+                  className="block text-[11px] font-extrabold text-[#0A1068] mb-1"
+                >
+                  Two-Wheeler Vehicle Type *
                 </label>
-                <input
-                  type="text"
+                <select
+                  id="partner-vehicle-type"
                   value={vehicleType}
                   onChange={(e) => setVehicleType(e.target.value)}
-                  placeholder="Electric Scooter / Motorcycle"
-                  className="w-full rounded-xl bg-white border border-[#0A1068]/20 px-3.5 py-2.5 text-sm font-semibold text-[#0A1068] focus:outline-none focus:border-[#0A1068]"
-                />
+                  className="w-full rounded-xl bg-white border border-[#0A1068]/20 px-3.5 py-2.5 text-sm font-semibold text-[#0A1068] focus:outline-none focus:border-[#0A1068] cursor-pointer"
+                >
+                  {TWO_WHEELER_VEHICLES.map((veh) => (
+                    <option key={veh.value} value={veh.value}>
+                      {veh.label}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div>
-                <label className="block text-[11px] font-extrabold text-[#0A1068] mb-1">
-                  Vehicle Registration Number
+                <label
+                  htmlFor="partner-vehicle-reg"
+                  className="block text-[11px] font-extrabold text-[#0A1068] mb-1"
+                >
+                  Vehicle Registration Number{" "}
+                  {TWO_WHEELER_VEHICLES.find((v) => v.value === vehicleType)?.requiresPlate
+                    ? "*"
+                    : "(Optional for Bicycles)"}
                 </label>
                 <input
+                  id="partner-vehicle-reg"
                   type="text"
+                  maxLength={13}
+                  required={Boolean(
+                    TWO_WHEELER_VEHICLES.find((v) => v.value === vehicleType)?.requiresPlate
+                  )}
                   value={vehicleRegistration}
-                  onChange={(e) => setVehicleRegistration(e.target.value)}
-                  placeholder="e.g. MH-02-AB-1234"
-                  className="w-full rounded-xl bg-white border border-[#0A1068]/20 px-3.5 py-2.5 text-sm font-semibold text-[#0A1068] focus:outline-none focus:border-[#0A1068]"
+                  onChange={(e) =>
+                    setVehicleRegistration(formatIndianVehiclePlate(e.target.value))
+                  }
+                  placeholder="MH-02-AB-1234"
+                  className="w-full rounded-xl bg-white border border-[#0A1068]/20 px-3.5 py-2.5 text-sm font-mono font-bold tracking-wider uppercase text-[#0A1068] focus:outline-none focus:border-[#0A1068]"
                 />
+                <p className="mt-1 text-[10px] font-semibold text-slate-500">
+                  Format: XX-00-XX-0000 (State letters, 2-digit RTO code, series letters, 4 digits)
+                </p>
               </div>
             </>
           )}

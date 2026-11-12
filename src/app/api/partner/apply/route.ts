@@ -43,6 +43,21 @@ export async function POST(req: Request) {
       );
     }
 
+    const plateRequired =
+      partnerType === "delivery" &&
+      vehicleType !== "Bicycle" &&
+      vehicleType !== "Electric Bicycle";
+    if (plateRequired && !/^[A-Z]{2}-\d{2}-[A-Z]{1,2}-\d{4}$/.test(vehicleRegistration)) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            "Enter a valid vehicle registration number in XX-00-XX-0000 format (e.g. MH-02-AB-1234).",
+        },
+        { status: 400 }
+      );
+    }
+
     const adminClient = createSupabaseAdminClient();
     const applicationId = randomUUID();
     const referenceCode = `FASOO-APP-${applicationId.slice(0, 6).toUpperCase()}`;
@@ -58,13 +73,14 @@ export async function POST(req: Request) {
         referenceCode,
         partnerType,
         roleLabel,
+        status: "pending",
         fullName,
         email,
         phone,
         city,
         ...(partnerType === "kitchen"
           ? { kitchenName, fssaiNumber }
-          : { vehicleType: vehicleType || "Two-Wheeler", vehicleRegistration }),
+          : { vehicleType: vehicleType || "Electric Scooter", vehicleRegistration }),
         notes,
         submittedAt: new Date().toISOString(),
       },

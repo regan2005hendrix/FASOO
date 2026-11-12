@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import type { AdminAnalyticsPayload, AdminCustomerRow } from "@/lib/adminAnalytics";
 import { SalesTrendDiagram, PaymentBreakdownDonut } from "./SalesCharts";
 import { AdminDeliveryManager } from "./AdminDeliveryManager";
+import { AdminApplicationsPanel } from "./AdminApplicationsPanel";
 
 interface LiveVisitor {
   sessionId: string;
@@ -85,7 +86,7 @@ export function AdminDashboardClient({
   const [currentPage, setCurrentPage] = useState(1);
   const [liveVisitors, setLiveVisitors] = useState<LiveVisitor[]>([]);
   const [showLiveDrawer, setShowLiveDrawer] = useState(false);
-  const [activeModule, setActiveModule] = useState<"sales" | "delivery">("sales");
+  const [activeModule, setActiveModule] = useState<"sales" | "delivery" | "applications">("sales");
 
   const pageSize = 20;
 
@@ -243,12 +244,25 @@ export function AdminDashboardClient({
           >
             Delivery Fleet, COD &amp; Ratings
           </button>
+          <button
+            type="button"
+            onClick={() => setActiveModule("applications")}
+            className={`min-h-[36px] px-4 rounded-xl text-xs font-extrabold transition-colors cursor-pointer ${
+              activeModule === "applications"
+                ? "bg-[#CCFF00] text-[#0A1068]"
+                : "text-white/80 hover:bg-white/10 hover:text-white"
+            }`}
+          >
+            Partner Applications
+          </button>
         </div>
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
         {activeModule === "delivery" ? (
           <AdminDeliveryManager />
+        ) : activeModule === "applications" ? (
+          <AdminApplicationsPanel />
         ) : (
           <>
         {refreshError && (

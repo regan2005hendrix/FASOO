@@ -98,7 +98,11 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen bg-[#ECE4F9] text-[#0A1068] antialiased">
-
+        <AuthProvider>
+          {children}
+          <AuthModal />
+          <Analytics />
+        </AuthProvider>
       </body>
     </html>
   );

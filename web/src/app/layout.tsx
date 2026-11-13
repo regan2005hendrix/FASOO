@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { AuthModal } from "@/components/auth/AuthModalClient";
@@ -100,6 +101,7 @@ export default function RootLayout({
         <AuthProvider>
           {children}
           <AuthModal />
+          <Analytics />
         </AuthProvider>
       </body>
     </html>

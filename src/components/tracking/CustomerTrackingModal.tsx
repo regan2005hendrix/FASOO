@@ -5,6 +5,8 @@ import Image from "next/image";
 import { createClient } from "@/lib/supabase/client";
 import { useFocusTrap } from "@/lib/useFocusTrap";
 import { OrderChatDrawer } from "@/components/OrderChatDrawer";
+import { useAuth } from "@/context/AuthContext";
+import { ReferralModal } from "@/components/referrals/ReferralModal";
 import {
   RATING_LABELS,
   formatInr,
@@ -106,10 +108,12 @@ export function CustomerTrackingModal({
   onOrderUpdated,
 }: CustomerTrackingModalProps) {
   const dialogRef = useFocusTrap({ isOpen: true, onClose });
+  const { user, openAuthModal } = useAuth();
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<TrackingDataPayload | null>(null);
   const [errorMsg, setErrorMsg] = useState("");
   const [chatOpen, setChatOpen] = useState(false);
+  const [referralModalOpen, setReferralModalOpen] = useState(false);
 
   // Rating form state
   const [selectedStar, setSelectedStar] = useState<number>(5);
@@ -517,6 +521,47 @@ export function CustomerTrackingModal({
               )}
             </div>
 
+            {/* Post-Delivery Referral Celebration Card */}
+            {currentStatus === "delivered" && (
+              <div className="rounded-2xl bg-gradient-to-br from-[#070CA6] via-[#0A1068] to-[#141A88] text-white p-4.5 space-y-3 relative overflow-hidden shadow-lg border border-[#CCFF00]/30 animate-scale-up">
+                <div className="absolute -right-4 -bottom-4 w-28 h-28 rounded-full bg-[#CCFF00]/15 blur-xl pointer-events-none" />
+                <div className="flex items-center justify-between gap-2">
+                  <span className="px-2.5 py-1 rounded-full bg-[#CCFF00] text-[#0A1068] text-[10px] font-black uppercase tracking-wider">
+                    🎁 Give ₹150, Get ₹150
+                  </span>
+                  <span className="text-[11px] font-bold text-[#CCFF00]">
+                    Order Delivered 🎉
+                  </span>
+                </div>
+                <div>
+                  <h4 className="text-sm font-black text-white">
+                    Loved your meal? Treat your friends!
+                  </h4>
+                  <p className="text-xs text-white/80 mt-1 leading-relaxed">
+                    Gift friends <span className="text-[#CCFF00] font-black">₹150 OFF</span> their gourmet meal (orders above ₹450). You get <span className="text-[#CCFF00] font-black">₹150</span> in rewards when they order!
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!user) {
+                        openAuthModal("signin", "Sign in to share your referral code and earn ₹150 rewards!");
+                      } else {
+                        setReferralModalOpen(true);
+                      }
+                    }}
+                    className="flex-1 py-2.5 px-4 rounded-xl bg-[#CCFF00] text-[#0A1068] text-xs font-black flex items-center justify-center gap-1.5 hover:bg-[#b8e600] active:scale-98 transition-all cursor-pointer shadow-md"
+                  >
+                    <span>Share & Earn ₹150</span>
+                    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            )}
+
             {/* Post-Delivery Rating & Feedback Section */}
             {data?.canRate && !data?.rating && (
               <form
@@ -673,6 +718,15 @@ export function CustomerTrackingModal({
           isClosedOrder={isClosed}
           onClose={() => setChatOpen(false)}
           onMessagesRead={() => void fetchTracking()}
+        />
+      )}
+
+      {referralModalOpen && (
+        <ReferralModal
+          isOpen={referralModalOpen}
+          onClose={() => setReferralModalOpen(false)}
+          user={user}
+          onOpenAuth={() => openAuthModal("signin", "Sign in to unlock referral rewards")}
         />
       )}
     </>

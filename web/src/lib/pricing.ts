@@ -12,6 +12,7 @@ export interface PricingParams {
   couponCode?: string | null;
   orderType?: "Delivery" | "Pickup";
   tipAmount?: number;
+  referralDiscountAmount?: number;
 }
 
 export interface PricingResult {
@@ -87,6 +88,19 @@ export function calculateBill({
         appliedCoupon = "FASOO100";
       } else {
         validationErrors.push("FASOO100 requires a minimum order of ₹599.");
+      }
+    } else if (
+      normalizedCoupon.startsWith("REWARD-150") ||
+      normalizedCoupon.startsWith("REF-") ||
+      normalizedCoupon.startsWith("FASOO-") ||
+      normalizedCoupon.endsWith("150") ||
+      tipAmount === 0 && (normalizedCoupon.length >= 6 && /^[A-Z0-9_-]+$/.test(normalizedCoupon))
+    ) {
+      if (itemTotal >= 450) {
+        discount = 150;
+        appliedCoupon = normalizedCoupon;
+      } else {
+        validationErrors.push(`Referral coupon "${normalizedCoupon}" requires a minimum order of ₹450.`);
       }
     } else {
       validationErrors.push(`Coupon code "${normalizedCoupon}" is not recognized.`);

@@ -184,6 +184,28 @@ export default function UserDashboardPage({
   const [profileMessage, setProfileMessage] = useState<string | null>(null);
   const [copiedCoupon, setCopiedCoupon] = useState<string | null>(null);
 
+  // Referral & Rewards state
+  const [referralData, setReferralData] = useState<{
+    referralCode: string;
+    referralLink: string;
+    totalInvited: number;
+    totalEarned: number;
+    pendingFriends: number;
+    vouchers: any[];
+  } | null>(null);
+  const [isCopiedRef, setIsCopiedRef] = useState(false);
+
+  useEffect(() => {
+    if (user && activeTab === "rewards") {
+      fetch("/api/referrals/me")
+        .then((res) => res.json())
+        .then((d) => {
+          if (d.success) setReferralData(d);
+        })
+        .catch(() => {});
+    }
+  }, [user, activeTab]);
+
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -1223,6 +1245,120 @@ export default function UserDashboardPage({
                 Membership Status: Active
               </div>
             </div>
+
+            {/* Referral & Earn ₹150 Card */}
+            <div className="bg-gradient-to-br from-[#070CA6] to-[#0A1068] text-white rounded-[28px] p-6 sm:p-8 shadow-lg space-y-5 relative overflow-hidden">
+              <div className="absolute -right-8 -bottom-8 w-40 h-40 rounded-full bg-[#CCFF00]/10 blur-2xl pointer-events-none" />
+
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                  <div className="flex items-center gap-2 mb-1.5">
+                    <span className="bg-[#CCFF00] text-[#0A1068] text-[10px] font-black uppercase px-2.5 py-1 rounded-full">
+                      🎁 Viral Referrals
+                    </span>
+                    <span className="text-xs text-indigo-200 font-bold">Give ₹150, Get ₹150</span>
+                  </div>
+                  <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight">
+                    Invite Friends &amp; Earn ₹150 Vouchers
+                  </h3>
+                  <p className="text-xs text-indigo-200 font-semibold max-w-xl mt-1 leading-relaxed">
+                    Friends get ₹150 OFF their first order above ₹450. Once delivered, you receive a ₹150 reward voucher!
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2 flex-wrap">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!referralData?.referralLink && !referralData?.referralCode) return;
+                      const link = referralData.referralLink || `${window.location.origin}/?ref=${referralData.referralCode}`;
+                      const text = `Hey! Here is ₹150 OFF your first gourmet meal at FASOO 🍲 Use my code *${referralData.referralCode}* on orders above ₹450: ${link}`;
+                      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
+                    }}
+                    className="bg-[#25D366] hover:bg-[#20bd5a] text-white font-black text-xs px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-2 transition-all shadow-md active:scale-95"
+                  >
+                    <span>Share on WhatsApp</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!referralData?.referralCode) return;
+                      navigator.clipboard.writeText(referralData.referralCode);
+                      setIsCopiedRef(true);
+                      setTimeout(() => setIsCopiedRef(false), 2200);
+                    }}
+                    className="bg-white/10 hover:bg-white/20 border border-white/20 text-[#CCFF00] font-black text-xs px-4 py-2.5 rounded-xl cursor-pointer transition-all active:scale-95"
+                  >
+                    {isCopiedRef ? "Code Copied! ✓" : `Code: ${referralData?.referralCode || "Loading..."}`}
+                  </button>
+                </div>
+              </div>
+
+              {/* Referral Statistics */}
+              <div className="grid grid-cols-3 gap-3 pt-2 border-t border-white/10 text-center">
+                <div className="p-3 rounded-2xl bg-white/5 border border-white/10">
+                  <div className="text-lg sm:text-xl font-black text-white">{referralData?.totalInvited || 0}</div>
+                  <div className="text-[10px] sm:text-xs font-bold text-indigo-200 uppercase">Friends Joined</div>
+                </div>
+                <div className="p-3 rounded-2xl bg-white/5 border border-white/10">
+                  <div className="text-lg sm:text-xl font-black text-[#CCFF00]">₹{referralData?.totalEarned || 0}</div>
+                  <div className="text-[10px] sm:text-xs font-bold text-indigo-200 uppercase">Total Earned</div>
+                </div>
+                <div className="p-3 rounded-2xl bg-white/5 border border-white/10">
+                  <div className="text-lg sm:text-xl font-black text-amber-300">{referralData?.vouchers?.length || 0}</div>
+                  <div className="text-[10px] sm:text-xs font-bold text-indigo-200 uppercase">Active Vouchers</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Earned Reward Vouchers */}
+            {referralData && referralData.vouchers && referralData.vouchers.length > 0 && (
+              <div>
+                <h4 className="text-base font-black text-[#0A1068] mb-3 flex items-center gap-2">
+                  <span>🎟️</span>
+                  <span>Your Earned Referral Vouchers</span>
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {referralData.vouchers.map((v: any) => (
+                    <div
+                      key={v.id}
+                      className="p-5 rounded-[24px] border-2 border-emerald-400 bg-gradient-to-r from-emerald-50 to-green-50/60 shadow-sm flex items-center justify-between gap-4"
+                    >
+                      <div>
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className="font-mono font-black text-xs px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300">
+                            {v.code}
+                          </span>
+                          <span className="text-[10px] font-black uppercase text-emerald-800 bg-emerald-200/80 px-2 py-0.5 rounded-md">
+                            ₹150 OFF
+                          </span>
+                        </div>
+                        <div className="font-black text-sm text-[#0A1068]">
+                          ₹150 Gourmet Meal Reward
+                        </div>
+                        <div className="text-xs text-slate-500 font-semibold mt-0.5">
+                          Valid on orders above ₹{v.min_order || 450}
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          try {
+                            localStorage.setItem("fasoo_referral_code", v.code);
+                          } catch {}
+                          window.location.href = "/cart";
+                        }}
+                        className="bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs px-4 py-2.5 rounded-xl cursor-pointer transition-all active:scale-95 shadow-xs"
+                      >
+                        Apply to Cart →
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* Coupons Grid */}
             <div>

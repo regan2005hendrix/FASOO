@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { createClient } from "@/lib/supabase/client";
 import { useFocusTrap } from "@/lib/useFocusTrap";
+import { ReferralModal } from "@/components/referrals/ReferralModal";
 
 // =============================================================================
 // BESPOKE SVG ICONS (100% EMOJI-FREE DESIGN SYSTEM)
@@ -1497,6 +1498,7 @@ export default function HomePage() {
 
   // Avatar Picker Modal State
   const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
+  const [isReferralModalOpen, setIsReferralModalOpen] = useState(false);
   const [customAvatarUrl, setCustomAvatarUrl] = useState("");
   const [isSavingAvatar, setIsSavingAvatar] = useState(false);
   const [avatarError, setAvatarError] = useState<string | null>(null);
@@ -1674,6 +1676,21 @@ export default function HomePage() {
           verifiers.slice(0, verifiers.length - 1).forEach((name) => {
             document.cookie = `${name}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT;`;
           });
+        }
+      } catch { }
+    }
+  }, []);
+
+  // Inbound Viral Referral Link Listener (?ref=CODE)
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const refParam = params.get("ref");
+        if (refParam && refParam.trim()) {
+          const cleanRef = refParam.trim().toUpperCase();
+          localStorage.setItem("fasoo_referral_code", cleanRef);
+          showToast(`🎁 Referral Code "${cleanRef}" applied! Get ₹150 OFF on orders above ₹450.`);
         }
       } catch { }
     }
@@ -3803,6 +3820,18 @@ export default function HomePage() {
                 <span className="font-black whitespace-nowrap hidden lg:inline xl:hidden">Orders</span>
                 <span className="font-black whitespace-nowrap hidden xl:inline">Track Orders</span>
               </Link>
+
+              {/* Refer & Earn Button */}
+              <button
+                type="button"
+                onClick={() => setIsReferralModalOpen(true)}
+                className="bg-gradient-to-r from-[#CCFF00] to-lime-300 hover:brightness-105 text-[#0A1068] px-2.5 lg:px-3.5 py-1.5 lg:py-2 rounded-full font-black text-xs flex items-center gap-1.5 transition-all hover:scale-105 cursor-pointer flex-shrink-0 shadow-md"
+                title="Refer Friends & Earn ₹150 Vouchers"
+              >
+                <span>🎁</span>
+                <span className="whitespace-nowrap hidden sm:inline">Refer &amp; Earn ₹150</span>
+                <span className="whitespace-nowrap sm:hidden">Earn ₹150</span>
+              </button>
 
               {/* Cart Button */}
               <button
@@ -6182,6 +6211,14 @@ export default function HomePage() {
                 </div>
               </div>
             )}
+
+      {/* Referral & Rewards Modal ("Give ₹150, Get ₹150") */}
+      <ReferralModal
+        isOpen={isReferralModalOpen}
+        onClose={() => setIsReferralModalOpen(false)}
+        user={user}
+        onOpenAuth={() => openAuthModal("signin")}
+      />
 
       {/* Global Toast Notification */}
       {toastMessage && (

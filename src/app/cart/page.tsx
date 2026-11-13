@@ -57,6 +57,9 @@ export default function CartPage() {
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
   const [isLoadingAddresses, setIsLoadingAddresses] = useState(false);
   const [usedCouponCodes, setUsedCouponCodes] = useState<string[]>([]);
+  const [customCouponInput, setCustomCouponInput] = useState("");
+  const [customCouponError, setCustomCouponError] = useState<string | null>(null);
+  const [isValidatingCoupon, setIsValidatingCoupon] = useState(false);
 
   // Live GPS Geolocation & Address Modal States
   const [isAddressModalOpen, setIsAddressModalOpen] = useState(false);
@@ -345,9 +348,68 @@ export default function CartPage() {
   };
 
   const itemTotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
+
+  // Load saved referral code from incoming referral link if present
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const storedRef = localStorage.getItem("fasoo_referral_code");
+        if (storedRef && !appliedCoupon) {
+          setCustomCouponInput(storedRef);
+          if (itemTotal >= 450) {
+            setAppliedCoupon(storedRef);
+          }
+        }
+      } catch { }
+    }
+  }, [itemTotal, appliedCoupon]);
+
+  const handleApplyCustomCoupon = async () => {
+    const clean = customCouponInput.trim().toUpperCase();
+    if (!clean) return;
+
+    if (["DINNER40", "FIRST20", "FREEDEL", "FASOO100"].includes(clean)) {
+      setAppliedCoupon(clean);
+      setCustomCouponError(null);
+      return;
+    }
+
+    setIsValidatingCoupon(true);
+    setCustomCouponError(null);
+
+    try {
+      const res = await fetch("/api/referrals/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: clean, itemTotal }),
+      });
+      const data = await res.json();
+      if (data.success && data.valid) {
+        setAppliedCoupon(data.code);
+        setCustomCouponError(null);
+      } else {
+        setCustomCouponError(data.error || `Code "${clean}" is not recognized.`);
+      }
+    } catch {
+      setCustomCouponError("Failed to validate code. Please try again.");
+    } finally {
+      setIsValidatingCoupon(false);
+    }
+  };
+
   const isDinner40Eligible = itemTotal >= 499;
   const isFreedelEligible = itemTotal >= 399;
   const isFasoo100Eligible = itemTotal >= 599;
+  const isReferralEligible = itemTotal >= 450;
+  const isReferralOrReward = Boolean(
+    appliedCoupon && (
+      appliedCoupon.startsWith("REWARD-150-") ||
+      appliedCoupon.startsWith("REF-") ||
+      appliedCoupon.startsWith("FASOO-") ||
+      appliedCoupon.endsWith("150") ||
+      (appliedCoupon.length >= 6 && !["DINNER40", "FIRST20", "FREEDEL", "FASOO100"].includes(appliedCoupon))
+    )
+  );
 
   const discount =
     appliedCoupon === "DINNER40"
@@ -356,7 +418,9 @@ export default function CartPage() {
         ? Math.min(150, Math.round(itemTotal * 0.2))
         : appliedCoupon === "FASOO100"
           ? (isFasoo100Eligible ? 100 : 0)
-          : 0;
+          : isReferralOrReward
+            ? (isReferralEligible ? 150 : 0)
+            : 0;
 
   const standardDeliveryFee = orderType === "Pickup" ? 0 : 35;
   const isTrialOrder = cartItems.length > 0 && itemTotal === 1;
@@ -1363,8 +1427,72 @@ export default function CartPage() {
                     <h2 className="text-xs sm:text-sm font-black text-[#0A1068] uppercase tracking-wider">
                       Coupons &amp; Offers
                     </h2>
-                    <span className="text-xs font-bold text-indigo-600">4 Available</span>
+                    <span className="text-xs font-bold text-indigo-600">4 Available + Referral</span>
                   </div>
+
+                  {/* Enter Promo or Referral Code */}
+                  <div className="space-y-1.5 pt-1 pb-2 border-b border-purple-50">
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        value={customCouponInput}
+                        onChange={(e) => {
+                          setCustomCouponInput(e.target.value);
+                          setCustomCouponError(null);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            handleApplyCustomCoupon();
+                          }
+                        }}
+                        placeholder="Enter Promo or Referral Code (e.g. FASOO150)"
+                        className="flex-1 bg-slate-50 text-xs font-black text-[#0A1068] px-3.5 py-2.5 rounded-xl border border-slate-200 uppercase outline-none focus:border-[#0A1068] placeholder:normal-case placeholder:font-normal placeholder:text-slate-400"
+                      />
+                      <button
+                        type="button"
+                        disabled={!customCouponInput.trim() || isValidatingCoupon}
+                        onClick={handleApplyCustomCoupon}
+                        className="bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs px-4 py-2.5 rounded-xl cursor-pointer transition-all active:scale-95 shadow-xs disabled:opacity-50"
+                      >
+                        {isValidatingCoupon ? "Checking..." : "Apply"}
+                      </button>
+                    </div>
+                    {customCouponError && (
+                      <p className="text-[11px] font-bold text-rose-600 px-1">
+                        {customCouponError}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* If custom or referral coupon is applied and not one of the 4 static ones */}
+                  {appliedCoupon && !["DINNER40", "FIRST20", "FREEDEL", "FASOO100"].includes(appliedCoupon) && (
+                    <div className="p-3 rounded-2xl bg-emerald-50/80 border-2 border-emerald-400 flex items-center justify-between gap-2">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono font-black text-xs text-emerald-950">{appliedCoupon}</span>
+                          <span className="text-[10px] font-black uppercase bg-emerald-200 text-emerald-900 px-2 py-0.5 rounded-full">
+                            ₹150 OFF
+                          </span>
+                        </div>
+                        <p className="text-[11px] font-semibold text-emerald-700 mt-0.5">
+                          {isReferralEligible
+                            ? "Referral perk applied! You save ₹150 on this order."
+                            : `Add ₹${450 - itemTotal} more to reach ₹450 to unlock ₹150 discount!`}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAppliedCoupon(null);
+                          setCustomCouponInput("");
+                        }}
+                        className="text-xs font-black px-3 py-1.5 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 transition-all cursor-pointer"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  )}
 
                   {/* Active / Selectable Coupons */}
                   <div className="space-y-2">

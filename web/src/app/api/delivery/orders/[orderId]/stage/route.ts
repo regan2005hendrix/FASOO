@@ -154,6 +154,57 @@ export async function POST(
           updated_at: nowIso,
         })
         .eq("id", ctx.partner.id);
+
+      // Check for pending referral redemption and reward the referrer
+      try {
+        const { data: pendingRedemption } = await ctx.adminClient
+          .from("referral_redemptions")
+          .select("*")
+          .eq("order_id", order.id)
+          .eq("status", "pending")
+          .maybeSingle();
+
+        if (pendingRedemption) {
+          const rewardVoucherCode = `REWARD-150-${Math.floor(100000 + Math.random() * 900000)}`;
+
+          await ctx.adminClient
+            .from("referral_redemptions")
+            .update({
+              status: "rewarded",
+              reward_voucher_code: rewardVoucherCode,
+              rewarded_at: nowIso,
+            })
+            .eq("id", pendingRedemption.id);
+
+          await ctx.adminClient
+            .from("user_reward_vouchers")
+            .insert({
+              user_id: pendingRedemption.referrer_id,
+              code: rewardVoucherCode,
+              discount_amount: 150,
+              min_order: 450,
+              is_used: false,
+            });
+
+          const { data: referrerProfile } = await ctx.adminClient
+            .from("user_referrals")
+            .select("total_invited, total_earned")
+            .eq("user_id", pendingRedemption.referrer_id)
+            .maybeSingle();
+
+          if (referrerProfile) {
+            await ctx.adminClient
+              .from("user_referrals")
+              .update({
+                total_invited: (referrerProfile.total_invited || 0) + 1,
+                total_earned: (referrerProfile.total_earned || 0) + 150,
+              })
+              .eq("user_id", pendingRedemption.referrer_id);
+          }
+        }
+      } catch (refRewardErr) {
+        console.error("Referral delivery reward hook warning:", refRewardErr);
+      }
     }
 
     await insertDeliveryAuditLog(ctx.adminClient, {

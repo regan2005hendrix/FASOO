@@ -48,24 +48,83 @@ export async function POST(req: Request) {
       );
     }
 
-    // 2b. Check Single-Use Coupon Redemption for Authenticated User
+    // 2b. Check Single-Use Coupon Redemption & Referral Validation
+    let matchedReferral: { id: string; user_id: string; referral_code: string } | null = null;
+    let matchedRewardVoucher: { id: string; user_id: string; code: string; is_used: boolean } | null = null;
+
     if (couponCode && typeof couponCode === "string" && couponCode.trim()) {
       const cleanCoupon = couponCode.trim().toUpperCase();
-      const { data: previousCouponOrders } = await supabase
-        .from("orders")
-        .select("id, order_number, applied_coupon_code")
-        .eq("user_id", user.id)
-        .ilike("applied_coupon_code", cleanCoupon)
-        .limit(1);
 
-      if (previousCouponOrders && previousCouponOrders.length > 0) {
-        return NextResponse.json(
-          {
-            success: false,
-            error: `Coupon "${cleanCoupon}" has already been used on order ${previousCouponOrders[0].order_number}. Each promo code can only be used once per account.`,
-          },
-          { status: 400 }
-        );
+      // Check if it's an earned personal reward voucher (REWARD-150-*)
+      if (cleanCoupon.startsWith("REWARD-150-")) {
+        const { data: voucher } = await supabase
+          .from("user_reward_vouchers")
+          .select("id, user_id, code, is_used")
+          .eq("code", cleanCoupon)
+          .eq("user_id", user.id)
+          .maybeSingle();
+
+        if (!voucher) {
+          return NextResponse.json(
+            { success: false, error: `Reward voucher "${cleanCoupon}" is not recognized or does not belong to your account.` },
+            { status: 400 }
+          );
+        }
+        if (voucher.is_used) {
+          return NextResponse.json(
+            { success: false, error: `Reward voucher "${cleanCoupon}" has already been redeemed.` },
+            { status: 400 }
+          );
+        }
+        matchedRewardVoucher = voucher;
+      } else {
+        // Check if it's a friend's referral code
+        const { data: refRecord } = await supabase
+          .from("user_referrals")
+          .select("id, user_id, referral_code")
+          .ilike("referral_code", cleanCoupon)
+          .maybeSingle();
+
+        if (refRecord) {
+          if (refRecord.user_id === user.id) {
+            return NextResponse.json(
+              { success: false, error: "You cannot redeem your own referral code. Share it with friends to earn ₹150 vouchers!" },
+              { status: 400 }
+            );
+          }
+
+          const { data: priorRedemptions } = await supabase
+            .from("referral_redemptions")
+            .select("id")
+            .eq("referee_id", user.id)
+            .limit(1);
+
+          if (priorRedemptions && priorRedemptions.length > 0) {
+            return NextResponse.json(
+              { success: false, error: "Referral discount is only valid on your first order with FASOO." },
+              { status: 400 }
+            );
+          }
+          matchedReferral = refRecord;
+        } else {
+          // Standard coupon single-use check
+          const { data: previousCouponOrders } = await supabase
+            .from("orders")
+            .select("id, order_number, applied_coupon_code")
+            .eq("user_id", user.id)
+            .ilike("applied_coupon_code", cleanCoupon)
+            .limit(1);
+
+          if (previousCouponOrders && previousCouponOrders.length > 0) {
+            return NextResponse.json(
+              {
+                success: false,
+                error: `Coupon "${cleanCoupon}" has already been used on order ${previousCouponOrders[0].order_number}. Each promo code can only be used once per account.`,
+              },
+              { status: 400 }
+            );
+          }
+        }
       }
     }
 
@@ -257,6 +316,26 @@ export async function POST(req: Request) {
       }
     } catch {
       // Safe fallback prior to delivery migration execution
+    }
+
+    // 10. Record referral redemption or mark personal reward voucher used
+    try {
+      if (matchedReferral) {
+        await supabase.from("referral_redemptions").insert({
+          referrer_id: matchedReferral.user_id,
+          referee_id: user.id,
+          order_id: newOrder.id,
+          referral_code: matchedReferral.referral_code,
+          status: "pending",
+        });
+      } else if (matchedRewardVoucher) {
+        await supabase
+          .from("user_reward_vouchers")
+          .update({ is_used: true, used_at: new Date().toISOString() })
+          .eq("id", matchedRewardVoucher.id);
+      }
+    } catch (refTrackErr) {
+      console.error("Referral tracking warning:", refTrackErr);
     }
 
     return NextResponse.json({

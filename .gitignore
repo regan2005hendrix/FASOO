@@ -14,6 +14,7 @@ dist/
 
 # Test coverage & screenshots
 coverage/
+TEST_EVIDENCE/
 web/test-screenshots/
 web/evidence-fixes/
 web/verified-evidence/
@@ -38,3 +39,7 @@ Thumbs.db
 
 .vercel
 .env*
+RAZORPAY*.txt
+razorpay*.txt
+Supabase key.txt
+*key*.txt

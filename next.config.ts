@@ -1,8 +1,35 @@
 import type { NextConfig } from "next";
 
+const cspHeader = `
+  default-src 'self';
+  script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com https://checkout.razorpay.com;
+  style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+  img-src 'self' data: blob: https:;
+  font-src 'self' data: https://fonts.gstatic.com;
+  connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://*.vercel-insights.com https://*.vercel-analytics.com https://api.razorpay.com https://lumberjack.razorpay.com;
+  frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com;
+  frame-ancestors 'self';
+  form-action 'self' https://*.supabase.co https://accounts.google.com https://api.razorpay.com;
+  base-uri 'self';
+  object-src 'none';
+`.replace(/\s{2,}/g, " ").trim();
+
 const nextConfig: NextConfig = {
   images: {
-    unoptimized: true,
+    formats: ["image/avif", "image/webp"],
+    deviceSizes: [320, 375, 430, 640, 768, 1024, 1280, 1440, 1920],
+    imageSizes: [16, 32, 48, 64, 72, 96, 128, 170, 256, 340, 384, 512],
+    minimumCacheTTL: 31536000,
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "images.unsplash.com",
+      },
+      {
+        protocol: "https",
+        hostname: "**.supabase.co",
+      },
+    ],
   },
   turbopack: {
     rules: {
@@ -17,6 +44,18 @@ const nextConfig: NextConfig = {
       {
         source: "/(.*)",
         headers: [
+          {
+            key: "Content-Security-Policy",
+            value: cspHeader,
+          },
+          {
+            key: "Strict-Transport-Security",
+            value: "max-age=63072000; includeSubDomains; preload",
+          },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=(self), browsing-topics=()",
+          },
           {
             key: "X-Frame-Options",
             value: "SAMEORIGIN",

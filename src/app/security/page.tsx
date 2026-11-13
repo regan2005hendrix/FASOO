@@ -1,14 +1,48 @@
 import React from "react";
 import Link from "next/link";
+import type { Metadata } from "next";
+import { getBreadcrumbSchema } from "@/lib/schema";
 
-export const metadata = {
-  title: "Security & Hygiene Standards | FASOO Gourmet Kitchens",
-  description: "Learn about FASOO's 100% hygienic kitchen certifications, tamper-proof packaging, and enterprise-grade data security protocols.",
+export const metadata: Metadata = {
+  title: "Hygiene & Food Security Standards",
+  description: "Learn about FASOO's 100% hygienic kitchen certifications, temperature-controlled transit, tamper-proof packaging, and rider safety protocols.",
+  alternates: {
+    canonical: "/security",
+  },
+  openGraph: {
+    title: "Hygiene & Food Security Standards | FASOO",
+    description: "Learn about FASOO's 100% hygienic kitchen certifications, temperature-controlled transit, tamper-proof packaging, and rider safety protocols.",
+    url: "/security",
+    type: "website",
+    images: [
+      {
+        url: "/assets/hero-banner-perfect.png",
+        width: 1200,
+        height: 630,
+        alt: "FASOO Hygiene & Food Security Standards",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Hygiene & Food Security Standards | FASOO",
+    description: "Learn about FASOO's 100% hygienic kitchen certifications, temperature-controlled transit, tamper-proof packaging, and rider safety protocols.",
+    images: ["/assets/hero-banner-perfect.png"],
+  },
 };
+
+const breadcrumbSchema = getBreadcrumbSchema([
+  { name: "Home", url: "/" },
+  { name: "Hygiene & Food Security", url: "/security" },
+]);
 
 export default function SecurityPage() {
   return (
     <div className="min-h-screen bg-[#ECE4F9] text-[#0A1068] flex flex-col">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
       {/* Top Navigation */}
       <header className="sticky top-0 z-40 bg-[#070CA6] text-white shadow-xl">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between">
@@ -44,7 +78,7 @@ export default function SecurityPage() {
             Security & Hygiene Policy
           </h1>
           <p className="text-xs font-bold text-slate-400 mb-8">
-            FSSAI Certified Cloud Kitchens • 256-Bit Encrypted Payments
+            FSSAI Certified Cloud Kitchens • Verified Delivery Partner Fleet
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
@@ -66,10 +100,10 @@ export default function SecurityPage() {
 
             <div className="p-4 bg-amber-50 rounded-2xl border border-amber-200">
               <div className="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center font-black mb-2">
-                ⚡
+                🛵
               </div>
-              <h3 className="font-black text-[#0A1068] text-sm">Encrypted Payments</h3>
-              <p className="text-xs text-slate-600 mt-1">PCI-DSS Level 1 compliant tokenized checkout flows.</p>
+              <h3 className="font-black text-[#0A1068] text-sm">Verified Delivery Partners</h3>
+              <p className="text-xs text-slate-600 mt-1">Sanitized thermal bags & daily rider temperature logs.</p>
             </div>
           </div>
 

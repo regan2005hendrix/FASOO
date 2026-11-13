@@ -1702,9 +1702,10 @@ export default function HomePage() {
 
   useEffect(() => {
     if (user) {
+      loadUserSavedAddresses();
       loadUserPastOrders();
     }
-  }, [user, loadUserPastOrders]);
+  }, [user, loadUserSavedAddresses, loadUserPastOrders]);
 
   const usedCouponCodes = useMemo(() => {
     return userPastOrders
@@ -1737,14 +1738,15 @@ export default function HomePage() {
         id: "",
         type: "home",
         flat_building: "",
-        area_street: currentLocation.name || "Bandra West",
+        area_street: currentLocation.shortName || currentLocation.name || "Bandra West",
         landmark: "",
-        city: "Mumbai",
-        pincode: "400050",
+        city: currentLocation.city || "Mumbai",
+        pincode: currentLocation.pincode || "400050",
         is_default: userSavedAddresses.length === 0,
       });
     }
     setIsAddressEditActive(true);
+    setIsProfileModalOpen(true);
   };
 
   const handleSaveAddressModal = async (e: React.FormEvent) => {
@@ -1907,20 +1909,43 @@ export default function HomePage() {
       return;
     }
 
+    // For Delivery orders: strictly require that a real address exists
+    if (orderType !== "Pickup") {
+      const primaryAddress = userSavedAddresses.find((a: any) => a.is_default) || userSavedAddresses[0];
+      const flat = (primaryAddress?.flat_building || "").trim();
+      const street = (primaryAddress?.area_street || "").trim();
+
+      if (!primaryAddress || !flat || !street) {
+        showToast("📍 Please add your delivery address (flat/house no. & street) to proceed.");
+        handleStartEditAddress();
+        return;
+      }
+    }
+
     setIsPlacingDrawerOrder(true);
     try {
-      const primaryAddress = userSavedAddresses.find((a: any) => a.is_default) || userSavedAddresses[0];
-      const deliveryAddressPayload = {
-        name: user ? getUserDisplayName() : "FASOO Foodie",
-        flat_building: primaryAddress?.flat_building || "",
-        area_street: primaryAddress?.area_street || currentLocation.name,
-        landmark: primaryAddress?.landmark || "",
-        city: primaryAddress?.city || currentLocation.city || "Mumbai",
-        pincode: primaryAddress?.pincode || currentLocation.pincode || "400050",
-        formatted_address: primaryAddress
-          ? `${primaryAddress.flat_building ? primaryAddress.flat_building + ", " : ""}${primaryAddress.area_street}, ${primaryAddress.city} - ${primaryAddress.pincode}`
-          : currentLocation.name,
-      };
+      let deliveryAddressPayload: Record<string, unknown> | null = null;
+
+      if (orderType !== "Pickup") {
+        const primaryAddress = userSavedAddresses.find((a: any) => a.is_default) || userSavedAddresses[0];
+        const flat = (primaryAddress?.flat_building || "").trim();
+        const street = (primaryAddress?.area_street || "").trim();
+        const city = (primaryAddress?.city || currentLocation.city || "Mumbai").trim();
+        const pincode = (primaryAddress?.pincode || currentLocation.pincode || "400050").trim();
+
+        deliveryAddressPayload = {
+          name: user ? getUserDisplayName() : "FASOO Foodie",
+          flat_building: flat,
+          area_street: street,
+          landmark: (primaryAddress?.landmark || "").trim(),
+          city: city,
+          pincode: pincode,
+          formatted_address: `${flat}, ${street}, ${city} - ${pincode}`,
+          address: `${flat}, ${street}, ${city} - ${pincode}`,
+          latitude: primaryAddress?.latitude || currentLocation.lat || null,
+          longitude: primaryAddress?.longitude || currentLocation.lng || null,
+        };
+      }
 
       const res = await fetch("/api/orders/create", {
         method: "POST",
@@ -2024,6 +2049,12 @@ export default function HomePage() {
                 lng,
               };
               setCurrentLocation(detectedLoc);
+              setEditingAddressData((prev) => ({
+                ...prev,
+                area_street: shortName || prev.area_street,
+                city: city || prev.city,
+                pincode: pincode || prev.pincode,
+              }));
               showToast(`Real GPS detected: ${locName}!`);
               setIsDetectingLocation(false);
               setIsLocationModalOpen(false);
@@ -5073,6 +5104,22 @@ export default function HomePage() {
                   </div>
                 )}
 
+                {user && orderType !== "Pickup" && userSavedAddresses.length === 0 && (
+                  <div className="p-2.5 bg-amber-50 rounded-xl border border-amber-300 text-[11px] font-bold text-amber-950 flex items-center justify-between gap-2">
+                    <span className="flex items-center gap-1.5">
+                      <span>📍</span>
+                      <span>Delivery address required to order</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleStartEditAddress()}
+                      className="text-[10px] font-black bg-[#0A1068] text-[#CCFF00] px-2.5 py-1 rounded-lg cursor-pointer transition-all hover:bg-[#141A88]"
+                    >
+                      + Add Address
+                    </button>
+                  </div>
+                )}
+
                 <button
                   type="button"
                   disabled={isPlacingDrawerOrder}
@@ -5095,6 +5142,11 @@ export default function HomePage() {
                     ) : !user ? (
                       <>
                         <span>Sign In to Place Order</span>
+                        <IconArrowRight className="w-3.5 h-3.5" />
+                      </>
+                    ) : orderType !== "Pickup" && userSavedAddresses.length === 0 ? (
+                      <>
+                        <span>Add Address to Order</span>
                         <IconArrowRight className="w-3.5 h-3.5" />
                       </>
                     ) : (
@@ -5604,6 +5656,25 @@ export default function HomePage() {
                         </div>
 
                         <form onSubmit={handleSaveAddressModal} className="space-y-3">
+                          {/* 1-Tap GPS Auto-Detect */}
+                          <div className="p-2.5 bg-purple-50/80 rounded-xl border border-purple-200 flex items-center justify-between gap-2">
+                            <div className="min-w-0">
+                              <span className="text-[11px] font-black text-[#0A1068] block">Auto-Detect via GPS</span>
+                              <span className="text-[10px] text-slate-500 font-semibold block truncate">Pre-fills street, city &amp; pincode</span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                await handleDetectRealLocation();
+                              }}
+                              disabled={isDetectingLocation}
+                              className="bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-[11px] px-3 py-1.5 rounded-lg cursor-pointer flex items-center gap-1.5 transition-all flex-shrink-0 disabled:opacity-60"
+                            >
+                              <span>📍</span>
+                              <span>{isDetectingLocation ? "Detecting..." : "Fetch GPS"}</span>
+                            </button>
+                          </div>
+
                           {/* Address Type Selector */}
                           <div className="grid grid-cols-3 gap-2">
                             {(["home", "work", "other"] as const).map((t) => (

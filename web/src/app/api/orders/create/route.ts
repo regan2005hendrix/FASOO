@@ -104,16 +104,68 @@ export async function POST(req: Request) {
     const orderNumber = `#FASOO-${randomSuffix}`;
     const deliveryOtp = Math.floor(1000 + Math.random() * 9000).toString();
 
-    // 7. Insert Order Record
-    const formattedAddressSnapshot = deliveryAddress || {
-      name: user.user_metadata?.full_name || "FASOO Foodie",
-      flat_building: "Main Residence",
-      area_street: "Bandra West",
-      city: "Mumbai",
-      pincode: "400050",
-      formatted_address: "Bandra West, Mumbai",
-      address: "Bandra West, Mumbai",
-    };
+    // 7. Validate and Format Address Snapshot (Zero Orders Without Address for Delivery)
+    const isPickup = Boolean(orderType && typeof orderType === "string" && orderType.toLowerCase() === "pickup");
+
+    let formattedAddressSnapshot: Record<string, unknown>;
+
+    if (isPickup) {
+      formattedAddressSnapshot = {
+        name: user.user_metadata?.full_name || "FASOO Foodie",
+        order_type: "pickup",
+        pickup_location: "FASOO Central Gourmet Kitchen",
+        flat_building: "Plot 42, Waterfield Road",
+        area_street: "Bandra West",
+        city: "Mumbai",
+        pincode: "400050",
+        formatted_address: "FASOO Central Gourmet Kitchen, Plot 42, Waterfield Road, Bandra West, Mumbai 400050",
+      };
+    } else {
+      if (!deliveryAddress || typeof deliveryAddress !== "object") {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "A delivery address is required to place a food delivery order. Please select or add your delivery address.",
+          },
+          { status: 400 }
+        );
+      }
+
+      const flat = typeof deliveryAddress.flat_building === "string" ? deliveryAddress.flat_building.trim() : "";
+      const street = typeof deliveryAddress.area_street === "string" ? deliveryAddress.area_street.trim() : "";
+      const city = typeof deliveryAddress.city === "string" ? deliveryAddress.city.trim() : "";
+      const pincode = typeof deliveryAddress.pincode === "string" ? deliveryAddress.pincode.trim() : "";
+      const formatted = typeof deliveryAddress.formatted_address === "string" ? deliveryAddress.formatted_address.trim() : "";
+      const rawAddress = typeof deliveryAddress.address === "string" ? deliveryAddress.address.trim() : "";
+
+      const hasBuildingOrFlat = flat.length > 0 || (rawAddress.length > 0 && rawAddress.length >= 3);
+      const hasStreetOrArea = street.length > 0 || (formatted.length > 0 && formatted.length >= 3);
+      const hasCity = city.length > 0;
+      const hasPincode = pincode.length >= 4;
+
+      if (!hasBuildingOrFlat || !hasStreetOrArea || !hasCity || !hasPincode) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "Please provide a complete delivery address with flat/house number, street/area, city, and pincode.",
+          },
+          { status: 400 }
+        );
+      }
+
+      formattedAddressSnapshot = {
+        name: deliveryAddress.name || user.user_metadata?.full_name || "FASOO Foodie",
+        flat_building: flat || "Flat / Residence",
+        area_street: street || "Street / Locality",
+        landmark: typeof deliveryAddress.landmark === "string" ? deliveryAddress.landmark.trim() : "",
+        city: city,
+        pincode: pincode,
+        formatted_address: formatted || `${flat ? flat + ", " : ""}${street}, ${city} - ${pincode}`,
+        address: formatted || `${flat ? flat + ", " : ""}${street}, ${city} - ${pincode}`,
+        latitude: deliveryAddress.latitude || null,
+        longitude: deliveryAddress.longitude || null,
+      };
+    }
 
     const orderPayload = {
       order_number: orderNumber,

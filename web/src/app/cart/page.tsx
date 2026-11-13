@@ -58,6 +58,21 @@ export default function CartPage() {
   const [isLoadingAddresses, setIsLoadingAddresses] = useState(false);
   const [usedCouponCodes, setUsedCouponCodes] = useState<string[]>([]);
 
+  // Live GPS Geolocation & Address Modal States
+  const [isAddressModalOpen, setIsAddressModalOpen] = useState(false);
+  const [isDetectingLocation, setIsDetectingLocation] = useState(false);
+  const [isSavingAddress, setIsSavingAddress] = useState(false);
+  const [addressSaveError, setAddressSaveError] = useState<string | null>(null);
+  const [addressForm, setAddressForm] = useState({
+    type: "home" as "home" | "work" | "other",
+    flat_building: "",
+    area_street: "",
+    landmark: "",
+    city: "Mumbai",
+    pincode: "400050",
+    is_default: true,
+  });
+
   // Load Saved Addresses for authenticated user
   const loadSavedAddresses = useCallback(async () => {
     if (!user) {
@@ -86,6 +101,160 @@ export default function CartPage() {
       setIsLoadingAddresses(false);
     }
   }, [supabase, user, selectedAddressId]);
+
+  // Real GPS Geolocation Detection for Checkout
+  const handleDetectLiveLocationOnCart = async () => {
+    if (typeof window === "undefined" || !navigator.geolocation) {
+      setAddressSaveError("Geolocation is not supported by your browser. Please enter your address manually.");
+      setIsAddressModalOpen(true);
+      return;
+    }
+
+    setIsDetectingLocation(true);
+    setAddressSaveError(null);
+
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 4500);
+
+          const res = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&addressdetails=1`,
+            { signal: controller.signal, headers: { "Accept-Language": "en" } }
+          );
+          clearTimeout(timeoutId);
+
+          if (res.ok) {
+            const data = await res.json();
+            const addr = data.address || {};
+            const suburb =
+              addr.suburb ||
+              addr.neighbourhood ||
+              addr.residential ||
+              addr.road ||
+              addr.city_district ||
+              "";
+            const city =
+              addr.city ||
+              addr.town ||
+              addr.municipality ||
+              addr.state_district ||
+              "Mumbai";
+            const pincode = addr.postcode || "400050";
+
+            setAddressForm((prev) => ({
+              ...prev,
+              area_street: suburb || (typeof data.display_name === "string" ? data.display_name.split(",")[0] : prev.area_street || "Current Location"),
+              city: city,
+              pincode: pincode,
+            }));
+          }
+        } catch {
+          // Gracefully continue to open modal with standard fields
+        } finally {
+          setIsDetectingLocation(false);
+          setIsAddressModalOpen(true);
+        }
+      },
+      (err) => {
+        setIsDetectingLocation(false);
+        setAddressSaveError(
+          err.code === 1
+            ? "Location permission was denied. Please allow location access or type your address manually."
+            : "Could not fetch your GPS location. Please enter your address manually below."
+        );
+        setIsAddressModalOpen(true);
+      },
+      { timeout: 8000, enableHighAccuracy: true }
+    );
+  };
+
+  // Save new address and select it for current order
+  const handleSaveAddressOnCart = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) {
+      openAuthModal("signin", "Please sign in to save your delivery address.");
+      return;
+    }
+
+    const flat = addressForm.flat_building.trim();
+    const street = addressForm.area_street.trim();
+    const city = addressForm.city.trim();
+    const pincode = addressForm.pincode.trim();
+
+    if (!flat) {
+      setAddressSaveError("Please enter your House / Flat / Building number.");
+      return;
+    }
+    if (!street) {
+      setAddressSaveError("Please enter your Street / Area / Locality.");
+      return;
+    }
+    if (!city) {
+      setAddressSaveError("Please enter your City.");
+      return;
+    }
+    if (!pincode || pincode.length < 4) {
+      setAddressSaveError("Please enter a valid Pincode (at least 4 digits).");
+      return;
+    }
+
+    setIsSavingAddress(true);
+    setAddressSaveError(null);
+
+    try {
+      if (addressForm.is_default || userSavedAddresses.length === 0) {
+        await supabase
+          .from("addresses")
+          .update({ is_default: false })
+          .eq("user_id", user.id);
+      }
+
+      const payload = {
+        user_id: user.id,
+        type: addressForm.type,
+        flat_building: flat,
+        area_street: street,
+        landmark: addressForm.landmark.trim() || null,
+        city: city,
+        pincode: pincode,
+        state: "Maharashtra",
+        is_default: addressForm.is_default || userSavedAddresses.length === 0,
+      };
+
+      const { data: inserted, error } = await supabase
+        .from("addresses")
+        .insert([payload])
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      await loadSavedAddresses();
+      if (inserted?.id) {
+        setSelectedAddressId(inserted.id);
+      }
+      setIsAddressModalOpen(false);
+      setOrderError(null);
+      setAddressForm({
+        type: "home",
+        flat_building: "",
+        area_street: "",
+        landmark: "",
+        city: "Mumbai",
+        pincode: "400050",
+        is_default: false,
+      });
+    } catch (err: any) {
+      setAddressSaveError(err.message || "Failed to save address. Please try again.");
+    } finally {
+      setIsSavingAddress(false);
+    }
+  };
 
   // Load user's past redeemed coupons
   const loadPastCoupons = useCallback(async () => {
@@ -209,22 +378,50 @@ export default function CartPage() {
     setOrderError(null);
 
     try {
-      const selectedAddress =
-        userSavedAddresses.find((a: any) => a.id === selectedAddressId) ||
-        userSavedAddresses.find((a: any) => a.is_default) ||
-        userSavedAddresses[0];
+      let deliveryAddressPayload: Record<string, unknown> | null = null;
 
-      const deliveryAddressPayload = {
-        name: user ? getUserDisplayName() : "FASOO Foodie",
-        flat_building: selectedAddress?.flat_building || "Main Residence",
-        area_street: selectedAddress?.area_street || "Bandra West",
-        landmark: selectedAddress?.landmark || "",
-        city: selectedAddress?.city || "Mumbai",
-        pincode: selectedAddress?.pincode || "400050",
-        formatted_address: selectedAddress
-          ? `${selectedAddress.flat_building ? selectedAddress.flat_building + ", " : ""}${selectedAddress.area_street}, ${selectedAddress.city} - ${selectedAddress.pincode}`
-          : "Bandra West, Mumbai - 400050",
-      };
+      if (orderType === "Delivery") {
+        const selectedAddress =
+          userSavedAddresses.find((a: any) => a.id === selectedAddressId) ||
+          userSavedAddresses.find((a: any) => a.is_default) ||
+          userSavedAddresses[0];
+
+        if (!selectedAddress) {
+          setIsPlacingOrder(false);
+          setOrderError("A delivery address is required to place your order. Please add your address above.");
+          setIsAddressModalOpen(true);
+          const el = document.getElementById("checkout-address-section");
+          if (el) el.scrollIntoView({ behavior: "smooth" });
+          return;
+        }
+
+        const flat = (selectedAddress.flat_building || "").trim();
+        const street = (selectedAddress.area_street || "").trim();
+        const city = (selectedAddress.city || "Mumbai").trim();
+        const pincode = (selectedAddress.pincode || "400050").trim();
+
+        if (!flat || !street) {
+          setIsPlacingOrder(false);
+          setOrderError("Please complete your delivery address (flat/house number and street name).");
+          setIsAddressModalOpen(true);
+          const el = document.getElementById("checkout-address-section");
+          if (el) el.scrollIntoView({ behavior: "smooth" });
+          return;
+        }
+
+        deliveryAddressPayload = {
+          name: user ? getUserDisplayName() : "FASOO Foodie",
+          flat_building: flat,
+          area_street: street,
+          landmark: (selectedAddress.landmark || "").trim(),
+          city: city,
+          pincode: pincode,
+          formatted_address: `${flat}, ${street}, ${city} - ${pincode}`,
+          address: `${flat}, ${street}, ${city} - ${pincode}`,
+          latitude: selectedAddress.latitude || null,
+          longitude: selectedAddress.longitude || null,
+        };
+      }
 
       const res = await fetch("/api/orders/create", {
         method: "POST",
@@ -275,6 +472,22 @@ export default function CartPage() {
   };
 
   const launchRazorpayCheckout = async (methodLabel: string) => {
+    if (orderType === "Delivery") {
+      const selectedAddress =
+        userSavedAddresses.find((a: any) => a.id === selectedAddressId) ||
+        userSavedAddresses.find((a: any) => a.is_default) ||
+        userSavedAddresses[0];
+
+      if (!selectedAddress || !(selectedAddress.flat_building || "").trim() || !(selectedAddress.area_street || "").trim()) {
+        const addrNotice = "Please add or select a delivery address before proceeding to payment.";
+        setOrderError(addrNotice);
+        setIsAddressModalOpen(true);
+        const el = document.getElementById("checkout-address-section");
+        if (el) el.scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+    }
+
     setIsPlacingOrder(true);
     setOrderError(null);
     try {
@@ -387,6 +600,22 @@ export default function CartPage() {
       setOrderError(signInNotice);
       openAuthModal("signin", signInNotice);
       return;
+    }
+
+    if (orderType === "Delivery") {
+      const selectedAddress =
+        userSavedAddresses.find((a: any) => a.id === selectedAddressId) ||
+        userSavedAddresses.find((a: any) => a.is_default) ||
+        userSavedAddresses[0];
+
+      if (!selectedAddress || !(selectedAddress.flat_building || "").trim() || !(selectedAddress.area_street || "").trim()) {
+        const addrNotice = "Please add or select a delivery address before placing your order.";
+        setOrderError(addrNotice);
+        setIsAddressModalOpen(true);
+        const el = document.getElementById("checkout-address-section");
+        if (el) el.scrollIntoView({ behavior: "smooth" });
+        return;
+      }
     }
 
     if (paymentMethod === "cod") {
@@ -874,7 +1103,7 @@ export default function CartPage() {
                 </div>
 
                 {/* Delivery Address Selection Card */}
-                <div className="bg-white rounded-[28px] p-5 sm:p-6 shadow-sm border border-purple-100 space-y-3.5">
+                <div id="checkout-address-section" className="bg-white rounded-[28px] p-5 sm:p-6 shadow-sm border border-purple-100 space-y-3.5 scroll-mt-24">
                   <div className="flex items-center justify-between border-b border-purple-50 pb-3">
                     <div className="flex items-center gap-2">
                       <div className="w-8 h-8 rounded-xl bg-purple-50 flex items-center justify-center text-[#0A1068]">
@@ -922,48 +1151,112 @@ export default function CartPage() {
                   ) : isLoadingAddresses ? (
                     <div className="py-4 text-center text-xs font-bold text-slate-400">Loading delivery addresses...</div>
                   ) : userSavedAddresses.length === 0 ? (
-                    <div className="p-4 bg-purple-50/50 rounded-2xl border border-dashed border-purple-200 text-center space-y-2">
-                      <p className="text-xs font-bold text-[#0A1068]">No saved address found</p>
-                      <p className="text-[11px] text-slate-500 font-semibold">Will deliver to default area: Bandra West, Mumbai</p>
-                      <Link
-                        href="/profile?tab=addresses"
-                        className="inline-block bg-[#0A1068] text-[#CCFF00] font-black text-xs px-4 py-2 rounded-xl"
-                      >
-                        + Add New Address in Profile
-                      </Link>
+                    <div className="p-5 bg-gradient-to-br from-amber-50 to-orange-50/60 rounded-2xl border-2 border-amber-300 text-center space-y-3 shadow-xs">
+                      <div className="w-12 h-12 mx-auto rounded-2xl bg-amber-100 text-amber-900 flex items-center justify-center text-xl font-black">
+                        📍
+                      </div>
+                      <div>
+                        <p className="text-sm font-black text-[#0A1068]">No Delivery Address Added</p>
+                        <p className="text-xs text-amber-900 font-semibold mt-1">
+                          A complete delivery address is required before you can place your food order.
+                        </p>
+                      </div>
+                      <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-1">
+                        <button
+                          type="button"
+                          onClick={handleDetectLiveLocationOnCart}
+                          disabled={isDetectingLocation}
+                          className="w-full sm:w-auto bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs px-4 py-2.5 rounded-xl cursor-pointer flex items-center justify-center gap-2 shadow-md transition-all active:scale-98 disabled:opacity-60"
+                        >
+                          {isDetectingLocation ? (
+                            <>
+                              <svg className="animate-spin h-3.5 w-3.5 text-[#CCFF00]" viewBox="0 0 24 24" fill="none">
+                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                              </svg>
+                              <span>Detecting GPS Location...</span>
+                            </>
+                          ) : (
+                            <>
+                              <span>📍</span>
+                              <span>Use Live Location (GPS)</span>
+                            </>
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAddressSaveError(null);
+                            setIsAddressModalOpen(true);
+                          }}
+                          className="w-full sm:w-auto bg-white hover:bg-slate-50 text-[#0A1068] border border-slate-300 font-black text-xs px-4 py-2.5 rounded-xl cursor-pointer shadow-xs transition-all"
+                        >
+                          + Enter Address Manually
+                        </button>
+                      </div>
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {userSavedAddresses.map((addr: any) => {
-                        const isSelected = (selectedAddressId || userSavedAddresses[0]?.id) === addr.id;
-                        return (
-                          <div
-                            key={addr.id}
-                            onClick={() => setSelectedAddressId(addr.id)}
-                            className={`p-3.5 rounded-2xl border cursor-pointer transition-all flex flex-col justify-between ${isSelected
-                                ? "bg-purple-50/80 border-[#0A1068] ring-2 ring-[#0A1068]/20"
-                                : "bg-slate-50/60 border-slate-200 hover:border-purple-300"
-                              }`}
-                          >
-                            <div>
-                              <div className="flex items-center justify-between mb-1.5">
-                                <span className="font-black text-xs uppercase text-[#0A1068] tracking-wider flex items-center gap-1.5">
-                                  <span>{addr.type === "home" ? "🏠" : addr.type === "work" ? "💼" : "📍"}</span>
-                                  {addr.type}
-                                </span>
-                                {isSelected && (
-                                  <span className="bg-[#0A1068] text-[#CCFF00] text-[9px] font-black px-2 py-0.5 rounded-full uppercase">
-                                    Deliver Here
+                    <div className="space-y-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {userSavedAddresses.map((addr: any) => {
+                          const isSelected = (selectedAddressId || userSavedAddresses[0]?.id) === addr.id;
+                          return (
+                            <div
+                              key={addr.id}
+                              onClick={() => setSelectedAddressId(addr.id)}
+                              className={`p-3.5 rounded-2xl border cursor-pointer transition-all flex flex-col justify-between ${isSelected
+                                  ? "bg-purple-50/80 border-[#0A1068] ring-2 ring-[#0A1068]/20 shadow-xs"
+                                  : "bg-slate-50/60 border-slate-200 hover:border-purple-300"
+                                }`}
+                            >
+                              <div>
+                                <div className="flex items-center justify-between mb-1.5">
+                                  <span className="font-black text-xs uppercase text-[#0A1068] tracking-wider flex items-center gap-1.5">
+                                    <span>{addr.type === "home" ? "🏠" : addr.type === "work" ? "💼" : "📍"}</span>
+                                    {addr.type}
                                   </span>
-                                )}
+                                  {isSelected && (
+                                    <span className="bg-[#0A1068] text-[#CCFF00] text-[9px] font-black px-2 py-0.5 rounded-full uppercase">
+                                      Deliver Here ✓
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="font-black text-xs text-[#0A1068]">{addr.flat_building}</p>
+                                <p className="text-[11px] font-semibold text-slate-500 mt-0.5">{addr.area_street}</p>
+                                <p className="text-[10px] text-slate-400 font-bold">{addr.city} - {addr.pincode}</p>
                               </div>
-                              <p className="font-black text-xs text-[#0A1068]">{addr.flat_building}</p>
-                              <p className="text-[11px] font-semibold text-slate-500 mt-0.5">{addr.area_street}</p>
-                              <p className="text-[10px] text-slate-400 font-bold">{addr.city} - {addr.pincode}</p>
                             </div>
-                          </div>
-                        );
-                      })}
+                          );
+                        })}
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAddressSaveError(null);
+                            setIsAddressModalOpen(true);
+                          }}
+                          className="text-xs font-black text-[#0A1068] bg-purple-50 hover:bg-purple-100 border border-purple-200 px-3 py-1.5 rounded-xl cursor-pointer transition-all flex items-center gap-1.5"
+                        >
+                          <span>+ Add Another Address</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleDetectLiveLocationOnCart}
+                          disabled={isDetectingLocation}
+                          className="text-xs font-black text-indigo-700 hover:text-indigo-900 bg-white border border-slate-200 hover:border-indigo-300 px-3 py-1.5 rounded-xl cursor-pointer transition-all flex items-center gap-1.5 disabled:opacity-60"
+                        >
+                          {isDetectingLocation ? (
+                            <span>Detecting GPS...</span>
+                          ) : (
+                            <>
+                              <span>📍</span>
+                              <span>Use Live Location (GPS)</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -1619,6 +1912,217 @@ export default function CartPage() {
                   </button>
                 </div>
               </div>
+      )}
+
+      {/* Interactive Delivery Address & GPS Location Modal */}
+      {isAddressModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsAddressModalOpen(false);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="cart-address-modal-title"
+            tabIndex={-1}
+            className="bg-white rounded-[32px] w-full max-w-lg overflow-hidden shadow-2xl border border-purple-100 animate-scale-up text-[#0A1068] focus:outline-none max-h-[92vh] flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="p-5 bg-gradient-to-r from-[#070CA6] to-[#0A1068] text-white flex items-center justify-between">
+              <div>
+                <h2 id="cart-address-modal-title" className="text-base font-black text-white flex items-center gap-2">
+                  <span>📍</span>
+                  <span>Set Delivery Address</span>
+                </h2>
+                <p className="text-xs text-indigo-200 font-semibold mt-0.5">
+                  Required so our kitchen &amp; delivery partner can reach you
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Close address modal"
+                onClick={() => setIsAddressModalOpen(false)}
+                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer transition-colors"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Body Form */}
+            <form onSubmit={handleSaveAddressOnCart} className="p-5 sm:p-6 overflow-y-auto space-y-4">
+              {/* 1-Tap GPS Button */}
+              <div className="p-3 bg-purple-50 rounded-2xl border border-purple-200 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="text-xs font-black text-[#0A1068]">Quick Auto-Detect via GPS</div>
+                  <div className="text-[11px] text-slate-500 font-medium truncate">Fills your area, city &amp; pincode instantly</div>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleDetectLiveLocationOnCart}
+                  disabled={isDetectingLocation}
+                  className="bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs px-3.5 py-2 rounded-xl cursor-pointer flex-shrink-0 flex items-center gap-1.5 transition-all shadow-xs disabled:opacity-60"
+                >
+                  {isDetectingLocation ? (
+                    <span>Detecting...</span>
+                  ) : (
+                    <>
+                      <span>📍</span>
+                      <span>Fetch GPS</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              {addressSaveError && (
+                <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs font-bold flex items-start gap-2">
+                  <span className="flex-shrink-0 mt-0.5">⚠️</span>
+                  <span>{addressSaveError}</span>
+                </div>
+              )}
+
+              {/* Tag Selector */}
+              <div>
+                <label className="block text-[11px] font-black uppercase text-slate-400 tracking-wider mb-1.5">
+                  Address Type
+                </label>
+                <div className="grid grid-cols-3 gap-2">
+                  {(["home", "work", "other"] as const).map((tag) => (
+                    <button
+                      key={tag}
+                      type="button"
+                      onClick={() => setAddressForm((prev) => ({ ...prev, type: tag }))}
+                      className={`py-2 px-3 rounded-xl border text-xs font-black capitalize flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                        addressForm.type === tag
+                          ? "bg-[#0A1068] text-[#CCFF00] border-[#0A1068] shadow-xs"
+                          : "bg-slate-50 text-slate-600 border-slate-200 hover:border-purple-300"
+                      }`}
+                    >
+                      <span>{tag === "home" ? "🏠" : tag === "work" ? "💼" : "📍"}</span>
+                      <span>{tag}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Flat / Building */}
+              <div>
+                <label className="block text-[11px] font-black uppercase text-slate-500 tracking-wider mb-1">
+                  House / Flat / Floor / Building <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={addressForm.flat_building}
+                  onChange={(e) => setAddressForm((prev) => ({ ...prev, flat_building: e.target.value }))}
+                  placeholder="e.g. Flat 402, Sea Green Apartments"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#0A1068] text-xs font-bold text-[#0A1068] outline-none transition-all placeholder:text-slate-400"
+                />
+              </div>
+
+              {/* Street / Area */}
+              <div>
+                <label className="block text-[11px] font-black uppercase text-slate-500 tracking-wider mb-1">
+                  Street / Area / Locality <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={addressForm.area_street}
+                  onChange={(e) => setAddressForm((prev) => ({ ...prev, area_street: e.target.value }))}
+                  placeholder="e.g. Waterfield Road, Bandra West"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#0A1068] text-xs font-bold text-[#0A1068] outline-none transition-all placeholder:text-slate-400"
+                />
+              </div>
+
+              {/* Landmark */}
+              <div>
+                <label className="block text-[11px] font-black uppercase text-slate-500 tracking-wider mb-1">
+                  Landmark (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={addressForm.landmark}
+                  onChange={(e) => setAddressForm((prev) => ({ ...prev, landmark: e.target.value }))}
+                  placeholder="e.g. Near Mehboob Studio"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#0A1068] text-xs font-bold text-[#0A1068] outline-none transition-all placeholder:text-slate-400"
+                />
+              </div>
+
+              {/* City & Pincode */}
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-black uppercase text-slate-500 tracking-wider mb-1">
+                    City <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={addressForm.city}
+                    onChange={(e) => setAddressForm((prev) => ({ ...prev, city: e.target.value }))}
+                    placeholder="e.g. Mumbai"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#0A1068] text-xs font-bold text-[#0A1068] outline-none transition-all placeholder:text-slate-400"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-black uppercase text-slate-500 tracking-wider mb-1">
+                    Pincode <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    maxLength={10}
+                    value={addressForm.pincode}
+                    onChange={(e) => setAddressForm((prev) => ({ ...prev, pincode: e.target.value }))}
+                    placeholder="e.g. 400050"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#0A1068] text-xs font-bold text-[#0A1068] outline-none transition-all placeholder:text-slate-400"
+                  />
+                </div>
+              </div>
+
+              {/* Set as default */}
+              <label className="flex items-center gap-2 cursor-pointer pt-1">
+                <input
+                  type="checkbox"
+                  checked={addressForm.is_default}
+                  onChange={(e) => setAddressForm((prev) => ({ ...prev, is_default: e.target.checked }))}
+                  className="w-4 h-4 rounded text-[#0A1068] accent-[#0A1068]"
+                />
+                <span className="text-xs font-bold text-slate-700">Set as my default delivery address</span>
+              </label>
+
+              {/* Submit Buttons */}
+              <div className="pt-2 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsAddressModalOpen(false)}
+                  className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-black text-xs cursor-pointer transition-all"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSavingAddress}
+                  className="px-5 py-2.5 rounded-xl bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs cursor-pointer shadow-lg transition-all active:scale-98 flex items-center gap-1.5 disabled:opacity-60"
+                >
+                  {isSavingAddress ? (
+                    <>
+                      <svg className="animate-spin h-3.5 w-3.5 text-[#CCFF00]" viewBox="0 0 24 24" fill="none">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                      </svg>
+                      <span>Saving Address...</span>
+                    </>
+                  ) : (
+                    <span>Save &amp; Deliver Here</span>
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       )}
 
       {/* Payment Modal for UPI QR & Sandbox Card */}

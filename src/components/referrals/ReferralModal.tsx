@@ -125,6 +125,9 @@ export function ReferralModal({ isOpen, onClose, user, onOpenAuth }: ReferralMod
               <button
                 type="button"
                 onClick={() => {
+                  try {
+                    sessionStorage.setItem("fasoo_pending_referral_modal", "1");
+                  } catch { }
                   onClose();
                   if (onOpenAuth) onOpenAuth();
                 }}

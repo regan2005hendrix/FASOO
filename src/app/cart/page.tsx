@@ -1463,6 +1463,16 @@ export default function CartPage() {
                         {customCouponError}
                       </p>
                     )}
+                    <div className="flex items-center justify-between text-[11px] pt-1 px-1">
+                      <span className="text-slate-500 font-medium">Got a friend&apos;s code? Enter above.</span>
+                      <Link
+                        href="/profile?tab=rewards"
+                        className="text-[#0A1068] font-black hover:underline flex items-center gap-1 cursor-pointer"
+                      >
+                        <span>🎁 My Referral Rewards</span>
+                        <span>→</span>
+                      </Link>
+                    </div>
                   </div>
 
                   {/* If custom or referral coupon is applied and not one of the 4 static ones */}

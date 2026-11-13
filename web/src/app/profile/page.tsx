@@ -614,6 +614,18 @@ export default function UserDashboardPage({
                     Club Savings
                   </div>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("rewards")}
+                  className="flex-1 md:flex-none bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] px-4 py-3 rounded-2xl text-center transition-all cursor-pointer shadow-md active:scale-95 flex flex-col items-center justify-center"
+                >
+                  <div className="text-xs sm:text-sm font-black flex items-center gap-1">
+                    <span>🎁 Refer &amp; Earn</span>
+                  </div>
+                  <div className="text-[10px] font-black uppercase tracking-wider text-[#0A1068]/80">
+                    Get ₹150
+                  </div>
+                </button>
               </div>
             ) : (
               <button
@@ -670,11 +682,11 @@ export default function UserDashboardPage({
             onClick={() => setActiveTab("rewards")}
             className={`py-2.5 px-5 rounded-2xl font-black text-xs transition-all cursor-pointer whitespace-nowrap flex items-center gap-2 ${activeTab === "rewards"
                 ? "bg-[#0A1068] text-[#CCFF00] shadow-md"
-                : "bg-white text-slate-600 hover:text-[#0A1068] border border-purple-100"
+                : "bg-[#CCFF00]/15 text-[#0A1068] hover:bg-[#CCFF00]/30 border border-[#CCFF00]/40"
               }`}
           >
-            <IconCrown className="w-4 h-4" />
-            <span>Gold Club &amp; Vouchers</span>
+            <span>🎁</span>
+            <span>Referrals &amp; Rewards (Earn ₹150)</span>
           </button>
         </div>
 

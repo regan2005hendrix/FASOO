@@ -1499,6 +1499,7 @@ export default function HomePage() {
   // Avatar Picker Modal State
   const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
   const [isReferralModalOpen, setIsReferralModalOpen] = useState(false);
+  const [reopenReferralAfterAuth, setReopenReferralAfterAuth] = useState(false);
   const [customAvatarUrl, setCustomAvatarUrl] = useState("");
   const [isSavingAvatar, setIsSavingAvatar] = useState(false);
   const [avatarError, setAvatarError] = useState<string | null>(null);
@@ -1695,6 +1696,26 @@ export default function HomePage() {
       } catch { }
     }
   }, []);
+
+  // Auto-reopen Referral Modal when user signs in (after clicking "Sign In to Get Referral Link")
+  useEffect(() => {
+    if (user) {
+      let shouldReopen = reopenReferralAfterAuth;
+      if (typeof window !== "undefined") {
+        try {
+          if (sessionStorage.getItem("fasoo_pending_referral_modal") === "1") {
+            sessionStorage.removeItem("fasoo_pending_referral_modal");
+            shouldReopen = true;
+          }
+        } catch { }
+      }
+      if (shouldReopen) {
+        setReopenReferralAfterAuth(false);
+        setIsReferralModalOpen(true);
+        showToast("🎁 Here is your unique referral code & link!");
+      }
+    }
+  }, [user, reopenReferralAfterAuth]);
 
   // Fetch past orders to track single-use coupons for the signed-in user
   const [userPastOrders, setUserPastOrders] = useState<any[]>([]);
@@ -2835,6 +2856,17 @@ export default function HomePage() {
                 </div>
               </div>
 
+              {/* Refer & Earn Button */}
+              <button
+                type="button"
+                onClick={() => setIsReferralModalOpen(true)}
+                className="bg-gradient-to-r from-[#CCFF00] to-lime-300 hover:brightness-105 text-[#0A1068] px-2.5 sm:px-3 py-1 rounded-full font-black text-[11px] sm:text-xs flex items-center gap-1 transition-all active:scale-95 cursor-pointer flex-shrink-0 shadow-sm"
+                title="Refer Friends & Earn ₹150 Vouchers"
+              >
+                <span>🎁</span>
+                <span className="hidden xs:inline">Earn ₹150</span>
+              </button>
+
               {/* Favourites Button */}
               <button
                 type="button"
@@ -3125,6 +3157,17 @@ export default function HomePage() {
             </div>
 
             <div className="flex items-center gap-2 flex-shrink-0">
+              {/* Mobile Refer & Earn Button */}
+              <button
+                type="button"
+                onClick={() => setIsReferralModalOpen(true)}
+                className="bg-gradient-to-r from-[#CCFF00] to-lime-300 text-[#0A1068] px-2.5 py-1.5 rounded-full font-black text-[11px] flex items-center gap-1 shadow-sm active:scale-95 cursor-pointer"
+                title="Refer Friends & Earn ₹150"
+              >
+                <span>🎁</span>
+                <span>Refer &amp; Earn</span>
+              </button>
+
               <button
                 type="button"
                 onClick={() => setIsFavoritesModalOpen(true)}
@@ -3607,6 +3650,17 @@ export default function HomePage() {
             <IconBag className="w-4.5 h-4.5" />
             <span className="text-[10px] font-bold tracking-tight mt-0.5">Orders</span>
           </Link>
+
+          {/* Mobile Bottom Bar: Refer & Earn */}
+          <button
+            type="button"
+            onClick={() => setIsReferralModalOpen(true)}
+            className="flex flex-col items-center justify-center px-2 py-1 transition-all cursor-pointer text-[#CCFF00] hover:scale-105 active:scale-95"
+            title="Refer Friends & Earn ₹150"
+          >
+            <span className="text-sm">🎁</span>
+            <span className="text-[9.5px] font-black tracking-tight text-[#CCFF00] whitespace-nowrap">Earn ₹150</span>
+          </button>
 
           <button
             type="button"
@@ -5912,6 +5966,45 @@ export default function HomePage() {
                           </div>
                         </div>
 
+                        {/* Viral Referrals & Rewards Card */}
+                        <div className="rounded-2xl p-4 bg-gradient-to-br from-[#070CA6] via-[#0A1068] to-[#141A88] text-white space-y-2.5 border border-[#CCFF00]/30 shadow-md relative overflow-hidden">
+                          <div className="flex items-center justify-between">
+                            <span className="px-2.5 py-0.5 rounded-full bg-[#CCFF00] text-[#0A1068] text-[10px] font-black uppercase tracking-wider">
+                              🎁 Give ₹150, Get ₹150
+                            </span>
+                            <span className="text-[11px] font-bold text-[#CCFF00]">
+                              Viral Rewards
+                            </span>
+                          </div>
+                          <div>
+                            <h4 className="text-sm font-black text-white">
+                              Invite Friends &amp; Eat for Free
+                            </h4>
+                            <p className="text-xs text-white/80 mt-0.5 leading-relaxed">
+                              Friends get <span className="text-[#CCFF00] font-black">₹150 OFF</span> above ₹450, and you earn <span className="text-[#CCFF00] font-black">₹150</span> when they order!
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2 pt-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setIsProfileModalOpen(false);
+                                setIsReferralModalOpen(true);
+                              }}
+                              className="flex-1 py-2.5 px-3 rounded-xl bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] font-black text-xs flex items-center justify-center gap-1.5 transition-all shadow-xs cursor-pointer"
+                            >
+                              <span>🎁 View My Referral Code</span>
+                            </button>
+                            <Link
+                              href="/profile?tab=rewards"
+                              onClick={() => setIsProfileModalOpen(false)}
+                              className="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs flex items-center justify-center border border-white/20 transition-all cursor-pointer"
+                            >
+                              <span>Rewards Hub →</span>
+                            </Link>
+                          </div>
+                        </div>
+
                         <div className="pt-2 border-t border-slate-100 space-y-2">
                           <button
                             type="button"
@@ -6217,7 +6310,13 @@ export default function HomePage() {
         isOpen={isReferralModalOpen}
         onClose={() => setIsReferralModalOpen(false)}
         user={user}
-        onOpenAuth={() => openAuthModal("signin")}
+        onOpenAuth={() => {
+          setReopenReferralAfterAuth(true);
+          try {
+            sessionStorage.setItem("fasoo_pending_referral_modal", "1");
+          } catch { }
+          openAuthModal("signin", "Sign in to access your unique ₹150 referral link & code");
+        }}
       />
 
       {/* Global Toast Notification */}

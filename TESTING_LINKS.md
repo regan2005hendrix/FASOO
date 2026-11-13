@@ -26,6 +26,10 @@ This document contains all direct URLs and instructions for testing new features
   - Realtime status updates via WebSockets (zero refresh needed)
   - 1–5★ star rating submission after delivery
 - **Customer Profile & Address Book**: [https://fasoofood-git-testing-loan-readiness.vercel.app/profile](https://fasoofood-git-testing-loan-readiness.vercel.app/profile)
+- **🎁 Referral & Rewards Hub**: [https://fasoofood-git-testing-loan-readiness.vercel.app/profile?tab=rewards](https://fasoofood-git-testing-loan-readiness.vercel.app/profile?tab=rewards)
+  - *New Feature:* Unique referral code and 1-tap WhatsApp sharing
+  - *New Feature:* Real-time referral earnings counter (Total Earned, Friends Invited, In-Progress)
+  - *New Feature:* Earned ₹150 vouchers list with 1-tap **"Apply to Cart"** button
 
 ---
 
@@ -85,3 +89,15 @@ This document contains all direct URLs and instructions for testing new features
 5. **Tab 1**: Watch the Customer Tracking on [`/orders`](https://fasoofood-git-testing-loan-readiness.vercel.app/orders) automatically update without refreshing.
 6. **Tab 3**: Enter the 4-digit OTP to complete delivery.
 7. **Tab 1**: Submit 5-star rating and review.
+
+### Scenario C: Viral Referral & Rewards Test ("Give ₹150, Get ₹150")
+1. **User A (Referrer)**: Sign in, click the **"🎁 Refer & Earn ₹150"** header button or navigate to [`/profile?tab=rewards`](https://fasoofood-git-testing-loan-readiness.vercel.app/profile?tab=rewards).
+2. Copy your referral link (e.g. `https://fasoofood-git-testing-loan-readiness.vercel.app/?ref=FASOO-XXXX`) or tap **"Share on WhatsApp"**.
+3. **User B (Friend / Referee)**: Open the link in a private/incognito window. Notice the welcome notification banner and the referral code automatically stored.
+4. **User B**: Add items to cart.
+   - If cart total is **below ₹450**: Notice the reminder: *"Add ₹X more to unlock ₹150 OFF!"*.
+   - If cart total is **₹450 or above**: Notice the **₹150 discount** is automatically unlocked and deducted!
+5. **User B**: Place the order with delivery address.
+6. **Delivery Workflow**: Rider delivers User B's order and enters OTP.
+7. **User A (Referrer)**: Open [`/profile?tab=rewards`](https://fasoofood-git-testing-loan-readiness.vercel.app/profile?tab=rewards). Total Earned updates (+₹150), and a new ₹150 Reward Voucher appears with 1-tap **"Apply to Cart"**!
+8. **Customer Tracking**: In [`/orders`](https://fasoofood-git-testing-loan-readiness.vercel.app/orders), when an order is marked delivered, a celebratory banner prompts: *"🎁 Loved your meal? Treat your friends! Give ₹150, Get ₹150!"* with 1-tap WhatsApp sharing.

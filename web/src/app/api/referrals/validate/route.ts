@@ -45,6 +45,68 @@ export async function POST(req: Request) {
         );
       }
 
+      // Verify voucher belongs to this user
+      let isVoucherValid = false;
+      try {
+        const { data: dbVoucher } = await supabase
+          .from("user_reward_vouchers")
+          .select("id, is_used")
+          .eq("code", cleanCode)
+          .eq("user_id", user.id)
+          .maybeSingle();
+
+        if (dbVoucher) {
+          if (dbVoucher.is_used) {
+            return NextResponse.json(
+              { success: false, valid: false, error: `Reward voucher "${cleanCode}" has already been redeemed.` },
+              { status: 400 }
+            );
+          }
+          isVoucherValid = true;
+        }
+      } catch { }
+
+      if (!isVoucherValid) {
+        let userReferralCode = `FASOO-${user.id.replace(/-/g, "").substring(0, 6).toUpperCase()}`;
+        try {
+          const { data: refRow } = await supabase
+            .from("user_referrals")
+            .select("referral_code")
+            .eq("user_id", user.id)
+            .maybeSingle();
+          if (refRow?.referral_code) {
+            userReferralCode = refRow.referral_code;
+          }
+        } catch { }
+
+        const { data: referredOrders } = await supabase
+          .from("orders")
+          .select("id, order_number, user_id, status")
+          .ilike("applied_coupon_code", userReferralCode)
+          .eq("status", "delivered");
+
+        const validFriendOrders = (referredOrders || []).filter(
+          (o) => o.user_id !== user.id
+        );
+
+        const snippet = cleanCode.replace("REWARD-150-", "");
+        const matchingOrder = validFriendOrders.find((o) => {
+          const cleanNum = (o.order_number || o.id).replace(/[^a-zA-Z0-9]/g, "");
+          return cleanNum.toUpperCase().endsWith(snippet.toUpperCase()) || cleanNum.toUpperCase().includes(snippet.toUpperCase());
+        });
+
+        if (matchingOrder || validFriendOrders.length > 0) {
+          isVoucherValid = true;
+        }
+      }
+
+      if (!isVoucherValid) {
+        return NextResponse.json(
+          { success: false, valid: false, error: `Reward voucher "${cleanCode}" is not recognized or does not belong to your account.` },
+          { status: 400 }
+        );
+      }
+
       if (itemTotal < 450) {
         return NextResponse.json(
           {

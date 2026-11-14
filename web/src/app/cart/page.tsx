@@ -19,6 +19,23 @@ interface CartItemData {
   spice?: string;
 }
 
+interface RewardVoucherItem {
+  id: string;
+  code: string;
+  discount_amount: number;
+  min_order: number;
+  is_used: boolean;
+  created_at?: string;
+}
+
+interface DisplayCoupon {
+  code: string;
+  label: string;
+  benefit: string;
+  minOrder: number;
+  isVoucher?: boolean;
+}
+
 export default function CartPage() {
   const { user, openAuthModal, getUserDisplayName, getUserInitials } = useAuth();
   const [cartItems, setCartItems] = useState<CartItemData[]>([]);
@@ -57,6 +74,7 @@ export default function CartPage() {
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
   const [isLoadingAddresses, setIsLoadingAddresses] = useState(false);
   const [usedCouponCodes, setUsedCouponCodes] = useState<string[]>([]);
+  const [earnedRewardVouchers, setEarnedRewardVouchers] = useState<RewardVoucherItem[]>([]);
   const [customCouponInput, setCustomCouponInput] = useState("");
   const [customCouponError, setCustomCouponError] = useState<string | null>(null);
   const [isValidatingCoupon, setIsValidatingCoupon] = useState(false);
@@ -290,12 +308,32 @@ export default function CartPage() {
     }
   }, [supabase, user]);
 
+  // Load user's earned referral reward vouchers
+  const loadEarnedVouchers = useCallback(async () => {
+    if (!user) {
+      setEarnedRewardVouchers([]);
+      return;
+    }
+    try {
+      const res = await fetch("/api/referrals/me");
+      if (res.ok) {
+        const data = await res.json();
+        if (data.success && Array.isArray(data.vouchers)) {
+          setEarnedRewardVouchers(data.vouchers);
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }, [user]);
+
   useEffect(() => {
     if (user) {
       loadSavedAddresses();
       loadPastCoupons();
+      loadEarnedVouchers();
     }
-  }, [user, loadSavedAddresses, loadPastCoupons]);
+  }, [user, loadSavedAddresses, loadPastCoupons, loadEarnedVouchers]);
 
   useEffect(() => {
     document.title = "Checkout & Cart | FASOO Gourmet Kitchens";
@@ -377,12 +415,13 @@ export default function CartPage() {
     }
   }, [itemTotal, appliedCoupon]);
 
-  const handleApplyCustomCoupon = async () => {
-    const clean = customCouponInput.trim().toUpperCase();
+  const handleApplyCouponCode = async (code: string) => {
+    const clean = code.trim().toUpperCase();
     if (!clean) return;
 
     if (["DINNER40", "FIRST20", "FREEDEL", "FASOO100"].includes(clean)) {
       setAppliedCoupon(clean);
+      setCustomCouponInput(clean);
       setCustomCouponError(null);
       return;
     }
@@ -399,6 +438,7 @@ export default function CartPage() {
       const data = await res.json();
       if (data.success && data.valid) {
         setAppliedCoupon(data.code);
+        setCustomCouponInput(data.code);
         setCustomCouponError(null);
       } else {
         setCustomCouponError(data.error || `Code "${clean}" is not recognized.`);
@@ -408,6 +448,10 @@ export default function CartPage() {
     } finally {
       setIsValidatingCoupon(false);
     }
+  };
+
+  const handleApplyCustomCoupon = () => {
+    handleApplyCouponCode(customCouponInput);
   };
 
   const isDinner40Eligible = itemTotal >= 499;
@@ -442,6 +486,61 @@ export default function CartPage() {
   const platformFee = cartItems.length === 0 || isTrialOrder ? 0 : 5;
   const taxes = cartItems.length === 0 || isTrialOrder ? 0 : Math.round((itemTotal - discount) * 0.05);
   const finalTotal = cartItems.length === 0 ? 0 : itemTotal - discount + deliveryFee + platformFee + taxes + selectedTip;
+
+  const standardCoupons: DisplayCoupon[] = useMemo(() => [
+    { code: "DINNER40", label: "40% OFF up to ₹250 on orders above ₹499", benefit: "40% OFF", minOrder: 499 },
+    { code: "FIRST20", label: "20% OFF on your very first order (up to ₹150)", benefit: "20% OFF", minOrder: 0 },
+    { code: "FREEDEL", label: "Free delivery on orders above ₹399", benefit: "FREE DEL", minOrder: 399 },
+    { code: "FASOO100", label: "Flat ₹100 instant discount on orders above ₹599", benefit: "FLAT ₹100", minOrder: 599 },
+  ], []);
+
+  const voucherCoupons: DisplayCoupon[] = useMemo(() => {
+    return (earnedRewardVouchers || []).map((v) => ({
+      code: v.code,
+      label: `₹${v.discount_amount} Gourmet meal reward (min order ₹${v.min_order})`,
+      benefit: `₹${v.discount_amount} OFF`,
+      minOrder: v.min_order,
+      isVoucher: true,
+    }));
+  }, [earnedRewardVouchers]);
+
+  const { availableCoupons, redeemedCoupons } = useMemo(() => {
+    const allAvailableCodes = new Set([
+      ...standardCoupons.map((c) => c.code.toUpperCase()),
+      ...voucherCoupons.map((c) => c.code.toUpperCase()),
+    ]);
+
+    const extra: DisplayCoupon[] =
+      appliedCoupon && !allAvailableCodes.has(appliedCoupon.toUpperCase())
+        ? [
+            {
+              code: appliedCoupon,
+              label: appliedCoupon.startsWith("REWARD-150-")
+                ? "₹150 Gourmet meal reward (min order ₹450)"
+                : "Referral discount voucher applied (min order ₹450)",
+              benefit: "₹150 OFF",
+              minOrder: 450,
+              isVoucher: true,
+            },
+          ]
+        : [];
+
+    const combined = [...voucherCoupons, ...standardCoupons, ...extra];
+
+    const available = combined.filter((c) => {
+      const voucherObj = earnedRewardVouchers.find((v) => v.code.toUpperCase() === c.code.toUpperCase());
+      const isUsed = (voucherObj && voucherObj.is_used) || usedCouponCodes.includes(c.code.toUpperCase());
+      return !isUsed;
+    });
+
+    const redeemed = combined.filter((c) => {
+      const voucherObj = earnedRewardVouchers.find((v) => v.code.toUpperCase() === c.code.toUpperCase());
+      const isUsed = (voucherObj && voucherObj.is_used) || usedCouponCodes.includes(c.code.toUpperCase());
+      return isUsed;
+    });
+
+    return { availableCoupons: available, redeemedCoupons: redeemed };
+  }, [standardCoupons, voucherCoupons, earnedRewardVouchers, usedCouponCodes, appliedCoupon]);
 
   const placeFinalOrder = async (paymentDetails: {
     paymentGateway: "cash_on_delivery" | "razorpay";
@@ -1412,7 +1511,9 @@ export default function CartPage() {
                     <h2 className="text-xs sm:text-sm font-black text-[#0A1068] uppercase tracking-wider">
                       Coupons &amp; Offers
                     </h2>
-                    <span className="text-xs font-bold text-indigo-600">4 Available + Referral</span>
+                    <span className="text-xs font-bold text-indigo-600">
+                      {availableCoupons.length} Available
+                    </span>
                   </div>
 
                   {/* Enter Promo or Referral Code */}
@@ -1460,104 +1561,107 @@ export default function CartPage() {
                     </div>
                   </div>
 
-                  {/* If custom or referral coupon is applied and not one of the 4 static ones */}
-                  {appliedCoupon && !["DINNER40", "FIRST20", "FREEDEL", "FASOO100"].includes(appliedCoupon) && (
-                    <div className="p-3 rounded-2xl bg-emerald-50/80 border-2 border-emerald-400 flex items-center justify-between gap-2">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono font-black text-xs text-emerald-950">{appliedCoupon}</span>
-                          <span className="text-[10px] font-black uppercase bg-emerald-200 text-emerald-900 px-2 py-0.5 rounded-full">
-                            ₹150 OFF
-                          </span>
-                        </div>
-                        <p className="text-[11px] font-semibold text-emerald-700 mt-0.5">
-                          {isReferralEligible
-                            ? "Referral perk applied! You save ₹150 on this order."
-                            : `Add ₹${450 - itemTotal} more to reach ₹450 to unlock ₹150 discount!`}
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setAppliedCoupon(null);
-                          setCustomCouponInput("");
-                        }}
-                        className="text-xs font-black px-3 py-1.5 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 transition-all cursor-pointer"
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  )}
-
-                  {/* Active / Selectable Coupons */}
+                  {/* Available / Eligible Coupons (Earned Rewards + Standard Coupons Sorted to Top) */}
                   <div className="space-y-2">
-                    {[
-                      { code: "DINNER40", label: "40% OFF up to ₹250 on orders above ₹499", benefit: "40% OFF" },
-                      { code: "FIRST20", label: "20% OFF on your very first order (up to ₹150)", benefit: "20% OFF" },
-                      { code: "FREEDEL", label: "Free delivery on orders above ₹399", benefit: "FREE DEL" },
-                      { code: "FASOO100", label: "Flat ₹100 instant discount on orders above ₹599", benefit: "FLAT ₹100" },
-                    ].map((c) => {
-                      const isUsed = usedCouponCodes.includes(c.code.toUpperCase());
+                    {availableCoupons.map((c) => {
                       const isApplied = appliedCoupon === c.code;
 
                       return (
                         <div
                           key={c.code}
-                          className={`p-3 rounded-2xl border transition-all flex items-center justify-between gap-2 ${isUsed
-                              ? "bg-slate-50/70 border-slate-200 opacity-60"
-                              : isApplied
-                                ? "bg-emerald-50/80 border-emerald-400"
-                                : "bg-slate-50/70 border-slate-200 hover:bg-slate-100/60"
-                            }`}
+                          className={`p-3 rounded-2xl border transition-all flex items-center justify-between gap-2 ${
+                            isApplied
+                              ? "bg-emerald-50/90 border-emerald-400 shadow-xs"
+                              : c.isVoucher
+                              ? "bg-amber-50/70 border-amber-300 hover:bg-amber-50"
+                              : "bg-slate-50/70 border-slate-200 hover:bg-slate-100/60"
+                          }`}
                         >
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <span
-                                className={`font-black text-xs font-mono tracking-wider ${isUsed ? "text-slate-400 line-through" : "text-[#0A1068]"
-                                  }`}
-                              >
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="font-black text-xs font-mono tracking-wider text-[#0A1068]">
                                 {c.code}
                               </span>
-                              {isUsed ? (
-                                <span className="text-[9px] font-black uppercase bg-red-100 text-red-700 px-2 py-0.5 rounded-full">
-                                  Redeemed
+                              {c.isVoucher ? (
+                                <span className="text-[10px] font-black uppercase bg-emerald-200 text-emerald-950 px-2 py-0.5 rounded-full flex items-center gap-1">
+                                  <span>🎁</span>
+                                  <span>{c.benefit}</span>
                                 </span>
                               ) : (
                                 <span className="text-[10px] font-black uppercase bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">
                                   {c.benefit}
                                 </span>
                               )}
+                              {c.isVoucher && (
+                                <span className="text-[9px] font-black uppercase bg-amber-200 text-amber-900 px-1.5 py-0.5 rounded-full">
+                                  Referral Reward
+                                </span>
+                              )}
                             </div>
-                            <p className="text-[11px] font-semibold text-slate-500 mt-0.5">
-                              {isUsed ? "Already used on a previous order" : c.label}
+                            <p className="text-[11px] font-semibold text-slate-500 mt-0.5 truncate">
+                              {c.label}
                             </p>
                           </div>
 
                           {isApplied ? (
                             <button
                               type="button"
-                              onClick={() => setAppliedCoupon(null)}
-                              className="text-xs font-black px-3 py-1.5 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 transition-all cursor-pointer"
+                              onClick={() => {
+                                setAppliedCoupon(null);
+                                setCustomCouponInput("");
+                              }}
+                              className="text-xs font-black px-3.5 py-1.5 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 transition-all cursor-pointer flex-shrink-0"
                             >
                               Remove
                             </button>
-                          ) : isUsed ? (
-                            <span className="text-xs font-black px-3 py-1.5 rounded-xl bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed">
-                              Used
-                            </span>
                           ) : (
                             <button
                               type="button"
-                              onClick={() => setAppliedCoupon(c.code)}
-                              className="text-xs font-black px-3 py-1.5 rounded-xl bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] transition-all cursor-pointer active:scale-95"
+                              disabled={isValidatingCoupon}
+                              onClick={() => handleApplyCouponCode(c.code)}
+                              className="text-xs font-black px-3.5 py-1.5 rounded-xl bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] transition-all cursor-pointer active:scale-95 shadow-xs flex-shrink-0 disabled:opacity-50"
                             >
-                              Apply
+                              {isValidatingCoupon && customCouponInput === c.code ? "Checking..." : "Apply"}
                             </button>
                           )}
                         </div>
                       );
                     })}
                   </div>
+
+                  {/* Redeemed / Used Coupons Section (Sorted to Bottom) */}
+                  {redeemedCoupons.length > 0 && (
+                    <div className="pt-2 border-t border-slate-100">
+                      <div className="text-[10px] font-black uppercase text-slate-400 tracking-wider mb-2">
+                        Already Redeemed ({redeemedCoupons.length})
+                      </div>
+                      <div className="space-y-1.5 opacity-60">
+                        {redeemedCoupons.map((c) => (
+                          <div
+                            key={c.code}
+                            className="p-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-2"
+                          >
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2">
+                                <span className="font-black text-xs font-mono tracking-wider text-slate-400 line-through">
+                                  {c.code}
+                                </span>
+                                <span className="text-[9px] font-black uppercase bg-red-100 text-red-700 px-2 py-0.5 rounded-full">
+                                  Redeemed
+                                </span>
+                              </div>
+                              <p className="text-[10.5px] font-semibold text-slate-400 mt-0.5 truncate">
+                                Already used on a previous order
+                              </p>
+                            </div>
+                            <span className="text-xs font-black px-3 py-1 rounded-xl bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed flex-shrink-0">
+                              Used
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {/* Delivery Partner Tip Selector */}

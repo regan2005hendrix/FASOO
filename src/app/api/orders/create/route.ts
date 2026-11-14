@@ -49,6 +49,10 @@ export async function POST(req: Request) {
     }
 
     // 2b. Check Single-Use Coupon Redemption & Referral Validation
+    const rawItemTotal = items.reduce(
+      (acc: number, it: any) => acc + (Number(it.price) || 0) * Math.max(1, Number(it.quantity) || 1),
+      0
+    );
     let matchedReferral: { id: string; user_id: string; referral_code: string } | null = null;
     let matchedRewardVoucher: { id: string; user_id: string; code: string; is_used: boolean } | null = null;
 
@@ -57,26 +61,103 @@ export async function POST(req: Request) {
 
       // Check if it's an earned personal reward voucher (REWARD-150-*)
       if (cleanCoupon.startsWith("REWARD-150-")) {
-        const { data: voucher } = await supabase
-          .from("user_reward_vouchers")
-          .select("id, user_id, code, is_used")
-          .eq("code", cleanCoupon)
+        // 1. Check if user already used this reward voucher on a past order
+        const { data: previousUsage } = await supabase
+          .from("orders")
+          .select("id, order_number")
           .eq("user_id", user.id)
-          .maybeSingle();
+          .ilike("applied_coupon_code", cleanCoupon)
+          .limit(1);
 
-        if (!voucher) {
-          return NextResponse.json(
-            { success: false, error: `Reward voucher "${cleanCoupon}" is not recognized or does not belong to your account.` },
-            { status: 400 }
-          );
-        }
-        if (voucher.is_used) {
+        if (previousUsage && previousUsage.length > 0) {
           return NextResponse.json(
             { success: false, error: `Reward voucher "${cleanCoupon}" has already been redeemed.` },
             { status: 400 }
           );
         }
-        matchedRewardVoucher = voucher;
+
+        // 2. Check user_reward_vouchers table if it exists
+        let isVoucherValid = false;
+        let voucherId = cleanCoupon;
+        try {
+          const { data: voucher } = await supabase
+            .from("user_reward_vouchers")
+            .select("id, user_id, code, is_used")
+            .eq("code", cleanCoupon)
+            .eq("user_id", user.id)
+            .maybeSingle();
+
+          if (voucher) {
+            if (voucher.is_used) {
+              return NextResponse.json(
+                { success: false, error: `Reward voucher "${cleanCoupon}" has already been redeemed.` },
+                { status: 400 }
+              );
+            }
+            isVoucherValid = true;
+            voucherId = voucher.id;
+          }
+        } catch {
+          // Table may not exist yet
+        }
+
+        // 3. Fallback: Verify via orders table where a friend used user's referral code and it was delivered
+        if (!isVoucherValid) {
+          let userReferralCode = `FASOO-${user.id.replace(/-/g, "").substring(0, 6).toUpperCase()}`;
+          try {
+            const { data: refRow } = await supabase
+              .from("user_referrals")
+              .select("referral_code")
+              .eq("user_id", user.id)
+              .maybeSingle();
+            if (refRow?.referral_code) {
+              userReferralCode = refRow.referral_code;
+            }
+          } catch { }
+
+          // Look for delivered orders where applied_coupon_code matches user's referral code
+          const { data: referredOrders } = await supabase
+            .from("orders")
+            .select("id, order_number, user_id, status")
+            .ilike("applied_coupon_code", userReferralCode)
+            .eq("status", "delivered");
+
+          const validFriendOrders = (referredOrders || []).filter(
+            (o) => o.user_id !== user.id
+          );
+
+          const snippet = cleanCoupon.replace("REWARD-150-", "");
+          const matchingOrder = validFriendOrders.find((o) => {
+            const cleanNum = (o.order_number || o.id).replace(/[^a-zA-Z0-9]/g, "");
+            return cleanNum.toUpperCase().endsWith(snippet.toUpperCase()) || cleanNum.toUpperCase().includes(snippet.toUpperCase());
+          });
+
+          if (matchingOrder || validFriendOrders.length > 0) {
+            isVoucherValid = true;
+            voucherId = matchingOrder ? matchingOrder.id : cleanCoupon;
+          }
+        }
+
+        if (!isVoucherValid) {
+          return NextResponse.json(
+            { success: false, error: `Reward voucher "${cleanCoupon}" is not recognized or does not belong to your account.` },
+            { status: 400 }
+          );
+        }
+
+        if (rawItemTotal < 450) {
+          return NextResponse.json(
+            { success: false, error: `Reward voucher "${cleanCoupon}" requires a minimum order of ₹450.` },
+            { status: 400 }
+          );
+        }
+
+        matchedRewardVoucher = {
+          id: voucherId,
+          user_id: user.id,
+          code: cleanCoupon,
+          is_used: false,
+        };
       } else if (
         cleanCoupon.startsWith("FASOO-") ||
         cleanCoupon.startsWith("REF-") ||

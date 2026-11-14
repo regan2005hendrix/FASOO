@@ -1475,6 +1475,7 @@ export default function HomePage() {
   const [activeFilter, setActiveFilter] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const [isSearchSubmitted, setIsSearchSubmitted] = useState(false);
   const [activeNav, setActiveNav] = useState("Home");
 
   const [customLocationInput, setCustomLocationInput] = useState("");
@@ -2490,6 +2491,22 @@ export default function HomePage() {
           </div>
         )}
 
+        {/* View All Results in Page Button */}
+        {searchResults.totalCount > 0 && (
+          <button
+            type="button"
+            onMouseDown={(e) => {
+              e.preventDefault();
+              setIsSearchSubmitted(true);
+              setIsSearchFocused(false);
+            }}
+            className="w-full mt-3 py-2 px-3 rounded-2xl bg-purple-50 hover:bg-[#0A1068] text-[#0A1068] hover:text-[#CCFF00] font-black text-xs text-center transition-all cursor-pointer flex items-center justify-center gap-1.5"
+          >
+            <span>View all {searchResults.totalCount} results in page</span>
+            <span>→</span>
+          </button>
+        )}
+
         {/* Empty State */}
         {searchResults.totalCount === 0 && (
           <div className="text-center py-5">
@@ -2503,6 +2520,8 @@ export default function HomePage() {
                   onMouseDown={(e) => {
                     e.preventDefault();
                     setSearchQuery(tag);
+                    setIsSearchSubmitted(true);
+                    setIsSearchFocused(false);
                   }}
                   className="text-[11px] font-black bg-purple-50 hover:bg-[#0A1068] hover:text-[#CCFF00] text-[#0A1068] px-2.5 py-1 rounded-full cursor-pointer transition-all"
                 >
@@ -2537,6 +2556,7 @@ export default function HomePage() {
               onClick={() => {
                 setSearchQuery("");
                 setIsSearchFocused(false);
+                setIsSearchSubmitted(false);
               }}
               className="bg-slate-100 hover:bg-slate-200 text-[#0A1068] text-xs font-black py-2 px-4 rounded-full flex items-center gap-1.5 transition-all cursor-pointer shadow-xs active:scale-95"
             >
@@ -3187,6 +3207,16 @@ export default function HomePage() {
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
                   setIsSearchFocused(true);
+                  if (!e.target.value.trim()) {
+                    setIsSearchSubmitted(false);
+                  }
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && searchQuery.trim()) {
+                    e.preventDefault();
+                    setIsSearchSubmitted(true);
+                    setIsSearchFocused(false);
+                  }
                 }}
                 placeholder="Search restaurants, dishes or cuisines"
                 aria-label="Search restaurants, dishes or cuisines"
@@ -3198,6 +3228,7 @@ export default function HomePage() {
                   onClick={() => {
                     setSearchQuery("");
                     setIsSearchFocused(false);
+                    setIsSearchSubmitted(false);
                   }}
                   className="text-gray-400 hover:text-gray-600 text-xs font-bold cursor-pointer p-0.5"
                 >
@@ -3255,7 +3286,7 @@ export default function HomePage() {
         {/* Mobile Main Content */}
         <main className="flex-1 w-full">
           {/* Search Results Feed or Normal Hero & Categories */}
-          {searchQuery.trim() ? (
+          {isSearchSubmitted && searchQuery.trim() ? (
             renderSearchResultsSection(true)
           ) : (
             <>
@@ -3728,6 +3759,16 @@ export default function HomePage() {
                   onChange={(e) => {
                     setSearchQuery(e.target.value);
                     setIsSearchFocused(true);
+                    if (!e.target.value.trim()) {
+                      setIsSearchSubmitted(false);
+                    }
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && searchQuery.trim()) {
+                      e.preventDefault();
+                      setIsSearchSubmitted(true);
+                      setIsSearchFocused(false);
+                    }
                   }}
                   placeholder="Search dishes, restaurants..."
                   aria-label="Search dishes, restaurants or cuisines"
@@ -3739,6 +3780,7 @@ export default function HomePage() {
                     onClick={() => {
                       setSearchQuery("");
                       setIsSearchFocused(false);
+                      setIsSearchSubmitted(false);
                     }}
                     className="text-slate-400 hover:text-slate-600 text-xs font-black cursor-pointer flex-shrink-0"
                   >
@@ -3838,7 +3880,7 @@ export default function HomePage() {
         {/* Desktop Main Content Landmark */}
         <main id="main-content" className="flex-1 w-full">
           {/* Desktop Search Results Feed or Normal Hero & Categories */}
-          {searchQuery.trim() ? (
+          {isSearchSubmitted && searchQuery.trim() ? (
             renderSearchResultsSection(false)
           ) : (
             <>
@@ -3872,16 +3914,6 @@ export default function HomePage() {
                       >
                         <span>Order Chef&apos;s Spaghetti Special</span>
                         <IconArrowRight className="w-4 h-4 2xl:w-5 2xl:h-5 text-[#CCFF00]" />
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setIsReferralModalOpen(true)}
-                        className="bg-white/90 hover:bg-white text-[#0A1068] font-black px-5 2xl:px-6 py-3 2xl:py-4 rounded-full text-sm 2xl:text-base shadow-md hover:scale-105 active:scale-95 transition-all cursor-pointer flex items-center gap-2 border border-amber-300"
-                        title="Gift ₹150, Get ₹150 back!"
-                      >
-                        <span>🎁</span>
-                        <span>Refer &amp; Earn ₹150</span>
                       </button>
 
                       <span className="text-xs 2xl:text-sm font-bold text-[#0A1068] bg-white/60 backdrop-blur-xs px-3.5 2xl:px-4 py-1.5 2xl:py-2 rounded-full flex items-center gap-1.5 shadow-xs">
@@ -4234,6 +4266,8 @@ export default function HomePage() {
                       type="button"
                       onClick={() => {
                         setSearchQuery("Pizza");
+                        setIsSearchSubmitted(true);
+                        setIsSearchFocused(false);
                         setActiveFilter("All");
                         window.scrollTo({ top: 400, behavior: "smooth" });
                       }}
@@ -4247,6 +4281,8 @@ export default function HomePage() {
                       type="button"
                       onClick={() => {
                         setSearchQuery("Ramen");
+                        setIsSearchSubmitted(true);
+                        setIsSearchFocused(false);
                         setActiveFilter("All");
                         window.scrollTo({ top: 400, behavior: "smooth" });
                       }}
@@ -4260,6 +4296,8 @@ export default function HomePage() {
                       type="button"
                       onClick={() => {
                         setSearchQuery("Biryani");
+                        setIsSearchSubmitted(true);
+                        setIsSearchFocused(false);
                         setActiveFilter("All");
                         window.scrollTo({ top: 400, behavior: "smooth" });
                       }}
@@ -4273,6 +4311,8 @@ export default function HomePage() {
                       type="button"
                       onClick={() => {
                         setSearchQuery("Burger");
+                        setIsSearchSubmitted(true);
+                        setIsSearchFocused(false);
                         setActiveFilter("All");
                         window.scrollTo({ top: 400, behavior: "smooth" });
                       }}
@@ -4286,6 +4326,8 @@ export default function HomePage() {
                       type="button"
                       onClick={() => {
                         setSearchQuery("Healthy");
+                        setIsSearchSubmitted(true);
+                        setIsSearchFocused(false);
                         setActiveFilter("All");
                         window.scrollTo({ top: 400, behavior: "smooth" });
                       }}
@@ -4299,6 +4341,8 @@ export default function HomePage() {
                       type="button"
                       onClick={() => {
                         setSearchQuery("Dessert");
+                        setIsSearchSubmitted(true);
+                        setIsSearchFocused(false);
                         setActiveFilter("All");
                         window.scrollTo({ top: 400, behavior: "smooth" });
                       }}
@@ -4444,20 +4488,15 @@ export default function HomePage() {
           <button
             type="button"
             onClick={() => setIsReferralModalOpen(true)}
-            className="group flex items-center gap-2.5 bg-gradient-to-r from-[#070CA6] to-[#0A1068] hover:from-[#0A1068] hover:to-[#141B88] text-white pl-3.5 pr-4.5 py-2.5 rounded-full shadow-[0_10px_30px_rgba(7,12,166,0.35)] border-2 border-[#CCFF00] hover:scale-105 active:scale-95 transition-all cursor-pointer"
+            className="group flex items-center gap-2.5 bg-gradient-to-r from-[#070CA6] to-[#0A1068] hover:from-[#0A1068] hover:to-[#141B88] text-white px-4 py-2.5 rounded-full shadow-[0_10px_30px_rgba(7,12,166,0.35)] border-2 border-[#CCFF00] hover:scale-105 active:scale-95 transition-all cursor-pointer"
             title="Refer Friends & Earn ₹150 Vouchers"
           >
-            <span className="w-8 h-8 rounded-full bg-[#CCFF00] text-[#0A1068] text-base flex items-center justify-center font-black shadow-sm group-hover:rotate-12 transition-transform">
+            <span className="w-7 h-7 rounded-full bg-[#CCFF00] text-[#0A1068] text-sm flex items-center justify-center font-black shadow-sm group-hover:rotate-12 transition-transform flex-shrink-0">
               🎁
             </span>
-            <div className="text-left">
-              <div className="text-[10px] font-black uppercase tracking-wider text-[#CCFF00] leading-none">
-                Give ₹150, Get ₹150
-              </div>
-              <div className="text-xs font-black text-white leading-tight mt-0.5">
-                Refer &amp; Earn
-              </div>
-            </div>
+            <span className="text-xs font-black text-white tracking-wide">
+              Refer &amp; Earn
+            </span>
           </button>
         </aside>
 

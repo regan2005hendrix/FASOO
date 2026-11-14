@@ -3220,38 +3220,11 @@ export default function HomePage() {
           </div>
         </header>
 
-        {/* Switch: Delivery / Pickup & Mobile VEG Slider Toggle */}
+        {/* Mobile Header Controls: Delivery Status & Pure Veg Switch */}
         <section className="px-3.5 mt-3 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                handleSetOrderType("Delivery");
-                showToast("Switched to Delivery mode");
-              }}
-              className={`flex items-center gap-1.5 py-1.5 px-3.5 rounded-full font-black text-xs transition-all shadow-sm active:scale-95 cursor-pointer ${orderType === "Delivery"
-                ? "bg-[#CCFF00] text-[#0A1068] shadow-[0_3px_10px_rgba(204,255,0,0.4)] scale-[1.02]"
-                : "bg-white text-[#0A1068] hover:bg-white/90 opacity-80"
-                }`}
-            >
-              <IconDeliveryBike className="w-3.5 h-3.5" />
-              <span>Delivery</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                handleSetOrderType("Pickup");
-                showToast("Switched to Self-Pickup mode (Zero delivery fee!)");
-              }}
-              className={`flex items-center gap-1.5 py-1.5 px-3.5 rounded-full font-black text-xs transition-all shadow-sm active:scale-95 cursor-pointer ${orderType === "Pickup"
-                ? "bg-[#CCFF00] text-[#0A1068] shadow-[0_3px_10px_rgba(204,255,0,0.4)] scale-[1.02]"
-                : "bg-white text-[#0A1068] hover:bg-white/90 opacity-80"
-                }`}
-            >
-              <IconBag className="w-3.5 h-3.5" />
-              <span>Pickup</span>
-            </button>
+          <div className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-full border border-white/15 text-white shadow-xs">
+            <IconDeliveryBike className="w-3.5 h-3.5 text-[#CCFF00]" />
+            <span className="text-xs font-black">Delivering Hot &amp; Fresh</span>
           </div>
 
           {/* Mobile VEG Slider Switch (Matching Video at 00:00 & Image 3) */}
@@ -3815,40 +3788,6 @@ export default function HomePage() {
                 </div>
               </div>
 
-              {/* Delivery / Pickup Mode Toggle */}
-              <div className="flex items-center bg-white/10 p-0.5 rounded-full border border-white/15 flex-shrink-0">
-                <button
-                  type="button"
-                  onClick={() => {
-                    handleSetOrderType("Delivery");
-                    showToast("Switched to Delivery mode");
-                  }}
-                  className={`flex items-center gap-1 xl:gap-1.5 py-1 px-2 xl:px-3 rounded-full font-black text-xs transition-all cursor-pointer ${orderType === "Delivery"
-                    ? "bg-[#CCFF00] text-[#0A1068] shadow-md scale-102"
-                    : "text-white/80 hover:text-white"
-                    }`}
-                  title="Delivery Mode"
-                >
-                  <IconDeliveryBike className="w-3.5 h-3.5 flex-shrink-0" />
-                  <span className="hidden xl:inline">Delivery</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    handleSetOrderType("Pickup");
-                    showToast("Switched to Self-Pickup mode (Zero delivery fee!)");
-                  }}
-                  className={`flex items-center gap-1 xl:gap-1.5 py-1 px-2 xl:px-3 rounded-full font-black text-xs transition-all cursor-pointer ${orderType === "Pickup"
-                    ? "bg-[#CCFF00] text-[#0A1068] shadow-md scale-102"
-                    : "text-white/80 hover:text-white"
-                    }`}
-                  title="Self-Pickup Mode"
-                >
-                  <IconBag className="w-3.5 h-3.5 flex-shrink-0" />
-                  <span className="hidden xl:inline">Pickup</span>
-                </button>
-              </div>
-
               {/* Favorites Button */}
               <button
                 type="button"
@@ -3903,41 +3842,41 @@ export default function HomePage() {
                 )}
               </button>
 
-              {/* Profile / Sign In Button */}
-              <button
-                type="button"
-                onClick={() => {
-                  if (user) {
-                    setIsProfileModalOpen(true);
-                  } else {
-                    openAuthModal("signin");
-                  }
-                }}
-                className={`h-8 lg:h-9 xl:h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center gap-1.5 xl:gap-2 text-white border border-white/20 transition-all cursor-pointer flex-shrink-0 ${user ? "px-2.5 xl:px-3" : "px-2.5 sm:px-3.5"
-                  }`}
-                title={user ? `${getUserDisplayName()} (My Account)` : "Sign In or Register"}
-              >
-                {user ? (
-                  <>
-                    <div className="w-5 h-5 xl:w-6 xl:h-6 rounded-full bg-[#CCFF00] text-[#0A1068] font-black text-[11px] xl:text-xs flex items-center justify-center flex-shrink-0">
-                      {getUserInitials()}
-                    </div>
-                    <span className="text-xs font-black hidden xl:inline max-w-[100px] truncate text-white">
-                      {getUserDisplayName().split(" ")[0]}
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="w-4 h-4 flex-shrink-0">
-                      <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
-                      <circle cx="12" cy="7" r="4" />
-                    </svg>
-                    <span className="text-xs font-black text-[#CCFF00] hidden sm:inline">
-                      Sign In
-                    </span>
-                  </>
-                )}
-              </button>
+              {/* Rightmost: Auth Buttons (Log In & Sign Up) or User Profile */}
+              {user ? (
+                <button
+                  type="button"
+                  onClick={() => setIsProfileModalOpen(true)}
+                  className="h-8 lg:h-9 xl:h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center gap-2 text-white border border-white/20 px-3 transition-all cursor-pointer flex-shrink-0 shadow-sm hover:scale-105"
+                  title={`${getUserDisplayName()} (My Account)`}
+                >
+                  <div className="w-5 h-5 xl:w-6 xl:h-6 rounded-full bg-[#CCFF00] text-[#0A1068] font-black text-[11px] xl:text-xs flex items-center justify-center flex-shrink-0">
+                    {getUserInitials()}
+                  </div>
+                  <span className="text-xs font-black hidden xl:inline max-w-[110px] truncate text-white">
+                    {getUserDisplayName().split(" ")[0]}
+                  </span>
+                </button>
+              ) : (
+                <div className="flex items-center gap-1.5 xl:gap-2 flex-shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => openAuthModal("signin")}
+                    className="h-8 lg:h-9 xl:h-10 px-3 xl:px-4 rounded-full text-white/90 hover:text-white font-black text-xs xl:text-sm transition-all hover:bg-white/10 cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
+                    title="Sign In to your FASOO account"
+                  >
+                    <span>Log In</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openAuthModal("signup")}
+                    className="h-8 lg:h-9 xl:h-10 px-3.5 xl:px-4 rounded-full bg-[#CCFF00] hover:bg-lime-300 text-[#0A1068] font-black text-xs xl:text-sm shadow-md hover:scale-105 active:scale-95 transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
+                    title="Create a new account"
+                  >
+                    <span>Sign Up</span>
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </nav>

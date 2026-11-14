@@ -902,38 +902,10 @@ export default function CartPage() {
               </div>
 
               <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap sm:flex-nowrap">
-                {/* Delivery / Pickup Order Mode Toggle */}
-                <div className="flex items-center bg-white/10 p-1 rounded-full border border-white/15">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setOrderType("Delivery");
-                      try {
-                        localStorage.setItem("fasoo_order_type", "Delivery");
-                      } catch { }
-                    }}
-                    className={`flex items-center gap-1 py-1 px-3 rounded-full font-black text-xs transition-all cursor-pointer ${orderType === "Delivery"
-                        ? "bg-[#CCFF00] text-[#0A1068] shadow-sm"
-                        : "text-white/80 hover:text-white"
-                      }`}
-                  >
-                    <span>Delivery</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setOrderType("Pickup");
-                      try {
-                        localStorage.setItem("fasoo_order_type", "Pickup");
-                      } catch { }
-                    }}
-                    className={`flex items-center gap-1 py-1 px-3 rounded-full font-black text-xs transition-all cursor-pointer ${orderType === "Pickup"
-                        ? "bg-[#CCFF00] text-[#0A1068] shadow-sm"
-                        : "text-white/80 hover:text-white"
-                      }`}
-                  >
-                    <span>Pickup (FREE)</span>
-                  </button>
+                {/* Home Delivery Badge */}
+                <div className="flex items-center gap-1.5 py-1.5 px-3 rounded-full bg-white/10 border border-white/15 text-[#CCFF00] font-black text-xs shadow-sm">
+                  <span className="text-sm">🛵</span>
+                  <span>Home Delivery</span>
                 </div>
 
                 <Link

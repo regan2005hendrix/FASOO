@@ -218,6 +218,11 @@ export default function CartPage() {
           .eq("user_id", user.id);
       }
 
+      const latVal = Number(addressForm.latitude);
+      const lngVal = Number(addressForm.longitude);
+      const safeLat = !isNaN(latVal) && latVal !== 0 ? latVal : 19.0596;
+      const safeLng = !isNaN(lngVal) && lngVal !== 0 ? lngVal : 72.8295;
+
       const payload = {
         user_id: user.id,
         type: addressForm.type,
@@ -227,8 +232,8 @@ export default function CartPage() {
         city: city,
         pincode: pincode,
         state: "Maharashtra",
-        latitude: Number(addressForm.latitude) || 19.0596,
-        longitude: Number(addressForm.longitude) || 72.8295,
+        latitude: safeLat,
+        longitude: safeLng,
         is_default: addressForm.is_default || userSavedAddresses.length === 0,
       };
 
@@ -609,6 +614,8 @@ export default function CartPage() {
           return;
         }
 
+        const addrLat = Number(selectedAddress.latitude);
+        const addrLng = Number(selectedAddress.longitude);
         deliveryAddressPayload = {
           name: user ? getUserDisplayName() : "FASOO Foodie",
           flat_building: flat,
@@ -618,8 +625,8 @@ export default function CartPage() {
           pincode: pincode,
           formatted_address: `${flat}, ${street}, ${city} - ${pincode}`,
           address: `${flat}, ${street}, ${city} - ${pincode}`,
-          latitude: selectedAddress.latitude || null,
-          longitude: selectedAddress.longitude || null,
+          latitude: !isNaN(addrLat) && addrLat !== 0 ? addrLat : 19.0596,
+          longitude: !isNaN(addrLng) && addrLng !== 0 ? addrLng : 72.8295,
         };
       }
 
@@ -1000,27 +1007,27 @@ export default function CartPage() {
         <div className="min-h-screen bg-[#ECE4F9] text-[#0A1068] flex flex-col justify-between">
           {/* Top Header - Spans Full Width Across Desktop & Mobile */}
           <header className="sticky top-0 z-40 bg-gradient-to-r from-[#0204BD] via-[#0306CA] to-[#0A0FD7] text-white shadow-xl border-b border-indigo-900/30 w-full">
-            <div className="max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] mx-auto px-4 sm:px-6 2xl:px-8 py-3.5 min-h-[72px] 2xl:min-h-[80px] flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3 sm:gap-4">
+            <div className="max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] mx-auto px-3 sm:px-6 2xl:px-8 py-2.5 sm:py-3.5 min-h-[56px] sm:min-h-[72px] 2xl:min-h-[80px] flex items-center justify-between gap-2 sm:gap-4">
+              <div className="flex items-center gap-2 sm:gap-4 min-w-0 flex-1">
                 <Link
                   href="/"
-                  className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer font-black text-base transition-all active:scale-95 shadow-sm"
+                  className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer font-black text-sm sm:text-base transition-all active:scale-95 shadow-sm shrink-0"
                   title="Return to Menu"
                 >
                   ←
                 </Link>
 
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-[#CCFF00] text-[#0A1068] font-black flex items-center justify-center text-lg shadow-sm">
+                <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+                  <div className="hidden sm:flex w-10 h-10 rounded-2xl bg-[#CCFF00] text-[#0A1068] font-black items-center justify-center text-lg shadow-sm shrink-0">
                     F
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <h1 className="text-base sm:text-lg font-black tracking-tight text-white leading-tight">
+                      <h1 className="text-sm sm:text-lg font-black tracking-tight text-white leading-tight truncate">
                         FASOO Secure Checkout
                       </h1>
                     </div>
-                    <p className="text-[11px] font-semibold text-indigo-200">
+                    <p className="hidden sm:block text-[11px] font-semibold text-indigo-200">
                       {orderType === "Pickup"
                         ? "Self-Pickup in 15–20 mins • Direct Kitchen Counter Collection • Zero Fee"
                         : "Delivering hot in 20–30 mins • 100% Hygienic Kitchen Guarantee"}
@@ -1029,9 +1036,9 @@ export default function CartPage() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap sm:flex-nowrap">
+              <div className="flex items-center gap-2 sm:gap-3 shrink-0">
                 {/* Home Delivery Badge */}
-                <div className="flex items-center gap-1.5 py-1.5 px-3 rounded-full bg-white/10 border border-white/15 text-[#CCFF00] font-black text-xs shadow-sm">
+                <div className="hidden sm:flex items-center gap-1.5 py-1.5 px-3 rounded-full bg-white/10 border border-white/15 text-[#CCFF00] font-black text-xs shadow-sm">
                   <span className="text-sm">🛵</span>
                   <span>Home Delivery</span>
                 </div>
@@ -1045,10 +1052,10 @@ export default function CartPage() {
 
                 {user ? (
                   <div
-                    className="bg-white/10 text-white font-bold text-xs py-1.5 px-3 rounded-full border border-white/20 flex items-center gap-2"
+                    className="bg-white/10 text-white font-bold text-xs py-1.5 px-2.5 sm:px-3 rounded-full border border-white/20 flex items-center gap-1.5 sm:gap-2"
                     title={`Logged in as ${getUserDisplayName()} (${user.email})`}
                   >
-                    <div className="w-6 h-6 rounded-full bg-[#CCFF00] text-[#0A1068] font-black text-xs flex items-center justify-center">
+                    <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#CCFF00] text-[#0A1068] font-black text-[10px] sm:text-xs flex items-center justify-center shrink-0">
                       {getUserInitials()}
                     </div>
                     <span className="hidden sm:inline max-w-[100px] truncate text-white">
@@ -2053,8 +2060,8 @@ export default function CartPage() {
             </div>
           </main>
 
-          {/* Checkout Page Footer */}
-          <footer className="mt-auto bg-[#0A1068] text-white py-8 px-6 2xl:px-8 border-t-2 border-[#CCFF00] pb-28 lg:pb-8">
+          {/* Checkout Page Footer - Desktop Only to Prevent Redundant Gap Behind Mobile Checkout Bar */}
+          <footer className="hidden lg:block mt-auto bg-[#0A1068] text-white py-8 px-6 2xl:px-8 border-t-2 border-[#CCFF00]">
             <div className="max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-semibold text-indigo-300">
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-xl bg-[#CCFF00] text-[#0A1068] font-black flex items-center justify-center text-base">

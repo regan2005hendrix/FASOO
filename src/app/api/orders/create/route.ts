@@ -322,8 +322,8 @@ export async function POST(req: Request) {
         pincode: pincode,
         formatted_address: formatted || `${flat ? flat + ", " : ""}${street}, ${city} - ${pincode}`,
         address: formatted || `${flat ? flat + ", " : ""}${street}, ${city} - ${pincode}`,
-        latitude: deliveryAddress.latitude || null,
-        longitude: deliveryAddress.longitude || null,
+        latitude: !isNaN(Number(deliveryAddress.latitude)) && Number(deliveryAddress.latitude) !== 0 ? Number(deliveryAddress.latitude) : 19.0596,
+        longitude: !isNaN(Number(deliveryAddress.longitude)) && Number(deliveryAddress.longitude) !== 0 ? Number(deliveryAddress.longitude) : 72.8295,
       };
     }
 

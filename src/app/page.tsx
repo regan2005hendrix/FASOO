@@ -1809,8 +1809,8 @@ export default function HomePage() {
         city: editingAddressData.city.trim() || "Mumbai",
         pincode: editingAddressData.pincode.trim() || "400050",
         state: "Maharashtra",
-        latitude: currentLocation.lat || 19.0596,
-        longitude: currentLocation.lng || 72.8295,
+        latitude: !isNaN(Number(currentLocation.lat)) && Number(currentLocation.lat) !== 0 ? Number(currentLocation.lat) : 19.0596,
+        longitude: !isNaN(Number(currentLocation.lng)) && Number(currentLocation.lng) !== 0 ? Number(currentLocation.lng) : 72.8295,
         is_default: editingAddressData.is_default,
       };
 
@@ -3122,7 +3122,7 @@ export default function HomePage() {
     }
 
     return (
-      <div className="w-full max-w-[430px] mx-auto min-h-screen bg-[#ECE4F9] relative overflow-x-hidden flex flex-col pb-28 select-none">
+      <div className="w-full max-w-[430px] mx-auto min-h-screen bg-[#ECE4F9] relative overflow-x-hidden flex flex-col pb-0 select-none">
 
         {/* Mobile Header */}
         <header className="bg-gradient-to-b from-[#0204BD] via-[#0306CA] to-[#0A0FD7] text-white pt-4 pb-5 px-3.5 rounded-b-[32px] shadow-lg relative z-10">
@@ -3474,7 +3474,7 @@ export default function HomePage() {
         </main>
 
         {/* Mobile Modern Full-Width Footer */}
-        <footer className="mt-8 pt-8 pb-32 px-5 bg-gradient-to-b from-[#070CA6] via-[#0A1068] to-[#04084F] rounded-t-[32px] text-white space-y-4 shadow-2xl border-t-2 border-[#CCFF00]/40">
+        <footer className="mt-8 pt-8 pb-24 px-5 bg-gradient-to-b from-[#070CA6] via-[#0A1068] to-[#04084F] rounded-t-[32px] text-white space-y-4 shadow-2xl border-t-2 border-[#CCFF00]/40 w-full">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-[#CCFF00] text-[#0A1068] font-black text-xl flex items-center justify-center shadow-md">
               F
@@ -3565,7 +3565,7 @@ export default function HomePage() {
         {/* Mobile Fixed Bottom Navigation */}
         <nav
           aria-label="Bottom Navigation"
-          className="fixed bottom-0 inset-x-0 max-w-[430px] mx-auto bg-[#070CA6] text-white py-1.5 px-2 rounded-t-[26px] shadow-[0_-8px_25px_rgba(0,0,0,0.3)] flex items-center justify-around z-20"
+          className="fixed bottom-0 inset-x-0 max-w-[430px] mx-auto bg-[#070CA6] text-white py-1.5 px-2 rounded-t-[22px] shadow-[0_-8px_25px_rgba(0,0,0,0.3)] flex items-center justify-around z-20 border-t border-white/10"
         >
           <button
             type="button"

@@ -129,12 +129,10 @@ export async function POST(req: Request) {
       });
     }
 
-    // 2. Validate friend referral code (e.g. FASOO-1B4BFC, FASOO150TEST, etc.)
+    // 2. Validate friend referral code (e.g. FASOO-1B4BFC, etc.)
     const isReferralPattern =
       cleanCode.startsWith("FASOO-") ||
       cleanCode.startsWith("REF-") ||
-      cleanCode.includes("TEST150") ||
-      cleanCode.includes("150TEST") ||
       cleanCode.startsWith("FASOO");
 
     if (!isReferralPattern) {

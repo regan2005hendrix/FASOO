@@ -142,44 +142,22 @@ export default function CartPage() {
         const lng = pos.coords.longitude;
 
         try {
-          const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 4500);
-
-          const res = await fetch(
-            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&addressdetails=1`,
-            { signal: controller.signal, headers: { "Accept-Language": "en" } }
-          );
-          clearTimeout(timeoutId);
-
+          const res = await fetch(`/api/geocode/reverse?lat=${lat}&lng=${lng}`);
           if (res.ok) {
             const data = await res.json();
-            const addr = data.address || {};
-            const suburb =
-              addr.suburb ||
-              addr.neighbourhood ||
-              addr.residential ||
-              addr.road ||
-              addr.city_district ||
-              "";
-            const city =
-              addr.city ||
-              addr.town ||
-              addr.municipality ||
-              addr.state_district ||
-              "Mumbai";
-            const pincode = addr.postcode || "400050";
-
-            setAddressForm((prev) => ({
-              ...prev,
-              area_street: suburb || (typeof data.display_name === "string" ? data.display_name.split(",")[0] : prev.area_street || "Current Location"),
-              city: city,
-              pincode: pincode,
-              latitude: Number(lat) || 19.0596,
-              longitude: Number(lng) || 72.8295,
-            }));
+            if (data.success) {
+              setAddressForm((prev) => ({
+                ...prev,
+                area_street: data.area || prev.area_street || "Current Location",
+                city: data.city || prev.city || "Mumbai",
+                pincode: data.pincode || prev.pincode || "400050",
+                latitude: Number(data.latitude) || Number(lat) || 19.0596,
+                longitude: Number(data.longitude) || Number(lng) || 72.8295,
+              }));
+            }
           }
-        } catch {
-          // Gracefully continue to open modal with standard fields
+        } catch (err) {
+          console.warn("GPS reverse geocode lookup warning:", err);
         } finally {
           setIsDetectingLocation(false);
           setIsAddressModalOpen(true);
@@ -194,7 +172,7 @@ export default function CartPage() {
         );
         setIsAddressModalOpen(true);
       },
-      { timeout: 8000, enableHighAccuracy: true }
+      { timeout: 10000, enableHighAccuracy: false, maximumAge: 60000 }
     );
   };
 
@@ -419,7 +397,7 @@ export default function CartPage() {
     const clean = code.trim().toUpperCase();
     if (!clean) return;
 
-    if (["DINNER40", "FIRST20", "FREEDEL", "FASOO100"].includes(clean)) {
+    if (["DINNER40", "FIRST20", "FREEDEL", "FAMILY500", "FASOO100"].includes(clean)) {
       setAppliedCoupon(clean);
       setCustomCouponInput(clean);
       setCustomCouponError(null);
@@ -456,6 +434,7 @@ export default function CartPage() {
 
   const isDinner40Eligible = itemTotal >= 499;
   const isFreedelEligible = itemTotal >= 399;
+  const isFamily500Eligible = itemTotal >= 1499;
   const isFasoo100Eligible = itemTotal >= 599;
   const isReferralEligible = itemTotal >= 450;
   const isReferralOrReward = Boolean(
@@ -464,7 +443,7 @@ export default function CartPage() {
       appliedCoupon.startsWith("REF-") ||
       appliedCoupon.startsWith("FASOO-") ||
       appliedCoupon.endsWith("150") ||
-      (appliedCoupon.length >= 6 && !["DINNER40", "FIRST20", "FREEDEL", "FASOO100"].includes(appliedCoupon))
+      (appliedCoupon.length >= 6 && !["DINNER40", "FIRST20", "FREEDEL", "FAMILY500", "FASOO100"].includes(appliedCoupon))
     )
   );
 
@@ -473,11 +452,13 @@ export default function CartPage() {
       ? (isDinner40Eligible ? Math.min(250, Math.round(itemTotal * 0.4)) : 0)
       : appliedCoupon === "FIRST20"
         ? Math.min(150, Math.round(itemTotal * 0.2))
-        : appliedCoupon === "FASOO100"
-          ? (isFasoo100Eligible ? 100 : 0)
-          : isReferralOrReward
-            ? (isReferralEligible ? 150 : 0)
-            : 0;
+        : appliedCoupon === "FAMILY500"
+          ? (isFamily500Eligible ? 500 : 0)
+          : appliedCoupon === "FASOO100"
+            ? (isFasoo100Eligible ? 100 : 0)
+            : isReferralOrReward
+              ? (isReferralEligible ? 150 : 0)
+              : 0;
 
   const standardDeliveryFee = orderType === "Pickup" ? 0 : 35;
   const isTrialOrder = cartItems.length > 0 && itemTotal === 1;
@@ -491,7 +472,7 @@ export default function CartPage() {
     { code: "DINNER40", label: "40% OFF up to ₹250 on orders above ₹499", benefit: "40% OFF", minOrder: 499 },
     { code: "FIRST20", label: "20% OFF on your very first order (up to ₹150)", benefit: "20% OFF", minOrder: 0 },
     { code: "FREEDEL", label: "Free delivery on orders above ₹399", benefit: "FREE DEL", minOrder: 399 },
-    { code: "FASOO100", label: "Flat ₹100 instant discount on orders above ₹599", benefit: "FLAT ₹100", minOrder: 599 },
+    { code: "FAMILY500", label: "Flat ₹500 OFF on Family & Multi-Meal Combos (min order ₹1499)", benefit: "FLAT ₹500", minOrder: 1499 },
   ], []);
 
   const voucherCoupons: DisplayCoupon[] = useMemo(() => {

@@ -161,8 +161,6 @@ export async function POST(req: Request) {
       } else if (
         cleanCoupon.startsWith("FASOO-") ||
         cleanCoupon.startsWith("REF-") ||
-        cleanCoupon.includes("TEST150") ||
-        cleanCoupon.includes("150TEST") ||
         cleanCoupon.startsWith("FASOO")
       ) {
         // Friend referral code validation

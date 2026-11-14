@@ -3,11 +3,11 @@
 import { useEffect, useRef } from "react";
 
 const FOCUSABLE_SELECTOR = [
-  'a[href]',
-  'button:not([disabled])',
+  'input:not([disabled]):not([type="hidden"])',
   'textarea:not([disabled])',
-  'input:not([disabled])',
   'select:not([disabled])',
+  'button:not([disabled])',
+  'a[href]',
   '[tabindex]:not([tabindex="-1"])',
 ].join(", ");
 
@@ -26,11 +26,30 @@ export function useFocusTrap<T extends HTMLElement = HTMLDivElement>({
 }: UseFocusTrapOptions) {
   const containerRef = useRef<T | null>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  const initialFocusRefHolder = useRef(initialFocusRef);
+  initialFocusRefHolder.current = initialFocusRef;
+
+  const returnFocusRef = useRef(returnFocus);
+  returnFocusRef.current = returnFocus;
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      if (returnFocusRef.current && triggerRef.current && typeof triggerRef.current.focus === "function") {
+        const trig = triggerRef.current;
+        triggerRef.current = null;
+        setTimeout(() => {
+          try {
+            trig.focus();
+          } catch {}
+        }, 50);
+      }
+      return;
+    }
 
-    // Save active element to return focus on modal close
+    // Save active element only once when modal opens
     if (typeof document !== "undefined" && document.activeElement instanceof HTMLElement) {
       triggerRef.current = document.activeElement;
     }
@@ -39,19 +58,39 @@ export function useFocusTrap<T extends HTMLElement = HTMLDivElement>({
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
-    // Set initial focus
+    // Set initial focus ONLY if nothing inside the modal is focused yet
     const timer = setTimeout(() => {
-      if (initialFocusRef?.current) {
-        initialFocusRef.current.focus();
+      // If user is already focused on an element inside container, DO NOT steal focus!
+      if (
+        containerRef.current &&
+        containerRef.current.contains(document.activeElement) &&
+        document.activeElement !== containerRef.current
+      ) {
+        return;
+      }
+
+      if (initialFocusRefHolder.current?.current) {
+        initialFocusRefHolder.current.current.focus();
       } else if (containerRef.current) {
-        const focusableElements = Array.from(
-          containerRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+        // Prioritize inputs first so user can type immediately
+        const inputs = Array.from(
+          containerRef.current.querySelectorAll<HTMLElement>(
+            'input:not([disabled]):not([type="hidden"]), textarea:not([disabled])'
+          )
         ).filter((el) => el.offsetParent !== null);
 
-        if (focusableElements.length > 0) {
-          focusableElements[0].focus();
+        if (inputs.length > 0) {
+          inputs[0].focus();
         } else {
-          containerRef.current.focus();
+          const focusableElements = Array.from(
+            containerRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+          ).filter((el) => el.offsetParent !== null);
+
+          if (focusableElements.length > 0) {
+            focusableElements[0].focus();
+          } else {
+            containerRef.current.focus();
+          }
         }
       }
     }, 50);
@@ -59,7 +98,7 @@ export function useFocusTrap<T extends HTMLElement = HTMLDivElement>({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
 
@@ -67,7 +106,7 @@ export function useFocusTrap<T extends HTMLElement = HTMLDivElement>({
         if (!containerRef.current) return;
         const focusables = Array.from(
           containerRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
-        ).filter((el) => el.offsetParent !== null); // only visible elements
+        ).filter((el) => el.offsetParent !== null);
 
         if (focusables.length === 0) {
           e.preventDefault();
@@ -78,13 +117,11 @@ export function useFocusTrap<T extends HTMLElement = HTMLDivElement>({
         const last = focusables[focusables.length - 1];
 
         if (e.shiftKey) {
-          // Shift + Tab: if on first element, wrap to last
           if (document.activeElement === first || !containerRef.current.contains(document.activeElement)) {
             e.preventDefault();
             last.focus();
           }
         } else {
-          // Tab: if on last element, wrap to first
           if (document.activeElement === last || !containerRef.current.contains(document.activeElement)) {
             e.preventDefault();
             first.focus();
@@ -99,15 +136,8 @@ export function useFocusTrap<T extends HTMLElement = HTMLDivElement>({
       clearTimeout(timer);
       window.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = originalOverflow;
-
-      if (returnFocus && triggerRef.current && typeof triggerRef.current.focus === "function") {
-        // Return focus smoothly
-        setTimeout(() => {
-          triggerRef.current?.focus();
-        }, 50);
-      }
     };
-  }, [isOpen, onClose, initialFocusRef, returnFocus]);
+  }, [isOpen]);
 
   return containerRef;
 }

@@ -1374,12 +1374,12 @@ const availableCoupons: Coupon[] = [
     maxDiscount: 250,
   },
   {
-    code: "FASOO100",
-    title: "Flat ₹100 Instant Discount",
-    description: "Flat ₹100 off on gourmet orders above ₹599",
+    code: "FAMILY500",
+    title: "Family Feast Combo: Flat ₹500 OFF",
+    description: "Flat ₹500 off on gourmet family meals and multi-dish combos above ₹1499",
     discountType: "flat",
-    discountValue: 100,
-    minOrder: 599,
+    discountValue: 500,
+    minOrder: 1499,
   },
 ];
 
@@ -2044,44 +2044,17 @@ export default function HomePage() {
         const lng = pos.coords.longitude;
 
         try {
-          const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 3500);
-
-          const res = await fetch(
-            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&addressdetails=1`,
-            { signal: controller.signal, headers: { "Accept-Language": "en" } }
-          );
-          clearTimeout(timeoutId);
-
+          const res = await fetch(`/api/geocode/reverse?lat=${lat}&lng=${lng}`);
           if (res.ok) {
             const data = await res.json();
-            const addr = data.address || {};
-            const suburb =
-              addr.suburb ||
-              addr.neighbourhood ||
-              addr.residential ||
-              addr.road ||
-              addr.city_district;
-            const city =
-              addr.city ||
-              addr.town ||
-              addr.municipality ||
-              addr.state_district ||
-              addr.state;
-            const pincode = addr.postcode || "400001";
-
-            if (suburb || city) {
-              const locName =
-                suburb && city && suburb !== city
-                  ? `${suburb}, ${city}`
-                  : city || suburb || "Current Location";
-              const shortName = suburb || city || "Current Location";
+            if (data.success) {
+              const locName = `${data.area}, ${data.city}`;
               const detectedLoc: LocationItem = {
                 id: `real-gps-${Date.now()}`,
                 name: locName,
-                shortName: shortName,
-                city: city || "Current City",
-                pincode: pincode,
+                shortName: data.area,
+                city: data.city,
+                pincode: data.pincode,
                 eta: "20–30 min",
                 distance: "1.2 km",
                 lat,
@@ -2090,11 +2063,11 @@ export default function HomePage() {
               setCurrentLocation(detectedLoc);
               setEditingAddressData((prev) => ({
                 ...prev,
-                area_street: shortName || prev.area_street,
-                city: city || prev.city,
-                pincode: pincode || prev.pincode,
+                area_street: data.area || prev.area_street,
+                city: data.city || prev.city,
+                pincode: data.pincode || prev.pincode,
               }));
-              showToast(`Real GPS detected: ${locName}!`);
+              showToast(`Real GPS detected: ${locName} (${data.pincode})!`);
               setIsDetectingLocation(false);
               setIsLocationModalOpen(false);
               return;

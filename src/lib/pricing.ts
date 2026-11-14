@@ -82,6 +82,13 @@ export function calculateBill({
       } else {
         validationErrors.push("FREEDEL requires a minimum order of ₹399.");
       }
+    } else if (normalizedCoupon === "FAMILY500") {
+      if (itemTotal >= 1499) {
+        discount = 500;
+        appliedCoupon = "FAMILY500";
+      } else {
+        validationErrors.push("FAMILY500 requires a minimum order of ₹1499 for family feasts & combo meals.");
+      }
     } else if (normalizedCoupon === "FASOO100") {
       if (itemTotal >= 599) {
         discount = 100;

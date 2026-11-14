@@ -73,6 +73,8 @@ export default function CartPage() {
     landmark: "",
     city: "Mumbai",
     pincode: "400050",
+    latitude: 19.0596,
+    longitude: 72.8295,
     is_default: true,
   });
 
@@ -154,6 +156,8 @@ export default function CartPage() {
               area_street: suburb || (typeof data.display_name === "string" ? data.display_name.split(",")[0] : prev.area_street || "Current Location"),
               city: city,
               pincode: pincode,
+              latitude: Number(lat) || 19.0596,
+              longitude: Number(lng) || 72.8295,
             }));
           }
         } catch {
@@ -226,6 +230,8 @@ export default function CartPage() {
         city: city,
         pincode: pincode,
         state: "Maharashtra",
+        latitude: Number(addressForm.latitude) || 19.0596,
+        longitude: Number(addressForm.longitude) || 72.8295,
         is_default: addressForm.is_default || userSavedAddresses.length === 0,
       };
 
@@ -250,6 +256,8 @@ export default function CartPage() {
         landmark: "",
         city: "Mumbai",
         pincode: "400050",
+        latitude: 19.0596,
+        longitude: 72.8295,
         is_default: false,
       });
     } catch (err: any) {

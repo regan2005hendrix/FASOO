@@ -1,10 +1,13 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { calculateBill, CartItemInput } from "@/lib/pricing";
 
 export async function POST(req: Request) {
   try {
     const supabase = await createClient();
+    const adminSupabase = createAdminClient();
+    const db = adminSupabase || supabase;
 
     // 1. Authenticate user
     const {
@@ -62,7 +65,7 @@ export async function POST(req: Request) {
       // Check if it's an earned personal reward voucher (REWARD-150-*)
       if (cleanCoupon.startsWith("REWARD-150-")) {
         // 1. Check if user already used this reward voucher on a past order
-        const { data: previousUsage } = await supabase
+        const { data: previousUsage } = await db
           .from("orders")
           .select("id, order_number")
           .eq("user_id", user.id)
@@ -80,7 +83,7 @@ export async function POST(req: Request) {
         let isVoucherValid = false;
         let voucherId = cleanCoupon;
         try {
-          const { data: voucher } = await supabase
+          const { data: voucher } = await db
             .from("user_reward_vouchers")
             .select("id, user_id, code, is_used")
             .eq("code", cleanCoupon)
@@ -105,7 +108,7 @@ export async function POST(req: Request) {
         if (!isVoucherValid) {
           let userReferralCode = `FASOO-${user.id.replace(/-/g, "").substring(0, 6).toUpperCase()}`;
           try {
-            const { data: refRow } = await supabase
+            const { data: refRow } = await db
               .from("user_referrals")
               .select("referral_code")
               .eq("user_id", user.id)
@@ -116,7 +119,7 @@ export async function POST(req: Request) {
           } catch { }
 
           // Look for delivered orders where applied_coupon_code matches user's referral code
-          const { data: referredOrders } = await supabase
+          const { data: referredOrders } = await db
             .from("orders")
             .select("id, order_number, user_id, status")
             .ilike("applied_coupon_code", userReferralCode)
@@ -175,7 +178,7 @@ export async function POST(req: Request) {
         }
 
         // Enforce: New users only (first order)
-        const { count: priorOrderCount } = await supabase
+        const { count: priorOrderCount } = await db
           .from("orders")
           .select("id", { count: "exact", head: true })
           .eq("user_id", user.id)
@@ -190,7 +193,7 @@ export async function POST(req: Request) {
 
         let refRecord: any = null;
         try {
-          const { data } = await supabase
+          const { data } = await db
             .from("user_referrals")
             .select("id, user_id, referral_code")
             .ilike("referral_code", cleanCoupon)
@@ -207,7 +210,7 @@ export async function POST(req: Request) {
         };
       } else {
         // Standard coupon single-use check
-        const { data: previousCouponOrders } = await supabase
+        const { data: previousCouponOrders } = await db
           .from("orders")
           .select("id, order_number, applied_coupon_code")
           .eq("user_id", user.id)

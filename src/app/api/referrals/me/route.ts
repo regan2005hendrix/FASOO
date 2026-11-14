@@ -1,9 +1,12 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export async function GET(req: Request) {
   try {
     const supabase = await createClient();
+    const adminSupabase = createAdminClient();
+    const db = adminSupabase || supabase;
 
     const {
       data: { user },
@@ -24,7 +27,7 @@ export async function GET(req: Request) {
     // 1. Check or fetch user_referrals table if available
     let referralCode = defaultReferralCode;
     try {
-      const { data: refProfile } = await supabase
+      const { data: refProfile } = await db
         .from("user_referrals")
         .select("referral_code, total_invited, total_earned")
         .eq("user_id", user.id)
@@ -35,7 +38,7 @@ export async function GET(req: Request) {
       } else {
         // Try to insert/persist code
         try {
-          await supabase.from("user_referrals").upsert({
+          await db.from("user_referrals").upsert({
             user_id: user.id,
             referral_code: defaultReferralCode,
             total_invited: 0,
@@ -49,7 +52,7 @@ export async function GET(req: Request) {
 
     // 2. Ensure referral coupon exists in public.coupons table for smooth checkout
     try {
-      await supabase.from("coupons").upsert({
+      await db.from("coupons").upsert({
         code: referralCode,
         title: "Friend Referral: ₹150 OFF",
         description: "Flat ₹150 OFF on first order above ₹450",
@@ -65,7 +68,7 @@ export async function GET(req: Request) {
     }
 
     // 3. Query PostgreSQL orders table directly for live referral tracking
-    // This guarantees live counts even if custom tables are not yet created!
+    // Using admin db ensures cross-user visibility of friend orders regardless of RLS!
     let totalInvited = 0;
     let pendingFriends = 0;
     let totalEarned = 0;
@@ -73,7 +76,7 @@ export async function GET(req: Request) {
     let recentRedemptions: any[] = [];
 
     try {
-      const { data: referredOrders } = await supabase
+      const { data: referredOrders } = await db
         .from("orders")
         .select("id, order_number, user_id, status, grand_total, created_at, delivery_stage")
         .ilike("applied_coupon_code", referralCode)
@@ -86,7 +89,9 @@ export async function GET(req: Request) {
         );
 
         totalInvited = validFriendOrders.length;
+        // Pending: friend has ordered, but order is not yet delivered!
         const pendingOrders = validFriendOrders.filter((o) => o.status !== "delivered");
+        // Delivered: order is completely delivered. ONLY delivered friend orders activate vouchers!
         const deliveredOrders = validFriendOrders.filter((o) => o.status === "delivered");
 
         pendingFriends = pendingOrders.length;
@@ -100,9 +105,9 @@ export async function GET(req: Request) {
           reward_amount: 150,
         }));
 
-        // Generate earned reward vouchers for delivered friend orders
-        // Check if user has already redeemed any of them on subsequent orders
-        const { data: userOwnOrders } = await supabase
+        // Generate earned reward vouchers ONLY for delivered friend orders
+        // Check if user has already redeemed any of them on their own orders
+        const { data: userOwnOrders } = await db
           .from("orders")
           .select("applied_coupon_code")
           .eq("user_id", user.id);
@@ -118,14 +123,17 @@ export async function GET(req: Request) {
           const voucherCode = `REWARD-150-${cleanOrderNum.slice(-6)}`;
           const isUsed = usedCouponCodes.has(voucherCode.toUpperCase());
 
-          vouchers.push({
-            id: o.id,
-            code: voucherCode,
-            discount_amount: 150,
-            min_order: 450,
-            is_used: isUsed,
-            created_at: o.created_at,
-          });
+          // Only list unredeemed vouchers in active vouchers list
+          if (!isUsed) {
+            vouchers.push({
+              id: o.id,
+              code: voucherCode,
+              discount_amount: 150,
+              min_order: 450,
+              is_used: false,
+              created_at: o.created_at,
+            });
+          }
         });
       }
     } catch (orderQueryErr) {
@@ -134,7 +142,7 @@ export async function GET(req: Request) {
 
     // 4. Also check user_reward_vouchers table if it exists
     try {
-      const { data: dbVouchers } = await supabase
+      const { data: dbVouchers } = await db
         .from("user_reward_vouchers")
         .select("*")
         .eq("user_id", user.id)

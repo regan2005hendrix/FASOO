@@ -549,7 +549,7 @@ export default function UserDashboardPage({
       </header>
 
       {/* Main Container */}
-      <main className="flex-1 max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] w-full mx-auto px-4 sm:px-6 2xl:px-8 py-6 sm:py-8 space-y-6">
+      <main className="flex-1 max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] w-full mx-auto px-4 sm:px-6 2xl:px-8 py-6 sm:py-8 pb-28 lg:pb-8 space-y-6">
         {/* User Hero Banner */}
         <section className="bg-gradient-to-r from-[#070CA6] to-[#0A1068] text-white rounded-[32px] p-6 sm:p-8 shadow-xl relative overflow-hidden">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative z-10">
@@ -587,10 +587,10 @@ export default function UserDashboardPage({
               </div>
             </div>
 
-            {/* Quick Stats */}
+            {/* Quick Stats Grid */}
             {user ? (
-              <div className="flex items-center gap-3 sm:gap-4 w-full md:w-auto">
-                <div className="flex-1 md:flex-none bg-white/10 backdrop-blur-xs border border-white/15 px-4 py-3 rounded-2xl text-center">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4 w-full md:w-auto">
+                <div className="bg-white/10 backdrop-blur-xs border border-white/15 px-3.5 py-3 rounded-2xl text-center">
                   <div className="text-lg sm:text-xl font-black text-[#CCFF00]">
                     {orders.length}
                   </div>
@@ -598,7 +598,7 @@ export default function UserDashboardPage({
                     Total Orders
                   </div>
                 </div>
-                <div className="flex-1 md:flex-none bg-white/10 backdrop-blur-xs border border-white/15 px-4 py-3 rounded-2xl text-center">
+                <div className="bg-white/10 backdrop-blur-xs border border-white/15 px-3.5 py-3 rounded-2xl text-center">
                   <div className="text-lg sm:text-xl font-black text-[#CCFF00]">
                     {addresses.length}
                   </div>
@@ -606,7 +606,7 @@ export default function UserDashboardPage({
                     Saved Places
                   </div>
                 </div>
-                <div className="flex-1 md:flex-none bg-white/10 backdrop-blur-xs border border-white/15 px-4 py-3 rounded-2xl text-center">
+                <div className="bg-white/10 backdrop-blur-xs border border-white/15 px-3.5 py-3 rounded-2xl text-center">
                   <div className="text-lg sm:text-xl font-black text-[#CCFF00]">
                     ₹{totalClubSavings.toLocaleString("en-IN")}
                   </div>
@@ -617,7 +617,7 @@ export default function UserDashboardPage({
                 <button
                   type="button"
                   onClick={() => setActiveTab("rewards")}
-                  className="flex-1 md:flex-none bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] px-4 py-3 rounded-2xl text-center transition-all cursor-pointer shadow-md active:scale-95 flex flex-col items-center justify-center"
+                  className="bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] px-3.5 py-3 rounded-2xl text-center transition-all cursor-pointer shadow-md active:scale-95 flex flex-col items-center justify-center"
                 >
                   <div className="text-xs sm:text-sm font-black flex items-center gap-1">
                     <span>🎁 Refer &amp; Earn</span>
@@ -1110,29 +1110,31 @@ export default function UserDashboardPage({
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-3 w-full md:w-auto justify-between md:justify-end border-t md:border-t-0 border-slate-100 pt-3 md:pt-0 flex-shrink-0">
-                        <div className="text-right pr-2">
+                      <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-3 w-full md:w-auto justify-between md:justify-end border-t md:border-t-0 border-slate-100 pt-3 md:pt-0 flex-shrink-0">
+                        <div className="text-left sm:text-right pr-2">
                           <div className="text-[10px] text-slate-400 font-bold uppercase">Total Paid</div>
                           <div className="text-base font-black text-[#0A1068]">
                             ₹{order.grand_total.toLocaleString("en-IN")}
                           </div>
                         </div>
 
-                        <button
-                          type="button"
-                          onClick={() => setTrackingOrder(order)}
-                          className="bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs py-2.5 px-4 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 shadow-sm"
-                        >
-                          <span>Track Live Order</span>
-                          <span>🛵</span>
-                        </button>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setTrackingOrder(order)}
+                            className="bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs py-2.5 px-3.5 sm:px-4 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 shadow-sm"
+                          >
+                            <span>Track Live Order</span>
+                            <span>🛵</span>
+                          </button>
 
-                        <Link
-                          href="/"
-                          className="bg-slate-100 hover:bg-slate-200 text-[#0A1068] font-black text-xs py-2.5 px-3.5 rounded-xl transition-all"
-                        >
-                          Reorder
-                        </Link>
+                          <Link
+                            href="/"
+                            className="bg-slate-100 hover:bg-slate-200 text-[#0A1068] font-black text-xs py-2.5 px-3 sm:px-3.5 rounded-xl transition-all"
+                          >
+                            Reorder
+                          </Link>
+                        </div>
                       </div>
                     </div>
                   );

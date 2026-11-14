@@ -221,11 +221,11 @@ export function AdminDashboardClient({
             </button>
           </div>
         </div>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-3 flex flex-wrap items-center gap-2 border-t border-white/10 pt-2.5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-3 flex overflow-x-auto no-scrollbar flex-nowrap sm:flex-wrap items-center gap-2 border-t border-white/10 pt-2.5">
           <button
             type="button"
             onClick={() => setActiveModule("sales")}
-            className={`min-h-[36px] px-4 rounded-xl text-xs font-extrabold transition-colors cursor-pointer ${
+            className={`min-h-[36px] px-4 rounded-xl text-xs font-extrabold whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
               activeModule === "sales"
                 ? "bg-[#CCFF00] text-[#0A1068]"
                 : "text-white/80 hover:bg-white/10 hover:text-white"
@@ -236,7 +236,7 @@ export function AdminDashboardClient({
           <button
             type="button"
             onClick={() => setActiveModule("delivery")}
-            className={`min-h-[36px] px-4 rounded-xl text-xs font-extrabold transition-colors cursor-pointer ${
+            className={`min-h-[36px] px-4 rounded-xl text-xs font-extrabold whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
               activeModule === "delivery"
                 ? "bg-[#CCFF00] text-[#0A1068]"
                 : "text-white/80 hover:bg-white/10 hover:text-white"
@@ -247,7 +247,7 @@ export function AdminDashboardClient({
           <button
             type="button"
             onClick={() => setActiveModule("applications")}
-            className={`min-h-[36px] px-4 rounded-xl text-xs font-extrabold transition-colors cursor-pointer ${
+            className={`min-h-[36px] px-4 rounded-xl text-xs font-extrabold whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
               activeModule === "applications"
                 ? "bg-[#CCFF00] text-[#0A1068]"
                 : "text-white/80 hover:bg-white/10 hover:text-white"

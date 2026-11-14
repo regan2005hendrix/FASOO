@@ -74,6 +74,7 @@ export default function CartPage() {
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
   const [isLoadingAddresses, setIsLoadingAddresses] = useState(false);
   const [usedCouponCodes, setUsedCouponCodes] = useState<string[]>([]);
+  const [pastOrdersCount, setPastOrdersCount] = useState<number>(0);
   const [earnedRewardVouchers, setEarnedRewardVouchers] = useState<RewardVoucherItem[]>([]);
   const [customCouponInput, setCustomCouponInput] = useState("");
   const [customCouponError, setCustomCouponError] = useState<string | null>(null);
@@ -263,18 +264,21 @@ export default function CartPage() {
     }
   };
 
-  // Load user's past redeemed coupons
+  // Load user's past redeemed coupons and prior order count
   const loadPastCoupons = useCallback(async () => {
     if (!user) {
       setUsedCouponCodes([]);
+      setPastOrdersCount(0);
       return;
     }
     try {
       const { data } = await supabase
         .from("orders")
-        .select("applied_coupon_code")
-        .eq("user_id", user.id);
+        .select("applied_coupon_code, status")
+        .eq("user_id", user.id)
+        .neq("status", "cancelled");
       if (data) {
+        setPastOrdersCount(data.length);
         const used = data
           .map((o) => o.applied_coupon_code)
           .filter(Boolean)
@@ -373,7 +377,7 @@ export default function CartPage() {
 
   const itemTotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
 
-  // Load saved referral code from incoming referral link if present
+  // Load saved referral code or earned voucher if present
   useEffect(() => {
     if (typeof window !== "undefined") {
       try {
@@ -383,21 +387,59 @@ export default function CartPage() {
           localStorage.setItem("fasoo_referral_code", refUrl.trim().toUpperCase());
         }
         const storedRef = localStorage.getItem("fasoo_referral_code");
-        if (storedRef && !appliedCoupon) {
-          setCustomCouponInput(storedRef);
-          if (itemTotal >= 450) {
-            setAppliedCoupon(storedRef);
+        if (!storedRef) return;
+
+        const cleanRef = storedRef.trim().toUpperCase();
+
+        // If user is logged in
+        if (user) {
+          const userSuffix = user.id.replace(/-/g, "").substring(0, 6).toUpperCase();
+
+          // Rule 1: A user can NEVER use their own referral code
+          if (cleanRef.includes(userSuffix)) {
+            localStorage.removeItem("fasoo_referral_code");
+            if (appliedCoupon === cleanRef) setAppliedCoupon(null);
+            return;
           }
+
+          // Rule 2: An existing user (who has prior non-cancelled orders) CANNOT use a friend referral code!
+          // Referral discounts are strictly for new customers on their 1st order.
+          if (pastOrdersCount > 0 && !cleanRef.startsWith("REWARD-150-")) {
+            localStorage.removeItem("fasoo_referral_code");
+            if (appliedCoupon === cleanRef) setAppliedCoupon(null);
+            return;
+          }
+
+          // Rule 3: If it's a reward voucher (REWARD-150-*), ONLY apply if user actually earned it from delivered friend order!
+          if (cleanRef.startsWith("REWARD-150-")) {
+            const hasEarned = (earnedRewardVouchers || []).some(
+              (v) => v.code.toUpperCase() === cleanRef && !v.is_used
+            );
+            if (!hasEarned) {
+              localStorage.removeItem("fasoo_referral_code");
+              if (appliedCoupon === cleanRef) setAppliedCoupon(null);
+              return;
+            } else if (!appliedCoupon && itemTotal >= 450) {
+              setAppliedCoupon(cleanRef);
+              setCustomCouponInput(cleanRef);
+            }
+            return;
+          }
+        }
+
+        // New visitor or not yet ordered: populate custom coupon input without force-locking
+        if (!appliedCoupon) {
+          setCustomCouponInput(cleanRef);
         }
       } catch { }
     }
-  }, [itemTotal, appliedCoupon]);
+  }, [user, pastOrdersCount, earnedRewardVouchers, appliedCoupon, itemTotal]);
 
   const handleApplyCouponCode = async (code: string) => {
     const clean = code.trim().toUpperCase();
     if (!clean) return;
 
-    if (["DINNER40", "FIRST20", "FREEDEL", "FAMILY500", "FASOO100"].includes(clean)) {
+    if (["DINNER40", "FIRST20", "FREEDEL", "FAMILY500"].includes(clean)) {
       setAppliedCoupon(clean);
       setCustomCouponInput(clean);
       setCustomCouponError(null);
@@ -435,15 +477,12 @@ export default function CartPage() {
   const isDinner40Eligible = itemTotal >= 499;
   const isFreedelEligible = itemTotal >= 399;
   const isFamily500Eligible = itemTotal >= 1499;
-  const isFasoo100Eligible = itemTotal >= 599;
   const isReferralEligible = itemTotal >= 450;
   const isReferralOrReward = Boolean(
     appliedCoupon && (
       appliedCoupon.startsWith("REWARD-150-") ||
       appliedCoupon.startsWith("REF-") ||
-      appliedCoupon.startsWith("FASOO-") ||
-      appliedCoupon.endsWith("150") ||
-      (appliedCoupon.length >= 6 && !["DINNER40", "FIRST20", "FREEDEL", "FAMILY500", "FASOO100"].includes(appliedCoupon))
+      appliedCoupon.startsWith("FASOO-")
     )
   );
 
@@ -454,11 +493,9 @@ export default function CartPage() {
         ? Math.min(150, Math.round(itemTotal * 0.2))
         : appliedCoupon === "FAMILY500"
           ? (isFamily500Eligible ? 500 : 0)
-          : appliedCoupon === "FASOO100"
-            ? (isFasoo100Eligible ? 100 : 0)
-            : isReferralOrReward
-              ? (isReferralEligible ? 150 : 0)
-              : 0;
+          : isReferralOrReward
+            ? (isReferralEligible ? 150 : 0)
+            : 0;
 
   const standardDeliveryFee = orderType === "Pickup" ? 0 : 35;
   const isTrialOrder = cartItems.length > 0 && itemTotal === 1;
@@ -476,13 +513,15 @@ export default function CartPage() {
   ], []);
 
   const voucherCoupons: DisplayCoupon[] = useMemo(() => {
-    return (earnedRewardVouchers || []).map((v) => ({
-      code: v.code,
-      label: `₹${v.discount_amount} Gourmet meal reward (min order ₹${v.min_order})`,
-      benefit: `₹${v.discount_amount} OFF`,
-      minOrder: v.min_order,
-      isVoucher: true,
-    }));
+    return (earnedRewardVouchers || [])
+      .filter((v) => !v.is_used)
+      .map((v) => ({
+        code: v.code,
+        label: `₹${v.discount_amount} Gourmet meal reward (min order ₹${v.min_order})`,
+        benefit: `₹${v.discount_amount} OFF`,
+        minOrder: v.min_order,
+        isVoucher: true,
+      }));
   }, [earnedRewardVouchers]);
 
   const { availableCoupons, redeemedCoupons } = useMemo(() => {
@@ -498,7 +537,7 @@ export default function CartPage() {
               code: appliedCoupon,
               label: appliedCoupon.startsWith("REWARD-150-")
                 ? "₹150 Gourmet meal reward (min order ₹450)"
-                : "Referral discount voucher applied (min order ₹450)",
+                : "Friend Referral Perk (min order ₹450)",
               benefit: "₹150 OFF",
               minOrder: 450,
               isVoucher: true,
@@ -509,6 +548,10 @@ export default function CartPage() {
     const combined = [...voucherCoupons, ...standardCoupons, ...extra];
 
     const available = combined.filter((c) => {
+      // If user is an existing customer, do NOT show friend referral codes as available
+      if (pastOrdersCount > 0 && (c.code.startsWith("FASOO-") || c.code.startsWith("REF-"))) {
+        return false;
+      }
       const voucherObj = earnedRewardVouchers.find((v) => v.code.toUpperCase() === c.code.toUpperCase());
       const isUsed = (voucherObj && voucherObj.is_used) || usedCouponCodes.includes(c.code.toUpperCase());
       return !isUsed;
@@ -521,7 +564,7 @@ export default function CartPage() {
     });
 
     return { availableCoupons: available, redeemedCoupons: redeemed };
-  }, [standardCoupons, voucherCoupons, earnedRewardVouchers, usedCouponCodes, appliedCoupon]);
+  }, [standardCoupons, voucherCoupons, earnedRewardVouchers, usedCouponCodes, appliedCoupon, pastOrdersCount]);
 
   const placeFinalOrder = async (paymentDetails: {
     paymentGateway: "cash_on_delivery" | "razorpay";
@@ -1026,7 +1069,7 @@ export default function CartPage() {
           </header>
 
           {/* Main Content - Full Width 2-Column Desktop Grid to Eliminate Empty Space */}
-          <main className="flex-1 max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] w-full mx-auto px-4 sm:px-6 2xl:px-8 py-6 sm:py-8 2xl:py-10">
+          <main className="flex-1 max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] w-full mx-auto px-4 sm:px-6 2xl:px-8 py-6 sm:py-8 2xl:py-10 pb-36 lg:pb-10">
             {/* Guest Sign-In Notice Banner */}
             {!user && cartItems.length > 0 && (
               <div className="mb-6 bg-gradient-to-r from-[#070CA6] via-[#0A1068] to-[#141A88] text-white p-5 sm:p-6 rounded-[28px] shadow-xl border-2 border-[#CCFF00]/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-pop">
@@ -2034,18 +2077,18 @@ export default function CartPage() {
 
           {/* Sticky Bottom Order Bar for Mobile View */}
           {cartItems.length > 0 && (
-            <footer className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-purple-100 p-4 shadow-2xl lg:hidden">
-              <div className="max-w-md mx-auto flex items-center justify-between gap-4">
-                <div>
+            <footer className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-purple-100 p-3 sm:p-4 shadow-2xl lg:hidden">
+              <div className="max-w-md mx-auto flex items-center justify-between gap-3">
+                <div className="shrink-0">
                   <div className="text-[10px] font-black uppercase text-slate-400">Total to Pay</div>
-                  <div className="text-xl font-black text-[#0A1068]">₹{finalTotal.toLocaleString("en-IN")}</div>
+                  <div className="text-lg sm:text-xl font-black text-[#0A1068]">₹{finalTotal.toLocaleString("en-IN")}</div>
                 </div>
 
                 <button
                   type="button"
                   disabled={isPlacingOrder}
                   onClick={handlePlaceOrder}
-                  className={`flex-1 font-black text-sm py-3.5 px-6 rounded-2xl shadow-xl flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-98 ${!user
+                  className={`flex-1 font-black text-xs sm:text-sm py-3 sm:py-3.5 px-3 sm:px-6 rounded-2xl shadow-xl flex items-center justify-center gap-1.5 cursor-pointer transition-all active:scale-98 ${!user
                       ? "bg-[#CCFF00] text-[#0A1068] border-2 border-[#0A1068]"
                       : "bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00]"
                     }`}
@@ -2055,7 +2098,7 @@ export default function CartPage() {
                   ) : !user ? (
                     <span>Sign In to Order (₹{finalTotal.toLocaleString("en-IN")}) →</span>
                   ) : (
-                    <span>{paymentMethod === "cod" ? "Place COD Order" : paymentMethod === "upi_qr" ? "Pay via UPI" : "Pay with Card"} (₹{finalTotal.toLocaleString("en-IN")}) →</span>
+                    <span>{paymentMethod === "cod" ? "Place COD" : paymentMethod === "upi_qr" ? "Pay via UPI" : "Pay Card"} (₹{finalTotal.toLocaleString("en-IN")}) →</span>
                   )}
                 </button>
               </div>

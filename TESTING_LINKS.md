@@ -101,3 +101,28 @@ This document contains all direct URLs and instructions for testing new features
 6. **Delivery Workflow**: Rider delivers User B's order and enters OTP.
 7. **User A (Referrer)**: Open [`/profile?tab=rewards`](https://fasoofood-git-testing-loan-readiness.vercel.app/profile?tab=rewards). Total Earned updates (+₹150), and a new ₹150 Reward Voucher appears with 1-tap **"Apply to Cart"**!
 8. **Customer Tracking**: In [`/orders`](https://fasoofood-git-testing-loan-readiness.vercel.app/orders), when an order is marked delivered, a celebratory banner prompts: *"🎁 Loved your meal? Treat your friends! Give ₹150, Get ₹150!"* with 1-tap WhatsApp sharing.
+
+---
+
+## 🎭 Automated Playwright Senior QA Test Suite
+
+The repository has an automated End-to-End test suite built with Playwright on the **`testing`** branch.
+
+### Quick Commands:
+```powershell
+# 1. Run full test suite on Testing branch (Desktop + Mobile)
+npm run test:e2e:testing
+
+# 2. Run full test suite on Production / Live URL
+npm run test:e2e:live
+
+# 3. Open Interactive HTML Test Report with screenshots & execution timeline
+npm run test:report
+```
+
+### Verified Test Cases (100% Pass Rate):
+1. **Inbound Referral Link Capture**: Verifies `/?ref=CODE` stores in `localStorage` and triggers welcome toast.
+2. **Refer & Earn Modal**: Verifies modal opening, "Give ₹150, Get ₹150" rules, and WhatsApp share button.
+3. **Profile Rewards Hub**: Verifies `/profile?tab=rewards` tab rendering, stat cards, and voucher list.
+4. **Cart Auto Pre-load**: Verifies that visiting with a referral link auto-fills the referral code in the cart checkout.
+5. **Mandatory Address Gate**: Verifies that checkout blocks orders without an address and enforces address entry / GPS auto-detect.

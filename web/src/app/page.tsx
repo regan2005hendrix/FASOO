@@ -3157,17 +3157,6 @@ export default function HomePage() {
             </div>
 
             <div className="flex items-center gap-2 flex-shrink-0">
-              {/* Mobile Refer & Earn Button */}
-              <button
-                type="button"
-                onClick={() => setIsReferralModalOpen(true)}
-                className="bg-gradient-to-r from-[#CCFF00] to-lime-300 text-[#0A1068] px-2.5 py-1.5 rounded-full font-black text-[11px] flex items-center gap-1 shadow-sm active:scale-95 cursor-pointer"
-                title="Refer Friends & Earn ₹150"
-              >
-                <span>🎁</span>
-                <span>Refer &amp; Earn</span>
-              </button>
-
               <button
                 type="button"
                 onClick={() => setIsFavoritesModalOpen(true)}
@@ -3220,12 +3209,18 @@ export default function HomePage() {
           </div>
         </header>
 
-        {/* Mobile Header Controls: Delivery Status & Pure Veg Switch */}
+        {/* Mobile Header Controls: Refer & Earn ₹150 + Pure Veg Switch */}
         <section className="px-3.5 mt-3 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-full border border-white/15 text-white shadow-xs">
-            <IconDeliveryBike className="w-3.5 h-3.5 text-[#CCFF00]" />
-            <span className="text-xs font-black">Delivering Hot &amp; Fresh</span>
-          </div>
+          {/* Mobile Refer & Earn Button */}
+          <button
+            type="button"
+            onClick={() => setIsReferralModalOpen(true)}
+            className="flex items-center gap-1.5 bg-gradient-to-r from-[#CCFF00] to-lime-300 hover:brightness-105 text-[#0A1068] px-3.5 py-1.5 rounded-full font-black text-xs shadow-md active:scale-95 transition-all cursor-pointer"
+            title="Refer Friends & Earn ₹150"
+          >
+            <span>🎁</span>
+            <span>Earn ₹150</span>
+          </button>
 
           {/* Mobile VEG Slider Switch (Matching Video at 00:00 & Image 3) */}
           <div
@@ -3474,8 +3469,8 @@ export default function HomePage() {
           </section>
         </main>
 
-        {/* Mobile Composed Footer Card */}
-        <footer className="mt-8 mx-3.5 p-6 bg-gradient-to-b from-[#0A1068] to-[#04084F] rounded-[28px] text-white space-y-4 shadow-xl border-t-2 border-[#CCFF00]">
+        {/* Mobile Modern Full-Width Footer */}
+        <footer className="mt-8 pt-8 pb-32 px-5 bg-gradient-to-b from-[#070CA6] via-[#0A1068] to-[#04084F] rounded-t-[32px] text-white space-y-4 shadow-2xl border-t-2 border-[#CCFF00]/40">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-[#CCFF00] text-[#0A1068] font-black text-xl flex items-center justify-center shadow-md">
               F
@@ -3494,13 +3489,21 @@ export default function HomePage() {
           </div>
 
           <div className="grid grid-cols-2 gap-2 text-[11px] font-bold text-indigo-100">
-            <div className="bg-white/5 border border-white/10 p-2 rounded-xl flex items-center gap-2">
+            <div className="bg-white/5 border border-white/10 p-2.5 rounded-xl flex items-center gap-2">
               <IconLightning className="w-3.5 h-3.5 text-[#CCFF00]" />
               <span>20–30m Express</span>
             </div>
-            <div className="bg-white/5 border border-white/10 p-2 rounded-xl flex items-center gap-2">
+            <div className="bg-white/5 border border-white/10 p-2.5 rounded-xl flex items-center gap-2">
               <IconShield className="w-3.5 h-3.5 text-[#CCFF00]" />
               <span>100% Hygienic</span>
+            </div>
+            <div className="bg-white/5 border border-white/10 p-2.5 rounded-xl flex items-center gap-2">
+              <IconChat className="w-3.5 h-3.5 text-[#CCFF00]" />
+              <span>24/7 Live Support</span>
+            </div>
+            <div className="bg-white/5 border border-white/10 p-2.5 rounded-xl flex items-center gap-2">
+              <IconLeaf className="w-3.5 h-3.5 text-[#CCFF00]" />
+              <span>Zero Preservatives</span>
             </div>
           </div>
 
@@ -3509,20 +3512,20 @@ export default function HomePage() {
           </p>
 
           <div className="pt-2 border-t border-indigo-900/60 flex flex-col gap-2 text-[11px] text-indigo-300">
-            <div className="flex items-center justify-between flex-wrap gap-2">
-              <div className="flex items-center gap-2 flex-wrap">
-                <Link href="/privacy" className="py-2 px-1.5 hover:text-white underline inline-flex items-center min-h-[36px]">Privacy</Link>
-                <Link href="/terms" className="py-2 px-1.5 hover:text-white underline inline-flex items-center min-h-[36px]">Terms</Link>
-                <Link href="/hygiene" className="py-2 px-1.5 hover:text-white underline inline-flex items-center min-h-[36px]">Hygiene</Link>
-                <Link href="/refunds" className="py-2 px-1.5 hover:text-white underline inline-flex items-center min-h-[36px]">Refunds</Link>
-                <Link href="/support" className="py-2 px-1.5 hover:text-white underline inline-flex items-center min-h-[36px]">Support</Link>
-                <Link href="/partner" className="py-2 px-1.5 hover:text-white underline inline-flex items-center min-h-[36px]">Partners</Link>
-              </div>
-              <span className="text-[10px] text-indigo-400">© 2026 FASOO</span>
+            <div className="grid grid-cols-3 gap-1.5 text-center">
+              <Link href="/privacy" className="py-1 px-1 hover:text-white underline inline-flex items-center justify-center">Privacy</Link>
+              <Link href="/terms" className="py-1 px-1 hover:text-white underline inline-flex items-center justify-center">Terms</Link>
+              <Link href="/hygiene" className="py-1 px-1 hover:text-white underline inline-flex items-center justify-center">Hygiene</Link>
+              <Link href="/refunds" className="py-1 px-1 hover:text-white underline inline-flex items-center justify-center">Refunds</Link>
+              <Link href="/support" className="py-1 px-1 hover:text-white underline inline-flex items-center justify-center">Support</Link>
+              <Link href="/partner" className="py-1 px-1 hover:text-white underline inline-flex items-center justify-center">Partners</Link>
             </div>
-            <div className="text-[10px] text-indigo-300/90 flex items-center gap-1.5 pt-1 border-t border-white/5">
-              <IconShield className="w-3 h-3 text-[#CCFF00]" />
-              <span>Verified Delivery Partners • 100% Sanitized Fleet &amp; Thermal Bags</span>
+            <div className="flex items-center justify-between pt-2 border-t border-white/5 text-[10px] text-indigo-400">
+              <span>© 2026 FASOO Gourmet</span>
+              <div className="flex items-center gap-1 text-[#CCFF00]">
+                <IconShield className="w-3 h-3" />
+                <span>Sanitized Fleet</span>
+              </div>
             </div>
           </div>
         </footer>
@@ -3623,17 +3626,6 @@ export default function HomePage() {
             <IconBag className="w-4.5 h-4.5" />
             <span className="text-[10px] font-bold tracking-tight mt-0.5">Orders</span>
           </Link>
-
-          {/* Mobile Bottom Bar: Refer & Earn */}
-          <button
-            type="button"
-            onClick={() => setIsReferralModalOpen(true)}
-            className="flex flex-col items-center justify-center px-2 py-1 transition-all cursor-pointer text-[#CCFF00] hover:scale-105 active:scale-95"
-            title="Refer Friends & Earn ₹150"
-          >
-            <span className="text-sm">🎁</span>
-            <span className="text-[9.5px] font-black tracking-tight text-[#CCFF00] whitespace-nowrap">Earn ₹150</span>
-          </button>
 
           <button
             type="button"
@@ -3788,44 +3780,6 @@ export default function HomePage() {
                 </div>
               </div>
 
-              {/* Favorites Button */}
-              <button
-                type="button"
-                onClick={() => setIsFavoritesModalOpen(true)}
-                className="relative w-8 h-8 lg:w-9 lg:h-9 xl:w-10 xl:h-10 rounded-full bg-[#CCFF00] flex items-center justify-center text-[#0A1068] shadow-md hover:scale-105 active:scale-95 transition-transform cursor-pointer flex-shrink-0"
-                title="View Favourite Foods & Restaurants"
-              >
-                <IconHeart className="w-4 h-4 xl:w-4.5 xl:h-4.5 text-[#0A1068]" filled={favoriteIds.length > 0} />
-                {favoriteIds.length > 0 && (
-                  <span className="absolute -top-1 -right-1 w-4 h-4 xl:w-4.5 xl:h-4.5 rounded-full bg-[#EA384D] text-white font-black text-[9px] xl:text-[9.5px] flex items-center justify-center border-2 border-[#070CA6]">
-                    {favoriteIds.length}
-                  </span>
-                )}
-              </button>
-
-              {/* Track Orders Button */}
-              <Link
-                href="/orders"
-                className="bg-white/10 hover:bg-white/20 px-2.5 lg:px-3 xl:px-4 py-1.5 lg:py-2 rounded-full font-bold text-xs flex items-center gap-1.5 transition-all hover:scale-105 cursor-pointer flex-shrink-0 text-white border border-white/15"
-                title="Track Active Deliveries & View Order History"
-              >
-                <span className="text-sm">🛵</span>
-                <span className="font-black whitespace-nowrap hidden lg:inline xl:hidden">Orders</span>
-                <span className="font-black whitespace-nowrap hidden xl:inline">Track Orders</span>
-              </Link>
-
-              {/* Refer & Earn Button */}
-              <button
-                type="button"
-                onClick={() => setIsReferralModalOpen(true)}
-                className="bg-gradient-to-r from-[#CCFF00] to-lime-300 hover:brightness-105 text-[#0A1068] px-2.5 lg:px-3.5 py-1.5 lg:py-2 rounded-full font-black text-xs flex items-center gap-1.5 transition-all hover:scale-105 cursor-pointer flex-shrink-0 shadow-md"
-                title="Refer Friends & Earn ₹150 Vouchers"
-              >
-                <span>🎁</span>
-                <span className="whitespace-nowrap hidden sm:inline">Refer &amp; Earn ₹150</span>
-                <span className="whitespace-nowrap sm:hidden">Earn ₹150</span>
-              </button>
-
               {/* Cart Button */}
               <button
                 type="button"
@@ -3907,7 +3861,7 @@ export default function HomePage() {
                         : `Handpicked offers from ${currentLocation.shortName}'s top kitchens delivered in under 35 minutes.`}
                     </p>
 
-                    <div className="mt-6 2xl:mt-8 flex items-center gap-4 flex-wrap">
+                    <div className="mt-6 2xl:mt-8 flex items-center gap-3 2xl:gap-4 flex-wrap">
                       <button
                         type="button"
                         onClick={() => {
@@ -3919,6 +3873,17 @@ export default function HomePage() {
                         <span>Order Chef&apos;s Spaghetti Special</span>
                         <IconArrowRight className="w-4 h-4 2xl:w-5 2xl:h-5 text-[#CCFF00]" />
                       </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setIsReferralModalOpen(true)}
+                        className="bg-white/90 hover:bg-white text-[#0A1068] font-black px-5 2xl:px-6 py-3 2xl:py-4 rounded-full text-sm 2xl:text-base shadow-md hover:scale-105 active:scale-95 transition-all cursor-pointer flex items-center gap-2 border border-amber-300"
+                        title="Gift ₹150, Get ₹150 back!"
+                      >
+                        <span>🎁</span>
+                        <span>Refer &amp; Earn ₹150</span>
+                      </button>
+
                       <span className="text-xs 2xl:text-sm font-bold text-[#0A1068] bg-white/60 backdrop-blur-xs px-3.5 2xl:px-4 py-1.5 2xl:py-2 rounded-full flex items-center gap-1.5 shadow-xs">
                         <IconStar className="w-3.5 h-3.5 2xl:w-4 2xl:h-4 text-amber-500" />
                         <span>4.9 Rated Chef&apos;s Special Dish</span>
@@ -4013,6 +3978,15 @@ export default function HomePage() {
 
               {/* Desktop Filter Chips with SVGs (NO EMOJIS! ZERO OVERLAPPING!) */}
               <div className="flex items-center gap-2 2xl:gap-3 flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => setIsFavoritesModalOpen(true)}
+                  className="py-1.5 2xl:py-2 px-3.5 2xl:px-4 rounded-full font-black text-xs 2xl:text-sm transition-all shadow-xs cursor-pointer flex items-center gap-1.5 whitespace-nowrap bg-white text-[#EA384D] border border-rose-200 hover:border-rose-400 hover:bg-rose-50/50 hover:scale-105"
+                  title="View Saved Dishes & Restaurants"
+                >
+                  <IconHeart className="w-3.5 h-3.5 2xl:w-4 2xl:h-4 text-[#EA384D]" filled={favoriteIds.length > 0} />
+                  <span>Favourites {favoriteIds.length > 0 ? `(${favoriteIds.length})` : ""}</span>
+                </button>
                 {["All", "Egg", "Offers", "Top Rated"].map((chip) => (
                   <button
                     key={chip}
@@ -4464,6 +4438,28 @@ export default function HomePage() {
 
           </div>
         </footer>
+
+        {/* Desktop Floating Refer & Earn Widget */}
+        <aside aria-label="Refer and Earn Rewards" className="hidden lg:flex fixed bottom-6 right-6 z-40 items-center">
+          <button
+            type="button"
+            onClick={() => setIsReferralModalOpen(true)}
+            className="group flex items-center gap-2.5 bg-gradient-to-r from-[#070CA6] to-[#0A1068] hover:from-[#0A1068] hover:to-[#141B88] text-white pl-3.5 pr-4.5 py-2.5 rounded-full shadow-[0_10px_30px_rgba(7,12,166,0.35)] border-2 border-[#CCFF00] hover:scale-105 active:scale-95 transition-all cursor-pointer"
+            title="Refer Friends & Earn ₹150 Vouchers"
+          >
+            <span className="w-8 h-8 rounded-full bg-[#CCFF00] text-[#0A1068] text-base flex items-center justify-center font-black shadow-sm group-hover:rotate-12 transition-transform">
+              🎁
+            </span>
+            <div className="text-left">
+              <div className="text-[10px] font-black uppercase tracking-wider text-[#CCFF00] leading-none">
+                Give ₹150, Get ₹150
+              </div>
+              <div className="text-xs font-black text-white leading-tight mt-0.5">
+                Refer &amp; Earn
+              </div>
+            </div>
+          </button>
+        </aside>
 
         {/* Desktop Sticky Floating Bottom Cart Bar (Mirroring Video Flow) */}
         {totalCartCount > 0 && (

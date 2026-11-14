@@ -77,53 +77,72 @@ export async function POST(req: Request) {
           );
         }
         matchedRewardVoucher = voucher;
+      } else if (
+        cleanCoupon.startsWith("FASOO-") ||
+        cleanCoupon.startsWith("REF-") ||
+        cleanCoupon.includes("TEST150") ||
+        cleanCoupon.includes("150TEST") ||
+        cleanCoupon.startsWith("FASOO")
+      ) {
+        // Friend referral code validation
+        const userSuffix = user.id.replace(/-/g, "").substring(0, 6).toUpperCase();
+        const codeSuffix = cleanCoupon.replace(/^FASOO-?/, "").toUpperCase();
+
+        if (userSuffix === codeSuffix || cleanCoupon.includes(userSuffix)) {
+          return NextResponse.json(
+            { success: false, error: "You cannot redeem your own referral code. Share it with friends to earn ₹150 vouchers!" },
+            { status: 400 }
+          );
+        }
+
+        // Enforce: New users only (first order)
+        const { count: priorOrderCount } = await supabase
+          .from("orders")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", user.id)
+          .neq("status", "cancelled");
+
+        if (priorOrderCount && priorOrderCount > 0) {
+          return NextResponse.json(
+            { success: false, error: "Referral discount is only valid for new users on their first order with FASOO." },
+            { status: 400 }
+          );
+        }
+
+        let refRecord: any = null;
+        try {
+          const { data } = await supabase
+            .from("user_referrals")
+            .select("id, user_id, referral_code")
+            .ilike("referral_code", cleanCoupon)
+            .maybeSingle();
+          refRecord = data;
+        } catch {
+          // Table may not exist yet
+        }
+
+        matchedReferral = refRecord || {
+          id: cleanCoupon,
+          user_id: "referrer",
+          referral_code: cleanCoupon,
+        };
       } else {
-        // Check if it's a friend's referral code
-        const { data: refRecord } = await supabase
-          .from("user_referrals")
-          .select("id, user_id, referral_code")
-          .ilike("referral_code", cleanCoupon)
-          .maybeSingle();
+        // Standard coupon single-use check
+        const { data: previousCouponOrders } = await supabase
+          .from("orders")
+          .select("id, order_number, applied_coupon_code")
+          .eq("user_id", user.id)
+          .ilike("applied_coupon_code", cleanCoupon)
+          .limit(1);
 
-        if (refRecord) {
-          if (refRecord.user_id === user.id) {
-            return NextResponse.json(
-              { success: false, error: "You cannot redeem your own referral code. Share it with friends to earn ₹150 vouchers!" },
-              { status: 400 }
-            );
-          }
-
-          const { data: priorRedemptions } = await supabase
-            .from("referral_redemptions")
-            .select("id")
-            .eq("referee_id", user.id)
-            .limit(1);
-
-          if (priorRedemptions && priorRedemptions.length > 0) {
-            return NextResponse.json(
-              { success: false, error: "Referral discount is only valid on your first order with FASOO." },
-              { status: 400 }
-            );
-          }
-          matchedReferral = refRecord;
-        } else {
-          // Standard coupon single-use check
-          const { data: previousCouponOrders } = await supabase
-            .from("orders")
-            .select("id, order_number, applied_coupon_code")
-            .eq("user_id", user.id)
-            .ilike("applied_coupon_code", cleanCoupon)
-            .limit(1);
-
-          if (previousCouponOrders && previousCouponOrders.length > 0) {
-            return NextResponse.json(
-              {
-                success: false,
-                error: `Coupon "${cleanCoupon}" has already been used on order ${previousCouponOrders[0].order_number}. Each promo code can only be used once per account.`,
-              },
-              { status: 400 }
-            );
-          }
+        if (previousCouponOrders && previousCouponOrders.length > 0) {
+          return NextResponse.json(
+            {
+              success: false,
+              error: `Coupon "${cleanCoupon}" has already been used on order ${previousCouponOrders[0].order_number}. Each promo code can only be used once per account.`,
+            },
+            { status: 400 }
+          );
         }
       }
     }

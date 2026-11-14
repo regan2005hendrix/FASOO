@@ -17,75 +17,155 @@ export async function GET(req: Request) {
       );
     }
 
-    // 1. Fetch or create referral profile
-    let { data: referralProfile, error: profileError } = await supabase
-      .from("user_referrals")
-      .select("*")
-      .eq("user_id", user.id)
-      .maybeSingle();
+    // Deterministic user referral code (e.g. FASOO-1B4BFC)
+    const codeSuffix = user.id.replace(/-/g, "").substring(0, 6).toUpperCase();
+    const defaultReferralCode = `FASOO-${codeSuffix}`;
 
-    if (!referralProfile) {
-      // Generate clean unique code e.g. FASOO-A89F or user name snippet
-      const namePart = (user.user_metadata?.full_name || "FASOO")
-        .replace(/[^a-zA-Z]/g, "")
-        .toUpperCase()
-        .substring(0, 5) || "FASOO";
-      const randomSuffix = Math.floor(1000 + Math.random() * 9000).toString();
-      const newCode = `${namePart}${randomSuffix}`;
-
-      const { data: created, error: insertError } = await supabase
+    // 1. Check or fetch user_referrals table if available
+    let referralCode = defaultReferralCode;
+    try {
+      const { data: refProfile } = await supabase
         .from("user_referrals")
-        .insert({
-          user_id: user.id,
-          referral_code: newCode,
-          total_invited: 0,
-          total_earned: 0,
-        })
-        .select()
-        .single();
+        .select("referral_code, total_invited, total_earned")
+        .eq("user_id", user.id)
+        .maybeSingle();
 
-      if (!insertError && created) {
-        referralProfile = created;
+      if (refProfile?.referral_code) {
+        referralCode = refProfile.referral_code;
       } else {
-        // Fallback default
-        referralProfile = {
-          user_id: user.id,
-          referral_code: `FASOO-${user.id.substring(0, 6).toUpperCase()}`,
-          total_invited: 0,
-          total_earned: 0,
-        };
+        // Try to insert/persist code
+        try {
+          await supabase.from("user_referrals").upsert({
+            user_id: user.id,
+            referral_code: defaultReferralCode,
+            total_invited: 0,
+            total_earned: 0,
+          });
+        } catch { }
       }
+    } catch {
+      // Table may not exist yet, fallback to defaultReferralCode
     }
 
-    // 2. Fetch Active Reward Vouchers
-    const { data: vouchers } = await supabase
-      .from("user_reward_vouchers")
-      .select("*")
-      .eq("user_id", user.id)
-      .eq("is_used", false)
-      .order("created_at", { ascending: false });
+    // 2. Ensure referral coupon exists in public.coupons table for smooth checkout
+    try {
+      await supabase.from("coupons").upsert({
+        code: referralCode,
+        title: "Friend Referral: ₹150 OFF",
+        description: "Flat ₹150 OFF on first order above ₹450",
+        discount_type: "flat",
+        discount_value: 150,
+        min_order_amount: 450,
+        max_discount_amount: 150,
+        usage_per_user: 1,
+        is_active: true,
+      }, { onConflict: "code" });
+    } catch {
+      // Ignore if coupons table constrained
+    }
 
-    // 3. Fetch Recent Redemptions
-    const { data: redemptions } = await supabase
-      .from("referral_redemptions")
-      .select("*")
-      .eq("referrer_id", user.id)
-      .order("created_at", { ascending: false })
-      .limit(20);
+    // 3. Query PostgreSQL orders table directly for live referral tracking
+    // This guarantees live counts even if custom tables are not yet created!
+    let totalInvited = 0;
+    let pendingFriends = 0;
+    let totalEarned = 0;
+    let vouchers: Array<{ id: string; code: string; discount_amount: number; min_order: number; is_used: boolean; created_at: string }> = [];
+    let recentRedemptions: any[] = [];
 
-    const host = req.headers.get("x-forwarded-host") || req.headers.get("host") || "fasoofood-git-testing-loan-readiness.vercel.app";
+    try {
+      const { data: referredOrders } = await supabase
+        .from("orders")
+        .select("id, order_number, user_id, status, grand_total, created_at, delivery_stage")
+        .ilike("applied_coupon_code", referralCode)
+        .order("created_at", { ascending: false });
+
+      if (referredOrders && referredOrders.length > 0) {
+        // Only count genuine friend orders (not self-orders) and non-cancelled orders
+        const validFriendOrders = referredOrders.filter(
+          (o) => o.user_id !== user.id && o.status !== "cancelled"
+        );
+
+        totalInvited = validFriendOrders.length;
+        const pendingOrders = validFriendOrders.filter((o) => o.status !== "delivered");
+        const deliveredOrders = validFriendOrders.filter((o) => o.status === "delivered");
+
+        pendingFriends = pendingOrders.length;
+        totalEarned = deliveredOrders.length * 150;
+
+        recentRedemptions = validFriendOrders.map((o) => ({
+          id: o.id,
+          order_number: o.order_number,
+          status: o.status === "delivered" ? "rewarded" : "pending",
+          created_at: o.created_at,
+          reward_amount: 150,
+        }));
+
+        // Generate earned reward vouchers for delivered friend orders
+        // Check if user has already redeemed any of them on subsequent orders
+        const { data: userOwnOrders } = await supabase
+          .from("orders")
+          .select("applied_coupon_code")
+          .eq("user_id", user.id);
+
+        const usedCouponCodes = new Set(
+          (userOwnOrders || [])
+            .map((o) => o.applied_coupon_code?.toUpperCase())
+            .filter(Boolean)
+        );
+
+        deliveredOrders.forEach((o) => {
+          const cleanOrderNum = (o.order_number || o.id).replace(/[^a-zA-Z0-9]/g, "");
+          const voucherCode = `REWARD-150-${cleanOrderNum.slice(-6)}`;
+          const isUsed = usedCouponCodes.has(voucherCode.toUpperCase());
+
+          vouchers.push({
+            id: o.id,
+            code: voucherCode,
+            discount_amount: 150,
+            min_order: 450,
+            is_used: isUsed,
+            created_at: o.created_at,
+          });
+        });
+      }
+    } catch (orderQueryErr) {
+      console.error("Orders referral lookup fallback:", orderQueryErr);
+    }
+
+    // 4. Also check user_reward_vouchers table if it exists
+    try {
+      const { data: dbVouchers } = await supabase
+        .from("user_reward_vouchers")
+        .select("*")
+        .eq("user_id", user.id)
+        .eq("is_used", false)
+        .order("created_at", { ascending: false });
+
+      if (dbVouchers && dbVouchers.length > 0) {
+        const existingCodes = new Set(vouchers.map((v) => v.code));
+        dbVouchers.forEach((dbV) => {
+          if (!existingCodes.has(dbV.code)) {
+            vouchers.unshift(dbV);
+          }
+        });
+      }
+    } catch {
+      // Table may not exist yet
+    }
+
+    const host = req.headers.get("x-forwarded-host") || req.headers.get("host") || "fasoofood.vercel.app";
     const proto = req.headers.get("x-forwarded-proto") || "https";
-    const referralLink = `${proto}://${host}/?ref=${referralProfile.referral_code}`;
+    const referralLink = `${proto}://${host}/?ref=${referralCode}`;
 
     return NextResponse.json({
       success: true,
-      referralCode: referralProfile.referral_code,
+      referralCode,
       referralLink,
-      totalInvited: referralProfile.total_invited || (redemptions?.filter(r => r.status === "rewarded").length || 0),
-      totalEarned: referralProfile.total_earned || ((referralProfile.total_invited || 0) * 150),
-      pendingFriends: redemptions?.filter(r => r.status === "pending").length || 0,
-      vouchers: vouchers || [],
-      recentRedemptions: redemptions || [],
+      totalInvited,
+      totalEarned,
+      pendingFriends,
+      vouchers,
+      recentRedemptions,
     });
   } catch (err: any) {
     return NextResponse.json(

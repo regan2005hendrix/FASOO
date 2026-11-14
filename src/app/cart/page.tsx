@@ -361,6 +361,11 @@ export default function CartPage() {
   useEffect(() => {
     if (typeof window !== "undefined") {
       try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const refUrl = urlParams.get("ref");
+        if (refUrl && refUrl.trim()) {
+          localStorage.setItem("fasoo_referral_code", refUrl.trim().toUpperCase());
+        }
         const storedRef = localStorage.getItem("fasoo_referral_code");
         if (storedRef && !appliedCoupon) {
           setCustomCouponInput(storedRef);

@@ -18,6 +18,8 @@ TEST_EVIDENCE/
 web/test-screenshots/
 web/evidence-fixes/
 web/verified-evidence/
+playwright-report/
+test-results/
 
 # Environment variables
 .env*

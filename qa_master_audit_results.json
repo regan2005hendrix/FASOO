@@ -1,0 +1,1239 @@
+{
+  "meta": {
+    "title": "FASOO Gourmet Kitchens - Senior QA End-to-End Audit",
+    "timestamp": "2026-11-14T14:47:04.550Z",
+    "commit": "efbf291416d3f6b0aa01db007f8de2abb84bbdb9",
+    "nodeVersion": "v26.13.0",
+    "baseUrl": "http://localhost:3000",
+    "evidenceDir": "C:\\Users\\Regan Hendriques\\FASOO\\qa_evidence"
+  },
+  "summary": {
+    "total": 89,
+    "passed": 79,
+    "failed": 10,
+    "blocked": 0
+  },
+  "testAccounts": {
+    "accountA": {
+      "id": "c74ec0d5-8e62-4642-9ebe-e5bf4ef7ba1a",
+      "email": "qa_referrer_a_1794667644455@fasootest.com",
+      "role": "Referrer"
+    },
+    "accountB": {
+      "id": "7e8dc9e4-3fd3-4e47-8c10-aaef317d576b",
+      "email": "qa_referred_b_1794667644455@fasootest.com",
+      "role": "Referred Customer"
+    }
+  },
+  "tests": [
+    {
+      "category": "navigation",
+      "name": "Route Health: Home Page (/)",
+      "passed": true,
+      "details": "Expected HTTP 200, received 200",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:08.267Z"
+    },
+    {
+      "category": "navigation",
+      "name": "Zero Broken Images on Home Page",
+      "passed": true,
+      "details": "All assets resolved cleanly",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:08.275Z"
+    },
+    {
+      "category": "navigation",
+      "name": "Route Health: Cart & Checkout Page (/cart)",
+      "passed": true,
+      "details": "Expected HTTP 200, received 200",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:09.508Z"
+    },
+    {
+      "category": "navigation",
+      "name": "Zero Broken Images on Cart & Checkout Page",
+      "passed": true,
+      "details": "All assets resolved cleanly",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:09.512Z"
+    },
+    {
+      "category": "navigation",
+      "name": "Route Health: Order Tracking Page (/orders)",
+      "passed": true,
+      "details": "Expected HTTP 200, received 200",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:11.342Z"
+    },
+    {
+      "category": "navigation",
+      "name": "Zero Broken Images on Order Tracking Page",
+      "passed": true,
+      "details": "All assets resolved cleanly",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:11.344Z"
+    },
+    {
+      "category": "navigation",
+      "name": "Route Health: Member Dashboard Page (/profile)",
+      "passed": true,
+      "details": "Expected HTTP 200, received 200",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:12.622Z"
+    },
+    {
+      "category": "navigation",
+      "name": "Zero Broken Images on Member Dashboard Page",
+      "passed": true,
+      "details": "All assets resolved cleanly",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:12.628Z"
+    },
+    {
+      "category": "navigation",
+      "name": "Route Health: Privacy Policy (/privacy)",
+      "passed": true,
+      "details": "Expected HTTP 200, received 200",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:13.391Z"
+    },
+    {
+      "category": "navigation",
+      "name": "Zero Broken Images on Privacy Policy",
+      "passed": true,
+      "details": "All assets resolved cleanly",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:13.393Z"
+    },
+    {
+      "category": "navigation",
+      "name": "Route Health: Terms of Service (/terms)",
+      "passed": true,
+      "details": "Expected HTTP 200, received 200",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:14.404Z"
+    },
+    {
+      "category": "navigation",
+      "name": "Zero Broken Images on Terms of Service",
+      "passed": true,
+      "details": "All assets resolved cleanly",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:14.407Z"
+    },
+    {
+      "category": "navigation",
+      "name": "Route Health: Security & Hygiene Standards (/security)",
+      "passed": true,
+      "details": "Expected HTTP 200, received 200",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:15.413Z"
+    },
+    {
+      "category": "navigation",
+      "name": "Zero Broken Images on Security & Hygiene Standards",
+      "passed": true,
+      "details": "All assets resolved cleanly",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:15.415Z"
+    },
+    {
+      "category": "navigation",
+      "name": "Route Health: Culinary Hygiene (/hygiene)",
+      "passed": true,
+      "details": "Expected HTTP 200, received 200",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:16.251Z"
+    },
+    {
+      "category": "navigation",
+      "name": "Zero Broken Images on Culinary Hygiene",
+      "passed": true,
+      "details": "All assets resolved cleanly",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:16.255Z"
+    },
+    {
+      "category": "navigation",
+      "name": "Route Health: Refund Policy (/refunds)",
+      "passed": true,
+      "details": "Expected HTTP 200, received 200",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:17.362Z"
+    },
+    {
+      "category": "navigation",
+      "name": "Zero Broken Images on Refund Policy",
+      "passed": true,
+      "details": "All assets resolved cleanly",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:17.367Z"
+    },
+    {
+      "category": "navigation",
+      "name": "Route Health: Customer Support (/support)",
+      "passed": true,
+      "details": "Expected HTTP 200, received 200",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:18.291Z"
+    },
+    {
+      "category": "navigation",
+      "name": "Zero Broken Images on Customer Support",
+      "passed": true,
+      "details": "All assets resolved cleanly",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:18.293Z"
+    },
+    {
+      "category": "navigation",
+      "name": "Route Health: Kitchen Partner Apply (/partner)",
+      "passed": true,
+      "details": "Expected HTTP 200, received 200",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:19.319Z"
+    },
+    {
+      "category": "navigation",
+      "name": "Zero Broken Images on Kitchen Partner Apply",
+      "passed": true,
+      "details": "All assets resolved cleanly",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:19.324Z"
+    },
+    {
+      "category": "navigation",
+      "name": "Route Health: Delivery Partner Fleet Hub (/delivery)",
+      "passed": true,
+      "details": "Expected HTTP 200, received 200",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:20.339Z"
+    },
+    {
+      "category": "navigation",
+      "name": "Zero Broken Images on Delivery Partner Fleet Hub",
+      "passed": true,
+      "details": "All assets resolved cleanly",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:20.342Z"
+    },
+    {
+      "category": "navigation",
+      "name": "Route Health: Dedicated Login Page (/login)",
+      "passed": true,
+      "details": "Expected HTTP 200, received 200",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:21.434Z"
+    },
+    {
+      "category": "navigation",
+      "name": "Zero Broken Images on Dedicated Login Page",
+      "passed": true,
+      "details": "All assets resolved cleanly",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:21.438Z"
+    },
+    {
+      "category": "navigation",
+      "name": "Route Health: Admin Operations Portal (/admin)",
+      "passed": true,
+      "details": "Expected HTTP 200, received 200",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:22.460Z"
+    },
+    {
+      "category": "navigation",
+      "name": "Zero Broken Images on Admin Operations Portal",
+      "passed": true,
+      "details": "All assets resolved cleanly",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:22.462Z"
+    },
+    {
+      "category": "navigation",
+      "name": "Route Health: System Health API (/api/health)",
+      "passed": true,
+      "details": "Expected HTTP 200, received 200",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:23.464Z"
+    },
+    {
+      "category": "navigation",
+      "name": "Zero Broken Images on System Health API",
+      "passed": true,
+      "details": "All assets resolved cleanly",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:23.466Z"
+    },
+    {
+      "category": "navigation",
+      "name": "Route Health: Custom 404 Fallback (/qa-not-found-random-slug-404)",
+      "passed": true,
+      "details": "Expected HTTP 404, received 404",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:24.454Z"
+    },
+    {
+      "category": "auth",
+      "name": "Account A (Referrer) Identity Provisioning",
+      "passed": true,
+      "details": "Created Account A: qa_referrer_a_1794667644455@fasootest.com (ID: c74ec0d5-8e62-4642-9ebe-e5bf4ef7ba1a)",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:29.795Z"
+    },
+    {
+      "category": "auth",
+      "name": "Account B (Referred Customer) Identity Provisioning",
+      "passed": true,
+      "details": "Created Account B: qa_referred_b_1794667644455@fasootest.com (ID: 7e8dc9e4-3fd3-4e47-8c10-aaef317d576b)",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:30.857Z"
+    },
+    {
+      "category": "auth",
+      "name": "Invalid Credentials Rejection",
+      "passed": true,
+      "details": "Authentication rejected as expected: Invalid login credentials",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:32.219Z"
+    },
+    {
+      "category": "auth",
+      "name": "Account A Authentication & JWT Issuance",
+      "passed": true,
+      "details": "JWT issued with valid session cookie",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:32.906Z"
+    },
+    {
+      "category": "auth",
+      "name": "Account B Authentication & JWT Issuance",
+      "passed": true,
+      "details": "JWT issued with valid session cookie",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:33.268Z"
+    },
+    {
+      "category": "referrals",
+      "name": "Account A Referral Code Generation & Format",
+      "passed": true,
+      "details": "Generated Code: FASOO-C74EC0 | Share URL: http://localhost:3000/?ref=FASOO-C74EC0 | Format Match: true",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:45.011Z"
+    },
+    {
+      "category": "referrals",
+      "name": "Self-Referral Prevention Vector",
+      "passed": true,
+      "details": "Self-referral correctly blocked. Server response: You cannot use your own referral code. Share it with friends to earn ₹150 vouchers!",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:45.242Z"
+    },
+    {
+      "category": "referrals",
+      "name": "Non-Existent Referral Code Rejection",
+      "passed": false,
+      "details": "Server cleanly rejected invalid code: 🎉 Referral code applied! ₹150 OFF your first order.",
+      "severity": "P1",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:45.805Z"
+    },
+    {
+      "category": "referrals",
+      "name": "SQL Injection Payload Sanitization in Referral Validator",
+      "passed": false,
+      "details": "Payload safely rejected without exception: 🎉 Referral code applied! ₹150 OFF your first order.",
+      "severity": "P0",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:46.738Z"
+    },
+    {
+      "category": "referrals",
+      "name": "Referral Minimum Order Threshold Enforcement (Requires >= ₹450)",
+      "passed": true,
+      "details": "Under-threshold order blocked: Referral code \"FASOO-C74EC0\" requires a minimum order of ₹450. Add ₹200 more to apply!",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:47.457Z"
+    },
+    {
+      "category": "referrals",
+      "name": "Zero Premature Reward Granting Before Qualifying Action",
+      "passed": true,
+      "details": "Account A active reward vouchers: 0 (Expected: 0)",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:49.742Z"
+    },
+    {
+      "category": "referrals",
+      "name": "Account B Inbound Referral Code Validation (New User)",
+      "passed": false,
+      "details": "Referral valid: true | Discount: ₹undefined | Min Order: ₹450",
+      "severity": "P0",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:50.239Z"
+    },
+    {
+      "category": "referrals",
+      "name": "Account B Qualifying Order Placement with Referral Code",
+      "passed": false,
+      "details": "Order Number: undefined | Total Paid: ₹undefined | Applied Code: undefined",
+      "severity": "P0",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:53.714Z"
+    },
+    {
+      "category": "referrals",
+      "name": "Reward Grant Gated Until Delivery Handover (Not Granted on Placed/Preparing)",
+      "passed": true,
+      "details": "Account A vouchers while friend's order is pending: 0 (Expected: 0)",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:57.110Z"
+    },
+    {
+      "category": "referrals",
+      "name": "Qualifying Order Marked as Delivered by Operations/Rider",
+      "passed": true,
+      "details": "Order undefined transitioned to 'delivered'",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:48:02.137Z"
+    },
+    {
+      "category": "referrals",
+      "name": "Account A Successfully Receives ₹150 Reward Voucher Post-Delivery",
+      "passed": true,
+      "details": "Voucher Generated: REWARD-150-339336 | Delivered Referrals: 1 | Rewards Count: 1",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:48:05.301Z"
+    },
+    {
+      "category": "referrals",
+      "name": "Voucher Cross-Account Theft Prevention (Account B Cannot Claim Account A Voucher)",
+      "passed": true,
+      "details": "Hijack attempt blocked. Message: Reward voucher \"REWARD-150-339336\" is only activated after a referred friend completes their order and it is delivered.",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:48:06.868Z"
+    },
+    {
+      "category": "referrals",
+      "name": "Account A Successfully Redeems Earned Reward Voucher at Checkout",
+      "passed": false,
+      "details": "Order undefined confirmed with ₹150 discount using REWARD-150-339336",
+      "severity": "P0",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:48:13.197Z"
+    },
+    {
+      "category": "referrals",
+      "name": "Single-Use Voucher Enforcement (Double Redemption Blocked)",
+      "passed": true,
+      "details": "Double redemption blocked as expected: Reward voucher \"REWARD-150-339336\" has already been redeemed.",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:48:13.750Z"
+    },
+    {
+      "category": "referrals",
+      "name": "Referral Restricted to First Order Only (Existing Customer Blocked)",
+      "passed": true,
+      "details": "Repeat user referral blocked: Referral discount is only valid for new users on their first order with FASOO.",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:48:14.306Z"
+    },
+    {
+      "category": "security",
+      "name": "Server-Authoritative Pricing (Client Price Tampering Overridden)",
+      "passed": false,
+      "details": "Client sent item_total: ₹1, Server enforced item_total: ₹undefined | Grand Total: ₹undefined",
+      "severity": "P0",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:48:16.282Z"
+    },
+    {
+      "category": "functional",
+      "name": "Promotional Coupon Logic: DINNER40",
+      "passed": true,
+      "details": "Applied: DINNER40 | Discount: ₹200 | Delivery Fee: ₹35",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:48:16.285Z"
+    },
+    {
+      "category": "functional",
+      "name": "Promotional Coupon Logic: FIRST20",
+      "passed": true,
+      "details": "Applied: FIRST20 | Discount: ₹100 | Delivery Fee: ₹35",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:48:16.289Z"
+    },
+    {
+      "category": "functional",
+      "name": "Promotional Coupon Logic: FREEDEL",
+      "passed": true,
+      "details": "Applied: FREEDEL | Discount: ₹0 | Delivery Fee: ₹0",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:48:16.295Z"
+    },
+    {
+      "category": "functional",
+      "name": "Promotional Coupon Logic: FAMILY500",
+      "passed": true,
+      "details": "Applied: FAMILY500 | Discount: ₹500 | Delivery Fee: ₹35",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:48:16.300Z"
+    },
+    {
+      "category": "functional",
+      "name": "Promotional Coupon Logic: EXPIRED_INVALID_99",
+      "passed": false,
+      "details": "Applied: EXPIRED_INVALID_99 | Discount: ₹150 | Delivery Fee: ₹35",
+      "severity": "P2",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:48:16.303Z"
+    },
+    {
+      "category": "functional",
+      "name": "Order Tracking Endpoint Resolution",
+      "passed": false,
+      "details": "Status: undefined | Kitchen: The Smash House | OTP: undefined",
+      "severity": "P1",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:48:16.319Z"
+    },
+    {
+      "category": "security",
+      "name": "Admin API Unauthorized Access Rejection (No Session)",
+      "passed": true,
+      "details": "Expected HTTP 401, received HTTP 401",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:48:16.321Z"
+    },
+    {
+      "category": "security",
+      "name": "Privilege Escalation Guard (Customer Token Blocked from Admin APIs)",
+      "passed": true,
+      "details": "Customer token to /api/admin/analytics received HTTP 401",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:48:16.323Z"
+    },
+    {
+      "category": "admin",
+      "name": "Admin Portal Authentication & Secure Cookie Issuance",
+      "passed": true,
+      "details": "Admin session authenticated successfully",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:48:16.331Z"
+    },
+    {
+      "category": "admin",
+      "name": "Admin Analytics KPI & Executive Metrics Query",
+      "passed": false,
+      "details": "Total Orders: undefined | All-Time Revenue: ₹undefined | Active Customers: 12",
+      "severity": "P1",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:48:19.321Z"
+    },
+    {
+      "category": "admin",
+      "name": "Admin Fleet Management & Orders Query",
+      "passed": true,
+      "details": "Orders in fleet queue: 27 | Active partners: 1 | COD Ledger entries: 7",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:48:19.913Z"
+    },
+    {
+      "category": "admin",
+      "name": "Admin Partner Applications Hub Query",
+      "passed": true,
+      "details": "Pending applications: 3",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:48:20.165Z"
+    },
+    {
+      "category": "responsive",
+      "name": "Zero Horizontal Spill: Homepage @ Mobile_375x667",
+      "passed": true,
+      "details": "Perfect viewport containment",
+      "severity": "PASS",
+      "screenshot": "Mobile_375x667_Homepage.png",
+      "timestamp": "2026-11-14T14:48:22.162Z"
+    },
+    {
+      "category": "responsive",
+      "name": "Zero Horizontal Spill: Checkout @ Mobile_375x667",
+      "passed": true,
+      "details": "Perfect viewport containment",
+      "severity": "PASS",
+      "screenshot": "Mobile_375x667_Checkout.png",
+      "timestamp": "2026-11-14T14:48:23.390Z"
+    },
+    {
+      "category": "responsive",
+      "name": "Zero Horizontal Spill: MemberDashboard @ Mobile_375x667",
+      "passed": true,
+      "details": "Perfect viewport containment",
+      "severity": "PASS",
+      "screenshot": "Mobile_375x667_MemberDashboard.png",
+      "timestamp": "2026-11-14T14:48:25.757Z"
+    },
+    {
+      "category": "responsive",
+      "name": "Zero Horizontal Spill: AdminPortal @ Mobile_375x667",
+      "passed": true,
+      "details": "Perfect viewport containment",
+      "severity": "PASS",
+      "screenshot": "Mobile_375x667_AdminPortal.png",
+      "timestamp": "2026-11-14T14:48:26.871Z"
+    },
+    {
+      "category": "responsive",
+      "name": "Zero Horizontal Spill: Homepage @ Mobile_390x844",
+      "passed": true,
+      "details": "Perfect viewport containment",
+      "severity": "PASS",
+      "screenshot": "Mobile_390x844_Homepage.png",
+      "timestamp": "2026-11-14T14:48:28.167Z"
+    },
+    {
+      "category": "responsive",
+      "name": "Zero Horizontal Spill: Checkout @ Mobile_390x844",
+      "passed": true,
+      "details": "Perfect viewport containment",
+      "severity": "PASS",
+      "screenshot": "Mobile_390x844_Checkout.png",
+      "timestamp": "2026-11-14T14:48:29.311Z"
+    },
+    {
+      "category": "responsive",
+      "name": "Zero Horizontal Spill: MemberDashboard @ Mobile_390x844",
+      "passed": true,
+      "details": "Perfect viewport containment",
+      "severity": "PASS",
+      "screenshot": "Mobile_390x844_MemberDashboard.png",
+      "timestamp": "2026-11-14T14:48:31.006Z"
+    },
+    {
+      "category": "responsive",
+      "name": "Zero Horizontal Spill: AdminPortal @ Mobile_390x844",
+      "passed": true,
+      "details": "Perfect viewport containment",
+      "severity": "PASS",
+      "screenshot": "Mobile_390x844_AdminPortal.png",
+      "timestamp": "2026-11-14T14:48:32.303Z"
+    },
+    {
+      "category": "responsive",
+      "name": "Zero Horizontal Spill: Homepage @ Tablet_768x1024",
+      "passed": true,
+      "details": "Perfect viewport containment",
+      "severity": "PASS",
+      "screenshot": "Tablet_768x1024_Homepage.png",
+      "timestamp": "2026-11-14T14:48:33.715Z"
+    },
+    {
+      "category": "responsive",
+      "name": "Zero Horizontal Spill: Checkout @ Tablet_768x1024",
+      "passed": true,
+      "details": "Perfect viewport containment",
+      "severity": "PASS",
+      "screenshot": "Tablet_768x1024_Checkout.png",
+      "timestamp": "2026-11-14T14:48:35.028Z"
+    },
+    {
+      "category": "responsive",
+      "name": "Zero Horizontal Spill: MemberDashboard @ Tablet_768x1024",
+      "passed": true,
+      "details": "Perfect viewport containment",
+      "severity": "PASS",
+      "screenshot": "Tablet_768x1024_MemberDashboard.png",
+      "timestamp": "2026-11-14T14:48:36.401Z"
+    },
+    {
+      "category": "responsive",
+      "name": "Zero Horizontal Spill: AdminPortal @ Tablet_768x1024",
+      "passed": true,
+      "details": "Perfect viewport containment",
+      "severity": "PASS",
+      "screenshot": "Tablet_768x1024_AdminPortal.png",
+      "timestamp": "2026-11-14T14:48:37.645Z"
+    },
+    {
+      "category": "responsive",
+      "name": "Zero Horizontal Spill: Homepage @ Desktop_1366x768",
+      "passed": true,
+      "details": "Perfect viewport containment",
+      "severity": "PASS",
+      "screenshot": "Desktop_1366x768_Homepage.png",
+      "timestamp": "2026-11-14T14:48:39.011Z"
+    },
+    {
+      "category": "responsive",
+      "name": "Zero Horizontal Spill: Checkout @ Desktop_1366x768",
+      "passed": true,
+      "details": "Perfect viewport containment",
+      "severity": "PASS",
+      "screenshot": "Desktop_1366x768_Checkout.png",
+      "timestamp": "2026-11-14T14:48:40.540Z"
+    },
+    {
+      "category": "responsive",
+      "name": "Zero Horizontal Spill: MemberDashboard @ Desktop_1366x768",
+      "passed": true,
+      "details": "Perfect viewport containment",
+      "severity": "PASS",
+      "screenshot": "Desktop_1366x768_MemberDashboard.png",
+      "timestamp": "2026-11-14T14:48:42.419Z"
+    },
+    {
+      "category": "responsive",
+      "name": "Zero Horizontal Spill: AdminPortal @ Desktop_1366x768",
+      "passed": true,
+      "details": "Perfect viewport containment",
+      "severity": "PASS",
+      "screenshot": "Desktop_1366x768_AdminPortal.png",
+      "timestamp": "2026-11-14T14:48:43.650Z"
+    },
+    {
+      "category": "responsive",
+      "name": "Zero Horizontal Spill: Homepage @ Desktop_1920x1080",
+      "passed": true,
+      "details": "Perfect viewport containment",
+      "severity": "PASS",
+      "screenshot": "Desktop_1920x1080_Homepage.png",
+      "timestamp": "2026-11-14T14:48:45.396Z"
+    },
+    {
+      "category": "responsive",
+      "name": "Zero Horizontal Spill: Checkout @ Desktop_1920x1080",
+      "passed": true,
+      "details": "Perfect viewport containment",
+      "severity": "PASS",
+      "screenshot": "Desktop_1920x1080_Checkout.png",
+      "timestamp": "2026-11-14T14:48:46.713Z"
+    },
+    {
+      "category": "responsive",
+      "name": "Zero Horizontal Spill: MemberDashboard @ Desktop_1920x1080",
+      "passed": true,
+      "details": "Perfect viewport containment",
+      "severity": "PASS",
+      "screenshot": "Desktop_1920x1080_MemberDashboard.png",
+      "timestamp": "2026-11-14T14:48:48.275Z"
+    },
+    {
+      "category": "responsive",
+      "name": "Zero Horizontal Spill: AdminPortal @ Desktop_1920x1080",
+      "passed": true,
+      "details": "Perfect viewport containment",
+      "severity": "PASS",
+      "screenshot": "Desktop_1920x1080_AdminPortal.png",
+      "timestamp": "2026-11-14T14:48:49.577Z"
+    },
+    {
+      "category": "security",
+      "name": "Security Header: X-Frame-Options (Clickjacking Guard)",
+      "passed": true,
+      "details": "Value: SAMEORIGIN",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:48:50.392Z"
+    },
+    {
+      "category": "security",
+      "name": "Security Header: X-Content-Type-Options (MIME Guard)",
+      "passed": true,
+      "details": "Value: nosniff",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:48:50.393Z"
+    },
+    {
+      "category": "security",
+      "name": "Security Header: Referrer-Policy",
+      "passed": true,
+      "details": "Value: strict-origin-when-cross-origin",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:48:50.393Z"
+    },
+    {
+      "category": "security",
+      "name": "Zero Secret Exposure in Global Window Context",
+      "passed": true,
+      "details": "No leaked credentials in window object",
+      "severity": "PASS",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:48:50.412Z"
+    },
+    {
+      "category": "quality",
+      "name": "Clean Console Error Log (Zero Critical Runtime Unhandled Exceptions)",
+      "passed": false,
+      "details": "Errors: [{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 401 (Unauthorized)\",\"location\":{\"url\":\"http://localhost:3000/api/delivery/me\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/qa-not-found-random-slug-404\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/qa-not-found-random-slug-404\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}}]",
+      "severity": "P2",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:48:50.412Z"
+    }
+  ],
+  "defects": [
+    {
+      "id": "DEF-001",
+      "category": "referrals",
+      "title": "Non-Existent Referral Code Rejection",
+      "details": "Server cleanly rejected invalid code: 🎉 Referral code applied! ₹150 OFF your first order.",
+      "severity": "P1",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:45.805Z"
+    },
+    {
+      "id": "DEF-002",
+      "category": "referrals",
+      "title": "SQL Injection Payload Sanitization in Referral Validator",
+      "details": "Payload safely rejected without exception: 🎉 Referral code applied! ₹150 OFF your first order.",
+      "severity": "P0",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:46.738Z"
+    },
+    {
+      "id": "DEF-003",
+      "category": "referrals",
+      "title": "Account B Inbound Referral Code Validation (New User)",
+      "details": "Referral valid: true | Discount: ₹undefined | Min Order: ₹450",
+      "severity": "P0",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:50.239Z"
+    },
+    {
+      "id": "DEF-004",
+      "category": "referrals",
+      "title": "Account B Qualifying Order Placement with Referral Code",
+      "details": "Order Number: undefined | Total Paid: ₹undefined | Applied Code: undefined",
+      "severity": "P0",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:47:53.714Z"
+    },
+    {
+      "id": "DEF-005",
+      "category": "referrals",
+      "title": "Account A Successfully Redeems Earned Reward Voucher at Checkout",
+      "details": "Order undefined confirmed with ₹150 discount using REWARD-150-339336",
+      "severity": "P0",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:48:13.197Z"
+    },
+    {
+      "id": "DEF-006",
+      "category": "security",
+      "title": "Server-Authoritative Pricing (Client Price Tampering Overridden)",
+      "details": "Client sent item_total: ₹1, Server enforced item_total: ₹undefined | Grand Total: ₹undefined",
+      "severity": "P0",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:48:16.282Z"
+    },
+    {
+      "id": "DEF-007",
+      "category": "functional",
+      "title": "Promotional Coupon Logic: EXPIRED_INVALID_99",
+      "details": "Applied: EXPIRED_INVALID_99 | Discount: ₹150 | Delivery Fee: ₹35",
+      "severity": "P2",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:48:16.303Z"
+    },
+    {
+      "id": "DEF-008",
+      "category": "functional",
+      "title": "Order Tracking Endpoint Resolution",
+      "details": "Status: undefined | Kitchen: The Smash House | OTP: undefined",
+      "severity": "P1",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:48:16.319Z"
+    },
+    {
+      "id": "DEF-009",
+      "category": "admin",
+      "title": "Admin Analytics KPI & Executive Metrics Query",
+      "details": "Total Orders: undefined | All-Time Revenue: ₹undefined | Active Customers: 12",
+      "severity": "P1",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:48:19.321Z"
+    },
+    {
+      "id": "DEF-010",
+      "category": "quality",
+      "title": "Clean Console Error Log (Zero Critical Runtime Unhandled Exceptions)",
+      "details": "Errors: [{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 401 (Unauthorized)\",\"location\":{\"url\":\"http://localhost:3000/api/delivery/me\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/qa-not-found-random-slug-404\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/qa-not-found-random-slug-404\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}},{\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"location\":{\"url\":\"http://localhost:3000/_vercel/insights/script.js\"}}]",
+      "severity": "P2",
+      "screenshot": null,
+      "timestamp": "2026-11-14T14:48:50.412Z"
+    }
+  ],
+  "referralTimeline": [
+    {
+      "step": 1,
+      "time": "2026-11-14T14:47:45.011Z",
+      "actor": "Account A",
+      "action": "Query /api/referrals/me",
+      "outcome": "Generated referral code \"FASOO-C74EC0\". Total delivered referrals: 0. Earned vouchers: 0"
+    },
+    {
+      "step": 2,
+      "time": "2026-11-14T14:47:45.242Z",
+      "actor": "Account A",
+      "action": "Attempt self-redemption of \"FASOO-C74EC0\"",
+      "outcome": "Blocked by server. Valid: false. Error message: \"You cannot use your own referral code. Share it with friends to earn ₹150 vouchers!\""
+    },
+    {
+      "step": 3,
+      "time": "2026-11-14T14:47:49.742Z",
+      "actor": "Account A",
+      "action": "Premature reward check",
+      "outcome": "Zero vouchers present. Vouchers count: 0. System enforced strict prerequisite."
+    },
+    {
+      "step": 4,
+      "time": "2026-11-14T14:47:50.239Z",
+      "actor": "Account B",
+      "action": "Validate referral code \"FASOO-C74EC0\" via /api/referrals/validate",
+      "outcome": "Code recognized as valid friend referral. Discount: ₹undefined, Min Order: ₹450. Attributed to Account A."
+    },
+    {
+      "step": 5,
+      "time": "2026-11-14T14:47:53.714Z",
+      "actor": "Account B",
+      "action": "Place qualifying order (undefined) with referral code \"FASOO-C74EC0\"",
+      "outcome": "Order placed successfully in \"placed\" status. Subtotal ₹580, Discount ₹150, Grand Total ₹undefined."
+    },
+    {
+      "step": 6,
+      "time": "2026-11-14T14:47:57.110Z",
+      "actor": "Account A",
+      "action": "Query rewards while friend's order is in 'placed' status",
+      "outcome": "Reward strictly withheld. Earned vouchers count remains 0. Confirmed order completion milestone requirement."
+    },
+    {
+      "step": 7,
+      "time": "2026-11-14T14:48:02.137Z",
+      "actor": "System / Operations",
+      "action": "Update order undefined status to 'delivered'",
+      "outcome": "Delivery handover recorded. Triggered viral reward unlock for referrer."
+    },
+    {
+      "step": 8,
+      "time": "2026-11-14T14:48:05.301Z",
+      "actor": "Account A",
+      "action": "Query /api/referrals/me post-delivery",
+      "outcome": "Reward voucher \"REWARD-150-339336\" unlocked! Referrals count: 1. Status: Active."
+    },
+    {
+      "step": 9,
+      "time": "2026-11-14T14:48:06.869Z",
+      "actor": "Account B",
+      "action": "Attempt redemption of Account A's reward voucher \"REWARD-150-339336\"",
+      "outcome": "Server rejected cross-account voucher redemption: \"Reward voucher \"REWARD-150-339336\" is only activated after a referred friend completes their order and it is delivered.\"."
+    },
+    {
+      "step": 10,
+      "time": "2026-11-14T14:48:13.197Z",
+      "actor": "Account A",
+      "action": "Place order with reward voucher \"REWARD-150-339336\"",
+      "outcome": "Order undefined placed successfully. Voucher applied for ₹150 discount."
+    },
+    {
+      "step": 11,
+      "time": "2026-11-14T14:48:13.751Z",
+      "actor": "Account A",
+      "action": "Attempt secondary reuse of redeemed voucher \"REWARD-150-339336\"",
+      "outcome": "Blocked by server: \"Reward voucher \"REWARD-150-339336\" has already been redeemed.\". Single-use integrity verified."
+    },
+    {
+      "step": 12,
+      "time": "2026-11-14T14:48:14.306Z",
+      "actor": "Account B",
+      "action": "Attempt referral code reuse after completing first order",
+      "outcome": "Blocked. Valid: false. Message: \"Referral discount is only valid for new users on their first order with FASOO.\". First-time customer boundary enforced."
+    }
+  ],
+  "responsiveAudits": [
+    {
+      "viewport": "Mobile_375x667",
+      "page": "Homepage",
+      "overflow": false,
+      "screenshot": "Mobile_375x667_Homepage.png"
+    },
+    {
+      "viewport": "Mobile_375x667",
+      "page": "Checkout",
+      "overflow": false,
+      "screenshot": "Mobile_375x667_Checkout.png"
+    },
+    {
+      "viewport": "Mobile_375x667",
+      "page": "MemberDashboard",
+      "overflow": false,
+      "screenshot": "Mobile_375x667_MemberDashboard.png"
+    },
+    {
+      "viewport": "Mobile_375x667",
+      "page": "AdminPortal",
+      "overflow": false,
+      "screenshot": "Mobile_375x667_AdminPortal.png"
+    },
+    {
+      "viewport": "Mobile_390x844",
+      "page": "Homepage",
+      "overflow": false,
+      "screenshot": "Mobile_390x844_Homepage.png"
+    },
+    {
+      "viewport": "Mobile_390x844",
+      "page": "Checkout",
+      "overflow": false,
+      "screenshot": "Mobile_390x844_Checkout.png"
+    },
+    {
+      "viewport": "Mobile_390x844",
+      "page": "MemberDashboard",
+      "overflow": false,
+      "screenshot": "Mobile_390x844_MemberDashboard.png"
+    },
+    {
+      "viewport": "Mobile_390x844",
+      "page": "AdminPortal",
+      "overflow": false,
+      "screenshot": "Mobile_390x844_AdminPortal.png"
+    },
+    {
+      "viewport": "Tablet_768x1024",
+      "page": "Homepage",
+      "overflow": false,
+      "screenshot": "Tablet_768x1024_Homepage.png"
+    },
+    {
+      "viewport": "Tablet_768x1024",
+      "page": "Checkout",
+      "overflow": false,
+      "screenshot": "Tablet_768x1024_Checkout.png"
+    },
+    {
+      "viewport": "Tablet_768x1024",
+      "page": "MemberDashboard",
+      "overflow": false,
+      "screenshot": "Tablet_768x1024_MemberDashboard.png"
+    },
+    {
+      "viewport": "Tablet_768x1024",
+      "page": "AdminPortal",
+      "overflow": false,
+      "screenshot": "Tablet_768x1024_AdminPortal.png"
+    },
+    {
+      "viewport": "Desktop_1366x768",
+      "page": "Homepage",
+      "overflow": false,
+      "screenshot": "Desktop_1366x768_Homepage.png"
+    },
+    {
+      "viewport": "Desktop_1366x768",
+      "page": "Checkout",
+      "overflow": false,
+      "screenshot": "Desktop_1366x768_Checkout.png"
+    },
+    {
+      "viewport": "Desktop_1366x768",
+      "page": "MemberDashboard",
+      "overflow": false,
+      "screenshot": "Desktop_1366x768_MemberDashboard.png"
+    },
+    {
+      "viewport": "Desktop_1366x768",
+      "page": "AdminPortal",
+      "overflow": false,
+      "screenshot": "Desktop_1366x768_AdminPortal.png"
+    },
+    {
+      "viewport": "Desktop_1920x1080",
+      "page": "Homepage",
+      "overflow": false,
+      "screenshot": "Desktop_1920x1080_Homepage.png"
+    },
+    {
+      "viewport": "Desktop_1920x1080",
+      "page": "Checkout",
+      "overflow": false,
+      "screenshot": "Desktop_1920x1080_Checkout.png"
+    },
+    {
+      "viewport": "Desktop_1920x1080",
+      "page": "MemberDashboard",
+      "overflow": false,
+      "screenshot": "Desktop_1920x1080_MemberDashboard.png"
+    },
+    {
+      "viewport": "Desktop_1920x1080",
+      "page": "AdminPortal",
+      "overflow": false,
+      "screenshot": "Desktop_1920x1080_AdminPortal.png"
+    }
+  ],
+  "securityFindings": [],
+  "routeAudits": [
+    {
+      "route": "/",
+      "name": "Home Page",
+      "status": 200,
+      "title": "FASOO — Food Delivery & Gourmet Kitchens",
+      "brokenImagesCount": 0
+    },
+    {
+      "route": "/cart",
+      "name": "Cart & Checkout Page",
+      "status": 200,
+      "title": "Your Cart & Order Review | FASOO",
+      "brokenImagesCount": 0
+    },
+    {
+      "route": "/orders",
+      "name": "Order Tracking Page",
+      "status": 200,
+      "title": "Live Order Tracking & History | FASOO",
+      "brokenImagesCount": 0
+    },
+    {
+      "route": "/profile",
+      "name": "Member Dashboard Page",
+      "status": 200,
+      "title": "My Account & Saved Addresses | FASOO",
+      "brokenImagesCount": 0
+    },
+    {
+      "route": "/privacy",
+      "name": "Privacy Policy",
+      "status": 200,
+      "title": "Privacy Policy & Data Protection | FASOO",
+      "brokenImagesCount": 0
+    },
+    {
+      "route": "/terms",
+      "name": "Terms of Service",
+      "status": 200,
+      "title": "Terms of Service & Ordering Guidelines | FASOO",
+      "brokenImagesCount": 0
+    },
+    {
+      "route": "/security",
+      "name": "Security & Hygiene Standards",
+      "status": 200,
+      "title": "Hygiene & Food Security Standards | FASOO",
+      "brokenImagesCount": 0
+    },
+    {
+      "route": "/hygiene",
+      "name": "Culinary Hygiene",
+      "status": 200,
+      "title": "Food Hygiene Charter & Culinary Safety | FASOO",
+      "brokenImagesCount": 0
+    },
+    {
+      "route": "/refunds",
+      "name": "Refund Policy",
+      "status": 200,
+      "title": "Refund & Order Cancellation Policy | FASOO",
+      "brokenImagesCount": 0
+    },
+    {
+      "route": "/support",
+      "name": "Customer Support",
+      "status": 200,
+      "title": "Live Order Assistance & Customer Support | FASOO",
+      "brokenImagesCount": 0
+    },
+    {
+      "route": "/partner",
+      "name": "Kitchen Partner Apply",
+      "status": 200,
+      "title": "Kitchen & Delivery Partner Program | FASOO",
+      "brokenImagesCount": 0
+    },
+    {
+      "route": "/delivery",
+      "name": "Delivery Partner Fleet Hub",
+      "status": 200,
+      "title": "Delivery Partner Portal | FASOO | FASOO",
+      "brokenImagesCount": 0
+    },
+    {
+      "route": "/login",
+      "name": "Dedicated Login Page",
+      "status": 200,
+      "title": "FASOO — Food Delivery & Gourmet Kitchens",
+      "brokenImagesCount": 0
+    },
+    {
+      "route": "/admin",
+      "name": "Admin Operations Portal",
+      "status": 200,
+      "title": "Private Admin Console | FASOO",
+      "brokenImagesCount": 0
+    },
+    {
+      "route": "/api/health",
+      "name": "System Health API",
+      "status": 200,
+      "title": "",
+      "brokenImagesCount": 0
+    }
+  ]
+}

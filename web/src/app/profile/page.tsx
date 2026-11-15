@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { createClient } from "@/lib/supabase/client";
 import { CustomerTrackingModal } from "@/components/tracking/CustomerTrackingModal";
+import { ReferralModal } from "@/components/referrals/ReferralModal";
 
 interface Address {
   id: string;
@@ -146,6 +147,7 @@ export default function UserDashboardPage({
   const [supabase] = useState(() => createClient());
 
   const [activeTab, setActiveTab] = useState<"addresses" | "orders" | "account" | "rewards">(initialTab);
+  const [isReferralModalOpen, setIsReferralModalOpen] = useState(false);
 
   // Address state
   const [addresses, setAddresses] = useState<Address[]>([]);
@@ -577,6 +579,17 @@ export default function UserDashboardPage({
                   <span className="bg-[#CCFF00] text-[#0A1068] font-black text-[10px] px-2.5 py-0.5 rounded-full">
                     {user ? "FASOO GOLD MEMBER" : "GUEST"}
                   </span>
+                  {user && (
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab(activeTab === "account" ? "orders" : "account")}
+                      className="bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 cursor-pointer transition-all border border-white/20 active:scale-95"
+                      title="Edit Profile Information"
+                    >
+                      <IconEdit className="w-3 h-3 text-[#CCFF00]" />
+                      <span>{activeTab === "account" ? "Close Edit" : "Edit Profile"}</span>
+                    </button>
+                  )}
                 </div>
                 <p className="text-xs sm:text-sm text-indigo-200 font-semibold mt-0.5">
                   {user ? (user.email ?? "Authenticated User") : "Sign in to track orders & save delivery addresses"}
@@ -616,7 +629,7 @@ export default function UserDashboardPage({
                 </div>
                 <button
                   type="button"
-                  onClick={() => setActiveTab("rewards")}
+                  onClick={() => setIsReferralModalOpen(true)}
                   className="bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] px-3 py-2.5 sm:px-3.5 sm:py-3 rounded-xl sm:rounded-2xl text-center transition-all cursor-pointer shadow-md active:scale-95 flex flex-col items-center justify-center"
                 >
                   <div className="text-xs sm:text-sm font-black flex items-center gap-1">
@@ -639,55 +652,31 @@ export default function UserDashboardPage({
           </div>
         </section>
 
-        {/* Dashboard Tabs Header */}
-        <div className="w-full max-w-full overflow-hidden">
-          <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-1 px-0.5 w-full max-w-full overscroll-x-contain touch-pan-x">
+        {/* Dashboard Tabs Header: Saved Addresses & Order History */}
+        <div className="w-full max-w-full">
+          <div className="grid grid-cols-2 gap-2 sm:gap-3 w-full">
             <button
               type="button"
               onClick={() => setActiveTab("addresses")}
-              className={`py-2 px-3 sm:py-2.5 sm:px-5 rounded-2xl font-black text-[11px] sm:text-xs transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 shrink-0 ${activeTab === "addresses"
+              className={`py-2.5 px-3 sm:py-3 sm:px-5 rounded-2xl font-black text-xs sm:text-sm transition-all cursor-pointer flex items-center justify-center gap-2 ${activeTab === "addresses"
                   ? "bg-[#0A1068] text-[#CCFF00] shadow-md"
                   : "bg-white text-slate-600 hover:text-[#0A1068] border border-purple-100"
                 }`}
             >
-              <IconPin className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <IconPin className="w-4 h-4" />
               <span>Saved Addresses ({addresses.length})</span>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveTab("orders")}
-              className={`py-2 px-3 sm:py-2.5 sm:px-5 rounded-2xl font-black text-[11px] sm:text-xs transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 shrink-0 ${activeTab === "orders"
+              className={`py-2.5 px-3 sm:py-3 sm:px-5 rounded-2xl font-black text-xs sm:text-sm transition-all cursor-pointer flex items-center justify-center gap-2 ${activeTab === "orders"
                   ? "bg-[#0A1068] text-[#CCFF00] shadow-md"
                   : "bg-white text-slate-600 hover:text-[#0A1068] border border-purple-100"
                 }`}
             >
-              <IconClock className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <IconClock className="w-4 h-4" />
               <span>Order History ({orders.length})</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab("account")}
-              className={`py-2 px-3 sm:py-2.5 sm:px-5 rounded-2xl font-black text-[11px] sm:text-xs transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 shrink-0 ${activeTab === "account"
-                  ? "bg-[#0A1068] text-[#CCFF00] shadow-md"
-                  : "bg-white text-slate-600 hover:text-[#0A1068] border border-purple-100"
-                }`}
-            >
-              <IconEdit className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-              <span>Account Details</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab("rewards")}
-              className={`py-2 px-3 sm:py-2.5 sm:px-5 rounded-2xl font-black text-[11px] sm:text-xs transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 shrink-0 ${activeTab === "rewards"
-                  ? "bg-[#0A1068] text-[#CCFF00] shadow-md"
-                  : "bg-[#CCFF00]/15 text-[#0A1068] hover:bg-[#CCFF00]/30 border border-[#CCFF00]/40"
-                }`}
-            >
-              <span>🎁</span>
-              <span>Referrals &amp; Rewards (Earn ₹150)</span>
             </button>
           </div>
         </div>
@@ -1468,6 +1457,14 @@ export default function UserDashboardPage({
           onOrderUpdated={() => void loadOrders()}
         />
       )}
+
+      {/* Referral & Rewards Viral Modal */}
+      <ReferralModal
+        isOpen={isReferralModalOpen}
+        onClose={() => setIsReferralModalOpen(false)}
+        user={user}
+        onOpenAuth={() => openAuthModal("signin")}
+      />
 
       {/* Footer */}
       <footer className="mt-auto bg-[#0A1068] text-white py-8 px-6 2xl:px-8 border-t-2 border-[#CCFF00]">

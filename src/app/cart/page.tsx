@@ -64,9 +64,9 @@ export default function CartPage() {
   const [isPlacingOrder, setIsPlacingOrder] = useState(false);
   const [orderError, setOrderError] = useState<string | null>(null);
   const [orderType, setOrderType] = useState<"Delivery" | "Pickup">("Delivery");
-  const [paymentMethod, setPaymentMethod] = useState<"upi_qr" | "razorpay" | "cod">("upi_qr");
+  const [paymentMethod, setPaymentMethod] = useState<"razorpay" | "cod">("razorpay");
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
-  const [paymentModalMode, setPaymentModalMode] = useState<"upi_qr" | "razorpay_card">("upi_qr");
+  const [paymentModalMode, setPaymentModalMode] = useState<"razorpay_card">("razorpay_card");
   const [confirmedPaymentMethod, setConfirmedPaymentMethod] = useState<string>("Cash on Delivery");
 
   const [supabase] = useState(() => createClient());
@@ -840,6 +840,7 @@ export default function CartPage() {
                 paymentStatus: "captured",
                 razorpayOrderId: response.razorpay_order_id,
                 razorpayPaymentId: response.razorpay_payment_id,
+                razorpaySignature: response.razorpay_signature,
                 paymentMethodName: `${methodLabel} (Verified)`,
               });
             } else {
@@ -904,11 +905,8 @@ export default function CartPage() {
         paymentStatus: "pending",
         paymentMethodName: "Cash on Delivery (Pay upon Handover)",
       });
-    } else if (paymentMethod === "upi_qr") {
-      setPaymentModalMode("upi_qr");
-      setIsPaymentModalOpen(true);
-    } else if (paymentMethod === "razorpay") {
-      await launchRazorpayCheckout("Razorpay Test Gateway");
+    } else {
+      await launchRazorpayCheckout("Razorpay Online Gateway");
     }
   };
 
@@ -1927,39 +1925,7 @@ export default function CartPage() {
                   </div>
 
                   <div className="space-y-2.5 pt-1">
-                    {/* 1. UPI & Dynamic QR */}
-                    <div
-                      onClick={() => setPaymentMethod("upi_qr")}
-                      className={`p-3.5 rounded-2xl border-2 transition-all flex items-start gap-3 cursor-pointer ${
-                        paymentMethod === "upi_qr"
-                          ? "bg-purple-50/80 border-[#0A1068] shadow-xs"
-                          : "bg-slate-50/70 border-slate-200 hover:bg-slate-100/60"
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name="paymentMethod"
-                        value="upi_qr"
-                        checked={paymentMethod === "upi_qr"}
-                        onChange={() => setPaymentMethod("upi_qr")}
-                        className="mt-1 accent-[#0A1068] cursor-pointer"
-                      />
-                      <div className="flex-1">
-                        <div className="flex items-center justify-between flex-wrap gap-1">
-                          <span className="font-black text-xs text-[#0A1068]">
-                            ⚡ UPI &amp; Dynamic QR Code
-                          </span>
-                          <span className="text-[9px] font-black uppercase bg-[#0A1068] text-[#CCFF00] px-2 py-0.5 rounded-md">
-                            Instant • Free
-                          </span>
-                        </div>
-                        <p className="text-[11px] font-semibold text-slate-500 mt-0.5">
-                          Scan with Google Pay, PhonePe, Paytm, BHIM, or FamPay
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* 2. Cards & NetBanking (Razorpay) */}
+                    {/* 1. Cards & NetBanking (Razorpay) */}
                     <div
                       onClick={() => setPaymentMethod("razorpay")}
                       className={`p-3.5 rounded-2xl border-2 transition-all flex items-start gap-3 cursor-pointer ${
@@ -1979,14 +1945,14 @@ export default function CartPage() {
                       <div className="flex-1">
                         <div className="flex items-center justify-between flex-wrap gap-1">
                           <span className="font-black text-xs text-[#0A1068]">
-                            💳 Razorpay Online Gateway (Cards, UPI &amp; NetBanking)
+                            💳 Razorpay Online Gateway (Cards, NetBanking, Wallets)
                           </span>
                           <span className="text-[9px] font-black uppercase bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md">
-                            Test Mode Active
+                            100% Encrypted
                           </span>
                         </div>
                         <p className="text-[11px] font-semibold text-slate-500 mt-0.5">
-                          Official Razorpay Test Gateway with simulated UPI QR, Test Cards &amp; instant redirect
+                          Official Razorpay Gateway with Secure Card Checkout, NetBanking &amp; Instant Verification
                         </p>
                       </div>
                     </div>
@@ -2130,7 +2096,7 @@ export default function CartPage() {
                       </>
                     ) : (
                       <>
-                        <span>{orderType === "Pickup" ? "Confirm & Place Pickup Order" : paymentMethod === "cod" ? "Place Cash on Delivery Order" : paymentMethod === "upi_qr" ? "Proceed to Pay via UPI" : "Proceed to Pay with Cards"} (₹{finalTotal.toLocaleString("en-IN")})</span>
+                        <span>{orderType === "Pickup" ? "Confirm & Place Pickup Order" : paymentMethod === "cod" ? "Place Cash on Delivery Order" : "Proceed to Pay with Razorpay"} (₹{finalTotal.toLocaleString("en-IN")})</span>
                         <span>→</span>
                       </>
                     )}
@@ -2187,7 +2153,7 @@ export default function CartPage() {
                   ) : !user ? (
                     <span>Sign In to Order (₹{finalTotal.toLocaleString("en-IN")}) →</span>
                   ) : (
-                    <span>{paymentMethod === "cod" ? "Place COD" : paymentMethod === "upi_qr" ? "Pay via UPI" : "Pay Card"} (₹{finalTotal.toLocaleString("en-IN")}) →</span>
+                    <span>{paymentMethod === "cod" ? "Place COD" : "Pay with Razorpay"} (₹{finalTotal.toLocaleString("en-IN")}) →</span>
                   )}
                 </button>
               </div>

@@ -22,27 +22,21 @@ export async function POST(req: Request) {
       razorpayOrderId,
       razorpayPaymentId,
       razorpaySignature,
-      isTrial = false,
     } = body;
 
-    const keySecret = process.env.RAZORPAY_KEY_SECRET || "rzp_secret_trial_sandbox";
-
-    // 1. If trial mode / sandbox
-    if (isTrial || razorpayOrderId?.startsWith("order_trial_")) {
-      return NextResponse.json({
-        success: true,
-        verified: true,
-        isTrialSandbox: true,
-        paymentId: razorpayPaymentId || `pay_trial_${Date.now()}`,
-        message: "Payment successfully verified in trial sandbox mode.",
-      });
-    }
-
-    // 2. Real cryptographic verification via HMAC-SHA256
+    // Cryptographic verification via HMAC-SHA256 (SEC-002)
     if (!razorpayOrderId || !razorpayPaymentId || !razorpaySignature) {
       return NextResponse.json(
-        { success: false, error: "Missing required payment parameters." },
+        { success: false, error: "Missing required payment verification parameters." },
         { status: 400 }
+      );
+    }
+
+    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+    if (!keySecret) {
+      return NextResponse.json(
+        { success: false, error: "Server payment configuration error: secret missing." },
+        { status: 500 }
       );
     }
 
@@ -50,10 +44,12 @@ export async function POST(req: Request) {
     hmac.update(`${razorpayOrderId}|${razorpayPaymentId}`);
     const generatedSignature = hmac.digest("hex");
 
-    const isAuthentic = crypto.timingSafeEqual(
-      Buffer.from(generatedSignature),
-      Buffer.from(razorpaySignature)
-    );
+    const isAuthentic =
+      generatedSignature.length === razorpaySignature.length &&
+      crypto.timingSafeEqual(
+        Buffer.from(generatedSignature),
+        Buffer.from(razorpaySignature)
+      );
 
     if (!isAuthentic) {
       return NextResponse.json(

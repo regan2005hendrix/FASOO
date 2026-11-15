@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import crypto from "crypto";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { calculateBill, CartItemInput } from "@/lib/pricing";
@@ -431,6 +432,55 @@ export async function POST(req: Request) {
       };
     }
 
+    // Enforce Payment Gateway Validation & Cryptographic Integrity (SEC-001)
+    let finalPaymentStatus: "pending" | "captured" = "pending";
+    let finalPaymentId: string | null = razorpayPaymentId || null;
+
+    if (paymentGateway === "cash_on_delivery") {
+      finalPaymentStatus = "pending";
+      finalPaymentId = null;
+    } else if (paymentGateway === "razorpay") {
+      if (paymentStatus === "captured") {
+        const keySecret = process.env.RAZORPAY_KEY_SECRET;
+        if (!razorpayOrderId || !razorpayPaymentId) {
+          return NextResponse.json(
+            { success: false, error: "Razorpay order ID and payment ID are required for captured payments." },
+            { status: 400 }
+          );
+        }
+
+        if (keySecret) {
+          if (!razorpaySignature) {
+            return NextResponse.json(
+              { success: false, error: "Missing cryptographic Razorpay payment signature." },
+              { status: 400 }
+            );
+          }
+          const hmac = crypto.createHmac("sha256", keySecret);
+          hmac.update(`${razorpayOrderId}|${razorpayPaymentId}`);
+          const generatedSignature = hmac.digest("hex");
+          const isValid =
+            generatedSignature.length === razorpaySignature.length &&
+            crypto.timingSafeEqual(Buffer.from(generatedSignature), Buffer.from(razorpaySignature));
+
+          if (!isValid) {
+            return NextResponse.json(
+              { success: false, error: "Invalid Razorpay payment signature. Payment verification failed." },
+              { status: 400 }
+            );
+          }
+        }
+        finalPaymentStatus = "captured";
+      } else {
+        finalPaymentStatus = "pending";
+      }
+    } else {
+      return NextResponse.json(
+        { success: false, error: `Unsupported payment gateway: "${paymentGateway}". Only "razorpay" and "cash_on_delivery" are supported.` },
+        { status: 400 }
+      );
+    }
+
     const orderPayload = {
       order_number: orderNumber,
       user_id: user.id,
@@ -446,10 +496,10 @@ export async function POST(req: Request) {
       taxes_gst: pricing.taxes,
       tip_amount: pricing.tip,
       grand_total: pricing.grandTotal,
-      payment_status: paymentGateway === "cash_on_delivery" ? "pending" : (paymentStatus || "captured"),
+      payment_status: finalPaymentStatus,
       payment_gateway: paymentGateway === "cash_on_delivery" ? "cash_on_delivery" : "razorpay",
       razorpay_order_id: razorpayOrderId,
-      razorpay_payment_id: razorpayPaymentId,
+      razorpay_payment_id: finalPaymentId,
       cooking_instructions: cookingInstructions,
       delivery_otp: deliveryOtp,
     };

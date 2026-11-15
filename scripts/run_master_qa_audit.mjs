@@ -26,7 +26,7 @@ const SUPABASE_URL = env.NEXT_PUBLIC_SUPABASE_URL;
 const SUPABASE_ANON_KEY = env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 const SUPABASE_SERVICE_KEY = env.SUPABASE_SERVICE_ROLE_KEY;
 const ADMIN_USER = env.ADMIN_PORTAL_USERNAME || "regan_admin_hq";
-const ADMIN_PASS = env.ADMIN_PORTAL_PASSWORD || "FasooHQ-94c8a2e7b110";
+const ADMIN_PASS = env.ADMIN_PORTAL_PASSWORD || "";
 
 const adminSupabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY, {
   auth: { autoRefreshToken: false, persistSession: false },

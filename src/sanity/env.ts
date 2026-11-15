@@ -7,7 +7,7 @@ export const dataset = assertValue(
 );
 
 export const projectId = assertValue(
-  process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'fasoo-demo',
+  process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'u8dyl1k7',
   'Missing environment variable: NEXT_PUBLIC_SANITY_PROJECT_ID'
 );
 

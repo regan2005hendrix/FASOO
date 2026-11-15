@@ -3151,7 +3151,7 @@ export default function HomePage() {
       <div className="w-full max-w-[430px] mx-auto min-h-screen bg-[#ECE4F9] relative overflow-x-clip min-w-0 flex flex-col pb-0 select-none">
 
         {/* Mobile Header */}
-        <header className="bg-gradient-to-b from-[#0204BD] via-[#0306CA] to-[#0A0FD7] text-white pt-4 pb-5 px-3.5 rounded-b-[32px] shadow-lg relative z-10">
+        <header className="bg-gradient-to-b from-[#0204BD] via-[#0306CA] to-[#0A0FD7] text-white pt-4 pb-5 px-3.5 rounded-b-[32px] shadow-lg relative z-40">
           <div className="flex items-center justify-between gap-1 relative">
             <div className="flex-1 min-w-0 pr-1">
               <p className="text-[10px] font-black tracking-[0.16em] text-[#8692E6] uppercase mb-0.5">
@@ -3193,7 +3193,7 @@ export default function HomePage() {
           </div>
 
           {/* Search Input */}
-          <div className="mt-3 relative">
+          <div className="mt-3 relative z-30">
             <div className="w-full bg-white rounded-full py-2 px-3.5 flex items-center gap-2.5 shadow-[0_4px_14px_rgba(0,0,0,0.12)] focus-within:ring-2 focus-within:ring-[#CCFF00]">
               <span className="text-[#0A0FD7] flex-shrink-0">
                 <IconSearch className="w-4.5 h-4.5 text-[#0A0FD7]" />
@@ -3613,6 +3613,7 @@ export default function HomePage() {
             type="button"
             onClick={() => {
               setActiveNav("Search");
+              window.scrollTo({ top: 0, behavior: "smooth" });
               const input = document.querySelector<HTMLInputElement>("input[type='text']");
               input?.focus();
             }}
@@ -3701,7 +3702,7 @@ export default function HomePage() {
       <div className="min-h-screen bg-[#ECE4F9] text-[#0A1068] flex flex-col">
 
         {/* Desktop Header - Rock Solid Responsive, Never Breaks */}
-        <nav aria-label="Desktop Navigation" className="sticky top-0 z-40 bg-[#070CA6] text-white shadow-xl overflow-x-clip">
+        <nav aria-label="Desktop Navigation" className="sticky top-0 z-40 bg-[#070CA6] text-white shadow-xl">
           <div className="max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] mx-auto px-3 sm:px-4 lg:px-6 2xl:px-8 py-2 xl:py-2.5 2xl:py-3.5 min-h-[64px] lg:min-h-[70px] 2xl:min-h-[80px] flex items-center justify-between gap-2 lg:gap-2.5 xl:gap-3.5 2xl:gap-8 flex-wrap lg:flex-nowrap">
 
             {/* Left: Logo & Location */}
@@ -3747,7 +3748,7 @@ export default function HomePage() {
             </div>
 
             {/* Center: Search Bar */}
-            <div className="flex-1 min-w-[140px] max-w-sm lg:max-w-md xl:max-w-lg 2xl:max-w-xl min-[1800px]:max-w-2xl order-last lg:order-none w-full lg:w-auto relative">
+            <div className="flex-1 min-w-[140px] max-w-sm lg:max-w-md xl:max-w-lg 2xl:max-w-xl min-[1800px]:max-w-2xl order-last lg:order-none w-full lg:w-auto relative z-30">
               <div className="w-full bg-white rounded-full py-1.5 xl:py-2 2xl:py-2.5 px-3.5 xl:px-4 2xl:px-5 flex items-center gap-2 xl:gap-2.5 shadow-md focus-within:ring-2 focus-within:ring-[#CCFF00] transition-all">
                 <IconSearch className="w-3.5 h-3.5 xl:w-4 xl:h-4 text-[#0A0FD7] flex-shrink-0" />
                 <input
@@ -4484,7 +4485,7 @@ export default function HomePage() {
         </footer>
 
         {/* Desktop Floating Refer & Earn Widget */}
-        <aside aria-label="Refer and Earn Rewards" className="hidden lg:flex fixed bottom-6 right-6 z-40 items-center">
+        <aside aria-label="Refer and Earn Rewards" className="hidden lg:flex fixed bottom-6 right-6 z-30 items-center">
           <button
             type="button"
             onClick={() => setIsReferralModalOpen(true)}
@@ -4502,7 +4503,7 @@ export default function HomePage() {
 
         {/* Desktop Sticky Floating Bottom Cart Bar (Mirroring Video Flow) */}
         {totalCartCount > 0 && (
-          <aside aria-label="Desktop Cart Sticky Bar" className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 w-full max-w-xl px-4 animate-slide-up">
+          <aside aria-label="Desktop Cart Sticky Bar" className="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 w-full max-w-xl px-4 animate-slide-up">
             <Link
               href="/cart"
               className="w-full bg-[#070CA6] text-white p-3.5 px-6 rounded-full shadow-[0_12px_36px_rgba(7,12,166,0.35)] border-2 border-[#CCFF00] flex items-center justify-between hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer group"

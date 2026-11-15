@@ -5127,74 +5127,30 @@ export default function HomePage() {
 
             {cart.length > 0 && (
               <div className="p-4 border-t border-slate-200 bg-white space-y-2">
-                {!user && (
-                  <div className="p-2.5 bg-amber-50 rounded-xl border border-amber-200 text-[11px] font-bold text-amber-900 flex items-center gap-2">
-                    <span>🔒</span>
-                    <span>Sign in required to confirm delivery address and place order.</span>
-                  </div>
-                )}
-
-                {user && orderType !== "Pickup" && userSavedAddresses.length === 0 && (
-                  <div className="p-2.5 bg-amber-50 rounded-xl border border-amber-300 text-[11px] font-bold text-amber-950 flex items-center justify-between gap-2">
-                    <span className="flex items-center gap-1.5">
-                      <span>📍</span>
-                      <span>Delivery address required to order</span>
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => handleStartEditAddress()}
-                      className="text-[10px] font-black bg-[#0A1068] text-[#CCFF00] px-2.5 py-1 rounded-lg cursor-pointer transition-all hover:bg-[#141A88]"
-                    >
-                      + Add Address
-                    </button>
-                  </div>
-                )}
-
-                <button
-                  type="button"
-                  disabled={isPlacingDrawerOrder}
-                  onClick={handleDrawerPlaceOrder}
-                  className="w-full bg-[#0A1068] hover:bg-[#060B68] text-white p-3.5 rounded-2xl font-black text-sm flex items-center justify-between shadow-lg cursor-pointer transition-all active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
+                <Link
+                  href="/checkout"
+                  onClick={() => setIsCartModalOpen(false)}
+                  className="w-full bg-[#0A1068] hover:bg-[#060B68] text-white p-3.5 rounded-2xl font-black text-sm flex items-center justify-between shadow-lg cursor-pointer transition-all active:scale-[0.98]"
                 >
                   <div className="text-left">
                     <div className="text-[10px] text-indigo-200 uppercase font-bold">Total to Pay</div>
                     <div className="text-base font-black text-[#CCFF00]">₹{grandTotal.toLocaleString("en-IN")}</div>
                   </div>
-                  <div className="flex items-center gap-1.5 bg-[#CCFF00] text-[#0A1068] px-4 py-2 rounded-xl font-black text-xs">
-                    {isPlacingDrawerOrder ? (
-                      <span className="flex items-center gap-1.5">
-                        <svg className="animate-spin h-3.5 w-3.5 text-[#0A1068]" viewBox="0 0 24 24" fill="none">
-                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-                        </svg>
-                        <span>Placing...</span>
-                      </span>
-                    ) : !user ? (
-                      <>
-                        <span>Sign In to Place Order</span>
-                        <IconArrowRight className="w-3.5 h-3.5" />
-                      </>
-                    ) : orderType !== "Pickup" && userSavedAddresses.length === 0 ? (
-                      <>
-                        <span>Add Address to Order</span>
-                        <IconArrowRight className="w-3.5 h-3.5" />
-                      </>
-                    ) : (
-                      <>
-                        <span>{orderType === "Pickup" ? "Confirm Pickup Order" : "Place Delivery Order"}</span>
-                        <IconArrowRight className="w-3.5 h-3.5" />
-                      </>
-                    )}
+                  <div className="flex items-center gap-1.5 bg-[#CCFF00] hover:bg-[#d6ff33] text-[#0A1068] px-4 py-2 rounded-xl font-black text-xs transition-colors">
+                    <span>Open Checkout</span>
+                    <IconArrowRight className="w-3.5 h-3.5" />
                   </div>
-                </button>
-
-                <Link
-                  href="/checkout"
-                  onClick={() => setIsCartModalOpen(false)}
-                  className="block text-center text-xs font-bold text-indigo-700 hover:text-indigo-900 py-1 hover:underline cursor-pointer"
-                >
-                  Open Full Checkout Page with Delivery Address &amp; Vouchers →
                 </Link>
+
+                <div className="text-center">
+                  <Link
+                    href="/checkout"
+                    onClick={() => setIsCartModalOpen(false)}
+                    className="inline-block text-xs font-bold text-indigo-700 hover:text-indigo-900 py-1 hover:underline cursor-pointer"
+                  >
+                    Proceed to Delivery Address, Vouchers &amp; Payment →
+                  </Link>
+                </div>
               </div>
             )}
 

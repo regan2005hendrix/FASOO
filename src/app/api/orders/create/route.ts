@@ -166,6 +166,19 @@ export async function POST(req: Request) {
         cleanCoupon.startsWith("REF-") ||
         cleanCoupon.startsWith("FASOO")
       ) {
+        // Strict format check for referral codes
+        const isStrictReferralPattern =
+          /^FASOO-[A-Z0-9]{4,10}$/.test(cleanCoupon) ||
+          /^REF-[A-Z0-9]{4,10}$/.test(cleanCoupon) ||
+          /^FASOO[A-Z0-9]{4,10}$/.test(cleanCoupon);
+
+        if (!isStrictReferralPattern) {
+          return NextResponse.json(
+            { success: false, error: `Referral code "${cleanCoupon}" is invalid or malformed.` },
+            { status: 400 }
+          );
+        }
+
         // Friend referral code validation
         const userSuffix = user.id.replace(/-/g, "").substring(0, 6).toUpperCase();
         const codeSuffix = cleanCoupon.replace(/^FASOO-?/, "").toUpperCase();
@@ -199,15 +212,53 @@ export async function POST(req: Request) {
             .ilike("referral_code", cleanCoupon)
             .maybeSingle();
           refRecord = data;
-        } catch {
-          // Table may not exist yet
+        } catch { }
+
+        if (!refRecord) {
+          try {
+            const { data: couponRecord } = await db
+              .from("coupons")
+              .select("code")
+              .ilike("code", cleanCoupon)
+              .maybeSingle();
+            if (couponRecord?.code) {
+              refRecord = { id: cleanCoupon, user_id: "system_coupon", referral_code: cleanCoupon };
+            }
+          } catch { }
         }
 
-        matchedReferral = refRecord || {
-          id: cleanCoupon,
-          user_id: "referrer",
-          referral_code: cleanCoupon,
-        };
+        if (!refRecord) {
+          try {
+            if (codeSuffix.length >= 4 && codeSuffix.length <= 8) {
+              const { data: profiles } = await db
+                .from("profiles")
+                .select("id")
+                .limit(500);
+              const matching = profiles?.find((p: any) =>
+                p.id.replace(/-/g, "").substring(0, 6).toUpperCase() === codeSuffix
+              );
+              if (matching) {
+                refRecord = { id: cleanCoupon, user_id: matching.id, referral_code: cleanCoupon };
+              }
+            }
+          } catch { }
+        }
+
+        if (!refRecord) {
+          return NextResponse.json(
+            { success: false, error: `Referral code "${cleanCoupon}" is not recognized or does not exist.` },
+            { status: 400 }
+          );
+        }
+
+        if (refRecord.user_id === user.id) {
+          return NextResponse.json(
+            { success: false, error: "You cannot redeem your own referral code. Share it with friends to earn ₹150 vouchers!" },
+            { status: 400 }
+          );
+        }
+
+        matchedReferral = refRecord;
       } else {
         // Standard coupon single-use check
         const { data: previousCouponOrders } = await db
@@ -229,7 +280,70 @@ export async function POST(req: Request) {
       }
     }
 
-    // 3. Compute Authoritative Pricing Server-Side
+    // 3. Fetch Catalog Menu Items & Enforce Authoritative Server-Side Pricing
+    const { data: dbMenuItems } = await supabase
+      .from("menu_items")
+      .select("id, name, dish_title, slug, price, restaurant_id");
+
+    const fallbackMenuItemId =
+      dbMenuItems && dbMenuItems.length > 0
+        ? dbMenuItems[0].id
+        : "647c169f-43b0-4b09-8568-2532fa17d63b";
+
+    // Validate EVERY cart item against the catalog; reject unknown items and override client prices!
+    const verifiedOrderItems: Array<{
+      item: CartItemInput;
+      matchedDbItem: any;
+      unitPrice: number;
+      qty: number;
+    }> = [];
+
+    for (const it of items) {
+      const cleanName = (it.name || "").toLowerCase().trim();
+      const cleanId = (it.id || "").toLowerCase().trim();
+
+      const matched = dbMenuItems?.find((m: any) => {
+        const mId = (m.id || "").toLowerCase();
+        const mSlug = (m.slug || "").toLowerCase();
+        const mName = (m.name || "").toLowerCase().trim();
+        const mDishTitle = (m.dish_title || "").toLowerCase().trim();
+
+        return (
+          mId === cleanId ||
+          mSlug === cleanId ||
+          mName === cleanName ||
+          mDishTitle === cleanName ||
+          (cleanName.length >= 4 && (mName.includes(cleanName) || cleanName.includes(mName))) ||
+          (cleanName.length >= 4 && mDishTitle && (mDishTitle.includes(cleanName) || cleanName.includes(mDishTitle)))
+        );
+      });
+
+      if (!matched) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: `Dish "${it.name || it.id}" is not recognized or catalogued. Please select an available gourmet dish.`,
+          },
+          { status: 400 }
+        );
+      }
+
+      const qty = Math.min(10, Math.max(1, Number(it.quantity) || 1));
+      const authoritativeUnitPrice = Number(matched.price);
+
+      // Overwrite client item price with database authoritative price!
+      it.price = authoritativeUnitPrice;
+      it.quantity = qty;
+
+      verifiedOrderItems.push({
+        item: it,
+        matchedDbItem: matched,
+        unitPrice: authoritativeUnitPrice,
+        qty,
+      });
+    }
+
+    // Compute Authoritative Pricing Server-Side using verified items
     const pricing = calculateBill({
       items,
       couponCode,
@@ -238,28 +352,18 @@ export async function POST(req: Request) {
     });
 
     // 4. Resolve Restaurant ID
-    // Look up restaurant by item name or get primary kitchen from DB
     const { data: restaurants } = await supabase
       .from("restaurants")
       .select("id, slug, name")
       .limit(9);
 
     const defaultRestaurantId =
-      restaurants && restaurants.length > 0
+      verifiedOrderItems[0]?.matchedDbItem?.restaurant_id ||
+      (restaurants && restaurants.length > 0
         ? restaurants[0].id
-        : "dbb5a793-77b0-4d40-a666-c7bed6c201e5";
+        : "dbb5a793-77b0-4d40-a666-c7bed6c201e5");
 
-    // 5. Fetch available menu items to satisfy foreign key constraint on order_items
-    const { data: dbMenuItems } = await supabase
-      .from("menu_items")
-      .select("id, name, slug, restaurant_id");
-
-    const fallbackMenuItemId =
-      dbMenuItems && dbMenuItems.length > 0
-        ? dbMenuItems[0].id
-        : "647c169f-43b0-4b09-8568-2532fa17d63b";
-
-    // 6. Generate unique order number
+    // 5. Generate unique order number
     const randomSuffix = Math.floor(100000 + Math.random() * 900000);
     const orderNumber = `#FASOO-${randomSuffix}`;
     const deliveryOtp = Math.floor(1000 + Math.random() * 9000).toString();
@@ -366,28 +470,16 @@ export async function POST(req: Request) {
       );
     }
 
-    // 8. Insert Order Items
-    const orderItemRows = items.map((it: CartItemInput) => {
-      // Find matching db menu item or use fallback to satisfy FK
-      const matched = dbMenuItems?.find(
-        (m) =>
-          m.name.toLowerCase().includes(it.name.toLowerCase()) ||
-          it.name.toLowerCase().includes(m.name.toLowerCase())
-      );
-
-      const qty = Math.min(10, Math.max(1, Number(it.quantity) || 1));
-      const unitPrice = Math.max(0, Number(it.price) || 0);
-
-      return {
-        order_id: newOrder.id,
-        menu_item_id: matched ? matched.id : fallbackMenuItemId,
-        item_name: it.name,
-        unit_price: unitPrice,
-        quantity: qty,
-        subtotal: unitPrice * qty,
-        selected_options: it.selectedOptions || [],
-      };
-    });
+    // 8. Insert Order Items using Authoritative Verified Catalog Items
+    const orderItemRows = verifiedOrderItems.map(({ item: it, matchedDbItem, unitPrice, qty }) => ({
+      order_id: newOrder.id,
+      menu_item_id: matchedDbItem.id || fallbackMenuItemId,
+      item_name: matchedDbItem.dish_title || matchedDbItem.name || it.name,
+      unit_price: unitPrice,
+      quantity: qty,
+      subtotal: unitPrice * qty,
+      selected_options: it.selectedOptions || [],
+    }));
 
     const { error: itemsInsertError } = await supabase
       .from("order_items")
@@ -444,13 +536,31 @@ export async function POST(req: Request) {
       order: {
         id: newOrder.id,
         orderNumber: newOrder.order_number,
+        order_number: newOrder.order_number,
         status: newOrder.status,
         grandTotal: newOrder.grand_total,
+        grand_total: newOrder.grand_total,
+        itemTotal: newOrder.item_total,
+        item_total: newOrder.item_total,
+        discount: pricing.discount,
+        discountAmount: pricing.discount,
+        discount_amount: pricing.discount,
+        appliedCoupon: pricing.appliedCoupon,
+        applied_coupon_code: newOrder.applied_coupon_code,
         orderType: newOrder.order_type,
+        order_type: newOrder.order_type,
         deliveryOtp: newOrder.delivery_otp,
+        delivery_otp: newOrder.delivery_otp,
         createdAt: newOrder.created_at,
+        created_at: newOrder.created_at,
         pricing,
       },
+      orderNumber: newOrder.order_number,
+      order_number: newOrder.order_number,
+      grandTotal: newOrder.grand_total,
+      grand_total: newOrder.grand_total,
+      discount: pricing.discount,
+      discountAmount: pricing.discount,
     });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "An unexpected error occurred while placing order.";

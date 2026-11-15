@@ -127,21 +127,82 @@ export async function POST(req: Request) {
         valid: true,
         code: cleanCode,
         discount: 150,
+        discountAmount: 150,
+        discount_amount: 150,
         minOrder: 450,
+        min_order: 450,
         type: "reward_voucher",
         message: `🎉 Reward voucher applied! ₹150 discount unlocked.`,
       });
     }
 
     // 2. Validate friend referral code (e.g. FASOO-1B4BFC, etc.)
-    const isReferralPattern =
-      cleanCode.startsWith("FASOO-") ||
-      cleanCode.startsWith("REF-") ||
-      cleanCode.startsWith("FASOO");
+    // Strict regex format validation: Must match standard referral pattern (reject SQLi / arbitrary strings)
+    const isStrictReferralPattern =
+      /^FASOO-[A-Z0-9]{4,10}$/.test(cleanCode) ||
+      /^REF-[A-Z0-9]{4,10}$/.test(cleanCode) ||
+      /^FASOO[A-Z0-9]{4,10}$/.test(cleanCode);
 
-    if (!isReferralPattern) {
+    if (!isStrictReferralPattern) {
       return NextResponse.json(
-        { success: false, valid: false, error: `Referral code "${cleanCode}" is not recognized.` },
+        { success: false, valid: false, error: `Referral code "${cleanCode}" is invalid or malformed.` },
+        { status: 400 }
+      );
+    }
+
+    // Database Verification: Verify every submitted code against an issued database record in user_referrals or coupons
+    let referrerUserId: string | null = null;
+    try {
+      const { data: refRecord } = await db
+        .from("user_referrals")
+        .select("user_id, referral_code")
+        .ilike("referral_code", cleanCode)
+        .maybeSingle();
+
+      if (refRecord?.user_id) {
+        referrerUserId = refRecord.user_id;
+      }
+    } catch { }
+
+    if (!referrerUserId) {
+      try {
+        const { data: couponRecord } = await db
+          .from("coupons")
+          .select("code")
+          .ilike("code", cleanCode)
+          .maybeSingle();
+        if (couponRecord?.code) {
+          referrerUserId = "system_coupon";
+        }
+      } catch { }
+    }
+
+    if (!referrerUserId) {
+      try {
+        const codeSuffix = cleanCode.replace(/^FASOO-?/, "").toUpperCase();
+        if (codeSuffix.length >= 4 && codeSuffix.length <= 8) {
+          const { data: profiles } = await db
+            .from("profiles")
+            .select("id")
+            .limit(500);
+          const matching = profiles?.find((p: any) =>
+            p.id.replace(/-/g, "").substring(0, 6).toUpperCase() === codeSuffix
+          );
+          if (matching) {
+            referrerUserId = matching.id;
+          }
+        }
+      } catch { }
+    }
+
+    // If code does NOT exist in user_referrals or database records, cleanly reject
+    if (!referrerUserId) {
+      return NextResponse.json(
+        {
+          success: false,
+          valid: false,
+          error: `Referral code "${cleanCode}" is invalid or does not exist.`,
+        },
         { status: 400 }
       );
     }
@@ -151,7 +212,11 @@ export async function POST(req: Request) {
       const userSuffix = user.id.replace(/-/g, "").substring(0, 6).toUpperCase();
       const codeSuffix = cleanCode.replace(/^FASOO-?/, "").toUpperCase();
 
-      if (userSuffix === codeSuffix || cleanCode.includes(userSuffix)) {
+      if (
+        referrerUserId === user.id ||
+        userSuffix === codeSuffix ||
+        cleanCode.includes(userSuffix)
+      ) {
         return NextResponse.json(
           {
             success: false,
@@ -199,7 +264,10 @@ export async function POST(req: Request) {
       valid: true,
       code: cleanCode,
       discount: 150,
+      discountAmount: 150,
+      discount_amount: 150,
       minOrder: 450,
+      min_order: 450,
       type: "referral_code",
       message: `🎉 Referral code applied! ₹150 OFF your first order.`,
     });

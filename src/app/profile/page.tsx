@@ -491,10 +491,10 @@ export default function UserDashboardPage({
   };
 
   return (
-    <div className="min-h-screen bg-[#ECE4F9] text-[#0A1068] flex flex-col justify-between">
+    <div className="min-h-screen bg-[#ECE4F9] text-[#0A1068] flex flex-col justify-between w-full max-w-full overflow-x-hidden">
       {/* Top Header */}
-      <header className="sticky top-0 z-40 bg-gradient-to-r from-[#0204BD] via-[#0306CA] to-[#0A0FD7] text-white shadow-xl border-b border-indigo-900/30 w-full">
-        <div className="max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] mx-auto px-3 sm:px-6 2xl:px-8 py-2.5 sm:py-3.5 min-h-[56px] sm:min-h-[72px] flex items-center justify-between gap-2 sm:gap-4">
+      <header className="sticky top-0 z-40 bg-gradient-to-r from-[#0204BD] via-[#0306CA] to-[#0A0FD7] text-white shadow-xl border-b border-indigo-900/30 w-full max-w-full">
+        <div className="max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] mx-auto px-3 sm:px-6 2xl:px-8 py-2.5 sm:py-3.5 min-h-[56px] sm:min-h-[72px] flex items-center justify-between gap-2 sm:gap-4 w-full">
           <div className="flex items-center gap-2 sm:gap-4 min-w-0 flex-1">
             <Link
               href="/"
@@ -549,9 +549,9 @@ export default function UserDashboardPage({
       </header>
 
       {/* Main Container */}
-      <main className="flex-1 max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] w-full mx-auto px-4 sm:px-6 2xl:px-8 py-6 sm:py-8 pb-28 lg:pb-8 space-y-6">
+      <main className="flex-1 max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] w-full max-w-full mx-auto px-3 sm:px-6 2xl:px-8 py-4 sm:py-8 pb-28 lg:pb-8 space-y-5 sm:space-y-6 overflow-x-hidden">
         {/* User Hero Banner */}
-        <section className="bg-gradient-to-r from-[#070CA6] to-[#0A1068] text-white rounded-[24px] sm:rounded-[32px] p-4 sm:p-8 shadow-xl relative overflow-hidden">
+        <section className="bg-gradient-to-r from-[#070CA6] to-[#0A1068] text-white rounded-[24px] sm:rounded-[32px] p-4 sm:p-8 shadow-xl relative overflow-hidden w-full max-w-full">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 sm:gap-6 relative z-10">
             <div className="flex items-center gap-3.5 sm:gap-5">
               {/* Profile Avatar Badge */}
@@ -640,7 +640,7 @@ export default function UserDashboardPage({
         </section>
 
         {/* Dashboard Tabs Header */}
-        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-1 px-1 -mx-1">
+        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-1 px-0.5 w-full max-w-full">
           <button
             type="button"
             onClick={() => setActiveTab("addresses")}
@@ -1066,15 +1066,15 @@ export default function UserDashboardPage({
                   return (
                     <div
                       key={order.id}
-                      className="bg-white rounded-[24px] p-5 border border-purple-100 shadow-xs hover:shadow-md transition-all flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
+                      className="bg-white rounded-[20px] sm:rounded-[24px] p-3.5 sm:p-5 border border-purple-100 shadow-xs hover:shadow-md transition-all flex flex-col md:flex-row items-start md:items-center justify-between gap-3 sm:gap-4 w-full max-w-full overflow-hidden"
                     >
-                      <div className="space-y-1.5 flex-1 min-w-0">
-                        <div className="flex items-center gap-2.5 flex-wrap">
-                          <span className="font-mono font-black text-xs text-[#0A1068] bg-purple-50 px-2.5 py-1 rounded-lg border border-purple-100">
+                      <div className="space-y-1.5 flex-1 min-w-0 w-full overflow-hidden">
+                        <div className="flex items-center gap-1.5 sm:gap-2.5 flex-wrap">
+                          <span className="font-mono font-black text-[11px] sm:text-xs text-[#0A1068] bg-purple-50 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg border border-purple-100">
                             {order.order_number}
                           </span>
                           <span
-                            className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-md ${order.status === "delivered"
+                            className={`text-[9px] sm:text-[10px] font-black uppercase px-2 py-0.5 rounded-md ${order.status === "delivered"
                                 ? "bg-emerald-100 text-emerald-800"
                                 : order.status === "preparing"
                                   ? "bg-amber-100 text-amber-800"
@@ -1086,11 +1086,11 @@ export default function UserDashboardPage({
                             {order.status.replace(/_/g, " ")}
                           </span>
                           {order.delivery_otp && (
-                            <span className="font-mono font-black text-[10px] text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
+                            <span className="font-mono font-black text-[9px] sm:text-[10px] text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
                               OTP: {order.delivery_otp}
                             </span>
                           )}
-                          <span className="text-xs text-slate-400 font-semibold">
+                          <span className="text-[11px] sm:text-xs text-slate-400 font-semibold whitespace-nowrap">
                             • {new Date(order.created_at).toLocaleDateString("en-IN", {
                               day: "numeric",
                               month: "short",
@@ -1099,18 +1099,18 @@ export default function UserDashboardPage({
                           </span>
                         </div>
 
-                        <div className="text-xs font-semibold text-slate-600 space-y-0.5">
+                        <div className="text-xs font-semibold text-slate-600 space-y-0.5 min-w-0 w-full">
                           <p>
                             Mode: <span className="font-bold text-[#0A1068] capitalize">{order.order_type}</span>
                           </p>
-                          <p className="text-slate-700 flex items-center gap-1">
-                            <span className="text-slate-400 font-bold">Destination:</span>
-                            <span className="font-medium truncate max-w-lg">{destAddress}</span>
+                          <p className="text-slate-700 flex items-center gap-1 min-w-0 w-full overflow-hidden">
+                            <span className="text-slate-400 font-bold shrink-0">Destination:</span>
+                            <span className="font-medium truncate flex-1 min-w-0" title={destAddress}>{destAddress}</span>
                           </p>
                         </div>
                       </div>
 
-                      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 w-full md:w-auto border-t md:border-t-0 border-slate-100 pt-3 md:pt-0 flex-shrink-0">
+                      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 w-full md:w-auto border-t md:border-t-0 border-slate-100 pt-3 md:pt-0 shrink-0">
                         <div className="flex items-center justify-between sm:block text-left sm:text-right pr-0 sm:pr-2">
                           <div className="text-[10px] text-slate-400 font-bold uppercase">Total Paid</div>
                           <div className="text-base font-black text-[#0A1068]">

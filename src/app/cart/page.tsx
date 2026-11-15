@@ -440,13 +440,86 @@ export default function CartPage() {
     }
   }, [user, pastOrdersCount, earnedRewardVouchers, appliedCoupon, itemTotal]);
 
+  // Auto-remove applied coupon if itemTotal drops below minimum order requirement
+  useEffect(() => {
+    if (!appliedCoupon) return;
+    const clean = appliedCoupon.toUpperCase();
+    if (clean === "FAMILY500" && itemTotal < 1499) {
+      setAppliedCoupon(null);
+      setCustomCouponError(`FAMILY500 removed: requires a minimum order of ₹1499.`);
+    } else if (clean === "DINNER40" && itemTotal < 499) {
+      setAppliedCoupon(null);
+      setCustomCouponError(`DINNER40 removed: requires a minimum order of ₹499.`);
+    } else if (clean === "FREEDEL" && itemTotal < 399) {
+      setAppliedCoupon(null);
+      setCustomCouponError(`FREEDEL removed: requires a minimum order of ₹399.`);
+    } else if (clean === "FASOO100" && itemTotal < 599) {
+      setAppliedCoupon(null);
+      setCustomCouponError(`FASOO100 removed: requires a minimum order of ₹599.`);
+    } else if (
+      (clean.startsWith("FASOO-") || clean.startsWith("REF-") || clean.startsWith("REWARD-150-")) &&
+      itemTotal < 450
+    ) {
+      setAppliedCoupon(null);
+      setCustomCouponError(`Coupon ${clean} removed: requires a minimum order of ₹450.`);
+    }
+  }, [itemTotal, appliedCoupon]);
+
   const handleApplyCouponCode = async (code: string) => {
     const clean = code.trim().toUpperCase();
     if (!clean) return;
 
-    if (["DINNER40", "FIRST20", "FREEDEL", "FAMILY500"].includes(clean)) {
-      setAppliedCoupon(clean);
-      setCustomCouponInput(clean);
+    if (clean === "FAMILY500") {
+      if (itemTotal < 1499) {
+        setCustomCouponError(`FAMILY500 requires a minimum order of ₹1499. Add ₹${1499 - itemTotal} more to apply!`);
+        return;
+      }
+      setAppliedCoupon("FAMILY500");
+      setCustomCouponInput("FAMILY500");
+      setCustomCouponError(null);
+      return;
+    }
+
+    if (clean === "DINNER40") {
+      if (itemTotal < 499) {
+        setCustomCouponError(`DINNER40 requires a minimum order of ₹499. Add ₹${499 - itemTotal} more to apply!`);
+        return;
+      }
+      setAppliedCoupon("DINNER40");
+      setCustomCouponInput("DINNER40");
+      setCustomCouponError(null);
+      return;
+    }
+
+    if (clean === "FREEDEL") {
+      if (itemTotal < 399) {
+        setCustomCouponError(`FREEDEL requires a minimum order of ₹399. Add ₹${399 - itemTotal} more to apply!`);
+        return;
+      }
+      setAppliedCoupon("FREEDEL");
+      setCustomCouponInput("FREEDEL");
+      setCustomCouponError(null);
+      return;
+    }
+
+    if (clean === "FIRST20") {
+      if (pastOrdersCount > 0) {
+        setCustomCouponError("FIRST20 is only valid for new customers on their first order.");
+        return;
+      }
+      setAppliedCoupon("FIRST20");
+      setCustomCouponInput("FIRST20");
+      setCustomCouponError(null);
+      return;
+    }
+
+    if (clean === "FASOO100") {
+      if (itemTotal < 599) {
+        setCustomCouponError(`FASOO100 requires a minimum order of ₹599. Add ₹${599 - itemTotal} more to apply!`);
+        return;
+      }
+      setAppliedCoupon("FASOO100");
+      setCustomCouponInput("FASOO100");
       setCustomCouponError(null);
       return;
     }
@@ -1644,6 +1717,15 @@ export default function CartPage() {
                               className="text-xs font-black px-3.5 py-1.5 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 transition-all cursor-pointer flex-shrink-0"
                             >
                               Remove
+                            </button>
+                          ) : c.minOrder && itemTotal < c.minOrder ? (
+                            <button
+                              type="button"
+                              onClick={() => handleApplyCouponCode(c.code)}
+                              className="text-[10.5px] font-black px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-amber-50 text-slate-600 hover:text-amber-700 border border-slate-200 hover:border-amber-200 transition-all cursor-pointer flex-shrink-0"
+                              title={`Requires minimum order of ₹${c.minOrder}`}
+                            >
+                              +Add ₹{c.minOrder - itemTotal}
                             </button>
                           ) : (
                             <button

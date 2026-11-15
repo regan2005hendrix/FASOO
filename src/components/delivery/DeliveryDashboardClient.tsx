@@ -522,9 +522,9 @@ export function DeliveryDashboardClient() {
   }
 
   return (
-    <div className="min-h-screen bg-[#ECE4F9] text-[#0A1068] pb-24 sm:pb-12">
+    <div className="min-h-screen bg-[#ECE4F9] text-[#0A1068] pb-24 sm:pb-12 w-full max-w-full min-w-0 overflow-x-clip">
       {/* Top Sticky Header */}
-      <header className="sticky top-0 z-30 bg-[#0A1068] text-white border-b border-white/10 shadow-md">
+      <header className="sticky top-0 z-30 bg-[#0A1068] text-white border-b border-white/10 shadow-md w-full max-w-full">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <Link
@@ -591,7 +591,7 @@ export function DeliveryDashboardClient() {
         </div>
 
         {/* Horizontal Sub-Navigation Tabs */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 overflow-x-auto no-scrollbar border-t border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 overflow-x-auto no-scrollbar border-t border-white/10 overscroll-x-contain touch-pan-x">
           <nav className="flex items-center gap-1 py-2" aria-label="Delivery sections">
             {SECTION_TABS.map((t) => {
               const isSelected = section === t.id;
@@ -640,7 +640,7 @@ export function DeliveryDashboardClient() {
       </header>
 
       {/* Main Content Container */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-28 sm:pb-8 space-y-5">
+      <main className="flex-1 min-w-0 w-full max-w-full mx-auto max-w-7xl px-4 sm:px-6 pt-5 pb-28 sm:pb-8 space-y-5 overflow-x-clip">
         {partner.account_status !== "active" && (
           <div className="rounded-2xl bg-red-600 text-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-sm">
             <div>

@@ -1079,10 +1079,10 @@ export default function CartPage() {
   }
 
         return (
-        <div className="min-h-screen bg-[#ECE4F9] text-[#0A1068] flex flex-col justify-between">
+        <div className="min-h-screen bg-[#ECE4F9] text-[#0A1068] flex flex-col justify-between w-full max-w-full min-w-0 overflow-x-clip">
           {/* Top Header - Spans Full Width Across Desktop & Mobile */}
-          <header className="sticky top-0 z-40 bg-gradient-to-r from-[#0204BD] via-[#0306CA] to-[#0A0FD7] text-white shadow-xl border-b border-indigo-900/30 w-full">
-            <div className="max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] mx-auto px-3 sm:px-6 2xl:px-8 py-2.5 sm:py-3.5 min-h-[56px] sm:min-h-[72px] 2xl:min-h-[80px] flex items-center justify-between gap-2 sm:gap-4">
+          <header className="sticky top-0 z-40 bg-gradient-to-r from-[#0204BD] via-[#0306CA] to-[#0A0FD7] text-white shadow-xl border-b border-indigo-900/30 w-full max-w-full">
+            <div className="max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] mx-auto px-3 sm:px-6 2xl:px-8 py-2.5 sm:py-3.5 min-h-[56px] sm:min-h-[72px] 2xl:min-h-[80px] flex items-center justify-between gap-2 sm:gap-4 w-full min-w-0">
               <div className="flex items-center gap-2 sm:gap-4 min-w-0 flex-1">
                 <Link
                   href="/"
@@ -1097,7 +1097,7 @@ export default function CartPage() {
                     F
                   </div>
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <h1 className="text-sm sm:text-lg font-black tracking-tight text-white leading-tight truncate">
                         FASOO Secure Checkout
                       </h1>
@@ -1151,7 +1151,7 @@ export default function CartPage() {
           </header>
 
           {/* Main Content - Full Width 2-Column Desktop Grid to Eliminate Empty Space */}
-          <main className="flex-1 max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] w-full mx-auto px-4 sm:px-6 2xl:px-8 py-6 sm:py-8 2xl:py-10 pb-36 lg:pb-10">
+          <main className="flex-1 min-w-0 w-full max-w-full mx-auto max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] px-3 sm:px-6 2xl:px-8 py-4 sm:py-8 2xl:py-10 pb-36 lg:pb-10 overflow-x-clip">
             {/* Guest Sign-In Notice Banner */}
             {!user && cartItems.length > 0 && (
               <div className="mb-6 bg-gradient-to-r from-[#070CA6] via-[#0A1068] to-[#141A88] text-white p-5 sm:p-6 rounded-[28px] shadow-xl border-2 border-[#CCFF00]/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-pop">
@@ -1195,7 +1195,7 @@ export default function CartPage() {
 
                 {/* Dining Voucher Milestone Reward Banner */}
                 {itemTotal >= 600 && (
-                  <div className="bg-gradient-to-r from-rose-50 via-pink-50 to-purple-50 border border-rose-200/80 rounded-[24px] p-4 flex items-center justify-between gap-3 shadow-xs">
+                  <div className="bg-gradient-to-r from-rose-50 via-pink-50 to-purple-50 border border-rose-200/80 rounded-[24px] p-4 flex flex-col items-stretch gap-3 shadow-xs sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-center gap-3">
                       <div className="w-9 h-9 rounded-full bg-rose-500/20 text-rose-600 flex items-center justify-center font-black text-base flex-shrink-0">
                         ★
@@ -1215,7 +1215,7 @@ export default function CartPage() {
                     <button
                       type="button"
                       onClick={() => setShowVoucherModal(true)}
-                      className="bg-rose-600 hover:bg-rose-700 text-white font-black text-xs px-4 py-2 rounded-xl transition-all shadow-xs cursor-pointer flex-shrink-0 active:scale-95"
+                      className="w-full sm:w-auto bg-rose-600 hover:bg-rose-700 text-white font-black text-xs px-4 py-2 rounded-xl transition-all shadow-xs cursor-pointer flex-shrink-0 active:scale-95"
                     >
                       View Details
                     </button>
@@ -1248,8 +1248,8 @@ export default function CartPage() {
 
                 {/* Cart Items Card */}
                 <div className="bg-white rounded-[28px] p-5 sm:p-6 shadow-sm border border-purple-100 space-y-4">
-                  <div className="flex items-center justify-between border-b border-purple-50 pb-3">
-                    <div className="flex items-center gap-2">
+                  <div className="flex flex-col items-start gap-2 border-b border-purple-50 pb-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex min-w-0 items-center gap-2">
                       <h2 className="text-sm sm:text-base font-black text-[#0A1068] uppercase tracking-wider">
                         Your Order Items ({cartItems.length})
                       </h2>
@@ -1280,7 +1280,7 @@ export default function CartPage() {
                       {cartItems.map((item) => (
                         <div
                           key={item.id}
-                          className="pt-4 first:pt-0 flex items-start justify-between gap-4"
+                          className="pt-4 first:pt-0 grid grid-cols-[4rem_minmax(0,1fr)] items-start gap-2.5 min-w-0 sm:flex sm:gap-4"
                         >
                           <div className="w-16 h-16 sm:w-20 sm:h-20 relative rounded-2xl bg-[#F7F3FD] p-1.5 flex-shrink-0 overflow-hidden border border-purple-100">
                             <Image
@@ -1325,7 +1325,7 @@ export default function CartPage() {
                           </div>
 
                           {/* Quantity Stepper (Capped at 10 units maximum) */}
-                          <div className="flex items-center border border-slate-300 rounded-xl bg-slate-50 p-1 flex-shrink-0 shadow-xs">
+                          <div className="col-start-2 justify-self-start flex items-center border border-slate-300 rounded-xl bg-slate-50 p-1 flex-shrink-0 shadow-xs sm:col-auto sm:justify-self-auto">
                             <button
                               type="button"
                               onClick={() => updateQuantity(item.id, -1)}
@@ -1358,8 +1358,8 @@ export default function CartPage() {
 
                 {/* Delivery Address Selection Card */}
                 <div id="checkout-address-section" className="bg-white rounded-[28px] p-5 sm:p-6 shadow-sm border border-purple-100 space-y-3.5 scroll-mt-24">
-                  <div className="flex items-center justify-between border-b border-purple-50 pb-3">
-                    <div className="flex items-center gap-2">
+                  <div className="flex flex-col items-start gap-2 border-b border-purple-50 pb-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex min-w-0 items-center gap-2">
                       <div className="w-8 h-8 rounded-xl bg-purple-50 flex items-center justify-center text-[#0A1068]">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="w-4 h-4">
                           <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
@@ -1517,7 +1517,7 @@ export default function CartPage() {
 
                 {/* Cooking Notes & Delivery Preferences Card */}
                 <div className="bg-white rounded-[28px] p-5 sm:p-6 shadow-sm border border-purple-100 space-y-3.5">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <label className="block text-xs sm:text-sm font-black text-[#0A1068] uppercase tracking-wider">
                       Cooking Instructions &amp; Delivery Notes
                     </label>
@@ -1556,7 +1556,7 @@ export default function CartPage() {
                         setIsInstructionSaved(true);
                       }
                     }}
-                    className="flex items-center gap-2 sm:gap-3"
+                    className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:gap-3"
                   >
                     <div className="relative flex-1">
                       <input
@@ -1589,7 +1589,7 @@ export default function CartPage() {
                     <button
                       type="submit"
                       disabled={!cookingInstructions.trim()}
-                      className={`px-4 sm:px-5 py-3.5 rounded-xl font-black text-xs transition-all flex items-center gap-1.5 flex-shrink-0 cursor-pointer ${isInstructionSaved
+                      className={`w-full sm:w-auto justify-center px-4 sm:px-5 py-3.5 rounded-xl font-black text-xs transition-all flex items-center gap-1.5 flex-shrink-0 cursor-pointer ${isInstructionSaved
                           ? "bg-emerald-600 text-white"
                           : cookingInstructions.trim()
                             ? "bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] shadow-md active:scale-95"

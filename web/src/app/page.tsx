@@ -2775,7 +2775,7 @@ export default function HomePage() {
     });
 
     return (
-      <div className="w-full min-h-screen bg-[#ECE4F9] text-[#0A1068] flex flex-col pb-28 animate-fade-in">
+      <div className="w-full max-w-full min-w-0 min-h-screen bg-[#ECE4F9] text-[#0A1068] flex flex-col pb-28 animate-fade-in overflow-x-clip">
         {/* Sticky Header - Spans Full Width Across Desktop and Mobile */}
         <nav aria-label="Restaurant Header" className="sticky top-0 z-40 bg-gradient-to-r from-[#0204BD] via-[#0306CA] to-[#0A0FD7] text-white shadow-xl border-b border-indigo-900/30 w-full">
           <div className="max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] mx-auto px-3 sm:px-6 2xl:px-8 py-2 h-14 sm:h-16 2xl:h-18 flex items-center justify-between gap-2">
@@ -3122,7 +3122,7 @@ export default function HomePage() {
     }
 
     return (
-      <div className="w-full max-w-[430px] mx-auto min-h-screen bg-[#ECE4F9] relative overflow-x-hidden flex flex-col pb-0 select-none">
+      <div className="w-full max-w-[430px] mx-auto min-h-screen bg-[#ECE4F9] relative overflow-x-clip min-w-0 flex flex-col pb-0 select-none">
 
         {/* Mobile Header */}
         <header className="bg-gradient-to-b from-[#0204BD] via-[#0306CA] to-[#0A0FD7] text-white pt-4 pb-5 px-3.5 rounded-b-[32px] shadow-lg relative z-10">
@@ -3322,7 +3322,7 @@ export default function HomePage() {
                   <span className="text-[10px] font-black text-slate-800 tracking-wide">Tap to scroll</span>
                 </div>
 
-                <div className="mt-2.5 flex items-center gap-3 overflow-x-auto no-scrollbar scroll-smooth pb-1 px-1">
+                <div className="mt-2.5 flex items-center gap-3 overflow-x-auto no-scrollbar scroll-smooth pb-1 px-1 overscroll-x-contain touch-pan-x">
                   {categories.map((cat) => (
                     <button
                       key={cat.id}
@@ -3372,7 +3372,7 @@ export default function HomePage() {
             </div>
 
             {/* Filter Chips with SVGs (NO EMOJIS!) */}
-            <div className="px-3.5 mt-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            <div className="px-3.5 mt-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 overscroll-x-contain touch-pan-x">
               {["All", "Egg", "Offers", "Top Rated"].map((chip) => (
                 <button
                   key={chip}
@@ -5150,51 +5150,30 @@ export default function HomePage() {
                   </div>
                 )}
 
-                <button
-                  type="button"
-                  disabled={isPlacingDrawerOrder}
-                  onClick={handleDrawerPlaceOrder}
-                  className="w-full bg-[#0A1068] hover:bg-[#060B68] text-white p-3.5 rounded-2xl font-black text-sm flex items-center justify-between shadow-lg cursor-pointer transition-all active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
+                <Link
+                  href="/checkout"
+                  onClick={() => setIsCartModalOpen(false)}
+                  className="w-full bg-[#0A1068] hover:bg-[#060B68] text-white p-3.5 rounded-2xl font-black text-sm flex items-center justify-between shadow-lg cursor-pointer transition-all active:scale-[0.98]"
                 >
                   <div className="text-left">
                     <div className="text-[10px] text-indigo-200 uppercase font-bold">Total to Pay</div>
                     <div className="text-base font-black text-[#CCFF00]">₹{grandTotal.toLocaleString("en-IN")}</div>
                   </div>
-                  <div className="flex items-center gap-1.5 bg-[#CCFF00] text-[#0A1068] px-4 py-2 rounded-xl font-black text-xs">
-                    {isPlacingDrawerOrder ? (
-                      <span className="flex items-center gap-1.5">
-                        <svg className="animate-spin h-3.5 w-3.5 text-[#0A1068]" viewBox="0 0 24 24" fill="none">
-                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-                        </svg>
-                        <span>Placing...</span>
-                      </span>
-                    ) : !user ? (
-                      <>
-                        <span>Sign In to Place Order</span>
-                        <IconArrowRight className="w-3.5 h-3.5" />
-                      </>
-                    ) : orderType !== "Pickup" && userSavedAddresses.length === 0 ? (
-                      <>
-                        <span>Add Address to Order</span>
-                        <IconArrowRight className="w-3.5 h-3.5" />
-                      </>
-                    ) : (
-                      <>
-                        <span>{orderType === "Pickup" ? "Confirm Pickup Order" : "Place Delivery Order"}</span>
-                        <IconArrowRight className="w-3.5 h-3.5" />
-                      </>
-                    )}
+                  <div className="flex items-center gap-1.5 bg-[#CCFF00] hover:bg-[#d6ff33] text-[#0A1068] px-4 py-2 rounded-xl font-black text-xs transition-colors">
+                    <span>Open Checkout</span>
+                    <IconArrowRight className="w-3.5 h-3.5" />
                   </div>
-                </button>
-
-                <Link
-                  href="/checkout"
-                  onClick={() => setIsCartModalOpen(false)}
-                  className="block text-center text-xs font-bold text-indigo-700 hover:text-indigo-900 py-1 hover:underline cursor-pointer"
-                >
-                  Open Full Checkout Page with Delivery Address &amp; Vouchers →
                 </Link>
+
+                <div className="text-center">
+                  <Link
+                    href="/checkout"
+                    onClick={() => setIsCartModalOpen(false)}
+                    className="inline-block text-xs font-bold text-indigo-700 hover:text-indigo-900 py-1 hover:underline cursor-pointer"
+                  >
+                    Proceed to Delivery Address, Vouchers &amp; Payment →
+                  </Link>
+                </div>
               </div>
             )}
 
@@ -5460,7 +5439,7 @@ export default function HomePage() {
             <div className="p-5 space-y-4 flex-1 overflow-y-auto no-scrollbar">
 
               {/* City Filter Pills */}
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 overscroll-x-contain touch-pan-x">
                 {["All", "Bengaluru", "Mumbai", "Delhi NCR", "Hyderabad", "Pune"].map((city) => (
                   <button
                     key={city}

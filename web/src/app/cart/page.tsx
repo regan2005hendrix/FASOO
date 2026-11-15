@@ -1004,10 +1004,10 @@ export default function CartPage() {
   }
 
         return (
-        <div className="min-h-screen bg-[#ECE4F9] text-[#0A1068] flex flex-col justify-between">
+        <div className="min-h-screen bg-[#ECE4F9] text-[#0A1068] flex flex-col justify-between w-full max-w-full min-w-0 overflow-x-clip">
           {/* Top Header - Spans Full Width Across Desktop & Mobile */}
-          <header className="sticky top-0 z-40 bg-gradient-to-r from-[#0204BD] via-[#0306CA] to-[#0A0FD7] text-white shadow-xl border-b border-indigo-900/30 w-full">
-            <div className="max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] mx-auto px-3 sm:px-6 2xl:px-8 py-2.5 sm:py-3.5 min-h-[56px] sm:min-h-[72px] 2xl:min-h-[80px] flex items-center justify-between gap-2 sm:gap-4">
+          <header className="sticky top-0 z-40 bg-gradient-to-r from-[#0204BD] via-[#0306CA] to-[#0A0FD7] text-white shadow-xl border-b border-indigo-900/30 w-full max-w-full">
+            <div className="max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] mx-auto px-3 sm:px-6 2xl:px-8 py-2.5 sm:py-3.5 min-h-[56px] sm:min-h-[72px] 2xl:min-h-[80px] flex items-center justify-between gap-2 sm:gap-4 w-full min-w-0">
               <div className="flex items-center gap-2 sm:gap-4 min-w-0 flex-1">
                 <Link
                   href="/"
@@ -1076,7 +1076,7 @@ export default function CartPage() {
           </header>
 
           {/* Main Content - Full Width 2-Column Desktop Grid to Eliminate Empty Space */}
-          <main className="flex-1 max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] w-full mx-auto px-4 sm:px-6 2xl:px-8 py-6 sm:py-8 2xl:py-10 pb-36 lg:pb-10">
+          <main className="flex-1 min-w-0 w-full max-w-full mx-auto max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] px-3 sm:px-6 2xl:px-8 py-4 sm:py-8 2xl:py-10 pb-36 lg:pb-10 overflow-x-clip">
             {/* Guest Sign-In Notice Banner */}
             {!user && cartItems.length > 0 && (
               <div className="mb-6 bg-gradient-to-r from-[#070CA6] via-[#0A1068] to-[#141A88] text-white p-5 sm:p-6 rounded-[28px] shadow-xl border-2 border-[#CCFF00]/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-pop">

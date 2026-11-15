@@ -491,10 +491,10 @@ export default function UserDashboardPage({
   };
 
   return (
-    <div className="min-h-screen bg-[#ECE4F9] text-[#0A1068] flex flex-col justify-between w-full max-w-full overflow-x-hidden">
+    <div className="min-h-screen bg-[#ECE4F9] text-[#0A1068] flex flex-col justify-between w-full max-w-full min-w-0 overflow-x-clip">
       {/* Top Header */}
       <header className="sticky top-0 z-40 bg-gradient-to-r from-[#0204BD] via-[#0306CA] to-[#0A0FD7] text-white shadow-xl border-b border-indigo-900/30 w-full max-w-full">
-        <div className="max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] mx-auto px-3 sm:px-6 2xl:px-8 py-2.5 sm:py-3.5 min-h-[56px] sm:min-h-[72px] flex items-center justify-between gap-2 sm:gap-4 w-full">
+        <div className="max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] mx-auto px-3 sm:px-6 2xl:px-8 py-2.5 sm:py-3.5 min-h-[56px] sm:min-h-[72px] flex items-center justify-between gap-2 sm:gap-4 w-full min-w-0">
           <div className="flex items-center gap-2 sm:gap-4 min-w-0 flex-1">
             <Link
               href="/"
@@ -509,7 +509,7 @@ export default function UserDashboardPage({
                 F
               </div>
               <div className="min-w-0">
-                <h1 className="text-sm sm:text-lg font-black tracking-tight text-white leading-tight truncate">
+                <h1 className="text-xs sm:text-base md:text-lg font-black tracking-tight text-white leading-tight truncate">
                   Member Dashboard
                 </h1>
                 <p className="hidden sm:block text-[11px] font-semibold text-indigo-200">
@@ -549,7 +549,7 @@ export default function UserDashboardPage({
       </header>
 
       {/* Main Container */}
-      <main className="flex-1 max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] w-full max-w-full mx-auto px-3 sm:px-6 2xl:px-8 py-4 sm:py-8 pb-28 lg:pb-8 space-y-5 sm:space-y-6 overflow-x-hidden">
+      <main className="flex-1 min-w-0 w-full max-w-full mx-auto max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] px-3 sm:px-6 2xl:px-8 py-4 sm:py-8 pb-28 lg:pb-8 space-y-5 sm:space-y-6 overflow-x-clip">
         {/* User Hero Banner */}
         <section className="bg-gradient-to-r from-[#070CA6] to-[#0A1068] text-white rounded-[24px] sm:rounded-[32px] p-4 sm:p-8 shadow-xl relative overflow-hidden w-full max-w-full">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 sm:gap-6 relative z-10">
@@ -640,54 +640,56 @@ export default function UserDashboardPage({
         </section>
 
         {/* Dashboard Tabs Header */}
-        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-1 px-0.5 w-full max-w-full">
-          <button
-            type="button"
-            onClick={() => setActiveTab("addresses")}
-            className={`py-2 px-3 sm:py-2.5 sm:px-5 rounded-2xl font-black text-[11px] sm:text-xs transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 shrink-0 ${activeTab === "addresses"
-                ? "bg-[#0A1068] text-[#CCFF00] shadow-md"
-                : "bg-white text-slate-600 hover:text-[#0A1068] border border-purple-100"
-              }`}
-          >
-            <IconPin className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            <span>Saved Addresses ({addresses.length})</span>
-          </button>
+        <div className="w-full max-w-full overflow-hidden">
+          <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-1 px-0.5 w-full max-w-full overscroll-x-contain touch-pan-x">
+            <button
+              type="button"
+              onClick={() => setActiveTab("addresses")}
+              className={`py-2 px-3 sm:py-2.5 sm:px-5 rounded-2xl font-black text-[11px] sm:text-xs transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 shrink-0 ${activeTab === "addresses"
+                  ? "bg-[#0A1068] text-[#CCFF00] shadow-md"
+                  : "bg-white text-slate-600 hover:text-[#0A1068] border border-purple-100"
+                }`}
+            >
+              <IconPin className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <span>Saved Addresses ({addresses.length})</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setActiveTab("orders")}
-            className={`py-2 px-3 sm:py-2.5 sm:px-5 rounded-2xl font-black text-[11px] sm:text-xs transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 shrink-0 ${activeTab === "orders"
-                ? "bg-[#0A1068] text-[#CCFF00] shadow-md"
-                : "bg-white text-slate-600 hover:text-[#0A1068] border border-purple-100"
-              }`}
-          >
-            <IconClock className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            <span>Order History ({orders.length})</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("orders")}
+              className={`py-2 px-3 sm:py-2.5 sm:px-5 rounded-2xl font-black text-[11px] sm:text-xs transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 shrink-0 ${activeTab === "orders"
+                  ? "bg-[#0A1068] text-[#CCFF00] shadow-md"
+                  : "bg-white text-slate-600 hover:text-[#0A1068] border border-purple-100"
+                }`}
+            >
+              <IconClock className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <span>Order History ({orders.length})</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setActiveTab("account")}
-            className={`py-2 px-3 sm:py-2.5 sm:px-5 rounded-2xl font-black text-[11px] sm:text-xs transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 shrink-0 ${activeTab === "account"
-                ? "bg-[#0A1068] text-[#CCFF00] shadow-md"
-                : "bg-white text-slate-600 hover:text-[#0A1068] border border-purple-100"
-              }`}
-          >
-            <IconEdit className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            <span>Account Details</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("account")}
+              className={`py-2 px-3 sm:py-2.5 sm:px-5 rounded-2xl font-black text-[11px] sm:text-xs transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 shrink-0 ${activeTab === "account"
+                  ? "bg-[#0A1068] text-[#CCFF00] shadow-md"
+                  : "bg-white text-slate-600 hover:text-[#0A1068] border border-purple-100"
+                }`}
+            >
+              <IconEdit className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <span>Account Details</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setActiveTab("rewards")}
-            className={`py-2 px-3 sm:py-2.5 sm:px-5 rounded-2xl font-black text-[11px] sm:text-xs transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 shrink-0 ${activeTab === "rewards"
-                ? "bg-[#0A1068] text-[#CCFF00] shadow-md"
-                : "bg-[#CCFF00]/15 text-[#0A1068] hover:bg-[#CCFF00]/30 border border-[#CCFF00]/40"
-              }`}
-          >
-            <span>🎁</span>
-            <span>Referrals &amp; Rewards (Earn ₹150)</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("rewards")}
+              className={`py-2 px-3 sm:py-2.5 sm:px-5 rounded-2xl font-black text-[11px] sm:text-xs transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 shrink-0 ${activeTab === "rewards"
+                  ? "bg-[#0A1068] text-[#CCFF00] shadow-md"
+                  : "bg-[#CCFF00]/15 text-[#0A1068] hover:bg-[#CCFF00]/30 border border-[#CCFF00]/40"
+                }`}
+            >
+              <span>🎁</span>
+              <span>Referrals &amp; Rewards (Earn ₹150)</span>
+            </button>
+          </div>
         </div>
 
         {/* ================================================================= */}
@@ -1066,15 +1068,15 @@ export default function UserDashboardPage({
                   return (
                     <div
                       key={order.id}
-                      className="bg-white rounded-[20px] sm:rounded-[24px] p-3.5 sm:p-5 border border-purple-100 shadow-xs hover:shadow-md transition-all flex flex-col md:flex-row items-start md:items-center justify-between gap-3 sm:gap-4 w-full max-w-full overflow-hidden"
+                      className="bg-white rounded-[20px] sm:rounded-[24px] p-3.5 sm:p-5 border border-purple-100 shadow-xs hover:shadow-md transition-all flex flex-col md:flex-row items-start md:items-center justify-between gap-3 sm:gap-4 w-full max-w-full min-w-0 overflow-hidden box-border"
                     >
                       <div className="space-y-1.5 flex-1 min-w-0 w-full overflow-hidden">
-                        <div className="flex items-center gap-1.5 sm:gap-2.5 flex-wrap">
-                          <span className="font-mono font-black text-[11px] sm:text-xs text-[#0A1068] bg-purple-50 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg border border-purple-100">
+                        <div className="grid grid-cols-2 items-center gap-1.5 sm:flex sm:gap-2 sm:flex-wrap min-w-0 w-full">
+                          <span className="font-mono font-black text-[11px] sm:text-xs text-[#0A1068] bg-purple-50 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg border border-purple-100 shrink-0">
                             {order.order_number}
                           </span>
                           <span
-                            className={`text-[9px] sm:text-[10px] font-black uppercase px-2 py-0.5 rounded-md ${order.status === "delivered"
+                            className={`text-[9px] sm:text-[10px] font-black uppercase px-2 py-0.5 rounded-md shrink-0 ${order.status === "delivered"
                                 ? "bg-emerald-100 text-emerald-800"
                                 : order.status === "preparing"
                                   ? "bg-amber-100 text-amber-800"
@@ -1086,11 +1088,11 @@ export default function UserDashboardPage({
                             {order.status.replace(/_/g, " ")}
                           </span>
                           {order.delivery_otp && (
-                            <span className="font-mono font-black text-[9px] sm:text-[10px] text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
+                            <span className="font-mono font-black text-[9px] sm:text-[10px] text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md shrink-0">
                               OTP: {order.delivery_otp}
                             </span>
                           )}
-                          <span className="text-[11px] sm:text-xs text-slate-400 font-semibold whitespace-nowrap">
+                          <span className="col-span-2 text-[11px] sm:col-auto sm:text-xs text-slate-400 font-semibold whitespace-nowrap shrink-0">
                             • {new Date(order.created_at).toLocaleDateString("en-IN", {
                               day: "numeric",
                               month: "short",
@@ -1099,30 +1101,30 @@ export default function UserDashboardPage({
                           </span>
                         </div>
 
-                        <div className="text-xs font-semibold text-slate-600 space-y-0.5 min-w-0 w-full">
+                        <div className="text-xs font-semibold text-slate-600 space-y-1 min-w-0 w-full pt-1">
                           <p>
                             Mode: <span className="font-bold text-[#0A1068] capitalize">{order.order_type}</span>
                           </p>
-                          <p className="text-slate-700 flex items-center gap-1 min-w-0 w-full overflow-hidden">
-                            <span className="text-slate-400 font-bold shrink-0">Destination:</span>
-                            <span className="font-medium truncate flex-1 min-w-0" title={destAddress}>{destAddress}</span>
-                          </p>
+                          <div className="text-slate-700 min-w-0 w-full break-words">
+                            <span className="text-slate-400 font-bold mr-1">Destination:</span>
+                            <span className="font-medium text-slate-700 leading-relaxed break-words">{destAddress}</span>
+                          </div>
                         </div>
                       </div>
 
-                      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 w-full md:w-auto border-t md:border-t-0 border-slate-100 pt-3 md:pt-0 shrink-0">
+                      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 w-full md:w-auto border-t md:border-t-0 border-slate-100 pt-3 md:pt-0 shrink-0 min-w-0">
                         <div className="flex items-center justify-between sm:block text-left sm:text-right pr-0 sm:pr-2">
                           <div className="text-[10px] text-slate-400 font-bold uppercase">Total Paid</div>
-                          <div className="text-base font-black text-[#0A1068]">
+                          <div className="text-base sm:text-lg font-black text-[#0A1068]">
                             ₹{order.grand_total.toLocaleString("en-IN")}
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-2 w-full sm:w-auto">
+                        <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto">
                           <button
                             type="button"
                             onClick={() => setTrackingOrder(order)}
-                            className="flex-1 sm:flex-initial justify-center bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs py-2 px-3 sm:px-4 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 shadow-sm whitespace-nowrap"
+                            className="w-full sm:w-auto justify-center bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs py-2.5 px-3 sm:px-4 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 shadow-sm min-h-[44px]"
                           >
                             <span>Track Live Order</span>
                             <span>🛵</span>
@@ -1130,7 +1132,7 @@ export default function UserDashboardPage({
 
                           <Link
                             href="/"
-                            className="text-center bg-slate-100 hover:bg-slate-200 text-[#0A1068] font-black text-xs py-2 px-3 sm:px-3.5 rounded-xl transition-all whitespace-nowrap"
+                            className="w-full sm:w-auto text-center justify-center bg-slate-100 hover:bg-slate-200 text-[#0A1068] font-black text-xs py-2.5 px-3 sm:px-3.5 rounded-xl transition-all flex items-center min-h-[44px]"
                           >
                             Reorder
                           </Link>

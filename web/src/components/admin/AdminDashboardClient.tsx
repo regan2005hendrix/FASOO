@@ -171,7 +171,7 @@ export function AdminDashboardClient({
   const { foodItemsSold, orders, revenue } = data.summary;
 
   return (
-    <div className="min-h-screen bg-[#ECE4F9] text-[#0A1068] overflow-x-hidden">
+    <div className="min-h-screen bg-[#ECE4F9] text-[#0A1068] w-full max-w-full min-w-0 overflow-x-clip">
       {/* Dark Indigo Operations Command Bar */}
       <header className="bg-[#0A1068] text-white border-b border-indigo-900">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
@@ -221,7 +221,7 @@ export function AdminDashboardClient({
             </button>
           </div>
         </div>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-3 flex overflow-x-auto no-scrollbar flex-nowrap sm:flex-wrap items-center gap-2 border-t border-white/10 pt-2.5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-3 flex overflow-x-auto no-scrollbar flex-nowrap sm:flex-wrap items-center gap-2 border-t border-white/10 pt-2.5 overscroll-x-contain touch-pan-x">
           <button
             type="button"
             onClick={() => setActiveModule("sales")}
@@ -258,7 +258,7 @@ export function AdminDashboardClient({
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <main className="flex-1 min-w-0 w-full max-w-full mx-auto max-w-7xl px-4 sm:px-6 py-6 space-y-6 overflow-x-clip">
         {activeModule === "delivery" ? (
           <AdminDeliveryManager />
         ) : activeModule === "applications" ? (

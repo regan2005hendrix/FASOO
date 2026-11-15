@@ -1,27 +1,25 @@
 {
   "meta": {
     "title": "FASOO Gourmet Kitchens - Senior QA End-to-End Audit",
-    "timestamp": "2026-11-15T05:20:04.258Z",
-    "commit": "ffe2b26aef9618c58d87eb33720dea10b2cc8ab0",
+    "timestamp": "2026-11-15T06:22:01.834Z",
+    "commit": "dd7227419a66a0dbe0cb347098535d18ced3e1b7",
     "nodeVersion": "v26.13.0",
     "baseUrl": "http://localhost:3000",
     "evidenceDir": "C:\\Users\\Regan Hendriques\\FASOO\\qa_evidence"
   },
   "summary": {
-    "total": 99,
-    "passed": 99,
-    "failed": 0,
+    "total": 97,
+    "passed": 83,
+    "failed": 14,
     "blocked": 0
   },
   "testAccounts": {
     "accountA": {
-      "id": "6f8531df-06c9-4073-be48-5cd154529e77",
-      "email": "qa_referrer_a_1794720021392@fasootest.com",
+      "email": "qa_referrer_a_1794723745631@fasootest.com",
       "role": "Referrer"
     },
     "accountB": {
-      "id": "feeb413f-3f8f-4aa6-87b3-534e8c220ec4",
-      "email": "qa_referred_b_1794720021392@fasootest.com",
+      "email": "qa_referred_b_1794723745631@fasootest.com",
       "role": "Referred Customer"
     }
   },
@@ -33,7 +31,7 @@
       "details": "Expected HTTP 200, received 200",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:07.103Z"
+      "timestamp": "2026-11-15T06:22:07.640Z"
     },
     {
       "category": "navigation",
@@ -42,7 +40,7 @@
       "details": "All assets resolved cleanly",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:07.115Z"
+      "timestamp": "2026-11-15T06:22:07.663Z"
     },
     {
       "category": "navigation",
@@ -51,7 +49,7 @@
       "details": "Expected HTTP 200, received 200",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:08.050Z"
+      "timestamp": "2026-11-15T06:22:08.993Z"
     },
     {
       "category": "navigation",
@@ -60,7 +58,7 @@
       "details": "All assets resolved cleanly",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:08.058Z"
+      "timestamp": "2026-11-15T06:22:08.998Z"
     },
     {
       "category": "navigation",
@@ -69,7 +67,7 @@
       "details": "Expected HTTP 200, received 200",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:08.870Z"
+      "timestamp": "2026-11-15T06:22:10.152Z"
     },
     {
       "category": "navigation",
@@ -78,7 +76,7 @@
       "details": "All assets resolved cleanly",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:08.876Z"
+      "timestamp": "2026-11-15T06:22:10.155Z"
     },
     {
       "category": "navigation",
@@ -87,7 +85,7 @@
       "details": "Expected HTTP 200, received 200",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:09.858Z"
+      "timestamp": "2026-11-15T06:22:11.127Z"
     },
     {
       "category": "navigation",
@@ -96,7 +94,7 @@
       "details": "All assets resolved cleanly",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:09.865Z"
+      "timestamp": "2026-11-15T06:22:11.184Z"
     },
     {
       "category": "navigation",
@@ -105,7 +103,7 @@
       "details": "Expected HTTP 200, received 200",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:10.513Z"
+      "timestamp": "2026-11-15T06:22:12.436Z"
     },
     {
       "category": "navigation",
@@ -114,7 +112,7 @@
       "details": "All assets resolved cleanly",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:10.519Z"
+      "timestamp": "2026-11-15T06:22:12.709Z"
     },
     {
       "category": "navigation",
@@ -123,7 +121,7 @@
       "details": "Expected HTTP 200, received 200",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:11.617Z"
+      "timestamp": "2026-11-15T06:22:14.605Z"
     },
     {
       "category": "navigation",
@@ -132,7 +130,7 @@
       "details": "All assets resolved cleanly",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:11.625Z"
+      "timestamp": "2026-11-15T06:22:14.613Z"
     },
     {
       "category": "navigation",
@@ -141,7 +139,7 @@
       "details": "Expected HTTP 200, received 200",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:12.228Z"
+      "timestamp": "2026-11-15T06:22:15.611Z"
     },
     {
       "category": "navigation",
@@ -150,7 +148,7 @@
       "details": "All assets resolved cleanly",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:12.231Z"
+      "timestamp": "2026-11-15T06:22:15.617Z"
     },
     {
       "category": "navigation",
@@ -159,7 +157,7 @@
       "details": "Expected HTTP 200, received 200",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:13.291Z"
+      "timestamp": "2026-11-15T06:22:16.619Z"
     },
     {
       "category": "navigation",
@@ -168,7 +166,7 @@
       "details": "All assets resolved cleanly",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:13.298Z"
+      "timestamp": "2026-11-15T06:22:16.623Z"
     },
     {
       "category": "navigation",
@@ -177,7 +175,7 @@
       "details": "Expected HTTP 200, received 200",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:14.334Z"
+      "timestamp": "2026-11-15T06:22:17.621Z"
     },
     {
       "category": "navigation",
@@ -186,7 +184,7 @@
       "details": "All assets resolved cleanly",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:14.336Z"
+      "timestamp": "2026-11-15T06:22:17.628Z"
     },
     {
       "category": "navigation",
@@ -195,7 +193,7 @@
       "details": "Expected HTTP 200, received 200",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:15.425Z"
+      "timestamp": "2026-11-15T06:22:18.628Z"
     },
     {
       "category": "navigation",
@@ -204,7 +202,7 @@
       "details": "All assets resolved cleanly",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:15.429Z"
+      "timestamp": "2026-11-15T06:22:18.636Z"
     },
     {
       "category": "navigation",
@@ -213,7 +211,7 @@
       "details": "Expected HTTP 200, received 200",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:16.128Z"
+      "timestamp": "2026-11-15T06:22:19.633Z"
     },
     {
       "category": "navigation",
@@ -222,7 +220,7 @@
       "details": "All assets resolved cleanly",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:16.130Z"
+      "timestamp": "2026-11-15T06:22:19.635Z"
     },
     {
       "category": "navigation",
@@ -231,7 +229,7 @@
       "details": "Expected HTTP 200, received 200",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:16.909Z"
+      "timestamp": "2026-11-15T06:22:20.661Z"
     },
     {
       "category": "navigation",
@@ -240,7 +238,7 @@
       "details": "All assets resolved cleanly",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:16.913Z"
+      "timestamp": "2026-11-15T06:22:20.671Z"
     },
     {
       "category": "navigation",
@@ -249,7 +247,7 @@
       "details": "Expected HTTP 200, received 200",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:17.924Z"
+      "timestamp": "2026-11-15T06:22:21.664Z"
     },
     {
       "category": "navigation",
@@ -258,7 +256,7 @@
       "details": "All assets resolved cleanly",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:17.927Z"
+      "timestamp": "2026-11-15T06:22:21.669Z"
     },
     {
       "category": "navigation",
@@ -267,7 +265,7 @@
       "details": "Expected HTTP 200, received 200",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:18.609Z"
+      "timestamp": "2026-11-15T06:22:22.418Z"
     },
     {
       "category": "navigation",
@@ -276,7 +274,7 @@
       "details": "All assets resolved cleanly",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:18.615Z"
+      "timestamp": "2026-11-15T06:22:22.429Z"
     },
     {
       "category": "navigation",
@@ -285,7 +283,7 @@
       "details": "Expected HTTP 200, received 200",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:19.445Z"
+      "timestamp": "2026-11-15T06:22:23.653Z"
     },
     {
       "category": "navigation",
@@ -294,7 +292,7 @@
       "details": "All assets resolved cleanly",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:19.447Z"
+      "timestamp": "2026-11-15T06:22:23.656Z"
     },
     {
       "category": "navigation",
@@ -303,7 +301,7 @@
       "details": "Expected HTTP 200, received 200",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:20.361Z"
+      "timestamp": "2026-11-15T06:22:24.626Z"
     },
     {
       "category": "navigation",
@@ -312,7 +310,7 @@
       "details": "All assets resolved cleanly",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:20.364Z"
+      "timestamp": "2026-11-15T06:22:24.632Z"
     },
     {
       "category": "navigation",
@@ -321,70 +319,70 @@
       "details": "Expected HTTP 404, received 404",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:21.392Z"
+      "timestamp": "2026-11-15T06:22:25.631Z"
     },
     {
       "category": "auth",
       "name": "Account A (Referrer) Identity Provisioning",
-      "passed": true,
-      "details": "Created Account A: qa_referrer_a_1794720021392@fasootest.com (ID: 6f8531df-06c9-4073-be48-5cd154529e77)",
-      "severity": "PASS",
+      "passed": false,
+      "details": "Failed: fetch failed",
+      "severity": "P0",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:22.530Z"
+      "timestamp": "2026-11-15T06:22:40.877Z"
     },
     {
       "category": "auth",
       "name": "Account B (Referred Customer) Identity Provisioning",
-      "passed": true,
-      "details": "Created Account B: qa_referred_b_1794720021392@fasootest.com (ID: feeb413f-3f8f-4aa6-87b3-534e8c220ec4)",
-      "severity": "PASS",
+      "passed": false,
+      "details": "Failed: fetch failed",
+      "severity": "P0",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:22.879Z"
+      "timestamp": "2026-11-15T06:22:51.483Z"
     },
     {
       "category": "auth",
       "name": "Invalid Credentials Rejection",
       "passed": true,
-      "details": "Authentication rejected as expected: Invalid login credentials",
+      "details": "Authentication rejected as expected: fetch failed",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:23.256Z"
+      "timestamp": "2026-11-15T06:23:02.096Z"
     },
     {
       "category": "auth",
       "name": "Account A Authentication & JWT Issuance",
-      "passed": true,
-      "details": "JWT issued with valid session cookie",
-      "severity": "PASS",
+      "passed": false,
+      "details": "Failed: fetch failed",
+      "severity": "P0",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:23.605Z"
+      "timestamp": "2026-11-15T06:23:12.705Z"
     },
     {
       "category": "auth",
       "name": "Account B Authentication & JWT Issuance",
-      "passed": true,
-      "details": "JWT issued with valid session cookie",
-      "severity": "PASS",
+      "passed": false,
+      "details": "Failed: Invalid login credentials",
+      "severity": "P0",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:23.937Z"
+      "timestamp": "2026-11-15T06:23:19.463Z"
     },
     {
       "category": "referrals",
       "name": "Account A Referral Code Generation & Format",
-      "passed": true,
-      "details": "Generated Code: FASOO-6F8531 | Share URL: http://localhost:3000/?ref=FASOO-6F8531 | Format Match: true",
-      "severity": "PASS",
+      "passed": false,
+      "details": "Generated Code:  | Share URL: undefined | Format Match: false",
+      "severity": "P0",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:27.952Z"
+      "timestamp": "2026-11-15T06:23:19.520Z"
     },
     {
       "category": "referrals",
       "name": "Self-Referral Prevention Vector",
       "passed": true,
-      "details": "Self-referral correctly blocked. Server response: You cannot use your own referral code. Share it with friends to earn ₹150 vouchers!",
+      "details": "Self-referral correctly blocked. Server response: Please enter a referral code.",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:29.516Z"
+      "timestamp": "2026-11-15T06:23:19.539Z"
     },
     {
       "category": "referrals",
@@ -393,7 +391,7 @@
       "details": "Server cleanly rejected invalid code: Referral code \"FASOO-NONEXISTENT999\" is invalid or malformed.",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:29.869Z"
+      "timestamp": "2026-11-15T06:23:19.548Z"
     },
     {
       "category": "referrals",
@@ -402,16 +400,16 @@
       "details": "Payload safely rejected without exception: Referral code \"FASOO-' OR '1'='1\" is invalid or malformed.",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:30.185Z"
+      "timestamp": "2026-11-15T06:23:19.555Z"
     },
     {
       "category": "referrals",
       "name": "Referral Minimum Order Threshold Enforcement (Requires >= ₹450)",
-      "passed": true,
-      "details": "Under-threshold order blocked: Referral code \"FASOO-6F8531\" requires a minimum order of ₹450. Add ₹200 more to apply!",
-      "severity": "PASS",
+      "passed": false,
+      "details": "Under-threshold order blocked: Please enter a referral code.",
+      "severity": "P1",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:31.520Z"
+      "timestamp": "2026-11-15T06:23:19.563Z"
     },
     {
       "category": "referrals",
@@ -420,25 +418,25 @@
       "details": "Account A active reward vouchers: 0 (Expected: 0)",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:32.907Z"
+      "timestamp": "2026-11-15T06:23:19.568Z"
     },
     {
       "category": "referrals",
       "name": "Account B Inbound Referral Code Validation (New User)",
-      "passed": true,
-      "details": "Referral valid: true | Discount: ₹150 | Min Order: ₹450",
-      "severity": "PASS",
+      "passed": false,
+      "details": "Referral valid: false | Discount: ₹undefined | Min Order: ₹undefined",
+      "severity": "P0",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:34.429Z"
+      "timestamp": "2026-11-15T06:23:19.574Z"
     },
     {
       "category": "referrals",
       "name": "Account B Qualifying Order Placement with Referral Code",
-      "passed": true,
-      "details": "Order Number: #FASOO-777162 | Total Paid: ₹492 | Applied Code: FASOO-6F8531",
-      "severity": "PASS",
+      "passed": false,
+      "details": "Order Number: undefined | Total Paid: ₹undefined | Applied Code: undefined",
+      "severity": "P0",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:38.679Z"
+      "timestamp": "2026-11-15T06:23:19.587Z"
     },
     {
       "category": "referrals",
@@ -447,61 +445,61 @@
       "details": "Account A vouchers while friend's order is pending: 0 (Expected: 0)",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:40.635Z"
+      "timestamp": "2026-11-15T06:23:19.590Z"
     },
     {
       "category": "referrals",
       "name": "Qualifying Order Marked as Delivered by Operations/Rider",
-      "passed": true,
-      "details": "Order #FASOO-777162 transitioned to 'delivered'",
-      "severity": "PASS",
+      "passed": false,
+      "details": "invalid input syntax for type uuid: \"undefined\"",
+      "severity": "P0",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:41.783Z"
+      "timestamp": "2026-11-15T06:23:20.476Z"
     },
     {
       "category": "referrals",
       "name": "Account A Successfully Receives ₹150 Reward Voucher Post-Delivery",
-      "passed": true,
-      "details": "Voucher Generated: REWARD-150-777162 | Delivered Referrals: 1 | Rewards Count: 1",
-      "severity": "PASS",
+      "passed": false,
+      "details": "Voucher Generated:  | Delivered Referrals: 1 | Rewards Count: 0",
+      "severity": "P0",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:43.810Z"
+      "timestamp": "2026-11-15T06:23:20.481Z"
     },
     {
       "category": "referrals",
       "name": "Voucher Cross-Account Theft Prevention (Account B Cannot Claim Account A Voucher)",
       "passed": true,
-      "details": "Hijack attempt blocked. Message: Reward voucher \"REWARD-150-777162\" is only activated after a referred friend completes their order and it is delivered.",
+      "details": "Hijack attempt blocked. Message: Please enter a referral code.",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:45.878Z"
+      "timestamp": "2026-11-15T06:23:20.486Z"
     },
     {
       "category": "referrals",
       "name": "Account A Successfully Redeems Earned Reward Voucher at Checkout",
-      "passed": true,
-      "details": "Order #FASOO-382749 confirmed with ₹150 discount using REWARD-150-777162",
-      "severity": "PASS",
+      "passed": false,
+      "details": "Order undefined confirmed with ₹150 discount using ",
+      "severity": "P0",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:50.038Z"
+      "timestamp": "2026-11-15T06:23:20.492Z"
     },
     {
       "category": "referrals",
       "name": "Single-Use Voucher Enforcement (Double Redemption Blocked)",
-      "passed": true,
-      "details": "Double redemption blocked as expected: Reward voucher \"REWARD-150-777162\" has already been redeemed.",
-      "severity": "PASS",
+      "passed": false,
+      "details": "Double redemption blocked as expected: Please sign in to place your gourmet food order.",
+      "severity": "P0",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:50.518Z"
+      "timestamp": "2026-11-15T06:23:20.498Z"
     },
     {
       "category": "referrals",
       "name": "Referral Restricted to First Order Only (Existing Customer Blocked)",
       "passed": true,
-      "details": "Repeat user referral blocked: Referral discount is only valid for new users on their first order with FASOO.",
+      "details": "Repeat user referral blocked: Please enter a referral code.",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:51.957Z"
+      "timestamp": "2026-11-15T06:23:20.502Z"
     },
     {
       "category": "referrals",
@@ -510,25 +508,25 @@
       "details": "Req 1 valid: false, Req 2 valid: false — Consistent atomic state maintained",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:54.399Z"
+      "timestamp": "2026-11-15T06:23:20.512Z"
     },
     {
       "category": "referrals",
       "name": "Referral State Persistence Across Authentication Cycles (Logout/Login/Refresh)",
-      "passed": true,
-      "details": "Expected Code: FASOO-6F8531 | Persisted Code: FASOO-6F8531",
-      "severity": "PASS",
+      "passed": false,
+      "details": "Failed: Expected , got undefined. Server response: {\"success\":false,\"error\":\"Please sign in to view your referral rewards.\"} | Signin err: Invalid login credentials",
+      "severity": "P1",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:57.539Z"
+      "timestamp": "2026-11-15T06:23:21.132Z"
     },
     {
       "category": "security",
       "name": "Server-Authoritative Pricing (Client Price Tampering Overridden)",
-      "passed": true,
-      "details": "Client sent item_total: ₹1, Server enforced item_total: ₹290 | Grand Total: ₹345",
-      "severity": "PASS",
+      "passed": false,
+      "details": "Client sent item_total: ₹1, Server enforced item_total: ₹undefined | Grand Total: ₹undefined",
+      "severity": "P0",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:59.961Z"
+      "timestamp": "2026-11-15T06:23:21.136Z"
     },
     {
       "category": "functional",
@@ -537,7 +535,7 @@
       "details": "Applied: DINNER40 | Discount: ₹200 | Delivery Fee: ₹35",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:59.965Z"
+      "timestamp": "2026-11-15T06:23:21.147Z"
     },
     {
       "category": "functional",
@@ -546,7 +544,7 @@
       "details": "Applied: FIRST20 | Discount: ₹100 | Delivery Fee: ₹35",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:59.968Z"
+      "timestamp": "2026-11-15T06:23:21.151Z"
     },
     {
       "category": "functional",
@@ -555,7 +553,7 @@
       "details": "Applied: FREEDEL | Discount: ₹0 | Delivery Fee: ₹0",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:59.971Z"
+      "timestamp": "2026-11-15T06:23:21.155Z"
     },
     {
       "category": "functional",
@@ -564,7 +562,7 @@
       "details": "Applied: FAMILY500 | Discount: ₹500 | Delivery Fee: ₹35",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:59.974Z"
+      "timestamp": "2026-11-15T06:23:21.161Z"
     },
     {
       "category": "functional",
@@ -573,25 +571,7 @@
       "details": "Applied: None | Discount: ₹0 | Delivery Fee: ₹35",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:20:59.979Z"
-    },
-    {
-      "category": "functional",
-      "name": "Order Tracking Endpoint Resolution (Customer Session)",
-      "passed": true,
-      "details": "Status: delivered | Kitchen: The Smash House | OTP: 2228",
-      "severity": "PASS",
-      "screenshot": null,
-      "timestamp": "2026-11-15T05:21:01.239Z"
-    },
-    {
-      "category": "security",
-      "name": "Order Tracking Security: Unauthenticated Access Blocked",
-      "passed": true,
-      "details": "Expected HTTP 401, received HTTP 401",
-      "severity": "PASS",
-      "screenshot": null,
-      "timestamp": "2026-11-15T05:21:01.243Z"
+      "timestamp": "2026-11-15T06:23:21.164Z"
     },
     {
       "category": "security",
@@ -600,7 +580,7 @@
       "details": "Expected HTTP 401, received HTTP 401",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:21:01.246Z"
+      "timestamp": "2026-11-15T06:23:21.171Z"
     },
     {
       "category": "security",
@@ -609,7 +589,7 @@
       "details": "Customer token to /api/admin/analytics received HTTP 401",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:21:01.249Z"
+      "timestamp": "2026-11-15T06:23:21.176Z"
     },
     {
       "category": "admin",
@@ -618,7 +598,7 @@
       "details": "Admin session authenticated successfully",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:21:01.252Z"
+      "timestamp": "2026-11-15T06:23:21.186Z"
     },
     {
       "category": "admin",
@@ -627,7 +607,7 @@
       "details": "Total Orders: 46 | All-Time Revenue: ₹26274 | Active Customers: 25",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:21:01.868Z"
+      "timestamp": "2026-11-15T06:23:22.206Z"
     },
     {
       "category": "admin",
@@ -636,7 +616,7 @@
       "details": "Orders in fleet queue: 46 | Active partners: 1 | COD Ledger entries: 22",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:21:02.357Z"
+      "timestamp": "2026-11-15T06:23:23.048Z"
     },
     {
       "category": "admin",
@@ -645,7 +625,7 @@
       "details": "Pending applications: 3",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:21:02.678Z"
+      "timestamp": "2026-11-15T06:23:23.282Z"
     },
     {
       "category": "responsive",
@@ -654,7 +634,7 @@
       "details": "Perfect viewport containment",
       "severity": "PASS",
       "screenshot": "Mobile_375x667_Homepage.png",
-      "timestamp": "2026-11-15T05:21:04.051Z"
+      "timestamp": "2026-11-15T06:23:24.934Z"
     },
     {
       "category": "responsive",
@@ -663,7 +643,7 @@
       "details": "Perfect viewport containment",
       "severity": "PASS",
       "screenshot": "Mobile_375x667_Cart.png",
-      "timestamp": "2026-11-15T05:21:05.210Z"
+      "timestamp": "2026-11-15T06:23:26.165Z"
     },
     {
       "category": "responsive",
@@ -672,7 +652,7 @@
       "details": "Perfect viewport containment",
       "severity": "PASS",
       "screenshot": "Mobile_375x667_Checkout.png",
-      "timestamp": "2026-11-15T05:21:06.712Z"
+      "timestamp": "2026-11-15T06:23:27.418Z"
     },
     {
       "category": "responsive",
@@ -681,7 +661,7 @@
       "details": "Perfect viewport containment",
       "severity": "PASS",
       "screenshot": "Mobile_375x667_MemberDashboard.png",
-      "timestamp": "2026-11-15T05:21:07.851Z"
+      "timestamp": "2026-11-15T06:23:28.635Z"
     },
     {
       "category": "responsive",
@@ -690,7 +670,7 @@
       "details": "Perfect viewport containment",
       "severity": "PASS",
       "screenshot": "Mobile_375x667_AdminPortal.png",
-      "timestamp": "2026-11-15T05:21:08.894Z"
+      "timestamp": "2026-11-15T06:23:29.940Z"
     },
     {
       "category": "responsive",
@@ -699,7 +679,7 @@
       "details": "Perfect viewport containment",
       "severity": "PASS",
       "screenshot": "Mobile_390x844_Homepage.png",
-      "timestamp": "2026-11-15T05:21:10.089Z"
+      "timestamp": "2026-11-15T06:23:31.210Z"
     },
     {
       "category": "responsive",
@@ -708,7 +688,7 @@
       "details": "Perfect viewport containment",
       "severity": "PASS",
       "screenshot": "Mobile_390x844_Cart.png",
-      "timestamp": "2026-11-15T05:21:11.164Z"
+      "timestamp": "2026-11-15T06:23:32.451Z"
     },
     {
       "category": "responsive",
@@ -717,7 +697,7 @@
       "details": "Perfect viewport containment",
       "severity": "PASS",
       "screenshot": "Mobile_390x844_Checkout.png",
-      "timestamp": "2026-11-15T05:21:12.257Z"
+      "timestamp": "2026-11-15T06:23:33.682Z"
     },
     {
       "category": "responsive",
@@ -726,7 +706,7 @@
       "details": "Perfect viewport containment",
       "severity": "PASS",
       "screenshot": "Mobile_390x844_MemberDashboard.png",
-      "timestamp": "2026-11-15T05:21:13.423Z"
+      "timestamp": "2026-11-15T06:23:34.998Z"
     },
     {
       "category": "responsive",
@@ -735,7 +715,7 @@
       "details": "Perfect viewport containment",
       "severity": "PASS",
       "screenshot": "Mobile_390x844_AdminPortal.png",
-      "timestamp": "2026-11-15T05:21:14.486Z"
+      "timestamp": "2026-11-15T06:23:36.232Z"
     },
     {
       "category": "responsive",
@@ -744,7 +724,7 @@
       "details": "Perfect viewport containment",
       "severity": "PASS",
       "screenshot": "Tablet_768x1024_Homepage.png",
-      "timestamp": "2026-11-15T05:21:15.717Z"
+      "timestamp": "2026-11-15T06:23:37.788Z"
     },
     {
       "category": "responsive",
@@ -753,7 +733,7 @@
       "details": "Perfect viewport containment",
       "severity": "PASS",
       "screenshot": "Tablet_768x1024_Cart.png",
-      "timestamp": "2026-11-15T05:21:16.957Z"
+      "timestamp": "2026-11-15T06:23:39.177Z"
     },
     {
       "category": "responsive",
@@ -762,7 +742,7 @@
       "details": "Perfect viewport containment",
       "severity": "PASS",
       "screenshot": "Tablet_768x1024_Checkout.png",
-      "timestamp": "2026-11-15T05:21:18.189Z"
+      "timestamp": "2026-11-15T06:23:40.568Z"
     },
     {
       "category": "responsive",
@@ -771,7 +751,7 @@
       "details": "Perfect viewport containment",
       "severity": "PASS",
       "screenshot": "Tablet_768x1024_MemberDashboard.png",
-      "timestamp": "2026-11-15T05:21:19.432Z"
+      "timestamp": "2026-11-15T06:23:41.819Z"
     },
     {
       "category": "responsive",
@@ -780,7 +760,7 @@
       "details": "Perfect viewport containment",
       "severity": "PASS",
       "screenshot": "Tablet_768x1024_AdminPortal.png",
-      "timestamp": "2026-11-15T05:21:20.601Z"
+      "timestamp": "2026-11-15T06:23:42.998Z"
     },
     {
       "category": "responsive",
@@ -789,7 +769,7 @@
       "details": "Perfect viewport containment",
       "severity": "PASS",
       "screenshot": "Desktop_1366x768_Homepage.png",
-      "timestamp": "2026-11-15T05:21:21.902Z"
+      "timestamp": "2026-11-15T06:23:45.399Z"
     },
     {
       "category": "responsive",
@@ -798,7 +778,7 @@
       "details": "Perfect viewport containment",
       "severity": "PASS",
       "screenshot": "Desktop_1366x768_Cart.png",
-      "timestamp": "2026-11-15T05:21:23.305Z"
+      "timestamp": "2026-11-15T06:23:46.848Z"
     },
     {
       "category": "responsive",
@@ -807,7 +787,7 @@
       "details": "Perfect viewport containment",
       "severity": "PASS",
       "screenshot": "Desktop_1366x768_Checkout.png",
-      "timestamp": "2026-11-15T05:21:24.839Z"
+      "timestamp": "2026-11-15T06:23:48.464Z"
     },
     {
       "category": "responsive",
@@ -816,7 +796,7 @@
       "details": "Perfect viewport containment",
       "severity": "PASS",
       "screenshot": "Desktop_1366x768_MemberDashboard.png",
-      "timestamp": "2026-11-15T05:21:26.049Z"
+      "timestamp": "2026-11-15T06:23:49.887Z"
     },
     {
       "category": "responsive",
@@ -825,7 +805,7 @@
       "details": "Perfect viewport containment",
       "severity": "PASS",
       "screenshot": "Desktop_1366x768_AdminPortal.png",
-      "timestamp": "2026-11-15T05:21:27.306Z"
+      "timestamp": "2026-11-15T06:23:51.154Z"
     },
     {
       "category": "responsive",
@@ -834,7 +814,7 @@
       "details": "Perfect viewport containment",
       "severity": "PASS",
       "screenshot": "Desktop_1920x1080_Homepage.png",
-      "timestamp": "2026-11-15T05:21:29.014Z"
+      "timestamp": "2026-11-15T06:23:53.111Z"
     },
     {
       "category": "responsive",
@@ -843,7 +823,7 @@
       "details": "Perfect viewport containment",
       "severity": "PASS",
       "screenshot": "Desktop_1920x1080_Cart.png",
-      "timestamp": "2026-11-15T05:21:30.395Z"
+      "timestamp": "2026-11-15T06:23:54.809Z"
     },
     {
       "category": "responsive",
@@ -852,7 +832,7 @@
       "details": "Perfect viewport containment",
       "severity": "PASS",
       "screenshot": "Desktop_1920x1080_Checkout.png",
-      "timestamp": "2026-11-15T05:21:31.929Z"
+      "timestamp": "2026-11-15T06:23:56.229Z"
     },
     {
       "category": "responsive",
@@ -861,7 +841,7 @@
       "details": "Perfect viewport containment",
       "severity": "PASS",
       "screenshot": "Desktop_1920x1080_MemberDashboard.png",
-      "timestamp": "2026-11-15T05:21:33.379Z"
+      "timestamp": "2026-11-15T06:23:57.866Z"
     },
     {
       "category": "responsive",
@@ -870,7 +850,7 @@
       "details": "Perfect viewport containment",
       "severity": "PASS",
       "screenshot": "Desktop_1920x1080_AdminPortal.png",
-      "timestamp": "2026-11-15T05:21:34.932Z"
+      "timestamp": "2026-11-15T06:23:59.579Z"
     },
     {
       "category": "security",
@@ -879,7 +859,7 @@
       "details": "Value: SAMEORIGIN",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:21:35.911Z"
+      "timestamp": "2026-11-15T06:24:00.382Z"
     },
     {
       "category": "security",
@@ -888,7 +868,7 @@
       "details": "Value: nosniff",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:21:35.911Z"
+      "timestamp": "2026-11-15T06:24:00.382Z"
     },
     {
       "category": "security",
@@ -897,7 +877,7 @@
       "details": "Value: strict-origin-when-cross-origin",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:21:35.911Z"
+      "timestamp": "2026-11-15T06:24:00.382Z"
     },
     {
       "category": "security",
@@ -906,7 +886,7 @@
       "details": "No leaked credentials in window object",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:21:35.914Z"
+      "timestamp": "2026-11-15T06:24:00.433Z"
     },
     {
       "category": "quality",
@@ -915,108 +895,235 @@
       "details": "Clean console log",
       "severity": "PASS",
       "screenshot": null,
-      "timestamp": "2026-11-15T05:21:35.914Z"
+      "timestamp": "2026-11-15T06:24:00.433Z"
     }
   ],
-  "defects": [],
+  "defects": [
+    {
+      "id": "DEF-001",
+      "category": "auth",
+      "title": "Account A (Referrer) Identity Provisioning",
+      "details": "Failed: fetch failed",
+      "severity": "P0",
+      "screenshot": null,
+      "timestamp": "2026-11-15T06:22:40.877Z"
+    },
+    {
+      "id": "DEF-002",
+      "category": "auth",
+      "title": "Account B (Referred Customer) Identity Provisioning",
+      "details": "Failed: fetch failed",
+      "severity": "P0",
+      "screenshot": null,
+      "timestamp": "2026-11-15T06:22:51.483Z"
+    },
+    {
+      "id": "DEF-003",
+      "category": "auth",
+      "title": "Account A Authentication & JWT Issuance",
+      "details": "Failed: fetch failed",
+      "severity": "P0",
+      "screenshot": null,
+      "timestamp": "2026-11-15T06:23:12.705Z"
+    },
+    {
+      "id": "DEF-004",
+      "category": "auth",
+      "title": "Account B Authentication & JWT Issuance",
+      "details": "Failed: Invalid login credentials",
+      "severity": "P0",
+      "screenshot": null,
+      "timestamp": "2026-11-15T06:23:19.463Z"
+    },
+    {
+      "id": "DEF-005",
+      "category": "referrals",
+      "title": "Account A Referral Code Generation & Format",
+      "details": "Generated Code:  | Share URL: undefined | Format Match: false",
+      "severity": "P0",
+      "screenshot": null,
+      "timestamp": "2026-11-15T06:23:19.520Z"
+    },
+    {
+      "id": "DEF-006",
+      "category": "referrals",
+      "title": "Referral Minimum Order Threshold Enforcement (Requires >= ₹450)",
+      "details": "Under-threshold order blocked: Please enter a referral code.",
+      "severity": "P1",
+      "screenshot": null,
+      "timestamp": "2026-11-15T06:23:19.563Z"
+    },
+    {
+      "id": "DEF-007",
+      "category": "referrals",
+      "title": "Account B Inbound Referral Code Validation (New User)",
+      "details": "Referral valid: false | Discount: ₹undefined | Min Order: ₹undefined",
+      "severity": "P0",
+      "screenshot": null,
+      "timestamp": "2026-11-15T06:23:19.574Z"
+    },
+    {
+      "id": "DEF-008",
+      "category": "referrals",
+      "title": "Account B Qualifying Order Placement with Referral Code",
+      "details": "Order Number: undefined | Total Paid: ₹undefined | Applied Code: undefined",
+      "severity": "P0",
+      "screenshot": null,
+      "timestamp": "2026-11-15T06:23:19.587Z"
+    },
+    {
+      "id": "DEF-009",
+      "category": "referrals",
+      "title": "Qualifying Order Marked as Delivered by Operations/Rider",
+      "details": "invalid input syntax for type uuid: \"undefined\"",
+      "severity": "P0",
+      "screenshot": null,
+      "timestamp": "2026-11-15T06:23:20.476Z"
+    },
+    {
+      "id": "DEF-010",
+      "category": "referrals",
+      "title": "Account A Successfully Receives ₹150 Reward Voucher Post-Delivery",
+      "details": "Voucher Generated:  | Delivered Referrals: 1 | Rewards Count: 0",
+      "severity": "P0",
+      "screenshot": null,
+      "timestamp": "2026-11-15T06:23:20.481Z"
+    },
+    {
+      "id": "DEF-011",
+      "category": "referrals",
+      "title": "Account A Successfully Redeems Earned Reward Voucher at Checkout",
+      "details": "Order undefined confirmed with ₹150 discount using ",
+      "severity": "P0",
+      "screenshot": null,
+      "timestamp": "2026-11-15T06:23:20.492Z"
+    },
+    {
+      "id": "DEF-012",
+      "category": "referrals",
+      "title": "Single-Use Voucher Enforcement (Double Redemption Blocked)",
+      "details": "Double redemption blocked as expected: Please sign in to place your gourmet food order.",
+      "severity": "P0",
+      "screenshot": null,
+      "timestamp": "2026-11-15T06:23:20.498Z"
+    },
+    {
+      "id": "DEF-013",
+      "category": "referrals",
+      "title": "Referral State Persistence Across Authentication Cycles (Logout/Login/Refresh)",
+      "details": "Failed: Expected , got undefined. Server response: {\"success\":false,\"error\":\"Please sign in to view your referral rewards.\"} | Signin err: Invalid login credentials",
+      "severity": "P1",
+      "screenshot": null,
+      "timestamp": "2026-11-15T06:23:21.132Z"
+    },
+    {
+      "id": "DEF-014",
+      "category": "security",
+      "title": "Server-Authoritative Pricing (Client Price Tampering Overridden)",
+      "details": "Client sent item_total: ₹1, Server enforced item_total: ₹undefined | Grand Total: ₹undefined",
+      "severity": "P0",
+      "screenshot": null,
+      "timestamp": "2026-11-15T06:23:21.136Z"
+    }
+  ],
   "referralTimeline": [
     {
       "step": 1,
-      "time": "2026-11-15T05:20:27.952Z",
+      "time": "2026-11-15T06:23:19.520Z",
       "actor": "Account A",
       "action": "Query /api/referrals/me",
-      "outcome": "Generated referral code \"FASOO-6F8531\". Total delivered referrals: 0. Earned vouchers: 0"
+      "outcome": "Generated referral code \"\". Total delivered referrals: 0. Earned vouchers: 0"
     },
     {
       "step": 2,
-      "time": "2026-11-15T05:20:29.516Z",
+      "time": "2026-11-15T06:23:19.539Z",
       "actor": "Account A",
-      "action": "Attempt self-redemption of \"FASOO-6F8531\"",
-      "outcome": "Blocked by server. Valid: false. Error message: \"You cannot use your own referral code. Share it with friends to earn ₹150 vouchers!\""
+      "action": "Attempt self-redemption of \"\"",
+      "outcome": "Blocked by server. Valid: false. Error message: \"Please enter a referral code.\""
     },
     {
       "step": 3,
-      "time": "2026-11-15T05:20:32.908Z",
+      "time": "2026-11-15T06:23:19.568Z",
       "actor": "Account A",
       "action": "Premature reward check",
       "outcome": "Zero vouchers present. Vouchers count: 0. System enforced strict prerequisite."
     },
     {
       "step": 4,
-      "time": "2026-11-15T05:20:34.429Z",
+      "time": "2026-11-15T06:23:19.574Z",
       "actor": "Account B",
-      "action": "Validate referral code \"FASOO-6F8531\" via /api/referrals/validate",
-      "outcome": "Code recognized as valid friend referral. Discount: ₹150, Min Order: ₹450. Attributed to Account A."
+      "action": "Validate referral code \"\" via /api/referrals/validate",
+      "outcome": "Code recognized as valid friend referral. Discount: ₹undefined, Min Order: ₹undefined. Attributed to Account A."
     },
     {
       "step": 5,
-      "time": "2026-11-15T05:20:38.679Z",
+      "time": "2026-11-15T06:23:19.587Z",
       "actor": "Account B",
-      "action": "Place qualifying order (#FASOO-777162) with referral code \"FASOO-6F8531\"",
-      "outcome": "Order placed successfully in \"placed\" status. Subtotal ₹580, Discount ₹150, Grand Total ₹492."
+      "action": "Place qualifying order (undefined) with referral code \"\"",
+      "outcome": "Order placed successfully in \"placed\" status. Subtotal ₹580, Discount ₹150, Grand Total ₹undefined."
     },
     {
       "step": 6,
-      "time": "2026-11-15T05:20:40.635Z",
+      "time": "2026-11-15T06:23:19.590Z",
       "actor": "Account A",
       "action": "Query rewards while friend's order is in 'placed' status",
       "outcome": "Reward strictly withheld. Earned vouchers count remains 0. Confirmed order completion milestone requirement."
     },
     {
       "step": 7,
-      "time": "2026-11-15T05:20:41.783Z",
+      "time": "2026-11-15T06:23:20.476Z",
       "actor": "System / Operations",
-      "action": "Update order #FASOO-777162 status to 'delivered'",
+      "action": "Update order undefined status to 'delivered'",
       "outcome": "Delivery handover recorded. Triggered viral reward unlock for referrer."
     },
     {
       "step": 8,
-      "time": "2026-11-15T05:20:43.810Z",
+      "time": "2026-11-15T06:23:20.482Z",
       "actor": "Account A",
       "action": "Query /api/referrals/me post-delivery",
-      "outcome": "Reward voucher \"REWARD-150-777162\" unlocked! Referrals count: 1. Status: Active."
+      "outcome": "Reward voucher \"\" unlocked! Referrals count: 1. Status: Active."
     },
     {
       "step": 9,
-      "time": "2026-11-15T05:20:45.878Z",
+      "time": "2026-11-15T06:23:20.487Z",
       "actor": "Account B",
-      "action": "Attempt redemption of Account A's reward voucher \"REWARD-150-777162\"",
-      "outcome": "Server rejected cross-account voucher redemption: \"Reward voucher \"REWARD-150-777162\" is only activated after a referred friend completes their order and it is delivered.\"."
+      "action": "Attempt redemption of Account A's reward voucher \"\"",
+      "outcome": "Server rejected cross-account voucher redemption: \"Please enter a referral code.\"."
     },
     {
       "step": 10,
-      "time": "2026-11-15T05:20:50.038Z",
+      "time": "2026-11-15T06:23:20.492Z",
       "actor": "Account A",
-      "action": "Place order with reward voucher \"REWARD-150-777162\"",
-      "outcome": "Order #FASOO-382749 placed successfully. Voucher applied for ₹150 discount."
+      "action": "Place order with reward voucher \"\"",
+      "outcome": "Order undefined placed successfully. Voucher applied for ₹150 discount."
     },
     {
       "step": 11,
-      "time": "2026-11-15T05:20:50.518Z",
+      "time": "2026-11-15T06:23:20.498Z",
       "actor": "Account A",
-      "action": "Attempt secondary reuse of redeemed voucher \"REWARD-150-777162\"",
-      "outcome": "Blocked by server: \"Reward voucher \"REWARD-150-777162\" has already been redeemed.\". Single-use integrity verified."
+      "action": "Attempt secondary reuse of redeemed voucher \"\"",
+      "outcome": "Blocked by server: \"Please sign in to place your gourmet food order.\". Single-use integrity verified."
     },
     {
       "step": 12,
-      "time": "2026-11-15T05:20:51.957Z",
+      "time": "2026-11-15T06:23:20.502Z",
       "actor": "Account B",
       "action": "Attempt referral code reuse after completing first order",
-      "outcome": "Blocked. Valid: false. Message: \"Referral discount is only valid for new users on their first order with FASOO.\". First-time customer boundary enforced."
+      "outcome": "Blocked. Valid: false. Message: \"Please enter a referral code.\". First-time customer boundary enforced."
     },
     {
       "step": 13,
-      "time": "2026-11-15T05:20:54.399Z",
+      "time": "2026-11-15T06:23:20.512Z",
       "actor": "System Audit",
       "action": "Simultaneous parallel validation dispatch",
       "outcome": "Race conditions handled safely without duplicate rewards or race leaks."
     },
     {
       "step": 14,
-      "time": "2026-11-15T05:20:57.539Z",
+      "time": "2026-11-15T06:23:21.132Z",
       "actor": "Account A",
       "action": "Re-authenticate and verify referral record persistence",
-      "outcome": "Referral code \"FASOO-6F8531\" and history perfectly persisted across session renewals."
+      "outcome": "Referral code \"undefined\" and history perfectly persisted across session renewals."
     }
   ],
   "responsiveAudits": [

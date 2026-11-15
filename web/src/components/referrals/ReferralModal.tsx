@@ -72,7 +72,7 @@ export function ReferralModal({ isOpen, onClose, user, onOpenAuth }: ReferralMod
 
   const handleWhatsAppShare = () => {
     const link = referralLink || `${window.location.origin}/?ref=${referralCode}`;
-    const text = `Hey! Here is ₹150 OFF your first gourmet meal at FASOO 🍲 Use my referral code *${referralCode}* on orders above ₹450: ${link}`;
+    const text = `Hey! Here is ₹150 OFF your first gourmet meal at FASOO. Use my referral code *${referralCode}* on orders above ₹450: ${link}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
   };
 
@@ -94,8 +94,15 @@ export function ReferralModal({ isOpen, onClose, user, onOpenAuth }: ReferralMod
         <div className="p-6 bg-gradient-to-br from-[#070CA6] via-[#0A1068] to-[#141A88] text-white relative overflow-hidden">
           <div className="absolute -right-6 -bottom-6 w-32 h-32 rounded-full bg-[#CCFF00]/10 blur-xl pointer-events-none" />
           <div className="flex items-center justify-between mb-3">
-            <span className="bg-[#CCFF00] text-[#0A1068] text-[10px] font-black uppercase px-2.5 py-1 rounded-full tracking-wider shadow-xs">
-              🎁 Give ₹150, Get ₹150
+            <span className="bg-[#CCFF00] text-[#0A1068] text-[10px] font-black uppercase px-2.5 py-1 rounded-full tracking-wider shadow-xs inline-flex items-center gap-1">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="w-3.5 h-3.5 text-[#0A1068]">
+                <polyline points="20 12 20 22 4 22 4 12" />
+                <rect x="2" y="7" width="20" height="5" />
+                <line x1="12" y1="22" x2="12" y2="7" />
+                <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" />
+                <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" />
+              </svg>
+              <span>Give ₹150, Get ₹150</span>
             </span>
             <button
               type="button"
@@ -103,7 +110,10 @@ export function ReferralModal({ isOpen, onClose, user, onOpenAuth }: ReferralMod
               onClick={onClose}
               className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer transition-colors"
             >
-              ✕
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
             </button>
           </div>
 
@@ -161,7 +171,7 @@ export function ReferralModal({ isOpen, onClose, user, onOpenAuth }: ReferralMod
                       : "bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00]"
                   }`}
                 >
-                  {isCopied ? "Copied! ✓" : "Copy Code"}
+                  {isCopied ? "Copied!" : "Copy Code"}
                 </button>
               </div>
 
@@ -187,7 +197,7 @@ export function ReferralModal({ isOpen, onClose, user, onOpenAuth }: ReferralMod
                     <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
                     <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
                   </svg>
-                  <span>{isLinkCopied ? "Link Copied to Clipboard! ✓" : "Copy Invite Link"}</span>
+                  <span>{isLinkCopied ? "Link Copied to Clipboard!" : "Copy Invite Link"}</span>
                 </button>
               </div>
 

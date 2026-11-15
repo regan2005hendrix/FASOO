@@ -544,7 +544,7 @@ export function DeliveryDashboardClient() {
                 </span>
               </div>
               <p className="text-[11px] text-white/70 truncate">
-                {partner.vehicle_type} • ★ {Number(stats.averageRating || 0).toFixed(1)} ({stats.totalReviews})
+                {partner.vehicle_type} • Rating: {Number(stats.averageRating || 0).toFixed(1)}/5 ({stats.totalReviews})
               </p>
             </div>
           </div>
@@ -700,7 +700,7 @@ export function DeliveryDashboardClient() {
               <KpiCard label="Cancelled Orders" value={stats.cancelledDeliveries} />
               <KpiCard
                 label="Average Rating"
-                value={`${Number(stats.averageRating || 0).toFixed(2)} ★`}
+                value={`${Number(stats.averageRating || 0).toFixed(2)} / 5`}
                 sub={`${stats.totalReviews} verified reviews`}
               />
               <KpiCard
@@ -1066,7 +1066,7 @@ export function DeliveryDashboardClient() {
                   {Number(stats.averageRating || 0).toFixed(2)}
                 </span>
                 <div>
-                  <p className="text-xs font-extrabold text-amber-600">★★★★★</p>
+                  <p className="text-xs font-extrabold text-amber-600">Verified Rating</p>
                   <p className="text-[11px] font-bold text-[#0A1068]/70">
                     {stats.totalReviews} reviews
                   </p>
@@ -1087,7 +1087,7 @@ export function DeliveryDashboardClient() {
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="px-2.5 py-1 rounded-lg bg-[#CCFF00] text-[#0A1068] text-xs font-black tabular-nums">
-                        {rev.rating}★ • {rev.rating_label || RATING_LABELS[rev.rating] || ""}
+                        {rev.rating}/5 • {rev.rating_label || RATING_LABELS[rev.rating] || ""}
                       </span>
                       <span className="text-[11px] font-semibold text-[#0A1068]/55">
                         {formatIstDateTime(rev.created_at)}
@@ -1596,7 +1596,7 @@ function DeliveryOrderCard({
       {order.rating && (
         <div className="rounded-xl bg-[#CCFF00]/25 border border-[#0A1068]/10 px-3 py-2 text-xs">
           <span className="font-black text-[#0A1068]">
-            Customer Rated: {order.rating.rating}★ ({order.rating.rating_label})
+            Customer Rated: {order.rating.rating}/5 ({order.rating.rating_label})
           </span>
           {order.rating.review_text && (
             <p className="text-[#0A1068]/80 mt-0.5">&ldquo;{order.rating.review_text}&rdquo;</p>

@@ -84,7 +84,9 @@ export default function RefundsPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
             <div className="p-4 bg-emerald-50 rounded-2xl border border-emerald-200">
               <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-black mb-2">
-                ⚡
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" className="w-4 h-4">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                </svg>
               </div>
               <h3 className="font-black text-[#0A1068] text-sm">60-Second Window</h3>
               <p className="text-xs text-slate-600 mt-1">Instant 1-click cancellation right after order placement before kitchen prep starts.</p>
@@ -92,7 +94,9 @@ export default function RefundsPage() {
 
             <div className="p-4 bg-indigo-50 rounded-2xl border border-indigo-200">
               <div className="w-8 h-8 rounded-xl bg-[#0A1068] text-[#CCFF00] flex items-center justify-center font-black mb-2">
-                📦
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="w-4 h-4">
+                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                </svg>
               </div>
               <h3 className="font-black text-[#0A1068] text-sm">Spill Protection</h3>
               <p className="text-xs text-slate-600 mt-1">Damaged food containers or breached tamper seals qualify for 100% full refund.</p>
@@ -100,7 +104,9 @@ export default function RefundsPage() {
 
             <div className="p-4 bg-purple-50 rounded-2xl border border-purple-200">
               <div className="w-8 h-8 rounded-xl bg-[#0A1068] text-white flex items-center justify-center font-black mb-2">
-                🔄
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" className="w-4 h-4">
+                  <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2" />
+                </svg>
               </div>
               <h3 className="font-black text-[#0A1068] text-sm">Fast Resolution</h3>
               <p className="text-xs text-slate-600 mt-1">Approved refunds processed promptly with dedicated customer care ticket resolution.</p>

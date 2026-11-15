@@ -201,8 +201,8 @@ export function DeliveryCharts({
               const pct = totalReviews > 0 ? Math.round((count / totalReviews) * 100) : 0;
               return (
                 <div key={star} className="flex items-center gap-3 text-xs tabular-nums">
-                  <span className="w-9 font-extrabold text-[#0A1068] flex-shrink-0">
-                    {star} ★
+                  <span className="w-12 font-extrabold text-[#0A1068] flex-shrink-0">
+                    {star} Stars
                   </span>
                   <div className="flex-1 h-2.5 bg-[#ECE4F9] rounded-full overflow-hidden">
                     <div

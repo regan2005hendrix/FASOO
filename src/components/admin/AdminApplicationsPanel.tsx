@@ -207,8 +207,11 @@ export function AdminApplicationsPanel() {
           aria-expanded={kitchenOpen}
         >
           <div className="flex items-center gap-3">
-            <span className="w-9 h-9 rounded-xl bg-[#0A1068] text-[#CCFF00] font-black flex items-center justify-center text-sm shrink-0">
-              🍳
+            <span className="w-9 h-9 rounded-xl bg-[#0A1068] text-[#CCFF00] font-black flex items-center justify-center shrink-0">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="w-4 h-4 text-[#CCFF00]">
+                <path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z" />
+                <line x1="6" y1="17" x2="18" y2="17" />
+              </svg>
             </span>
             <div>
               <h2 className="text-base font-black text-[#0A1068]">
@@ -259,8 +262,12 @@ export function AdminApplicationsPanel() {
           aria-expanded={deliveryOpen}
         >
           <div className="flex items-center gap-3">
-            <span className="w-9 h-9 rounded-xl bg-[#0A1068] text-[#CCFF00] font-black flex items-center justify-center text-sm shrink-0">
-              🛵
+            <span className="w-9 h-9 rounded-xl bg-[#0A1068] text-[#CCFF00] font-black flex items-center justify-center shrink-0">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="w-4 h-4 text-[#CCFF00]">
+                <circle cx="5.5" cy="17.5" r="3.5" />
+                <circle cx="18.5" cy="17.5" r="3.5" />
+                <path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h3" />
+              </svg>
             </span>
             <div>
               <h2 className="text-base font-black text-[#0A1068]">

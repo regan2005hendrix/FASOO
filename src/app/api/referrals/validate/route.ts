@@ -132,7 +132,7 @@ export async function POST(req: Request) {
         minOrder: 450,
         min_order: 450,
         type: "reward_voucher",
-        message: `🎉 Reward voucher applied! ₹150 discount unlocked.`,
+        message: `Reward voucher applied! ₹150 discount unlocked.`,
       });
     }
 
@@ -269,7 +269,7 @@ export async function POST(req: Request) {
       minOrder: 450,
       min_order: 450,
       type: "referral_code",
-      message: `🎉 Referral code applied! ₹150 OFF your first order.`,
+      message: `Referral code applied! ₹150 OFF your first order.`,
     });
   } catch (err: any) {
     return NextResponse.json(

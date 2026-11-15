@@ -36,6 +36,100 @@ interface DisplayCoupon {
   isVoucher?: boolean;
 }
 
+function IconBike({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <circle cx="5.5" cy="17.5" r="3.5" />
+      <circle cx="18.5" cy="17.5" r="3.5" />
+      <path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h3" />
+    </svg>
+  );
+}
+
+function IconGift({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <polyline points="20 12 20 22 4 22 4 12" />
+      <rect x="2" y="7" width="20" height="5" />
+      <line x1="12" y1="22" x2="12" y2="7" />
+      <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" />
+      <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" />
+    </svg>
+  );
+}
+
+function IconPin({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+      <circle cx="12" cy="10" r="3" />
+    </svg>
+  );
+}
+
+function IconHome({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+      <polyline points="9 22 9 12 15 12 15 22" />
+    </svg>
+  );
+}
+
+function IconBriefcase({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
+      <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+    </svg>
+  );
+}
+
+function IconCreditCard({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <rect x="1" y="4" width="22" height="16" rx="2" ry="2" />
+      <line x1="1" y1="10" x2="23" y2="10" />
+    </svg>
+  );
+}
+
+function IconBanknote({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <rect x="2" y="6" width="20" height="12" rx="2" />
+      <circle cx="12" cy="12" r="2" />
+      <path d="M6 12h.01M18 12h.01" />
+    </svg>
+  );
+}
+
+function IconAlertTriangle({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+      <line x1="12" y1="9" x2="12" y2="13" />
+      <line x1="12" y1="17" x2="12.01" y2="17" />
+    </svg>
+  );
+}
+
+function IconCheck({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <polyline points="20 6 9 17 4 12" />
+    </svg>
+  );
+}
+
+function IconStar({ className = "w-3.5 h-3.5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" className={className}>
+      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+    </svg>
+  );
+}
+
 export default function CartPage() {
   const { user, openAuthModal, getUserDisplayName, getUserInitials } = useAuth();
   const [cartItems, setCartItems] = useState<CartItemData[]>([]);
@@ -945,7 +1039,9 @@ export default function CartPage() {
           {confirmedTotal >= 500 && (
             <div className="mt-4 p-4 bg-gradient-to-r from-rose-50 via-pink-50 to-purple-50 border border-rose-200 rounded-2xl flex items-center justify-between gap-3 text-left w-full shadow-xs">
               <div className="flex items-center gap-2.5">
-                <span className="text-2xl">🎁</span>
+                <div className="w-10 h-10 rounded-xl bg-rose-100 flex items-center justify-center text-rose-600 shrink-0">
+                  <IconGift className="w-5 h-5 text-rose-600" />
+                </div>
                 <div>
                   <p className="text-xs font-black text-rose-900">₹300 Dining Voucher Unlocked!</p>
                   <p className="text-[11px] font-semibold text-rose-600">Complimentary reward for ordering above ₹500</p>
@@ -991,7 +1087,9 @@ export default function CartPage() {
               href={confirmedOrderNumber ? `/orders?order=${encodeURIComponent(confirmedOrderNumber)}` : "/orders"}
               className="w-full bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-sm py-4 rounded-2xl shadow-xl transition-all text-center cursor-pointer flex items-center justify-center gap-2"
             >
-              <span>View Order &amp; Track Live 🛵 →</span>
+              <span>View Order &amp; Track Live</span>
+              <IconBike className="w-4 h-4 text-[#CCFF00]" />
+              <span>→</span>
             </Link>
 
             <div className="text-center text-xs font-bold text-slate-500 flex items-center justify-center gap-1.5 py-1">
@@ -1051,7 +1149,7 @@ export default function CartPage() {
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-4 h-4 text-white">
                           <polyline points="20 6 9 17 4 12" />
                         </svg>
-                        <span>Copied! ✓</span>
+                        <span>Copied!</span>
                       </>
                     ) : (
                       <>
@@ -1114,7 +1212,7 @@ export default function CartPage() {
               <div className="flex items-center gap-2 sm:gap-3 shrink-0">
                 {/* Home Delivery Badge */}
                 <div className="hidden sm:flex items-center gap-1.5 py-1.5 px-3 rounded-full bg-white/10 border border-white/15 text-[#CCFF00] font-black text-xs shadow-sm">
-                  <span className="text-sm">🛵</span>
+                  <IconBike className="w-4 h-4 text-[#CCFF00]" />
                   <span>Home Delivery</span>
                 </div>
 
@@ -1198,7 +1296,7 @@ export default function CartPage() {
                   <div className="bg-gradient-to-r from-rose-50 via-pink-50 to-purple-50 border border-rose-200/80 rounded-[24px] p-4 flex flex-col items-stretch gap-3 shadow-xs sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-center gap-3">
                       <div className="w-9 h-9 rounded-full bg-rose-500/20 text-rose-600 flex items-center justify-center font-black text-base flex-shrink-0">
-                        ★
+                        <IconStar className="w-4 h-4 text-rose-600" />
                       </div>
                       <div>
                         <h3 className="text-xs sm:text-sm font-black text-rose-950 flex items-center gap-1.5 flex-wrap">
@@ -1383,7 +1481,7 @@ export default function CartPage() {
                   {orderType === "Pickup" ? (
                     <div className="p-3.5 bg-purple-50/70 border border-purple-200/60 rounded-2xl flex items-center gap-3">
                       <div className="w-10 h-10 rounded-xl bg-[#0A1068] text-[#CCFF00] flex items-center justify-center font-black text-sm flex-shrink-0">
-                        📍
+                        <IconPin className="w-5 h-5 text-[#CCFF00]" />
                       </div>
                       <div>
                         <p className="text-xs font-black text-[#0A1068]">FASOO Central Gourmet Kitchen - Bandra West</p>
@@ -1407,7 +1505,7 @@ export default function CartPage() {
                   ) : userSavedAddresses.length === 0 ? (
                     <div className="p-5 bg-gradient-to-br from-amber-50 to-orange-50/60 rounded-2xl border-2 border-amber-300 text-center space-y-3 shadow-xs">
                       <div className="w-12 h-12 mx-auto rounded-2xl bg-amber-100 text-amber-900 flex items-center justify-center text-xl font-black">
-                        📍
+                        <IconPin className="w-6 h-6 text-amber-700" />
                       </div>
                       <div>
                         <p className="text-sm font-black text-[#0A1068]">No Delivery Address Added</p>
@@ -1432,7 +1530,7 @@ export default function CartPage() {
                             </>
                           ) : (
                             <>
-                              <span>📍</span>
+                              <IconPin className="w-4 h-4 text-[#CCFF00]" />
                               <span>Use Live Location (GPS)</span>
                             </>
                           )}
@@ -1466,12 +1564,19 @@ export default function CartPage() {
                               <div>
                                 <div className="flex items-center justify-between mb-1.5">
                                   <span className="font-black text-xs uppercase text-[#0A1068] tracking-wider flex items-center gap-1.5">
-                                    <span>{addr.type === "home" ? "🏠" : addr.type === "work" ? "💼" : "📍"}</span>
-                                    {addr.type}
+                                    {addr.type === "home" ? (
+                                      <IconHome className="w-3.5 h-3.5 text-[#0A1068]" />
+                                    ) : addr.type === "work" ? (
+                                      <IconBriefcase className="w-3.5 h-3.5 text-[#0A1068]" />
+                                    ) : (
+                                      <IconPin className="w-3.5 h-3.5 text-[#0A1068]" />
+                                    )}
+                                    <span>{addr.type}</span>
                                   </span>
                                   {isSelected && (
-                                    <span className="bg-[#0A1068] text-[#CCFF00] text-[9px] font-black px-2 py-0.5 rounded-full uppercase">
-                                      Deliver Here ✓
+                                    <span className="bg-[#0A1068] text-[#CCFF00] text-[9px] font-black px-2 py-0.5 rounded-full uppercase flex items-center gap-1">
+                                      <span>Deliver Here</span>
+                                      <IconCheck className="w-2.5 h-2.5 text-[#CCFF00]" />
                                     </span>
                                   )}
                                 </div>
@@ -1505,7 +1610,7 @@ export default function CartPage() {
                             <span>Detecting GPS...</span>
                           ) : (
                             <>
-                              <span>📍</span>
+                              <IconPin className="w-3.5 h-3.5 text-indigo-700" />
                               <span>Use Live Location (GPS)</span>
                             </>
                           )}
@@ -1523,7 +1628,7 @@ export default function CartPage() {
                     </label>
                     {isInstructionSaved && (
                       <span className="text-[11px] font-black text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full flex items-center gap-1 animate-fade-in">
-                        <span>✓</span> Instructions Saved
+                        <IconCheck className="w-3 h-3 text-emerald-700" /> Instructions Saved
                       </span>
                     )}
                   </div>
@@ -1596,13 +1701,15 @@ export default function CartPage() {
                             : "bg-slate-200 text-slate-400 cursor-not-allowed"
                         }`}
                     >
-                      <span>{isInstructionSaved ? "Saved ✓" : "Submit"}</span>
+                      {isInstructionSaved && <IconCheck className="w-3.5 h-3.5 text-white" />}
+                      <span>{isInstructionSaved ? "Saved" : "Submit"}</span>
                     </button>
                   </form>
 
                   {isInstructionSaved && (
                     <p className="text-[11px] font-semibold text-emerald-700 flex items-center gap-1.5 bg-emerald-50/80 p-2.5 rounded-xl border border-emerald-200">
-                      <span>✓</span> Your instructions will be passed directly to the restaurant chef and delivery partner.
+                      <IconCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                      <span>Your instructions will be passed directly to the restaurant chef and delivery partner.</span>
                     </p>
                   )}
                 </div>
@@ -1661,7 +1768,10 @@ export default function CartPage() {
                         href="/profile?tab=rewards"
                         className="text-[#0A1068] font-black hover:underline flex items-center gap-1 cursor-pointer"
                       >
-                        <span>🎁 My Referral Rewards</span>
+                        <span className="flex items-center gap-1.5">
+                          <IconGift className="w-3.5 h-3.5 text-[#0A1068]" />
+                          <span>My Referral Rewards</span>
+                        </span>
                         <span>→</span>
                       </Link>
                     </div>
@@ -1690,7 +1800,7 @@ export default function CartPage() {
                               </span>
                               {c.isVoucher ? (
                                 <span className="text-[10px] font-black uppercase bg-emerald-200 text-emerald-950 px-2 py-0.5 rounded-full flex items-center gap-1">
-                                  <span>🎁</span>
+                                  <IconGift className="w-3 h-3 text-emerald-950" />
                                   <span>{c.benefit}</span>
                                 </span>
                               ) : (
@@ -1899,13 +2009,15 @@ export default function CartPage() {
 
                       {customTipError && (
                         <div className="text-[11px] font-bold text-rose-600 bg-rose-50 border border-rose-200 p-2.5 rounded-xl flex items-center gap-1.5">
-                          <span>⚠</span> {customTipError}
+                          <IconAlertTriangle className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+                          <span>{customTipError}</span>
                         </div>
                       )}
 
                       {selectedTip > 0 && selectedTip <= 1000 && !customTipError && (
                         <p className="text-[11px] font-bold text-emerald-700 bg-emerald-50 p-2 rounded-xl border border-emerald-200 flex items-center gap-1.5">
-                          <span>✓</span> Custom tip of ₹{selectedTip} added for your delivery partner!
+                          <IconCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                          <span>Custom tip of ₹{selectedTip} added for your delivery partner!</span>
                         </p>
                       )}
                     </div>
@@ -1948,8 +2060,9 @@ export default function CartPage() {
                       />
                       <div className="flex-1">
                         <div className="flex items-center justify-between flex-wrap gap-1">
-                          <span className="font-black text-xs text-[#0A1068]">
-                            💳 Razorpay Online Gateway (Cards, NetBanking, Wallets)
+                          <span className="font-black text-xs text-[#0A1068] flex items-center gap-1.5">
+                            <IconCreditCard className="w-4 h-4 text-indigo-700 shrink-0" />
+                            <span>Razorpay Online Gateway (Cards, NetBanking, Wallets)</span>
                           </span>
                           <span className="text-[9px] font-black uppercase bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md">
                             100% Encrypted
@@ -1980,8 +2093,9 @@ export default function CartPage() {
                       />
                       <div className="flex-1">
                         <div className="flex items-center justify-between flex-wrap gap-1">
-                          <span className="font-black text-xs text-[#0A1068]">
-                            💵 Cash on Delivery (COD)
+                          <span className="font-black text-xs text-[#0A1068] flex items-center gap-1.5">
+                            <IconBanknote className="w-4 h-4 text-emerald-700 shrink-0" />
+                            <span>Cash on Delivery (COD)</span>
                           </span>
                           <span className="text-[9px] font-black uppercase bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md">
                             Zero Extra Fee
@@ -2054,7 +2168,7 @@ export default function CartPage() {
                   {/* Feedback / Sign In Error Notice */}
                   {orderError && (
                     <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold flex items-start gap-2.5 animate-shake">
-                      <span className="text-base leading-none">⚠️</span>
+                      <IconAlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                       <div className="flex-1 leading-snug">
                         <p>{orderError}</p>
                         {!user && (
@@ -2200,7 +2314,7 @@ export default function CartPage() {
                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-4 h-4 text-white">
                             <polyline points="20 6 9 17 4 12" />
                           </svg>
-                          <span>Copied! ✓</span>
+                          <span>Copied!</span>
                         </>
                       ) : (
                         <>
@@ -2244,7 +2358,7 @@ export default function CartPage() {
             <div className="p-5 bg-gradient-to-r from-[#070CA6] to-[#0A1068] text-white flex items-center justify-between">
               <div>
                 <h2 id="cart-address-modal-title" className="text-base font-black text-white flex items-center gap-2">
-                  <span>📍</span>
+                  <IconPin className="w-5 h-5 text-[#CCFF00]" />
                   <span>Set Delivery Address</span>
                 </h2>
                 <p className="text-xs text-indigo-200 font-semibold mt-0.5">
@@ -2257,7 +2371,9 @@ export default function CartPage() {
                 onClick={() => setIsAddressModalOpen(false)}
                 className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer transition-colors"
               >
-                ✕
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
               </button>
             </div>
 
@@ -2279,7 +2395,7 @@ export default function CartPage() {
                     <span>Detecting...</span>
                   ) : (
                     <>
-                      <span>📍</span>
+                      <IconPin className="w-3.5 h-3.5 text-[#CCFF00]" />
                       <span>Fetch GPS</span>
                     </>
                   )}
@@ -2288,7 +2404,7 @@ export default function CartPage() {
 
               {addressSaveError && (
                 <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs font-bold flex items-start gap-2">
-                  <span className="flex-shrink-0 mt-0.5">⚠️</span>
+                  <IconAlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
                   <span>{addressSaveError}</span>
                 </div>
               )}
@@ -2310,7 +2426,13 @@ export default function CartPage() {
                           : "bg-slate-50 text-slate-600 border-slate-200 hover:border-purple-300"
                       }`}
                     >
-                      <span>{tag === "home" ? "🏠" : tag === "work" ? "💼" : "📍"}</span>
+                      {tag === "home" ? (
+                        <IconHome className="w-3.5 h-3.5" />
+                      ) : tag === "work" ? (
+                        <IconBriefcase className="w-3.5 h-3.5" />
+                      ) : (
+                        <IconPin className="w-3.5 h-3.5" />
+                      )}
                       <span>{tag}</span>
                     </button>
                   ))}

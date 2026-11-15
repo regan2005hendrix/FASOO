@@ -97,11 +97,9 @@ export function calculateBill({
         validationErrors.push("FASOO100 requires a minimum order of ₹599.");
       }
     } else if (
-      normalizedCoupon.startsWith("REWARD-150") ||
-      normalizedCoupon.startsWith("REF-") ||
-      normalizedCoupon.startsWith("FASOO-") ||
-      normalizedCoupon.endsWith("150") ||
-      tipAmount === 0 && (normalizedCoupon.length >= 6 && /^[A-Z0-9_-]+$/.test(normalizedCoupon))
+      /^REWARD-150-[A-Z0-9]{4,12}$/.test(normalizedCoupon) ||
+      /^(FASOO|REF)-[A-Z0-9]{4,10}$/.test(normalizedCoupon) ||
+      /^FASOO[A-Z0-9]{4,10}$/.test(normalizedCoupon)
     ) {
       if (itemTotal >= 450) {
         discount = 150;

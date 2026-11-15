@@ -69,6 +69,28 @@ function IconCart({ className = "w-4 h-4" }: { className?: string }) {
   );
 }
 
+function IconGift({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <polyline points="20 12 20 22 4 22 4 12" />
+      <rect x="2" y="7" width="20" height="5" />
+      <line x1="12" y1="22" x2="12" y2="7" />
+      <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" />
+      <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" />
+    </svg>
+  );
+}
+
+function IconBike({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <circle cx="5.5" cy="17.5" r="3.5" />
+      <circle cx="18.5" cy="17.5" r="3.5" />
+      <path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h3" />
+    </svg>
+  );
+}
+
 function IconHeart({ className = "w-4 h-4", filled = false }: { className?: string; filled?: boolean }) {
   return (
     <svg viewBox="0 0 24 24" fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className={className}>
@@ -156,12 +178,12 @@ function IconCamera({ className = "w-4 h-4" }: { className?: string }) {
 }
 
 const GOURMET_AVATARS = [
-  { id: "chef", label: "Executive Chef", icon: "👨‍🍳", url: "https://images.unsplash.com/photo-1577219491135-ce391730fb2c?w=150&auto=format&fit=crop&q=80" },
-  { id: "pizza", label: "Sourdough Master", icon: "🍕", url: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=150&auto=format&fit=crop&q=80" },
-  { id: "burger", label: "Burger Artisan", icon: "🍔", url: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=150&auto=format&fit=crop&q=80" },
-  { id: "noodles", label: "Ramen Sensei", icon: "🍜", url: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=150&auto=format&fit=crop&q=80" },
-  { id: "taco", label: "Taco Legend", icon: "🌮", url: "https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?w=150&auto=format&fit=crop&q=80" },
-  { id: "coffee", label: "Master Barista", icon: "☕", url: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=150&auto=format&fit=crop&q=80" },
+  { id: "chef", label: "Executive Chef", url: "https://images.unsplash.com/photo-1577219491135-ce391730fb2c?w=150&auto=format&fit=crop&q=80" },
+  { id: "pizza", label: "Sourdough Master", url: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=150&auto=format&fit=crop&q=80" },
+  { id: "burger", label: "Burger Artisan", url: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=150&auto=format&fit=crop&q=80" },
+  { id: "noodles", label: "Ramen Sensei", url: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=150&auto=format&fit=crop&q=80" },
+  { id: "taco", label: "Taco Legend", url: "https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?w=150&auto=format&fit=crop&q=80" },
+  { id: "coffee", label: "Master Barista", url: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=150&auto=format&fit=crop&q=80" },
 ];
 
 function IconArrowRight({ className = "w-4 h-4" }: { className?: string }) {
@@ -1692,7 +1714,7 @@ export default function HomePage() {
         if (refParam && refParam.trim()) {
           const cleanRef = refParam.trim().toUpperCase();
           localStorage.setItem("fasoo_referral_code", cleanRef);
-          showToast(`🎁 Referral Code "${cleanRef}" applied! Get ₹150 OFF on orders above ₹450.`);
+          showToast(`Referral Code "${cleanRef}" applied! Get ₹150 OFF on orders above ₹450.`);
         }
       } catch { }
     }
@@ -1713,7 +1735,7 @@ export default function HomePage() {
       if (shouldReopen) {
         setReopenReferralAfterAuth(false);
         setIsReferralModalOpen(true);
-        showToast("🎁 Here is your unique referral code & link!");
+        showToast("Here is your unique referral code & link!");
       }
     }
   }, [user, reopenReferralAfterAuth]);
@@ -1955,7 +1977,7 @@ export default function HomePage() {
       const street = (primaryAddress?.area_street || "").trim();
 
       if (!primaryAddress || !flat || !street) {
-        showToast("📍 Please add your delivery address (flat/house no. & street) to proceed.");
+        showToast("Please add your delivery address (flat/house no. & street) to proceed.");
         handleStartEditAddress();
         return;
       }
@@ -2005,8 +2027,8 @@ export default function HomePage() {
       if (data.success && data.order) {
         showToast(
           orderType === "Pickup"
-            ? `🎉 Order #${data.order.orderNumber} confirmed! Ready in 15 mins.`
-            : `🎉 Order #${data.order.orderNumber} placed! Delivery OTP: ${data.order.deliveryOtp}`
+            ? `Order #${data.order.orderNumber} confirmed! Ready in 15 mins.`
+            : `Order #${data.order.orderNumber} placed! Delivery OTP: ${data.order.deliveryOtp}`
         );
         setCart([]);
         setAppliedCoupon(null);
@@ -2450,8 +2472,12 @@ export default function HomePage() {
                       <div className="font-black text-xs text-[#0A1068] truncate group-hover:text-indigo-600">
                         {rest.name}
                       </div>
-                      <div className="text-[10px] font-semibold text-slate-400">
-                        {rest.cuisine} • {rest.timing} • ★ {rest.rating}
+                      <div className="text-[10px] font-semibold text-slate-400 flex items-center gap-1">
+                        <span>{rest.cuisine} • {rest.timing} •</span>
+                        <span className="inline-flex items-center gap-0.5 text-amber-500 font-bold">
+                          <IconStar className="w-2.5 h-2.5 fill-amber-400" />
+                          <span>{rest.rating}</span>
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -2856,7 +2882,7 @@ export default function HomePage() {
                 className="bg-gradient-to-r from-[#CCFF00] to-lime-300 hover:brightness-105 text-[#0A1068] px-2.5 sm:px-3 py-1 rounded-full font-black text-[11px] sm:text-xs flex items-center gap-1 transition-all active:scale-95 cursor-pointer flex-shrink-0 shadow-sm"
                 title="Refer Friends & Earn ₹150 Vouchers"
               >
-                <span>🎁</span>
+                <IconGift className="w-3.5 h-3.5 text-[#0A1068]" />
                 <span className="hidden xs:inline">Earn ₹150</span>
               </button>
 
@@ -2896,7 +2922,7 @@ export default function HomePage() {
               <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                 <span className="inline-flex items-center gap-1 bg-[#CCFF00] text-[#0A1068] font-black text-[10px] sm:text-xs px-2 sm:px-3 py-0.5 sm:py-1 rounded-full uppercase tracking-wider shadow-xs">
                   <span>Verified Gourmet</span>
-                  <span className="text-amber-500">★</span>
+                  <IconStar className="w-3 h-3 text-amber-500 fill-amber-400" />
                 </span>
                 <span className="bg-white/15 backdrop-blur-xs text-white text-[10px] sm:text-xs font-bold px-2 sm:px-3 py-0.5 sm:py-1 rounded-full">
                   {restaurant.cuisine}
@@ -3222,7 +3248,7 @@ export default function HomePage() {
             className="flex items-center gap-1.5 bg-gradient-to-r from-[#CCFF00] to-lime-300 hover:brightness-105 text-[#0A1068] px-3.5 py-1.5 rounded-full font-black text-xs shadow-md active:scale-95 transition-all cursor-pointer"
             title="Refer Friends & Earn ₹150"
           >
-            <span>🎁</span>
+            <IconGift className="w-3.5 h-3.5 text-[#0A1068]" />
             <span>Earn ₹150</span>
           </button>
 
@@ -4377,7 +4403,8 @@ export default function HomePage() {
 
                 {newsletterSubscribed ? (
                   <div className="p-3 rounded-2xl bg-emerald-500/20 border border-emerald-400 text-emerald-300 font-bold text-xs flex items-center gap-2">
-                    <span>✓</span> Welcome to the Club! Check your inbox for secret dining perks.
+                    <IconCheck className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+                    <span>Welcome to the Club! Check your inbox for secret dining perks.</span>
                   </div>
                 ) : (
                   <form
@@ -4464,8 +4491,8 @@ export default function HomePage() {
             className="group flex items-center gap-2.5 bg-gradient-to-r from-[#070CA6] to-[#0A1068] hover:from-[#0A1068] hover:to-[#141B88] text-white px-4 py-2.5 rounded-full shadow-[0_10px_30px_rgba(7,12,166,0.35)] border-2 border-[#CCFF00] hover:scale-105 active:scale-95 transition-all cursor-pointer"
             title="Refer Friends & Earn ₹150 Vouchers"
           >
-            <span className="w-7 h-7 rounded-full bg-[#CCFF00] text-[#0A1068] text-sm flex items-center justify-center font-black shadow-sm group-hover:rotate-12 transition-transform flex-shrink-0">
-              🎁
+            <span className="w-7 h-7 rounded-full bg-[#CCFF00] text-[#0A1068] flex items-center justify-center shadow-sm group-hover:rotate-12 transition-transform flex-shrink-0">
+              <IconGift className="w-4 h-4 text-[#0A1068]" />
             </span>
             <span className="text-xs font-black text-white tracking-wide">
               Refer &amp; Earn
@@ -4811,7 +4838,7 @@ export default function HomePage() {
                   className="bg-white/10 hover:bg-white/20 text-[#CCFF00] font-black text-xs px-3 py-1.5 rounded-full border border-white/20 transition-all flex items-center gap-1.5 shadow-sm"
                   title="Track Live Orders & View History"
                 >
-                  <span>🛵</span>
+                  <IconBike className="w-3.5 h-3.5 text-[#CCFF00]" />
                   <span className="hidden sm:inline">Orders</span>
                 </Link>
                 <button
@@ -4839,8 +4866,8 @@ export default function HomePage() {
                   {/* Quick Order Tracking Action for User Convenience */}
                   <div className="mt-8 p-4 rounded-2xl bg-gradient-to-r from-indigo-50 via-purple-50 to-emerald-50 border border-indigo-200/80 text-left shadow-xs">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-[#0A1068] text-[#CCFF00] flex items-center justify-center text-lg shadow-sm flex-shrink-0">
-                        🛵
+                      <div className="w-10 h-10 rounded-xl bg-[#0A1068] text-[#CCFF00] flex items-center justify-center shadow-sm flex-shrink-0">
+                        <IconBike className="w-5 h-5 text-[#CCFF00]" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-xs font-black text-[#0A1068]">Track Your Food Orders</p>
@@ -4852,7 +4879,10 @@ export default function HomePage() {
                       onClick={() => setIsCartModalOpen(false)}
                       className="mt-3 w-full bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs py-2.5 px-4 rounded-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
                     >
-                      <span>View Orders &amp; Track Live 🛵</span>
+                      <span className="flex items-center gap-1.5">
+                        <span>View Orders &amp; Track Live</span>
+                        <IconBike className="w-4 h-4 text-[#CCFF00]" />
+                      </span>
                       <span>→</span>
                     </Link>
                   </div>
@@ -5127,29 +5157,6 @@ export default function HomePage() {
 
             {cart.length > 0 && (
               <div className="p-4 border-t border-slate-200 bg-white space-y-2">
-                {!user && (
-                  <div className="p-2.5 bg-amber-50 rounded-xl border border-amber-200 text-[11px] font-bold text-amber-900 flex items-center gap-2">
-                    <span>🔒</span>
-                    <span>Sign in required to confirm delivery address and place order.</span>
-                  </div>
-                )}
-
-                {user && orderType !== "Pickup" && userSavedAddresses.length === 0 && (
-                  <div className="p-2.5 bg-amber-50 rounded-xl border border-amber-300 text-[11px] font-bold text-amber-950 flex items-center justify-between gap-2">
-                    <span className="flex items-center gap-1.5">
-                      <span>📍</span>
-                      <span>Delivery address required to order</span>
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => handleStartEditAddress()}
-                      className="text-[10px] font-black bg-[#0A1068] text-[#CCFF00] px-2.5 py-1 rounded-lg cursor-pointer transition-all hover:bg-[#141A88]"
-                    >
-                      + Add Address
-                    </button>
-                  </div>
-                )}
-
                 <Link
                   href="/checkout"
                   onClick={() => setIsCartModalOpen(false)}
@@ -5626,10 +5633,11 @@ export default function HomePage() {
                           setAvatarError(null);
                           setIsAvatarModalOpen(true);
                         }}
-                        className="text-[10px] text-[#CCFF00] font-black hover:underline cursor-pointer flex items-center gap-0.5 whitespace-nowrap"
+                        className="text-[10px] text-[#CCFF00] font-black hover:underline cursor-pointer flex items-center gap-1 whitespace-nowrap"
                         title="Change Profile Picture"
                       >
-                        Edit Pic ✎
+                        <IconEdit className="w-2.5 h-2.5 inline" />
+                        <span>Edit Pic</span>
                       </button>
                     )}
                   </div>
@@ -5679,7 +5687,7 @@ export default function HomePage() {
                               disabled={isDetectingLocation}
                               className="bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-[11px] px-3 py-1.5 rounded-lg cursor-pointer flex items-center gap-1.5 transition-all flex-shrink-0 disabled:opacity-60"
                             >
-                              <span>📍</span>
+                              <IconPin className="w-3.5 h-3.5 text-[#CCFF00]" />
                               <span>{isDetectingLocation ? "Detecting..." : "Fetch GPS"}</span>
                             </button>
                           </div>
@@ -5799,7 +5807,7 @@ export default function HomePage() {
                               ) : (
                                 <>
                                   <span>Save Address</span>
-                                  <span>✓</span>
+                                  <IconCheck className="w-3.5 h-3.5 text-[#CCFF00]" />
                                 </>
                               )}
                             </button>
@@ -5895,8 +5903,9 @@ export default function HomePage() {
                         {/* Viral Referrals & Rewards Card */}
                         <div className="rounded-2xl p-4 bg-gradient-to-br from-[#070CA6] via-[#0A1068] to-[#141A88] text-white space-y-2.5 border border-[#CCFF00]/30 shadow-md relative overflow-hidden">
                           <div className="flex items-center justify-between">
-                            <span className="px-2.5 py-0.5 rounded-full bg-[#CCFF00] text-[#0A1068] text-[10px] font-black uppercase tracking-wider">
-                              🎁 Give ₹150, Get ₹150
+                            <span className="px-2.5 py-0.5 rounded-full bg-[#CCFF00] text-[#0A1068] text-[10px] font-black uppercase tracking-wider inline-flex items-center gap-1">
+                              <IconGift className="w-3 h-3 text-[#0A1068]" />
+                              <span>Give ₹150, Get ₹150</span>
                             </span>
                             <span className="text-[11px] font-bold text-[#CCFF00]">
                               Viral Rewards
@@ -5919,7 +5928,8 @@ export default function HomePage() {
                               }}
                               className="flex-1 py-2.5 px-3 rounded-xl bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] font-black text-xs flex items-center justify-center gap-1.5 transition-all shadow-xs cursor-pointer"
                             >
-                              <span>🎁 View My Referral Code</span>
+                              <IconGift className="w-3.5 h-3.5 text-[#0A1068]" />
+                              <span>View My Referral Code</span>
                             </button>
                             <Link
                               href="/profile?tab=rewards"
@@ -5953,7 +5963,8 @@ export default function HomePage() {
                           onClick={() => setIsProfileModalOpen(false)}
                           className="w-full py-3 rounded-xl bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs transition-all cursor-pointer flex items-center justify-center gap-2 shadow-md"
                         >
-                          <span>🛵 Track Orders &amp; Past Receipts</span>
+                          <IconBike className="w-4 h-4 text-[#CCFF00]" />
+                          <span>Track Orders &amp; Past Receipts</span>
                           <IconArrowRight className="w-3.5 h-3.5" />
                         </Link>
 
@@ -6045,7 +6056,7 @@ export default function HomePage() {
                       onClick={() => setIsAvatarModalOpen(false)}
                       className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer"
                     >
-                      ✕
+                      <IconClose className="w-4 h-4 text-white" />
                     </button>
                   </div>
 

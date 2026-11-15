@@ -1,14 +1,48 @@
 import React from "react";
 import Link from "next/link";
+import type { Metadata } from "next";
+import { getBreadcrumbSchema } from "@/lib/schema";
 
-export const metadata = {
-  title: "Security & Hygiene Standards | FASOO Gourmet Kitchens",
-  description: "Learn about FASOO's 100% hygienic kitchen certifications, tamper-proof packaging, and enterprise-grade data security protocols.",
+export const metadata: Metadata = {
+  title: "Hygiene & Food Security Standards",
+  description: "Learn about FASOO's 100% hygienic kitchen certifications, temperature-controlled transit, tamper-proof packaging, and rider safety protocols.",
+  alternates: {
+    canonical: "/security",
+  },
+  openGraph: {
+    title: "Hygiene & Food Security Standards | FASOO",
+    description: "Learn about FASOO's 100% hygienic kitchen certifications, temperature-controlled transit, tamper-proof packaging, and rider safety protocols.",
+    url: "/security",
+    type: "website",
+    images: [
+      {
+        url: "/assets/hero-banner-perfect.png",
+        width: 1200,
+        height: 630,
+        alt: "FASOO Hygiene & Food Security Standards",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Hygiene & Food Security Standards | FASOO",
+    description: "Learn about FASOO's 100% hygienic kitchen certifications, temperature-controlled transit, tamper-proof packaging, and rider safety protocols.",
+    images: ["/assets/hero-banner-perfect.png"],
+  },
 };
+
+const breadcrumbSchema = getBreadcrumbSchema([
+  { name: "Home", url: "/" },
+  { name: "Hygiene & Food Security", url: "/security" },
+]);
 
 export default function SecurityPage() {
   return (
     <div className="min-h-screen bg-[#ECE4F9] text-[#0A1068] flex flex-col">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
       {/* Top Navigation */}
       <header className="sticky top-0 z-40 bg-[#070CA6] text-white shadow-xl">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between">
@@ -44,13 +78,15 @@ export default function SecurityPage() {
             Security & Hygiene Policy
           </h1>
           <p className="text-xs font-bold text-slate-400 mb-8">
-            FSSAI Certified Cloud Kitchens • 256-Bit Encrypted Payments
+            FSSAI Certified Cloud Kitchens • Verified Delivery Partner Fleet
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
             <div className="p-4 bg-emerald-50 rounded-2xl border border-emerald-200">
               <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-black mb-2">
-                ✓
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="w-4 h-4">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
               </div>
               <h3 className="font-black text-[#0A1068] text-sm">100% Hygienic Kitchens</h3>
               <p className="text-xs text-slate-600 mt-1">Daily sanitized prep stations & temperature-logged storage.</p>
@@ -58,7 +94,10 @@ export default function SecurityPage() {
 
             <div className="p-4 bg-indigo-50 rounded-2xl border border-indigo-200">
               <div className="w-8 h-8 rounded-xl bg-[#0A1068] text-[#CCFF00] flex items-center justify-center font-black mb-2">
-                🔒
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="w-4 h-4">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
               </div>
               <h3 className="font-black text-[#0A1068] text-sm">Tamper-Evident Seals</h3>
               <p className="text-xs text-slate-600 mt-1">Every meal boxed with serialized non-peel tamper safety tape.</p>
@@ -66,10 +105,14 @@ export default function SecurityPage() {
 
             <div className="p-4 bg-amber-50 rounded-2xl border border-amber-200">
               <div className="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center font-black mb-2">
-                ⚡
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="w-4 h-4">
+                  <circle cx="5.5" cy="17.5" r="3.5" />
+                  <circle cx="18.5" cy="17.5" r="3.5" />
+                  <path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h3" />
+                </svg>
               </div>
-              <h3 className="font-black text-[#0A1068] text-sm">Encrypted Payments</h3>
-              <p className="text-xs text-slate-600 mt-1">PCI-DSS Level 1 compliant tokenized checkout flows.</p>
+              <h3 className="font-black text-[#0A1068] text-sm">Verified Delivery Partners</h3>
+              <p className="text-xs text-slate-600 mt-1">Sanitized thermal bags & daily rider temperature logs.</p>
             </div>
           </div>
 

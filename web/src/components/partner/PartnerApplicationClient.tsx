@@ -177,7 +177,10 @@ export function PartnerApplicationClient() {
           <div>
             <div className="flex items-center justify-between gap-2 mb-3">
               <div className="w-10 h-10 rounded-2xl bg-[#0A1068] text-[#CCFF00] flex items-center justify-center font-black text-lg">
-                🍳
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="w-5 h-5 text-[#CCFF00]">
+                  <path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z" />
+                  <line x1="6" y1="17" x2="18" y2="17" />
+                </svg>
               </div>
               {selectedTrack === "kitchen" && (
                 <span className="px-2.5 py-1 rounded-full bg-[#0A1068] text-[#CCFF00] text-[10px] font-black uppercase">
@@ -193,13 +196,22 @@ export function PartnerApplicationClient() {
             </p>
             <ul className="mt-3 space-y-1.5 text-xs font-bold text-[#0A1068]">
               <li className="flex items-center gap-2">
-                <span>✓</span> Zero onboarding fees for verified kitchens
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                <span>Zero onboarding fees for verified kitchens</span>
               </li>
               <li className="flex items-center gap-2">
-                <span>✓</span> FSSAI hygiene audit support &amp; packaging supply
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                <span>FSSAI hygiene audit support &amp; packaging supply</span>
               </li>
               <li className="flex items-center gap-2">
-                <span>✓</span> Weekly direct settlement payouts
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                <span>Weekly direct settlement payouts</span>
               </li>
             </ul>
           </div>
@@ -229,7 +241,11 @@ export function PartnerApplicationClient() {
           <div>
             <div className="flex items-center justify-between gap-2 mb-3">
               <div className="w-10 h-10 rounded-2xl bg-[#0A1068] text-white flex items-center justify-center font-black text-lg">
-                🛵
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="w-5 h-5 text-white">
+                  <circle cx="5.5" cy="17.5" r="3.5" />
+                  <circle cx="18.5" cy="17.5" r="3.5" />
+                  <path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h3" />
+                </svg>
               </div>
               {selectedTrack === "delivery" && (
                 <span className="px-2.5 py-1 rounded-full bg-[#0A1068] text-[#CCFF00] text-[10px] font-black uppercase">
@@ -243,13 +259,22 @@ export function PartnerApplicationClient() {
             </p>
             <ul className="mt-3 space-y-1.5 text-xs font-bold text-[#0A1068]">
               <li className="flex items-center gap-2">
-                <span>✓</span> 100% direct tip retention (zero deductions)
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                <span>100% direct tip retention (zero deductions)</span>
               </li>
               <li className="flex items-center gap-2">
-                <span>✓</span> Pick open orders yourself &amp; flexible shifts
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                <span>Pick open orders yourself &amp; flexible shifts</span>
               </li>
               <li className="flex items-center gap-2">
-                <span>✓</span> Free sanitized thermal food carrier &amp; uniform
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                <span>Free sanitized thermal food carrier &amp; uniform</span>
               </li>
             </ul>
           </div>

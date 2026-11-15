@@ -646,7 +646,7 @@ export function AdminDeliveryManager() {
                   <div className="min-w-0">
                     <h4 className="font-black text-sm text-[#0A1068] truncate">{dp.full_name}</h4>
                     <p className="text-[11px] font-bold text-[#0A1068]/65">
-                      {dp.partner_code} • ★ {Number(dp.avg_rating || 0).toFixed(1)} ({dp.total_reviews})
+                      {dp.partner_code} • Rating: {Number(dp.avg_rating || 0).toFixed(1)}/5 ({dp.total_reviews})
                     </p>
                   </div>
                 </div>
@@ -782,7 +782,7 @@ export function AdminDeliveryManager() {
                     </p>
                   </div>
                   <span className="px-2.5 py-1 rounded-lg bg-[#CCFF00] text-[#0A1068] text-xs font-black tabular-nums">
-                    {r.rating}★ ({r.rating_label})
+                    {r.rating}/5 ({r.rating_label})
                   </span>
                 </div>
 

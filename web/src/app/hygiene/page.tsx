@@ -84,7 +84,9 @@ export default function HygienePage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
             <div className="p-4 bg-emerald-50 rounded-2xl border border-emerald-200">
               <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-black mb-2">
-                ✓
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="w-4 h-4">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
               </div>
               <h3 className="font-black text-[#0A1068] text-sm">FSSAI Certified</h3>
               <p className="text-xs text-slate-600 mt-1">100% compliance with Food Safety and Standards Authority of India hygiene mandates.</p>
@@ -92,7 +94,9 @@ export default function HygienePage() {
 
             <div className="p-4 bg-indigo-50 rounded-2xl border border-indigo-200">
               <div className="w-8 h-8 rounded-xl bg-[#0A1068] text-[#CCFF00] flex items-center justify-center font-black mb-2">
-                🛡️
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="w-4 h-4">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg>
               </div>
               <h3 className="font-black text-[#0A1068] text-sm">Sterile Double Seal</h3>
               <p className="text-xs text-slate-600 mt-1">Tamper-evident food boxes sealed immediately after culinary plating.</p>
@@ -100,7 +104,9 @@ export default function HygienePage() {
 
             <div className="p-4 bg-purple-50 rounded-2xl border border-purple-200">
               <div className="w-8 h-8 rounded-xl bg-[#0A1068] text-white flex items-center justify-center font-black mb-2">
-                🌡️
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="w-4 h-4">
+                  <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z" />
+                </svg>
               </div>
               <h3 className="font-black text-[#0A1068] text-sm">Thermal Transit</h3>
               <p className="text-xs text-slate-600 mt-1">Dispatched hot at &gt;65°C in heat-insulated delivery carrier pods.</p>

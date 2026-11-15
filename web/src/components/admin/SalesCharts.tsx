@@ -35,6 +35,7 @@ export function SalesTrendDiagram({
 
   const chartData = useMemo(() => {
     if (windowMode === "comparison") {
+      // Group 24h into 8 clean 3-hour blocks so labels stay readable across all screen widths
       const blocks: Array<{ label: string; primary: number; secondary: number }> = [];
       for (let i = 0; i < 24; i += 3) {
         const slice = hourlyComparison.slice(i, i + 3);
@@ -153,6 +154,7 @@ export function SalesTrendDiagram({
         </div>
       </div>
 
+      {/* Legend + Live Hover Readout */}
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3 min-h-[28px]">
         <div className="flex items-center gap-4 text-xs font-bold text-[#0A1068]">
           <span className="inline-flex items-center gap-1.5">
@@ -186,6 +188,7 @@ export function SalesTrendDiagram({
         </div>
       </div>
 
+      {/* Responsive SVG Chart */}
       <div className="w-full">
         <svg
           viewBox={`0 0 ${svgWidth} ${svgHeight}`}
@@ -193,6 +196,7 @@ export function SalesTrendDiagram({
           role="img"
           aria-label="Sales comparison diagram"
         >
+          {/* Horizontal reference gridlines */}
           {[0, 0.25, 0.5, 0.75, 1].map((step) => {
             const y = padTop + plotH * (1 - step);
             const gridVal = Math.round(maxVal * step);

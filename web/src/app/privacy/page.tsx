@@ -1,14 +1,48 @@
 import React from "react";
 import Link from "next/link";
+import type { Metadata } from "next";
+import { getBreadcrumbSchema } from "@/lib/schema";
 
-export const metadata = {
-  title: "Privacy Policy | FASOO Gourmet Kitchens",
-  description: "Privacy Policy, data usage, and user protection standards for FASOO Food Technologies Pvt Ltd.",
+export const metadata: Metadata = {
+  title: "Privacy Policy & Data Protection",
+  description: "Privacy policy, user data handling, and encryption standards for FASOO Food Technologies Pvt Ltd.",
+  alternates: {
+    canonical: "/privacy",
+  },
+  openGraph: {
+    title: "Privacy Policy & Data Protection | FASOO",
+    description: "Privacy policy, user data handling, and encryption standards for FASOO Food Technologies Pvt Ltd.",
+    url: "/privacy",
+    type: "website",
+    images: [
+      {
+        url: "/assets/hero-banner-perfect.png",
+        width: 1200,
+        height: 630,
+        alt: "FASOO Privacy Policy",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Privacy Policy & Data Protection | FASOO",
+    description: "Privacy policy, user data handling, and encryption standards for FASOO Food Technologies Pvt Ltd.",
+    images: ["/assets/hero-banner-perfect.png"],
+  },
 };
+
+const breadcrumbSchema = getBreadcrumbSchema([
+  { name: "Home", url: "/" },
+  { name: "Privacy Policy", url: "/privacy" },
+]);
 
 export default function PrivacyPage() {
   return (
     <div className="min-h-screen bg-[#ECE4F9] text-[#0A1068] flex flex-col">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
       {/* Top Navigation */}
       <header className="sticky top-0 z-40 bg-[#070CA6] text-white shadow-xl">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between">

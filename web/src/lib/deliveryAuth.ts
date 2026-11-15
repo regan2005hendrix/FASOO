@@ -34,6 +34,9 @@ export function isValidUuid(value: string): boolean {
   return UUID_REGEX.test(value);
 }
 
+/**
+ * Authenticates the logged-in user and resolves their delivery_partners profile server-side.
+ */
 export async function getAuthenticatedPartnerContext(): Promise<
   | { errorResponse: NextResponse }
   | { user: User; partner: DeliveryPartnerRecord | null; adminClient: SupabaseClient }
@@ -83,6 +86,9 @@ export async function getAuthenticatedPartnerContext(): Promise<
   };
 }
 
+/**
+ * Appends a tracking event entry to order_tracking_events for customer and admin visibility.
+ */
 export async function insertOrderTrackingEvent(
   adminClient: SupabaseClient,
   params: {
@@ -104,6 +110,9 @@ export async function insertOrderTrackingEvent(
   });
 }
 
+/**
+ * Appends an immutable security audit record into delivery_audit_logs.
+ */
 export async function insertDeliveryAuditLog(
   adminClient: SupabaseClient,
   params: {

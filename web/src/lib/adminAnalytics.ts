@@ -259,6 +259,7 @@ function summarizePayments(ordersList: RawOrder[]) {
       continue;
     }
 
+    // Online payment pending/failed, payment_pending, payment_failed, or cancelled
     notDone.count += 1;
     notDone.amount += total;
     notDone.unpaidOnlineOrCancelledCount += 1;
@@ -294,6 +295,7 @@ export async function computeAdminAnalytics(): Promise<AdminAnalyticsPayload> {
   const yesterdayDate = new Date(now.getTime() - 24 * 60 * 60 * 1000);
   const yesterdayIst = getIstParts(yesterdayDate);
 
+  // Rolling 7-day keys (oldest to today)
   const weeklySlots: Array<TimeframeBucket & { dateKey: string }> = [];
   const weekKeySet = new Set<string>();
   for (let offset = 6; offset >= 0; offset -= 1) {
@@ -327,6 +329,7 @@ export async function computeAdminAnalytics(): Promise<AdminAnalyticsPayload> {
     items: 0,
   }));
 
+  // Map items to order_id so order timelines govern validity & timestamps consistently
   const itemsByOrderId = new Map<string, RawOrderItem[]>();
   for (const item of items) {
     const existing = itemsByOrderId.get(item.order_id);
@@ -356,6 +359,7 @@ export async function computeAdminAnalytics(): Promise<AdminAnalyticsPayload> {
     const orderItems = itemsByOrderId.get(order.id) || [];
     const orderUnitSum = orderItems.reduce((acc, it) => acc + (Number(it.quantity) || 0), 0);
 
+    // Track user order totals & snapshot address fallback
     const snapLoc = formatSnapshotLocation(order.delivery_address_snapshot);
     const prevUserStats = userOrderStats.get(order.user_id) || {
       count: 0,
@@ -443,6 +447,7 @@ export async function computeAdminAnalytics(): Promise<AdminAnalyticsPayload> {
       : 0
     : Math.round(((revenueTotals.today - revenueTotals.yesterday) / revenueTotals.yesterday) * 100);
 
+  // Merge user profiles + auth users + addresses + latest order locations
   const profileMap = new Map(profiles.map((p) => [p.id, p]));
   const addressMap = new Map<string, RawAddress>();
   for (const addr of addresses) {

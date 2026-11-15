@@ -344,7 +344,7 @@ export function DeliveryProfileClient() {
             <div className="p-4">
               <div className="text-[11px] font-bold text-indigo-900/70">Average Rating</div>
               <div className="text-2xl font-extrabold text-[#0A1068] mt-1 tabular-nums">
-                {stats.averageRating > 0 ? `${stats.averageRating.toFixed(1)} ★` : "New"}
+                {stats.averageRating > 0 ? `${stats.averageRating.toFixed(1)} / 5` : "New"}
               </div>
             </div>
             <div className="p-4">
@@ -494,7 +494,7 @@ export function DeliveryProfileClient() {
                 >
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-extrabold text-[#0A1068]">
-                      {"★".repeat(rev.rating)} · {rev.rating_label}
+                      {rev.rating}/5 · {rev.rating_label}
                     </span>
                     <span className="text-[11px] font-medium text-indigo-900/65 tabular-nums">
                       {formatDateIst(rev.created_at)}

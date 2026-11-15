@@ -84,7 +84,9 @@ export default function SupportPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
             <div className="p-4 bg-emerald-50 rounded-2xl border border-emerald-200">
               <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-black mb-2">
-                📍
+                <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4">
+                  <path fillRule="evenodd" d="M11.54 22.351A24.25 24.25 0 0112 22.5c.166 0 .332-.05.46-.149 2.167-1.674 7.54-6.326 7.54-12.351C20 4.477 16.418 1 12 1S4 4.477 4 10c0 6.025 5.373 10.677 7.54 12.351zM12 13a3 3 0 100-6 3 3 0 000 6z" clipRule="evenodd" />
+                </svg>
               </div>
               <h3 className="font-black text-[#0A1068] text-sm">Real-Time Tracking</h3>
               <p className="text-xs text-slate-600 mt-1">Live order dispatch status from kitchen preparation to doorstep arrival.</p>
@@ -92,7 +94,10 @@ export default function SupportPage() {
 
             <div className="p-4 bg-indigo-50 rounded-2xl border border-indigo-200">
               <div className="w-8 h-8 rounded-xl bg-[#0A1068] text-[#CCFF00] flex items-center justify-center font-black mb-2">
-                ✉️
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="w-4 h-4">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                  <polyline points="22,6 12,13 2,6" />
+                </svg>
               </div>
               <h3 className="font-black text-[#0A1068] text-sm">Direct Support Email</h3>
               <p className="text-xs text-slate-600 mt-1">Priority ticket resolution via regan2005hendrix@gmail.com.</p>
@@ -100,7 +105,10 @@ export default function SupportPage() {
 
             <div className="p-4 bg-purple-50 rounded-2xl border border-purple-200">
               <div className="w-8 h-8 rounded-xl bg-[#0A1068] text-white flex items-center justify-center font-black mb-2">
-                ⏱️
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="w-4 h-4">
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
               </div>
               <h3 className="font-black text-[#0A1068] text-sm">Operating Hours</h3>
               <p className="text-xs text-slate-600 mt-1">Culinary support active 9:00 AM to 1:00 AM IST, 7 days a week.</p>

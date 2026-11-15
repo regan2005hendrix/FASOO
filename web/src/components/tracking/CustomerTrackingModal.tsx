@@ -286,7 +286,10 @@ export function CustomerTrackingModal({
               onClick={onClose}
               className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer font-black text-sm"
             >
-              ✕
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
             </button>
           </div>
 
@@ -414,8 +417,11 @@ export function CustomerTrackingModal({
                         <p className="text-sm font-black text-[#0A1068] truncate">
                           {partner.fullName}
                         </p>
-                        <span className="px-2 py-0.5 rounded-lg bg-[#CCFF00] text-[#0A1068] text-[11px] font-black tabular-nums">
-                          ★ {partner.rating > 0 ? partner.rating.toFixed(1) : "New"} ({partner.totalReviews})
+                        <span className="px-2 py-0.5 rounded-lg bg-[#CCFF00] text-[#0A1068] text-[11px] font-black tabular-nums inline-flex items-center gap-1">
+                          <svg className="w-3 h-3 fill-current" viewBox="0 0 20 20">
+                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                          </svg>
+                          <span>{partner.rating > 0 ? partner.rating.toFixed(1) : "New"} ({partner.totalReviews})</span>
                         </span>
                       </div>
                       <p className="text-xs font-semibold text-[#0A1068]/70 mt-0.5 truncate">
@@ -492,7 +498,13 @@ export function CustomerTrackingModal({
                           <div
                             className={`w-7 h-7 rounded-full border-2 flex items-center justify-center text-[11px] font-black ${circleStyle}`}
                           >
-                            {step.state === "completed" ? "✓" : idx + 1}
+                            {step.state === "completed" ? (
+                              <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
+                                <polyline points="20 6 9 17 4 12" />
+                              </svg>
+                            ) : (
+                              idx + 1
+                            )}
                           </div>
                           {!isLast && (
                             <div
@@ -526,11 +538,18 @@ export function CustomerTrackingModal({
               <div className="rounded-2xl bg-gradient-to-br from-[#070CA6] via-[#0A1068] to-[#141A88] text-white p-4.5 space-y-3 relative overflow-hidden shadow-lg border border-[#CCFF00]/30 animate-scale-up">
                 <div className="absolute -right-4 -bottom-4 w-28 h-28 rounded-full bg-[#CCFF00]/15 blur-xl pointer-events-none" />
                 <div className="flex items-center justify-between gap-2">
-                  <span className="px-2.5 py-1 rounded-full bg-[#CCFF00] text-[#0A1068] text-[10px] font-black uppercase tracking-wider">
-                    🎁 Give ₹150, Get ₹150
+                  <span className="px-2.5 py-1 rounded-full bg-[#CCFF00] text-[#0A1068] text-[10px] font-black uppercase tracking-wider inline-flex items-center gap-1">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="w-3.5 h-3.5 text-[#0A1068]">
+                      <polyline points="20 12 20 22 4 22 4 12" />
+                      <rect x="2" y="7" width="20" height="5" />
+                      <line x1="12" y1="22" x2="12" y2="7" />
+                      <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" />
+                      <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" />
+                    </svg>
+                    <span>Give ₹150, Get ₹150</span>
                   </span>
                   <span className="text-[11px] font-bold text-[#CCFF00]">
-                    Order Delivered 🎉
+                    Order Delivered
                   </span>
                 </div>
                 <div>
@@ -590,7 +609,9 @@ export function CustomerTrackingModal({
                       }`}
                       aria-label={`Rate ${star} stars`}
                     >
-                      ★
+                      <svg className="w-4 h-4 mx-auto fill-current" viewBox="0 0 20 20">
+                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                      </svg>
                     </button>
                   ))}
                   <span className="ml-2 text-xs font-black text-[#0A1068]">
@@ -627,8 +648,12 @@ export function CustomerTrackingModal({
             {data?.rating && (
               <div className="rounded-2xl bg-[#CCFF00]/25 border border-[#0A1068]/15 p-4 space-y-1">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-black text-[#0A1068]">
-                    Your Rating: {data.rating.rating}★ ({data.rating.rating_label})
+                  <span className="text-xs font-black text-[#0A1068] inline-flex items-center gap-1">
+                    <span>Your Rating: {data.rating.rating}/5</span>
+                    <svg className="w-3.5 h-3.5 text-amber-500 fill-amber-400 inline" viewBox="0 0 20 20">
+                      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                    </svg>
+                    <span>({data.rating.rating_label})</span>
                   </span>
                   <span className="text-[11px] font-semibold text-[#0A1068]/60">
                     {formatIstDateTime(data.rating.created_at)}

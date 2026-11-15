@@ -98,9 +98,9 @@ export async function POST(
         );
       }
 
-      if (otpInput && order.delivery_otp && otpInput !== String(order.delivery_otp)) {
+      if (order.delivery_otp && (!otpInput || String(otpInput).trim() !== String(order.delivery_otp).trim())) {
         return NextResponse.json(
-          { success: false, error: "Doorstep 4-digit OTP does not match customer code." },
+          { success: false, error: "Doorstep 4-digit OTP is required and must match the customer's verification code." },
           { status: 400 }
         );
       }

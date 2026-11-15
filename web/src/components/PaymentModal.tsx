@@ -135,7 +135,10 @@ export default function PaymentModal({
             className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-sm font-black transition-all cursor-pointer"
             title="Cancel payment"
           >
-            ✕
+            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
           </button>
         </div>
 
@@ -212,7 +215,7 @@ export default function PaymentModal({
                     onClick={handleCopyUpi}
                     className="bg-white hover:bg-slate-100 text-[#0A1068] font-bold text-[11px] px-2.5 py-1 rounded-lg border border-slate-300 transition-all cursor-pointer shadow-2xs flex-shrink-0"
                   >
-                    {copiedUpi ? "Copied ✓" : "Copy"}
+                    {copiedUpi ? "Copied!" : "Copy"}
                   </button>
                 </div>
 
@@ -258,16 +261,22 @@ export default function PaymentModal({
                     onClick={() => handleConfirmPayment("UPI Transfer Verified")}
                     className="w-full bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs py-3 rounded-xl shadow-lg transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-2"
                   >
-                    <span>✅ I Have Paid ₹{amount.toFixed(2)} (Confirm &amp; Track)</span>
+                    <svg className="w-4 h-4 text-[#CCFF00]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                    <span>I Have Paid ₹{amount.toFixed(2)} (Confirm &amp; Track)</span>
                   </button>
 
                   {/* Secondary Simulation Button */}
                   <button
                     type="button"
                     onClick={() => handleConfirmPayment("UPI Dynamic QR (Simulated)")}
-                    className="w-full bg-slate-100 hover:bg-slate-200 text-[#0A1068] font-bold text-[11px] py-2 rounded-xl transition-all cursor-pointer"
+                    className="w-full bg-slate-100 hover:bg-slate-200 text-[#0A1068] font-bold text-[11px] py-2 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5"
                   >
-                    ⚡ Instant Test Simulation (No payment needed)
+                    <svg className="w-3.5 h-3.5 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                    </svg>
+                    <span>Instant Test Simulation (No payment needed)</span>
                   </button>
                 </div>
               </div>

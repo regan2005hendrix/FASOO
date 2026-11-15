@@ -19,7 +19,17 @@ export async function GET() {
 
     const analytics = await computeAdminAnalytics();
     return NextResponse.json(
-      { success: true, data: analytics },
+      {
+        success: true,
+        data: analytics,
+        analytics,
+        totalOrders: analytics?.summary?.orders?.allTime ?? 0,
+        total_orders: analytics?.summary?.orders?.allTime ?? 0,
+        allTimeRevenue: analytics?.summary?.revenue?.allTime ?? 0,
+        all_time_revenue: analytics?.summary?.revenue?.allTime ?? 0,
+        activeCustomers: analytics?.customers?.length ?? 0,
+        recentOrders: analytics?.recentOrders ?? [],
+      },
       {
         status: 200,
         headers: { "Cache-Control": "no-store, no-cache, must-revalidate" },

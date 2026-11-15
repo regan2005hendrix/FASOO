@@ -17,6 +17,7 @@ export function AuthModal() {
   const [enablePresence, setEnablePresence] = useState(false);
 
   useEffect(() => {
+    // Defer Realtime presence mount slightly so above-the-fold LCP is unaffected
     const timer = setTimeout(() => setEnablePresence(true), 1200);
     return () => clearTimeout(timer);
   }, []);

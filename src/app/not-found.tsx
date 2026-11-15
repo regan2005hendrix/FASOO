@@ -33,8 +33,13 @@ export default function NotFound() {
       {/* Main 404 Content */}
       <main className="flex-1 flex items-center justify-center p-6 text-center">
         <div className="bg-white rounded-[36px] p-8 sm:p-14 max-w-lg w-full shadow-2xl border border-purple-100 flex flex-col items-center animate-fade-in">
-          <div className="w-24 h-24 rounded-full bg-indigo-50 border-2 border-indigo-100 text-[#070CA6] flex items-center justify-center mb-6 shadow-inner text-4xl">
-            🍲
+          <div className="w-24 h-24 rounded-full bg-indigo-50 border-2 border-indigo-100 text-[#070CA6] flex items-center justify-center mb-6 shadow-inner">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="w-10 h-10 text-[#070CA6]">
+              <path d="M12 2a9 9 0 0 0-9 9v1h18v-1a9 9 0 0 0-9-9z" />
+              <path d="M2 12v3a7 7 0 0 0 14 0v-3" />
+              <path d="M12 2v-1" />
+              <path d="M2 19h20" />
+            </svg>
           </div>
           <div className="inline-flex items-center gap-1.5 bg-[#0A1068] text-white px-3 py-1 rounded-full text-xs font-black tracking-widest uppercase mb-3">
             <span>404 Error</span>

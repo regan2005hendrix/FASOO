@@ -6,7 +6,7 @@ const ALLOWED_TYPES = new Map<string, string>([
   ["image/png", "png"],
   ["image/webp", "webp"],
 ]);
-const MAX_BYTES = 5 * 1024 * 1024;
+const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
 
 export async function POST(req: Request) {
   const ctx = await getAuthenticatedPartnerContext();

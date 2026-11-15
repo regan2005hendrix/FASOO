@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { createClient } from "@/lib/supabase/client";
 import { CustomerTrackingModal } from "@/components/tracking/CustomerTrackingModal";
@@ -127,6 +128,58 @@ function IconClock({ className = "w-4 h-4" }: { className?: string }) {
   );
 }
 
+function IconBike({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <circle cx="5.5" cy="17.5" r="3.5" />
+      <circle cx="18.5" cy="17.5" r="3.5" />
+      <path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h3" />
+    </svg>
+  );
+}
+
+function IconGift({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <polyline points="20 12 20 22 4 22 4 12" />
+      <rect x="2" y="7" width="20" height="5" />
+      <line x1="12" y1="22" x2="12" y2="7" />
+      <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" />
+      <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" />
+    </svg>
+  );
+}
+
+function IconRepeat({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <polyline points="17 1 21 5 17 9" />
+      <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+      <polyline points="7 23 3 19 7 15" />
+      <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+    </svg>
+  );
+}
+
+function IconTicket({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v2z" />
+      <line x1="13" y1="5" x2="13" y2="19" strokeDasharray="2 2" />
+    </svg>
+  );
+}
+
+function IconAlertTriangle({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+      <line x1="12" y1="9" x2="12" y2="13" />
+      <line x1="12" y1="17" x2="12.01" y2="17" />
+    </svg>
+  );
+}
+
 export default function UserDashboardPage({
   initialTab = "addresses",
 }: {
@@ -144,10 +197,12 @@ export default function UserDashboardPage({
     getUserAvatarUrl,
   } = useAuth();
 
+  const router = useRouter();
   const [supabase] = useState(() => createClient());
 
   const [activeTab, setActiveTab] = useState<"addresses" | "orders" | "account" | "rewards">(initialTab);
   const [isReferralModalOpen, setIsReferralModalOpen] = useState(false);
+  const [repeatingOrderId, setRepeatingOrderId] = useState<string | null>(null);
 
   // Address state
   const [addresses, setAddresses] = useState<Address[]>([]);
@@ -294,6 +349,78 @@ export default function UserDashboardPage({
       setIsLoadingOrders(false);
     }
   }, [supabase, user]);
+
+  // Repeat past order by repopulating cart with past order items and navigating to cart/checkout
+  const handleRepeatOrder = useCallback(
+    async (order: Order) => {
+      try {
+        setRepeatingOrderId(order.id);
+
+        // 1. Fetch past items snapshot from order_items
+        const { data: dbItems } = await supabase
+          .from("order_items")
+          .select("*")
+          .eq("order_id", order.id);
+
+        // 2. Fetch catalog menu items for image & metadata
+        const { data: menuList } = await supabase
+          .from("menu_items")
+          .select("id, name, dish_title, price, image_url, original_price");
+
+        let cartPayload: any[] = [];
+        if (dbItems && dbItems.length > 0) {
+          cartPayload = dbItems.map((item: any) => {
+            const matched = menuList?.find(
+              (m: any) =>
+                m.id === item.menu_item_id ||
+                m.name?.toLowerCase() === item.item_name?.toLowerCase() ||
+                m.dish_title?.toLowerCase() === item.item_name?.toLowerCase()
+            );
+            return {
+              id: item.menu_item_id || item.id,
+              dishId: item.menu_item_id || item.id,
+              name: item.item_name,
+              restaurantName: "FASOO Gourmet Kitchens",
+              price: Number(item.unit_price) || (matched ? Number(matched.price) : 0),
+              originalPrice: matched?.original_price ? Number(matched.original_price) : undefined,
+              quantity: Math.max(1, Number(item.quantity) || 1),
+              image: matched?.image_url || "/assets/hero-dish-clean.webp",
+              selectedOptions: Array.isArray(item.selected_options) ? item.selected_options : [],
+            };
+          });
+        } else {
+          const firstMenu = menuList?.[0];
+          cartPayload = [
+            {
+              id: firstMenu?.id || "repeat-item-1",
+              dishId: firstMenu?.id || "repeat-item-1",
+              name: firstMenu?.dish_title || firstMenu?.name || "Gourmet Dish",
+              restaurantName: "FASOO Gourmet Kitchens",
+              price: Number(order.item_total || order.grand_total || 250),
+              quantity: 1,
+              image: firstMenu?.image_url || "/assets/hero-dish-clean.webp",
+              selectedOptions: [],
+            },
+          ];
+        }
+
+        // 3. Save to localStorage
+        localStorage.setItem("fasoo_cart", JSON.stringify(cartPayload));
+
+        // 4. Dispatch custom and storage events so navbar and cart listeners update instantly
+        window.dispatchEvent(new Event("storage"));
+        window.dispatchEvent(new CustomEvent("fasoo_cart_updated"));
+
+        // 5. Navigate directly to /cart
+        router.push("/cart");
+      } catch (err) {
+        console.error("Failed to repeat order:", err);
+      } finally {
+        setRepeatingOrderId(null);
+      }
+    },
+    [supabase, router]
+  );
 
   // Load Coupons
   const loadCoupons = useCallback(async () => {
@@ -553,7 +680,7 @@ export default function UserDashboardPage({
       {/* Main Container */}
       <main className="flex-1 min-w-0 w-full max-w-full mx-auto max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] px-3 sm:px-6 2xl:px-8 py-4 sm:py-8 pb-28 lg:pb-8 space-y-5 sm:space-y-6 overflow-x-clip">
         {/* User Hero Banner */}
-        <section className="bg-gradient-to-r from-[#070CA6] to-[#0A1068] text-white rounded-[24px] sm:rounded-[32px] p-4 sm:p-8 shadow-xl relative overflow-hidden">
+        <section className="bg-gradient-to-r from-[#070CA6] to-[#0A1068] text-white rounded-[24px] sm:rounded-[32px] p-4 sm:p-8 shadow-xl relative overflow-hidden w-full max-w-full">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 sm:gap-6 relative z-10">
             <div className="flex items-center gap-3.5 sm:gap-5">
               {/* Profile Avatar Badge */}
@@ -633,7 +760,10 @@ export default function UserDashboardPage({
                   className="bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] px-3 py-2.5 sm:px-3.5 sm:py-3 rounded-xl sm:rounded-2xl text-center transition-all cursor-pointer shadow-md active:scale-95 flex flex-col items-center justify-center"
                 >
                   <div className="text-xs sm:text-sm font-black flex items-center gap-1">
-                    <span>🎁 Refer &amp; Earn</span>
+                    <span className="flex items-center gap-1.5">
+                      <IconGift className="w-3.5 h-3.5 shrink-0" />
+                      Refer &amp; Earn
+                    </span>
                   </div>
                   <div className="text-[10px] font-black uppercase tracking-wider text-[#0A1068]/80">
                     Get ₹150
@@ -745,7 +875,7 @@ export default function UserDashboardPage({
 
                 {addressError && (
                   <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-2xl text-xs font-bold text-rose-700 flex items-center gap-2">
-                    <span className="text-base">⚠️</span>
+                    <IconAlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
                     <span>{addressError}</span>
                   </div>
                 )}
@@ -1059,41 +1189,47 @@ export default function UserDashboardPage({
                       key={order.id}
                       className="bg-white rounded-[20px] sm:rounded-[24px] p-3.5 sm:p-5 border border-purple-100 shadow-xs hover:shadow-md transition-all flex flex-col md:flex-row items-start md:items-center justify-between gap-3 sm:gap-4 w-full max-w-full min-w-0 overflow-hidden box-border"
                     >
-                      <div className="space-y-1.5 flex-1 min-w-0 w-full overflow-hidden">
-                        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap min-w-0 w-full">
-                          <span className="font-mono font-black text-[11px] sm:text-xs text-[#0A1068] bg-purple-50 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg border border-purple-100 shrink-0">
-                            {order.order_number}
-                          </span>
-                          <span
-                            className={`text-[9px] sm:text-[10px] font-black uppercase px-2 py-0.5 rounded-md shrink-0 ${order.status === "delivered"
-                                ? "bg-emerald-100 text-emerald-800"
-                                : order.status === "preparing"
-                                  ? "bg-amber-100 text-amber-800"
-                                  : order.status === "cancelled"
-                                    ? "bg-rose-100 text-rose-800"
-                                    : "bg-indigo-100 text-indigo-800"
-                              }`}
-                          >
-                            {order.status.replace(/_/g, " ")}
-                          </span>
-                          {order.delivery_otp && (
-                            <span className="font-mono font-black text-[9px] sm:text-[10px] text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md shrink-0">
-                              OTP: {order.delivery_otp}
+                      <div className="space-y-2 flex-1 min-w-0 w-full overflow-hidden">
+                        <div className="flex flex-wrap items-center justify-between gap-2 min-w-0 w-full pb-2 border-b border-slate-100">
+                          <div className="flex items-center gap-2 flex-wrap min-w-0">
+                            <span className="font-mono font-black text-xs sm:text-sm text-[#0A1068] bg-purple-50 px-2.5 py-1 rounded-lg border border-purple-100 shrink-0">
+                              {order.order_number.replace(/^#(FASOO|FAS00)-/i, "#")}
                             </span>
+                            <span
+                              className={`text-[10px] sm:text-xs font-black uppercase px-2.5 py-1 rounded-md shrink-0 ${
+                                order.status === "delivered"
+                                  ? "bg-emerald-100 text-emerald-800"
+                                  : order.status === "preparing"
+                                    ? "bg-amber-100 text-amber-800"
+                                    : order.status === "cancelled"
+                                      ? "bg-rose-100 text-rose-800"
+                                      : "bg-indigo-100 text-indigo-800"
+                              }`}
+                            >
+                              {order.status.replace(/_/g, " ")}
+                            </span>
+                            <span className="text-[11px] sm:text-xs text-slate-400 font-semibold whitespace-nowrap shrink-0">
+                              • {new Date(order.created_at).toLocaleDateString("en-IN", {
+                                day: "numeric",
+                                month: "short",
+                                year: "numeric",
+                              })}
+                            </span>
+                          </div>
+
+                          {order.delivery_otp && (
+                            <div className="flex items-center gap-1.5 sm:gap-2 bg-emerald-50 border-2 border-emerald-500/80 px-2.5 sm:px-3 py-1 rounded-xl shadow-xs shrink-0">
+                              <span className="text-[10px] sm:text-xs font-black uppercase text-emerald-800 tracking-wider">
+                                Delivery OTP:
+                              </span>
+                              <span className="font-mono text-base sm:text-lg font-black text-emerald-700 tracking-widest">
+                                {order.delivery_otp}
+                              </span>
+                            </div>
                           )}
-                          <span className="text-[11px] sm:text-xs text-slate-400 font-semibold whitespace-nowrap shrink-0">
-                            • {new Date(order.created_at).toLocaleDateString("en-IN", {
-                              day: "numeric",
-                              month: "short",
-                              year: "numeric",
-                            })}
-                          </span>
                         </div>
 
                         <div className="text-xs font-semibold text-slate-600 space-y-1 min-w-0 w-full pt-1">
-                          <p>
-                            Mode: <span className="font-bold text-[#0A1068] capitalize">{order.order_type}</span>
-                          </p>
                           <div className="text-slate-700 min-w-0 w-full break-words">
                             <span className="text-slate-400 font-bold mr-1">Destination:</span>
                             <span className="font-medium text-slate-700 leading-relaxed break-words">{destAddress}</span>
@@ -1116,15 +1252,22 @@ export default function UserDashboardPage({
                             className="w-full sm:w-auto justify-center bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs py-2.5 px-3 sm:px-4 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 shadow-sm min-h-[44px]"
                           >
                             <span>Track Live Order</span>
-                            <span>🛵</span>
+                            <IconBike className="w-4 h-4 text-[#CCFF00]" />
                           </button>
 
-                          <Link
-                            href="/"
-                            className="w-full sm:w-auto text-center justify-center bg-slate-100 hover:bg-slate-200 text-[#0A1068] font-black text-xs py-2.5 px-3 sm:px-3.5 rounded-xl transition-all flex items-center min-h-[44px]"
+                          <button
+                            type="button"
+                            onClick={() => handleRepeatOrder(order)}
+                            disabled={repeatingOrderId === order.id}
+                            className="w-full sm:w-auto text-center justify-center bg-slate-100 hover:bg-slate-200 text-[#0A1068] font-black text-xs py-2.5 px-3 sm:px-3.5 rounded-xl transition-all flex items-center gap-1.5 min-h-[44px] cursor-pointer disabled:opacity-50 active:scale-95"
                           >
-                            Reorder
-                          </Link>
+                            {repeatingOrderId === order.id ? (
+                              <span className="animate-spin text-xs">↻</span>
+                            ) : (
+                              <IconRepeat className="w-3.5 h-3.5 text-[#0A1068]" />
+                            )}
+                            <span>Repeat This Order</span>
+                          </button>
                         </div>
                       </div>
                     </div>
@@ -1258,8 +1401,9 @@ export default function UserDashboardPage({
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2 mb-1.5">
-                    <span className="bg-[#CCFF00] text-[#0A1068] text-[10px] font-black uppercase px-2.5 py-1 rounded-full">
-                      🎁 Viral Referrals
+                    <span className="bg-[#CCFF00] text-[#0A1068] text-[10px] font-black uppercase px-2.5 py-1 rounded-full flex items-center gap-1.5">
+                      <IconGift className="w-3.5 h-3.5 shrink-0" />
+                      Referral Program
                     </span>
                     <span className="text-xs text-indigo-200 font-bold">Give ₹150, Get ₹150</span>
                   </div>
@@ -1277,7 +1421,7 @@ export default function UserDashboardPage({
                     onClick={() => {
                       if (!referralData?.referralLink && !referralData?.referralCode) return;
                       const link = referralData.referralLink || `${window.location.origin}/?ref=${referralData.referralCode}`;
-                      const text = `Hey! Here is ₹150 OFF your first gourmet meal at FASOO 🍲 Use my code *${referralData.referralCode}* on orders above ₹450: ${link}`;
+                      const text = `Hey! Here is ₹150 OFF your first gourmet meal at FASOO. Use my code *${referralData.referralCode}* on orders above ₹450: ${link}`;
                       window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
                     }}
                     className="bg-[#25D366] hover:bg-[#20bd5a] text-white font-black text-xs px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-2 transition-all shadow-md active:scale-95"
@@ -1295,7 +1439,7 @@ export default function UserDashboardPage({
                     }}
                     className="bg-white/10 hover:bg-white/20 border border-white/20 text-[#CCFF00] font-black text-xs px-4 py-2.5 rounded-xl cursor-pointer transition-all active:scale-95"
                   >
-                    {isCopiedRef ? "Code Copied! ✓" : `Code: ${referralData?.referralCode || "Loading..."}`}
+                    {isCopiedRef ? "Code Copied!" : `Code: ${referralData?.referralCode || "Loading..."}`}
                   </button>
                 </div>
               </div>
@@ -1321,7 +1465,7 @@ export default function UserDashboardPage({
             {referralData && referralData.vouchers && referralData.vouchers.length > 0 && (
               <div>
                 <h4 className="text-base font-black text-[#0A1068] mb-3 flex items-center gap-2">
-                  <span>🎟️</span>
+                  <IconTicket className="w-5 h-5 text-purple-700" />
                   <span>Your Earned Referral Vouchers</span>
                 </h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

@@ -1,14 +1,48 @@
 import React from "react";
 import Link from "next/link";
+import type { Metadata } from "next";
+import { getBreadcrumbSchema } from "@/lib/schema";
 
-export const metadata = {
-  title: "Terms of Service | FASOO Gourmet Kitchens",
-  description: "Terms and conditions of ordering, delivery, and services provided by FASOO Food Technologies Pvt Ltd.",
+export const metadata: Metadata = {
+  title: "Terms of Service & Ordering Guidelines",
+  description: "Terms and conditions of ordering, delivery fulfillment, cancellations, and refund guidelines for FASOO Food Technologies Pvt Ltd.",
+  alternates: {
+    canonical: "/terms",
+  },
+  openGraph: {
+    title: "Terms of Service & Ordering Guidelines | FASOO",
+    description: "Terms and conditions of ordering, delivery fulfillment, cancellations, and refund guidelines for FASOO Food Technologies Pvt Ltd.",
+    url: "/terms",
+    type: "website",
+    images: [
+      {
+        url: "/assets/hero-banner-perfect.png",
+        width: 1200,
+        height: 630,
+        alt: "FASOO Terms of Service",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Terms of Service & Ordering Guidelines | FASOO",
+    description: "Terms and conditions of ordering, delivery fulfillment, cancellations, and refund guidelines for FASOO Food Technologies Pvt Ltd.",
+    images: ["/assets/hero-banner-perfect.png"],
+  },
 };
+
+const breadcrumbSchema = getBreadcrumbSchema([
+  { name: "Home", url: "/" },
+  { name: "Terms of Service", url: "/terms" },
+]);
 
 export default function TermsPage() {
   return (
     <div className="min-h-screen bg-[#ECE4F9] text-[#0A1068] flex flex-col">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
       {/* Top Navigation */}
       <header className="sticky top-0 z-40 bg-[#070CA6] text-white shadow-xl">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between">

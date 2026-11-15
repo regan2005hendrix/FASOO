@@ -776,6 +776,10 @@ export default function CartPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           amount: finalTotal,
+          items: cartItems,
+          couponCode: appliedCoupon,
+          orderType,
+          tipAmount: selectedTip,
           currency: "INR",
           receipt: `rcpt_${Date.now()}`,
         }),

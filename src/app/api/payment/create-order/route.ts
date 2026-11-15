@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { calculateBill } from "@/lib/pricing";
 
 export async function POST(req: Request) {
   try {
@@ -19,7 +20,19 @@ export async function POST(req: Request) {
     const body = await req.json();
     const { amount, currency = "INR", receipt = `order_${Date.now()}` } = body;
 
-    const amountInPaise = Math.round(Number(amount) * 100);
+    // Authoritative Server-Side Calculation (SEC-010)
+    let validatedAmount = Number(amount);
+    if (Array.isArray(body.items) && body.items.length > 0) {
+      const bill = calculateBill({
+        items: body.items,
+        couponCode: body.couponCode || null,
+        orderType: body.orderType || "Delivery",
+        tipAmount: Number(body.tipAmount) || 0,
+      });
+      validatedAmount = bill.grandTotal;
+    }
+
+    const amountInPaise = Math.round(validatedAmount * 100);
     if (!amountInPaise || amountInPaise <= 0) {
       return NextResponse.json(
         { success: false, error: "Invalid payment amount." },

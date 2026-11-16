@@ -1480,6 +1480,7 @@ export default function HomePage() {
 
   const [orderType, setOrderType] = useState<"Delivery" | "Pickup">("Delivery");
   const [sanityBanners, setSanityBanners] = useState<SanityBannerSlide[]>([DEFAULT_BANNER]);
+  const [foodCategories, setFoodCategories] = useState<Category[]>(categories);
 
   // Fetch dynamic promotional banners from Sanity CMS with instant cache hydration
   useEffect(() => {
@@ -1513,6 +1514,55 @@ export default function HomePage() {
       }
     }
     loadBanners();
+    return () => {
+      isSubscribed = false;
+    };
+  }, []);
+
+  // Fetch dynamic food categories from Sanity CMS with instant cache hydration
+  useEffect(() => {
+    try {
+      const cached = localStorage.getItem("fasoo_cached_categories");
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setFoodCategories(parsed);
+        }
+      }
+    } catch { }
+
+    let isSubscribed = true;
+    async function loadCategories() {
+      try {
+        const res = await fetch("/api/categories");
+        if (res.ok) {
+          const data = await res.json();
+          if (isSubscribed && data?.categories && Array.isArray(data.categories) && data.categories.length > 0) {
+            const mapped: Category[] = data.categories.map((c: any, idx: number) => {
+              const matchedRestaurant = allRestaurants.find(
+                (r) => r.cuisine?.toLowerCase() === c.name.toLowerCase() || r.name?.toLowerCase().includes(c.name.toLowerCase())
+              ) || allRestaurants[idx % allRestaurants.length] || allRestaurants[0];
+
+              return {
+                id: c.id || `cat-${c.slug}`,
+                label: c.name,
+                count: c.placeCount || "30 Places",
+                image: c.imageUrl || "/assets/food-pizza-clean.png",
+                foodItem: matchedRestaurant,
+              };
+            });
+
+            setFoodCategories(mapped);
+            try {
+              localStorage.setItem("fasoo_cached_categories", JSON.stringify(mapped));
+            } catch { }
+          }
+        }
+      } catch (err) {
+        console.warn("Could not load dynamic categories from Sanity:", err);
+      }
+    }
+    loadCategories();
     return () => {
       isSubscribed = false;
     };
@@ -3420,7 +3470,7 @@ export default function HomePage() {
                 </div>
 
                 <div className="mt-2.5 flex items-center gap-3 overflow-x-auto no-scrollbar scroll-smooth pb-1 px-1 overscroll-x-contain touch-pan-x">
-                  {categories.map((cat) => (
+                  {foodCategories.map((cat) => (
                     <button
                       key={cat.id}
                       type="button"
@@ -3988,7 +4038,7 @@ export default function HomePage() {
                 </div>
 
                 <div className="w-full grid grid-cols-4 sm:grid-cols-4 lg:grid-cols-8 gap-3 sm:gap-4 2xl:gap-5">
-                  {categories.map((cat) => (
+                  {foodCategories.map((cat) => (
                     <button
                       key={cat.id}
                       type="button"

@@ -1,0 +1,56 @@
+import { NextResponse } from 'next/server';
+import { client } from '@/sanity/lib/client';
+import { urlForImage } from '@/sanity/lib/image';
+
+export const revalidate = 60; // ISR cache for 60 seconds
+export const dynamic = 'force-dynamic';
+
+export interface SanityCategoryItem {
+  id: string;
+  name: string;
+  slug: string;
+  placeCount: string;
+  imageUrl: string;
+  displayOrder: number;
+}
+
+export async function GET() {
+  try {
+    const groq = `*[_type == "category" && (isActive == true || !defined(isActive))] | order(displayOrder asc) {
+      _id,
+      name,
+      slug,
+      placeCount,
+      image,
+      displayOrder
+    }`;
+
+    const raw = await client.fetch(groq);
+
+    if (!Array.isArray(raw) || raw.length === 0) {
+      return NextResponse.json({ categories: [], source: 'empty' });
+    }
+
+    const categories: SanityCategoryItem[] = raw.map((cat: any) => {
+      let imageUrl = '';
+      if (cat.image?.asset) {
+        try {
+          imageUrl = urlForImage(cat.image)?.width(200)?.height(200)?.fit('crop')?.url() || '';
+        } catch { }
+      }
+      return {
+        id: cat._id,
+        name: cat.name,
+        slug: cat.slug?.current || cat.name.toLowerCase().replace(/\s+/g, '-'),
+        placeCount: cat.placeCount || '30 Places',
+        imageUrl,
+        displayOrder: cat.displayOrder ?? 99,
+      };
+    });
+
+    return NextResponse.json({ categories, source: 'sanity' });
+  } catch (error) {
+    console.error('Failed to fetch categories from Sanity:', error);
+    return NextResponse.json({ categories: [], source: 'fallback', error: String(error) }, { status: 500 });
+  }
+}

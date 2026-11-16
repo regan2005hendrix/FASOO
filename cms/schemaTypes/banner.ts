@@ -184,8 +184,8 @@ export const bannerType = defineType({
       name: 'ctaLink',
       title: 'Target Click Link / Action',
       type: 'string',
-      description: 'e.g. "/?q=burger", "/?category=Pizza", "/cart", or "/"',
-      initialValue: '/?q=burger',
+      description: 'Choose what happens when clicked: "/?dish=burger" (opens dish customizer drawer), "/?category=Burgers" (filters category), "/?restaurant=the-smash-house" (opens kitchen menu), "/?q=burger" (opens search results), "/cart" (opens cart drawer), or "/" (stays on page).',
+      initialValue: '/?dish=burger',
     }),
     defineField({
       name: 'btnStyle',

@@ -2864,6 +2864,30 @@ export default function HomePage() {
     }
   }, [allAvailableDishes, isDesktop]);
 
+  const handleOpenDishByQuery = (dishQuery: string) => {
+    const clean = dishQuery.trim().toLowerCase();
+    const matched = allAvailableDishes.find((d) =>
+      d.id.toLowerCase() === clean ||
+      d.name.toLowerCase().includes(clean) ||
+      (d.dishTitle && d.dishTitle.toLowerCase().includes(clean))
+    );
+    if (matched) {
+      handleSelectDishWithHorizontalScroll(matched, isDesktop ? false : true, true);
+    }
+  };
+
+  const handleOpenRestaurantByQuery = (restQuery: string) => {
+    const clean = restQuery.trim().toLowerCase();
+    const matched = allRestaurants.find((r) =>
+      r.id.toLowerCase() === clean ||
+      r.name.toLowerCase().includes(clean) ||
+      (r.restaurantName && r.restaurantName.toLowerCase().includes(clean))
+    );
+    if (matched) {
+      setActiveRestaurantMenu(matched);
+    }
+  };
+
   // ===========================================================================
   // RESTAURANT MENU VIEW (VIDEO REFERENCE AT 00:03 - 00:17)
   // ===========================================================================
@@ -3378,6 +3402,8 @@ export default function HomePage() {
                   setIsSearchFocused(false);
                 }}
                 onSelectCategory={(cat) => setActiveFilter(cat)}
+                onSelectDish={handleOpenDishByQuery}
+                onSelectRestaurant={handleOpenRestaurantByQuery}
                 onOpenCart={() => setIsCartModalOpen(true)}
               />
 
@@ -3945,6 +3971,8 @@ export default function HomePage() {
                   setIsSearchFocused(false);
                 }}
                 onSelectCategory={(cat) => setActiveFilter(cat)}
+                onSelectDish={handleOpenDishByQuery}
+                onSelectRestaurant={handleOpenRestaurantByQuery}
                 onOpenCart={() => setIsCartModalOpen(true)}
               />
 

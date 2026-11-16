@@ -13,6 +13,8 @@ interface BannerCarouselProps {
   onSelectHeroDish?: () => void;
   onFilterSearch?: (query: string) => void;
   onSelectCategory?: (category: string) => void;
+  onSelectDish?: (dishQuery: string) => void;
+  onSelectRestaurant?: (restaurantQuery: string) => void;
   onOpenCart?: () => void;
 }
 
@@ -186,6 +188,8 @@ export function BannerCarousel({
   onSelectHeroDish,
   onFilterSearch,
   onSelectCategory,
+  onSelectDish,
+  onSelectRestaurant,
   onOpenCart,
 }: BannerCarouselProps) {
   const router = useRouter();
@@ -259,6 +263,28 @@ export function BannerCarousel({
         const cat = url.searchParams.get("category");
         if (cat && onSelectCategory) {
           onSelectCategory(cat);
+          return;
+        }
+      } catch { }
+    }
+
+    if (link.includes("?dish=") || link.includes("&dish=")) {
+      try {
+        const url = new URL(link, "http://localhost");
+        const dishParam = url.searchParams.get("dish");
+        if (dishParam && onSelectDish) {
+          onSelectDish(dishParam);
+          return;
+        }
+      } catch { }
+    }
+
+    if (link.includes("?restaurant=") || link.includes("&restaurant=") || link.includes("?kitchen=") || link.includes("&kitchen=")) {
+      try {
+        const url = new URL(link, "http://localhost");
+        const restParam = url.searchParams.get("restaurant") || url.searchParams.get("kitchen");
+        if (restParam && onSelectRestaurant) {
+          onSelectRestaurant(restParam);
           return;
         }
       } catch { }

@@ -32,7 +32,10 @@ test-results/
 *.tsbuildinfo
 next-env.d.ts
 
-# Operating System files
+# Sanity Studio
+.sanity/
+cms/.sanity/
+cms/dist/
 .DS_Store
 Thumbs.db
 *.pem

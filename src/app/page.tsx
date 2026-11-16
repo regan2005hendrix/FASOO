@@ -7,6 +7,8 @@ import { useAuth } from "@/context/AuthContext";
 import { createClient } from "@/lib/supabase/client";
 import { useFocusTrap } from "@/lib/useFocusTrap";
 import { ReferralModal } from "@/components/referrals/ReferralModal";
+import { BannerCarousel } from "@/components/banner/BannerCarousel";
+import { SanityBannerSlide } from "@/app/api/banners/route";
 
 // =============================================================================
 // BESPOKE SVG ICONS (100% EMOJI-FREE DESIGN SYSTEM)
@@ -1477,6 +1479,29 @@ export default function HomePage() {
   }, []);
 
   const [orderType, setOrderType] = useState<"Delivery" | "Pickup">("Delivery");
+  const [sanityBanners, setSanityBanners] = useState<SanityBannerSlide[]>([]);
+
+  // Fetch dynamic promotional banners from Sanity CMS
+  useEffect(() => {
+    let isSubscribed = true;
+    async function loadBanners() {
+      try {
+        const res = await fetch("/api/banners");
+        if (res.ok) {
+          const data = await res.json();
+          if (isSubscribed && data?.banners && Array.isArray(data.banners)) {
+            setSanityBanners(data.banners);
+          }
+        }
+      } catch (err) {
+        console.warn("Could not load dynamic banners from Sanity:", err);
+      }
+    }
+    loadBanners();
+    return () => {
+      isSubscribed = false;
+    };
+  }, []);
 
   useEffect(() => {
     try {
@@ -2779,6 +2804,51 @@ export default function HomePage() {
     }
   };
 
+  // Inbound Deep Links & Parameter Listener (?ref=CODE, ?q=BURGER, ?category=PIZZA, ?dish=SPAGHETTI)
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const params = new URLSearchParams(window.location.search);
+
+        // 1. Referral Code
+        const refParam = params.get("ref");
+        if (refParam && refParam.trim()) {
+          const cleanRef = refParam.trim().toUpperCase();
+          localStorage.setItem("fasoo_referral_code", cleanRef);
+          showToast(`Referral Code "${cleanRef}" applied! Get ₹150 OFF on orders above ₹450.`);
+        }
+
+        // 2. Search Query (e.g. ?q=burger or ?search=pizza)
+        const qParam = params.get("q") || params.get("search");
+        if (qParam && qParam.trim()) {
+          setSearchQuery(qParam.trim());
+          setIsSearchSubmitted(true);
+          setIsSearchFocused(false);
+        }
+
+        // 3. Category Filter (e.g. ?category=Pizza or ?category=Biryani)
+        const catParam = params.get("category");
+        if (catParam && catParam.trim()) {
+          setActiveFilter(catParam.trim());
+        }
+
+        // 4. Dish Drawer (e.g. ?dish=hero-pasta-pomodoro or ?dish=spaghetti or ?dish=smash-patty)
+        const dishParam = params.get("dish");
+        if (dishParam && dishParam.trim()) {
+          const cleanDishParam = dishParam.trim().toLowerCase();
+          const matchedDish = allAvailableDishes.find((d) =>
+            d.id.toLowerCase() === cleanDishParam ||
+            d.name.toLowerCase().includes(cleanDishParam) ||
+            (d.dishTitle && d.dishTitle.toLowerCase().includes(cleanDishParam))
+          );
+          if (matchedDish) {
+            handleSelectDishWithHorizontalScroll(matchedDish, isDesktop ? false : true, true);
+          }
+        }
+      } catch { }
+    }
+  }, [allAvailableDishes, isDesktop]);
+
   // ===========================================================================
   // RESTAURANT MENU VIEW (VIDEO REFERENCE AT 00:03 - 00:17)
   // ===========================================================================
@@ -3280,52 +3350,21 @@ export default function HomePage() {
             renderSearchResultsSection(true)
           ) : (
             <>
-              {/* Yellow Hero Banner */}
-              <section className="px-3.5 mt-3">
-                <div className="bg-gradient-to-r from-[#FFCC00] via-[#FDCD09] to-[#FFB703] rounded-[28px] p-4 pb-3.5 shadow-[0_8px_24px_rgba(253,205,9,0.3)] relative overflow-hidden flex items-center justify-between min-h-[165px]">
-                  <div className="relative z-10 max-w-[53%] xs:max-w-[56%] sm:max-w-[210px] flex flex-col justify-center">
-                    <div className="inline-flex items-center gap-1 bg-[#0A1068] text-white px-2 py-0.5 rounded-full text-[9px] font-black tracking-widest uppercase mb-1.5 w-fit">
-                      <span>{orderType === "Pickup" ? "TAKEAWAY SPECIAL" : "LIMITED-TIME OFFER"}</span>
-                      <Sparks color="#CCFF00" className="w-2.5 h-2.5" />
-                    </div>
-
-                    <h2 className="text-[22px] xs:text-[25px] sm:text-[27px] font-black text-[#0A1068] leading-[1.08] tracking-tight">
-                      Up to <span className="underline decoration-indigo-800 decoration-wavy decoration-2">40% off</span> dinner!
-                    </h2>
-
-                    <p className="text-[11px] font-bold text-[#141A66]/90 mt-1 leading-snug max-w-[155px] xs:max-w-[170px]">
-                      {orderType === "Pickup"
-                        ? `Takeaway ready in 15–20 min at ${currentLocation.shortName}`
-                        : `Delivering hot from ${currentLocation.shortName}'s top kitchens`}
-                    </p>
-
-                    <button
-                      type="button"
-                      onClick={() => handleSelectDishWithHorizontalScroll(heroPromoDish, true)}
-                      className="mt-2.5 bg-[#0A1068] text-white font-black text-[10px] xs:text-[11px] px-3 py-1.5 rounded-full shadow-md hover:bg-[#060B68] active:scale-95 transition-all flex items-center gap-1 cursor-pointer w-fit whitespace-nowrap"
-                    >
-                      <span>Explore Chef&apos;s Spaghetti</span>
-                      <IconArrowRight className="w-3 h-3 text-[#CCFF00]" />
-                    </button>
-                  </div>
-
-                  <div
-                    onClick={() => handleSelectDishWithHorizontalScroll(heroPromoDish, true)}
-                    className="absolute -right-2 -bottom-2 w-[150px] h-[140px] xs:w-[170px] xs:h-[155px] cursor-pointer hover:scale-105 transition-transform pointer-events-auto"
-                    title="Tap to focus on Chef's Spaghetti Pomodoro"
-                  >
-                    <Image
-                      src="/assets/hero-dish-clean.webp"
-                      alt="Dinner spaghetti offer"
-                      fill
-                      unoptimized
-                      sizes="(min-width: 768px) 0px, (max-width: 480px) 170px, 200px"
-                      className="object-contain object-bottom-right"
-                      priority
-                    />
-                  </div>
-                </div>
-              </section>
+              {/* Dynamic Promotional Banners Carousel (Sanity CMS) */}
+              <BannerCarousel
+                banners={sanityBanners}
+                isDesktop={false}
+                orderType={orderType}
+                locationShortName={currentLocation.shortName}
+                onSelectHeroDish={() => handleSelectDishWithHorizontalScroll(heroPromoDish, true)}
+                onFilterSearch={(query) => {
+                  setSearchQuery(query);
+                  setIsSearchSubmitted(true);
+                  setIsSearchFocused(false);
+                }}
+                onSelectCategory={(cat) => setActiveFilter(cat)}
+                onOpenCart={() => setIsCartModalOpen(true)}
+              />
 
               {/* Categories ("What are you hungry for?") */}
               <section className="mt-4 px-3.5">
@@ -3875,65 +3914,24 @@ export default function HomePage() {
             renderSearchResultsSection(false)
           ) : (
             <>
-              {/* Hero Banner (Clean, Zero Hardcoded Coupons) */}
-              <section className="w-full max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] mx-auto px-6 2xl:px-8 pt-6 2xl:pt-8 pb-4">
-                <div className="w-full bg-gradient-to-r from-[#FFCC00] via-[#FDCD09] to-[#FFB703] rounded-[36px] 2xl:rounded-[48px] p-8 lg:p-12 2xl:p-16 min-[1800px]:p-20 shadow-[0_16px_40px_rgba(253,205,9,0.25)] relative overflow-hidden flex items-center justify-between">
-                  <div className="max-w-xl 2xl:max-w-2xl min-[1800px]:max-w-3xl z-10">
-                    <div className="inline-flex items-center gap-2 bg-[#0A1068] text-white px-3.5 2xl:px-4 py-1.5 2xl:py-2 rounded-full text-xs 2xl:text-sm font-black tracking-widest uppercase mb-4 2xl:mb-6 shadow-sm">
-                      <span>{orderType === "Pickup" ? "TAKEAWAY SPECIAL" : "LIMITED-TIME OFFER"}</span>
-                      <Sparks color="#CCFF00" className="w-3.5 h-3.5 2xl:w-4 2xl:h-4" />
-                    </div>
-
-                    <h2 className="text-4xl lg:text-5xl 2xl:text-6xl min-[1800px]:text-7xl font-black text-[#0A1068] leading-[1.02] tracking-tight">
-                      Up to <span className="underline decoration-indigo-800 decoration-wavy decoration-2">40% off</span> dinner!
-                    </h2>
-
-                    <p className="text-base lg:text-lg 2xl:text-xl font-bold text-[#141A66]/90 mt-3 2xl:mt-4 leading-relaxed">
-                      {orderType === "Pickup"
-                        ? `Handpicked takeaway offers from ${currentLocation.shortName} ready in 15–20 minutes!`
-                        : `Handpicked offers from ${currentLocation.shortName}'s top kitchens delivered in under 35 minutes.`}
-                    </p>
-
-                    <div className="mt-6 2xl:mt-8 flex items-center gap-3 2xl:gap-4 flex-wrap">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const target = allRestaurants[0];
-                          setActiveRestaurantMenu(target);
-                        }}
-                        className="bg-[#0A1068] hover:bg-[#060B68] text-white hover:text-[#CCFF00] font-black px-7 2xl:px-9 py-3 2xl:py-4 rounded-full text-sm 2xl:text-base shadow-lg hover:scale-105 active:scale-95 transition-all cursor-pointer flex items-center gap-2"
-                      >
-                        <span>Order Chef&apos;s Spaghetti Special</span>
-                        <IconArrowRight className="w-4 h-4 2xl:w-5 2xl:h-5 text-[#CCFF00]" />
-                      </button>
-
-                      <span className="text-xs 2xl:text-sm font-bold text-[#0A1068] bg-white/60 backdrop-blur-xs px-3.5 2xl:px-4 py-1.5 2xl:py-2 rounded-full flex items-center gap-1.5 shadow-xs">
-                        <IconStar className="w-3.5 h-3.5 2xl:w-4 2xl:h-4 text-amber-500" />
-                        <span>4.9 Rated Chef&apos;s Special Dish</span>
-                      </span>
-                    </div>
-                  </div>
-
-                  <div
-                    onClick={() => {
-                      const target = allRestaurants[0];
-                      setActiveRestaurantMenu(target);
-                    }}
-                    className="relative w-[340px] lg:w-[420px] 2xl:w-[560px] min-[1800px]:w-[640px] h-[260px] lg:h-[300px] 2xl:h-[400px] min-[1800px]:h-[440px] flex-shrink-0 cursor-pointer hover:scale-105 transition-transform rounded-[24px] overflow-hidden"
-                    title="Click to view Chef's Trattoria Menu"
-                  >
-                    <Image
-                      src="/assets/hero-dish-clean.webp"
-                      alt="Dinner spaghetti offer"
-                      fill
-                      unoptimized
-                      sizes="(max-width: 767px) 0px, (min-width: 1536px) 640px, 420px"
-                      className="object-contain object-right"
-                      priority
-                    />
-                  </div>
-                </div>
-              </section>
+              {/* Dynamic Promotional Banners Carousel (Sanity CMS) */}
+              <BannerCarousel
+                banners={sanityBanners}
+                isDesktop={true}
+                orderType={orderType}
+                locationShortName={currentLocation.shortName}
+                onSelectHeroDish={() => {
+                  const target = allRestaurants[0];
+                  setActiveRestaurantMenu(target);
+                }}
+                onFilterSearch={(query) => {
+                  setSearchQuery(query);
+                  setIsSearchSubmitted(true);
+                  setIsSearchFocused(false);
+                }}
+                onSelectCategory={(cat) => setActiveFilter(cat)}
+                onOpenCart={() => setIsCartModalOpen(true)}
+              />
 
               {/* Categories ("What are you hungry for?") */}
               <section className="w-full max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] mx-auto px-6 2xl:px-8 py-4 2xl:py-7">

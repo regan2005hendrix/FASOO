@@ -2928,12 +2928,14 @@ export default function HomePage({
   }
 
   function handleCategorySelect(categoryLabel: string) {
-    setActiveFilter(categoryLabel);
+    const matched = matchCategorySlug(categoryLabel, foodCategories);
+    const label = matched ? matched.label : (categoryLabel.charAt(0).toUpperCase() + categoryLabel.slice(1));
+    setActiveFilter(label);
     if (typeof window !== "undefined") {
-      if (categoryLabel === "All") {
+      if (label === "All") {
         window.history.pushState(null, "", "/");
       } else {
-        window.history.pushState(null, "", `/${getCategorySlug(categoryLabel)}`);
+        window.history.pushState(null, "", `/${getCategorySlug(label)}`);
       }
     }
   }
@@ -3594,7 +3596,7 @@ export default function HomePage({
                   setIsSearchSubmitted(true);
                   setIsSearchFocused(false);
                 }}
-                onSelectCategory={(cat) => setActiveFilter(cat)}
+                onSelectCategory={handleCategorySelect}
                 onSelectDish={handleOpenDishByQuery}
                 onSelectRestaurant={handleOpenRestaurantByQuery}
                 onOpenCart={() => setIsCartModalOpen(true)}
@@ -4171,7 +4173,7 @@ export default function HomePage({
                   setIsSearchSubmitted(true);
                   setIsSearchFocused(false);
                 }}
-                onSelectCategory={(cat) => setActiveFilter(cat)}
+                onSelectCategory={handleCategorySelect}
                 onSelectDish={handleOpenDishByQuery}
                 onSelectRestaurant={handleOpenRestaurantByQuery}
                 onOpenCart={() => setIsCartModalOpen(true)}

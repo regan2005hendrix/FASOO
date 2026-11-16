@@ -295,6 +295,35 @@ export function BannerCarousel({
       return;
     }
 
+    // Support hierarchical slug paths directly in client (e.g. /burger/the-smash-house/double-truffle-smash-cheeseburger)
+    if (link.startsWith("/") && !link.includes("?")) {
+      const segments = link.split("/").filter(Boolean);
+      if (segments.length === 3) {
+        if (onSelectCategory) onSelectCategory(segments[0]);
+        if (onSelectRestaurant) onSelectRestaurant(segments[1]);
+        if (onSelectDish) onSelectDish(segments[2]);
+        if (typeof window !== "undefined") {
+          window.history.pushState(null, "", link);
+        }
+        return;
+      }
+      if (segments.length === 2) {
+        if (onSelectCategory) onSelectCategory(segments[0]);
+        if (onSelectRestaurant) onSelectRestaurant(segments[1]);
+        if (typeof window !== "undefined") {
+          window.history.pushState(null, "", link);
+        }
+        return;
+      }
+      if (segments.length === 1 && segments[0] !== "" && segments[0] !== "cart") {
+        if (onSelectCategory) onSelectCategory(segments[0]);
+        if (typeof window !== "undefined") {
+          window.history.pushState(null, "", link);
+        }
+        return;
+      }
+    }
+
     if (link.includes("dish=spaghetti") || link === "/" || link === "") {
       if (onSelectHeroDish) {
         onSelectHeroDish();

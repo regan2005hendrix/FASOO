@@ -9,7 +9,7 @@ export const bannerType = defineType({
       name: 'title',
       title: 'Banner Headline',
       type: 'string',
-      description: 'e.g. "Up to 40% off dinner!" or "Artisanal Truffle Smash Burger"',
+      description: 'e.g. "Weekend Smash Burgers" or "Up to 40% off dinner!"',
       validation: (rule) => rule.required(),
     }),
     defineField({
@@ -17,20 +17,43 @@ export const bannerType = defineType({
       title: 'Tagline / Subtext',
       type: 'text',
       rows: 2,
-      description: 'e.g. "Handpicked offers from Bandra West top kitchens delivered in under 35 minutes."',
+      description: 'e.g. "Double smashed patties with molten cheddar delivered in under 35 minutes."',
     }),
     defineField({
       name: 'badgeText',
       title: 'Top Badge / Pill Text',
       type: 'string',
-      description: 'e.g. "LIMITED-TIME OFFER" or "WEEKEND SPECIAL"',
+      description: 'e.g. "NEW ARRIVAL", "LIMITED-TIME OFFER", "CHEF\'S CHOICE"',
       initialValue: 'LIMITED-TIME OFFER',
     }),
     defineField({
       name: 'ratingText',
-      title: 'Secondary Pill / Rating Text',
+      title: 'Secondary Pill / Rating Text (Optional)',
       type: 'string',
-      description: 'e.g. "★ 4.9 Rated Chef\'s Special Dish" or "🔥 3,000+ Ordered Today"',
+      description: 'Optional highlight pill, e.g. "★ 4.9 Chef Special" or "🔥 5,000+ Orders". Leave completely blank to hide.',
+    }),
+
+    // --- BANNER LAYOUT & DISPLAY MODE ---
+    defineField({
+      name: 'bannerLayout',
+      title: 'Banner Layout Style',
+      type: 'string',
+      options: {
+        list: [
+          { title: 'Side-by-Side (Headline on Left, Big Appetizing Media on Right — Zero Wasted Space)', value: 'split' },
+          { title: 'Full-Bleed Graphic Card (Image covers the entire banner card edge-to-edge — Ideal for Canva / Photoshop banners)', value: 'full' },
+        ],
+        layout: 'radio',
+      },
+      initialValue: 'split',
+      description: 'Choose "Full-Bleed" if you upload a wide graphic with graphics/text designed into the image itself.',
+    }),
+    defineField({
+      name: 'hideText',
+      title: 'Hide Text Overlay on Banner',
+      type: 'boolean',
+      description: 'Turn this ON if your uploaded image already has headlines and text baked into the artwork.',
+      initialValue: false,
     }),
 
     // --- MEDIA: IMAGE OR VIDEO ---
@@ -67,7 +90,7 @@ export const bannerType = defineType({
     }),
     defineField({
       name: 'videoUrl',
-      title: 'Or Video URL (e.g. Cloudinary, YouTube, or direct MP4 link)',
+      title: 'Or Video URL (e.g. direct MP4 link)',
       type: 'url',
       hidden: ({ parent }) => parent?.mediaType !== 'video',
     }),
@@ -75,26 +98,27 @@ export const bannerType = defineType({
     // --- STYLING & COLORS ---
     defineField({
       name: 'theme',
-      title: 'Background Style / Theme',
+      title: 'Background Color / Theme',
       type: 'string',
       options: {
         list: [
-          { title: 'Golden Yellow Gradient (Classic Spaghetti Theme)', value: 'gold' },
-          { title: 'Deep Royal Navy Gradient', value: 'navy' },
-          { title: 'Vibrant Emerald Green (Fresh & Healthy)', value: 'emerald' },
-          { title: 'Fiery Crimson Red (Spicy & Sizzling)', value: 'crimson' },
-          { title: 'Midnight Slate (Premium Gourmet)', value: 'dark' },
-          { title: 'Custom Hex Color', value: 'custom' },
+          { title: 'Luxury Dark Slate / Black (#0B0C10) — Best for burger photos & dark creatives', value: 'black' },
+          { title: 'Signature Golden Yellow (#FDCD09) — Classic FASOO style', value: 'gold' },
+          { title: 'Deep Royal Navy (#0A1068)', value: 'navy' },
+          { title: 'Fiery Crimson Red (#DC2626)', value: 'crimson' },
+          { title: 'Fresh Gourmet Green (#059669)', value: 'emerald' },
+          { title: 'Warm Sunset Orange (#EA580C)', value: 'orange' },
+          { title: 'Midnight Plum / Purple (#3B0764)', value: 'purple' },
+          { title: 'Custom Hex Color (Enter your custom code below)', value: 'custom' },
         ],
       },
-      initialValue: 'gold',
+      initialValue: 'black',
     }),
     defineField({
       name: 'customBgColor',
       title: 'Custom Hex Background Color',
       type: 'string',
-      description: 'e.g. "#FF5722"',
-      hidden: ({ parent }) => parent?.theme !== 'custom',
+      description: 'Enter any hex code, e.g. "#000000", "#18181B", "#1E1B4B", "#FF5722"',
     }),
     defineField({
       name: 'textColor',
@@ -102,12 +126,12 @@ export const bannerType = defineType({
       type: 'string',
       options: {
         list: [
-          { title: 'Dark Indigo Text (Best for Yellow / Light themes)', value: 'dark' },
-          { title: 'White Text (Best for Navy / Dark / Red themes)', value: 'white' },
+          { title: 'White / Light Text (Best for Dark, Black, Navy, Red, Green backgrounds)', value: 'white' },
+          { title: 'Dark Indigo Text (Best for Yellow or Light backgrounds)', value: 'dark' },
         ],
         layout: 'radio',
       },
-      initialValue: 'dark',
+      initialValue: 'white',
     }),
 
     // --- CLICKABLE ACTION & LINK ---
@@ -115,14 +139,14 @@ export const bannerType = defineType({
       name: 'ctaText',
       title: 'Button Label',
       type: 'string',
-      initialValue: "Order Chef's Special",
+      initialValue: 'Order Now',
     }),
     defineField({
       name: 'ctaLink',
       title: 'Target Click Link / Action',
       type: 'string',
-      description: 'e.g. "/" or "/?category=pizza" or "/cart"',
-      initialValue: '/',
+      description: 'e.g. "/?q=burger", "/?category=Pizza", "/cart", or "/"',
+      initialValue: '/?q=burger',
     }),
 
     // --- VISIBILITY & ORDER ---

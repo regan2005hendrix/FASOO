@@ -3,7 +3,7 @@ import { client } from '@/sanity/lib/client';
 import { urlForImage } from '@/sanity/lib/image';
 
 export const revalidate = 30; // ISR cache for 30 seconds
-export const dynamic = 'force-dynamic'; // Ensure fresh fetch on each request if needed
+export const dynamic = 'force-dynamic';
 
 export interface SanityBannerSlide {
   _id: string;
@@ -11,10 +11,12 @@ export interface SanityBannerSlide {
   subtitle: string;
   badgeText: string;
   ratingText?: string;
+  bannerLayout?: 'split' | 'full';
+  hideText?: boolean;
   mediaType: 'image' | 'video';
   imageUrl: string | null;
   videoUrl: string | null;
-  theme: 'gold' | 'navy' | 'emerald' | 'crimson' | 'dark' | 'custom';
+  theme: 'black' | 'gold' | 'navy' | 'emerald' | 'crimson' | 'orange' | 'purple' | 'dark' | 'custom';
   customBgColor?: string;
   textColor: 'dark' | 'white';
   ctaText: string;
@@ -27,7 +29,9 @@ const DEFAULT_BANNER: SanityBannerSlide = {
   title: 'Up to 40% off dinner!',
   subtitle: "Handpicked offers from Bandra West's top kitchens delivered in under 35 minutes.",
   badgeText: 'LIMITED-TIME OFFER',
-  ratingText: "4.9 Rated Chef's Special Dish",
+  ratingText: undefined, // Zero hardcoded rating badge
+  bannerLayout: 'split',
+  hideText: false,
   mediaType: 'image',
   imageUrl: '/assets/hero-dish-clean.webp',
   videoUrl: null,
@@ -46,6 +50,8 @@ export async function GET() {
       subtitle,
       badgeText,
       ratingText,
+      bannerLayout,
+      hideText,
       mediaType,
       image,
       "videoFileUrl": videoFile.asset->url,
@@ -71,18 +77,25 @@ export async function GET() {
         }
       }
 
+      // If customBgColor is set, default to custom theme
+      const effectiveTheme = doc.customBgColor ? 'custom' : (doc.theme || 'black');
+      // If black or navy or dark, text color is white unless user explicitly picked dark
+      const effectiveTextColor = doc.textColor || (effectiveTheme === 'gold' ? 'dark' : 'white');
+
       return {
         _id: doc._id || `banner-${idx}`,
-        title: doc.title || 'Special Promotion',
+        title: doc.title || '',
         subtitle: doc.subtitle || '',
-        badgeText: doc.badgeText || 'LIMITED-TIME OFFER',
-        ratingText: doc.ratingText || undefined,
+        badgeText: doc.badgeText || '',
+        ratingText: doc.ratingText && doc.ratingText.trim() ? doc.ratingText.trim() : undefined,
+        bannerLayout: doc.bannerLayout || 'split',
+        hideText: Boolean(doc.hideText),
         mediaType: doc.mediaType === 'video' ? 'video' : 'image',
         imageUrl: resolvedImageUrl,
         videoUrl: doc.videoFileUrl || doc.videoUrl || null,
-        theme: doc.theme || 'gold',
+        theme: effectiveTheme,
         customBgColor: doc.customBgColor || undefined,
-        textColor: doc.textColor || 'dark',
+        textColor: effectiveTextColor,
         ctaText: doc.ctaText || 'Order Now',
         ctaLink: doc.ctaLink || '/',
         displayOrder: typeof doc.displayOrder === 'number' ? doc.displayOrder : idx + 1,

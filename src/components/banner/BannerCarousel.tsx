@@ -163,74 +163,105 @@ export function BannerCarousel({
     router.push(link);
   };
 
-  // Helper for Theme styling
+  // Helper for Theme styling & Colors
   const getThemeStyles = (slide: SanityBannerSlide) => {
+    // If a custom background color is directly entered in CMS, use it!
+    if (slide.customBgColor && slide.customBgColor.trim()) {
+      const isWhiteText = slide.textColor !== "dark";
+      return {
+        containerClass: "border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.35)]",
+        badgeClass: isWhiteText ? "bg-white text-black" : "bg-[#0A1068] text-white",
+        badgeSparkColor: isWhiteText ? "#0A1068" : "#CCFF00",
+        titleClass: isWhiteText ? "text-white" : "text-[#0A1068]",
+        subClass: isWhiteText ? "text-white/85" : "text-[#141A66]/90",
+        btnClass: isWhiteText ? "bg-white hover:bg-slate-100 text-black" : "bg-[#0A1068] hover:bg-[#060B68] text-white",
+        btnIconColor: isWhiteText ? "text-black" : "text-[#CCFF00]",
+        ratingPillClass: isWhiteText ? "text-white bg-white/20 backdrop-blur-xs" : "text-[#0A1068] bg-black/10 backdrop-blur-xs",
+        dotsActive: isWhiteText ? "bg-white" : "bg-[#0A1068]",
+        inlineStyle: { backgroundColor: slide.customBgColor.trim() },
+      };
+    }
+
+    // Otherwise use presets
     switch (slide.theme) {
-      case "navy":
+      case "black":
+      case "dark":
         return {
-          containerClass: "bg-gradient-to-r from-[#0A1068] via-[#141A66] to-[#0D1540] shadow-[0_16px_40px_rgba(10,16,104,0.3)]",
-          badgeClass: "bg-[#CCFF00] text-[#0A1068]",
-          badgeSparkColor: "#0A1068",
+          containerClass: "bg-gradient-to-r from-[#0B0C10] via-[#12141A] to-[#1A1D26] border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.5)]",
+          badgeClass: "bg-[#CCFF00] text-[#0B0C10] font-black",
+          badgeSparkColor: "#0B0C10",
           titleClass: "text-white",
-          subClass: "text-white/85",
-          btnClass: "bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068]",
-          btnIconColor: "text-[#0A1068]",
-          ratingPillClass: "text-white bg-white/15 backdrop-blur-xs",
+          subClass: "text-slate-300",
+          btnClass: "bg-[#CCFF00] hover:bg-[#b8e600] text-[#0B0C10] font-black shadow-lg shadow-lime-900/30",
+          btnIconColor: "text-[#0B0C10]",
+          ratingPillClass: "text-white bg-white/15 backdrop-blur-xs border border-white/10",
           dotsActive: "bg-[#CCFF00]",
           inlineStyle: {},
         };
-      case "emerald":
+      case "navy":
         return {
-          containerClass: "bg-gradient-to-r from-[#065F46] via-[#059669] to-[#10B981] shadow-[0_16px_40px_rgba(5,150,105,0.3)]",
-          badgeClass: "bg-white text-[#065F46]",
-          badgeSparkColor: "#065F46",
+          containerClass: "bg-gradient-to-r from-[#0A1068] via-[#141A66] to-[#0D1540] shadow-[0_16px_40px_rgba(10,16,104,0.35)]",
+          badgeClass: "bg-[#CCFF00] text-[#0A1068] font-black",
+          badgeSparkColor: "#0A1068",
           titleClass: "text-white",
-          subClass: "text-white/90",
-          btnClass: "bg-[#0A1068] hover:bg-black text-white",
-          btnIconColor: "text-[#CCFF00]",
-          ratingPillClass: "text-white bg-white/20 backdrop-blur-xs",
-          dotsActive: "bg-[#10B981]",
+          subClass: "text-white/85",
+          btnClass: "bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] font-black shadow-lg shadow-indigo-950/40",
+          btnIconColor: "text-[#0A1068]",
+          ratingPillClass: "text-white bg-white/15 backdrop-blur-xs border border-white/10",
+          dotsActive: "bg-[#CCFF00]",
           inlineStyle: {},
         };
       case "crimson":
         return {
-          containerClass: "bg-gradient-to-r from-[#991B1B] via-[#DC2626] to-[#EF4444] shadow-[0_16px_40px_rgba(220,38,38,0.3)]",
-          badgeClass: "bg-[#FFCC00] text-[#7F1D1D]",
+          containerClass: "bg-gradient-to-r from-[#991B1B] via-[#DC2626] to-[#B91C1C] shadow-[0_16px_40px_rgba(220,38,38,0.35)]",
+          badgeClass: "bg-[#FFCC00] text-[#7F1D1D] font-black",
           badgeSparkColor: "#7F1D1D",
           titleClass: "text-white",
           subClass: "text-white/90",
-          btnClass: "bg-white hover:bg-[#F3F4F6] text-[#991B1B]",
+          btnClass: "bg-white hover:bg-slate-100 text-[#991B1B] font-black shadow-lg shadow-red-950/30",
           btnIconColor: "text-[#DC2626]",
-          ratingPillClass: "text-white bg-white/20 backdrop-blur-xs",
-          dotsActive: "bg-[#DC2626]",
+          ratingPillClass: "text-white bg-white/20 backdrop-blur-xs border border-white/15",
+          dotsActive: "bg-white",
           inlineStyle: {},
         };
-      case "dark":
+      case "emerald":
         return {
-          containerClass: "bg-gradient-to-r from-[#0F172A] via-[#1E293B] to-[#334155] shadow-[0_16px_40px_rgba(15,23,42,0.35)]",
-          badgeClass: "bg-[#CCFF00] text-[#0F172A]",
-          badgeSparkColor: "#0F172A",
+          containerClass: "bg-gradient-to-r from-[#064E3B] via-[#059669] to-[#047857] shadow-[0_16px_40px_rgba(5,150,105,0.35)]",
+          badgeClass: "bg-white text-[#064E3B] font-black",
+          badgeSparkColor: "#064E3B",
+          titleClass: "text-white",
+          subClass: "text-white/90",
+          btnClass: "bg-white hover:bg-slate-100 text-[#064E3B] font-black shadow-lg shadow-emerald-950/30",
+          btnIconColor: "text-[#059669]",
+          ratingPillClass: "text-white bg-white/20 backdrop-blur-xs border border-white/15",
+          dotsActive: "bg-white",
+          inlineStyle: {},
+        };
+      case "orange":
+        return {
+          containerClass: "bg-gradient-to-r from-[#C2410C] via-[#EA580C] to-[#F97316] shadow-[0_16px_40px_rgba(234,88,12,0.35)]",
+          badgeClass: "bg-white text-[#C2410C] font-black",
+          badgeSparkColor: "#C2410C",
+          titleClass: "text-white",
+          subClass: "text-white/90",
+          btnClass: "bg-white hover:bg-slate-100 text-[#C2410C] font-black shadow-lg",
+          btnIconColor: "text-[#EA580C]",
+          ratingPillClass: "text-white bg-white/20 backdrop-blur-xs border border-white/15",
+          dotsActive: "bg-white",
+          inlineStyle: {},
+        };
+      case "purple":
+        return {
+          containerClass: "bg-gradient-to-r from-[#3B0764] via-[#581C87] to-[#6B21A8] shadow-[0_16px_40px_rgba(88,28,135,0.35)]",
+          badgeClass: "bg-[#CCFF00] text-[#3B0764] font-black",
+          badgeSparkColor: "#3B0764",
           titleClass: "text-white",
           subClass: "text-white/85",
-          btnClass: "bg-[#CCFF00] hover:bg-[#b8e600] text-[#0F172A]",
-          btnIconColor: "text-[#0F172A]",
-          ratingPillClass: "text-white bg-white/15 backdrop-blur-xs",
+          btnClass: "bg-[#CCFF00] hover:bg-[#b8e600] text-[#3B0764] font-black shadow-lg",
+          btnIconColor: "text-[#3B0764]",
+          ratingPillClass: "text-white bg-white/15 backdrop-blur-xs border border-white/10",
           dotsActive: "bg-[#CCFF00]",
           inlineStyle: {},
-        };
-      case "custom":
-        const isWhiteText = slide.textColor === "white";
-        return {
-          containerClass: "shadow-[0_16px_40px_rgba(0,0,0,0.2)]",
-          badgeClass: isWhiteText ? "bg-white text-black" : "bg-[#0A1068] text-white",
-          badgeSparkColor: isWhiteText ? "#0A1068" : "#CCFF00",
-          titleClass: isWhiteText ? "text-white" : "text-[#0A1068]",
-          subClass: isWhiteText ? "text-white/90" : "text-[#141A66]/90",
-          btnClass: isWhiteText ? "bg-white text-black" : "bg-[#0A1068] text-white",
-          btnIconColor: isWhiteText ? "text-black" : "text-[#CCFF00]",
-          ratingPillClass: isWhiteText ? "text-white bg-white/20" : "text-[#0A1068] bg-white/60",
-          dotsActive: isWhiteText ? "bg-white" : "bg-[#0A1068]",
-          inlineStyle: { backgroundColor: slide.customBgColor || "#FFCC00" },
         };
       case "gold":
       default:
@@ -257,7 +288,7 @@ export function BannerCarousel({
   if (isDesktop) {
     return (
       <section
-        className="w-full max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] mx-auto px-6 2xl:px-8 pt-6 2xl:pt-8 pb-4 relative group"
+        className="w-full max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] mx-auto px-6 2xl:px-8 pt-5 pb-3 relative group"
         onMouseEnter={() => { isHoveredRef.current = true; }}
         onMouseLeave={() => { isHoveredRef.current = false; }}
       >
@@ -265,65 +296,119 @@ export function BannerCarousel({
         <div
           ref={scrollContainerRef}
           onScroll={handleScroll}
-          className="w-full flex overflow-x-auto scrollbar-none snap-x snap-mandatory rounded-[36px] 2xl:rounded-[48px] scroll-smooth"
+          className="w-full flex overflow-x-auto scrollbar-none snap-x snap-mandatory rounded-[36px] 2xl:rounded-[44px] scroll-smooth"
         >
           {slides.map((slide, idx) => {
             const theme = getThemeStyles(slide);
+            const isFullBleed = slide.bannerLayout === "full" || slide.hideText;
             const badgeLabel = slide.badgeText || (orderType === "Pickup" ? "TAKEAWAY SPECIAL" : "LIMITED-TIME OFFER");
             const subLabel = slide.subtitle || (orderType === "Pickup"
               ? `Handpicked takeaway offers from ${locationShortName} ready in 15–20 minutes!`
               : `Handpicked offers from ${locationShortName}'s top kitchens delivered in under 35 minutes.`);
 
+            // FULL-BLEED POSTER BANNER MODE (Edge-to-Edge Image Creative)
+            if (isFullBleed && slide.imageUrl) {
+              return (
+                <div
+                  key={slide._id || `slide-${idx}`}
+                  onClick={() => handleSlideClick(slide)}
+                  className="w-full min-w-full flex-shrink-0 snap-center relative rounded-[36px] 2xl:rounded-[44px] overflow-hidden min-h-[300px] lg:min-h-[360px] 2xl:min-h-[400px] cursor-pointer shadow-xl group/card"
+                >
+                  <Image
+                    src={slide.imageUrl}
+                    alt={slide.title || "Promotional Banner"}
+                    fill
+                    unoptimized
+                    priority={idx === 0}
+                    className="object-cover object-center group-hover/card:scale-102 transition-transform duration-500"
+                  />
+
+                  {/* Optional Overlay Text only if hideText is NOT active */}
+                  {!slide.hideText && (slide.title || slide.badgeText) && (
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent flex flex-col justify-end p-8 lg:p-12 2xl:p-16 z-10">
+                      {slide.badgeText && (
+                        <div className="inline-flex items-center gap-2 bg-[#CCFF00] text-[#0A1068] px-3.5 py-1.5 rounded-full text-xs font-black tracking-widest uppercase mb-3 shadow-md w-fit">
+                          <span>{slide.badgeText}</span>
+                          <SparksIcon color="#0A1068" className="w-3.5 h-3.5" />
+                        </div>
+                      )}
+                      {slide.title && (
+                        <h2 className="text-3xl lg:text-5xl font-black text-white leading-tight tracking-tight drop-shadow-md">
+                          {slide.title}
+                        </h2>
+                      )}
+                      {slide.subtitle && (
+                        <p className="text-base lg:text-lg font-medium text-slate-200 mt-2 max-w-xl">
+                          {slide.subtitle}
+                        </p>
+                      )}
+                      <div className="mt-5 flex items-center gap-3">
+                        <span className="bg-[#CCFF00] text-[#0A1068] font-black px-7 py-3 rounded-full text-sm shadow-lg flex items-center gap-2">
+                          <span>{slide.ctaText || "Order Now"}</span>
+                          <ArrowRightIcon className="w-4 h-4 text-[#0A1068]" />
+                        </span>
+                        {slide.ratingText && slide.ratingText.trim() && (
+                          <span className="text-xs font-bold text-white bg-white/20 backdrop-blur-md px-3.5 py-1.5 rounded-full flex items-center gap-1.5">
+                            <StarIcon className="w-3.5 h-3.5 text-amber-400" />
+                            <span>{slide.ratingText}</span>
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            }
+
+            // REDESIGNED BALANCED TWO-COLUMN SHOWCASE (NO WASTED EMPTY SPACE)
             return (
               <div
                 key={slide._id || `slide-${idx}`}
                 style={theme.inlineStyle}
-                className={`w-full min-w-full flex-shrink-0 snap-center ${theme.containerClass} p-8 lg:p-12 2xl:p-16 min-[1800px]:p-20 relative overflow-hidden flex items-center justify-between`}
+                className={`w-full min-w-full flex-shrink-0 snap-center ${theme.containerClass} p-8 lg:p-12 2xl:p-14 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6 min-h-[300px] lg:min-h-[350px] 2xl:min-h-[380px]`}
               >
-                {/* Left Text & CTA */}
-                <div className="max-w-xl 2xl:max-w-2xl min-[1800px]:max-w-3xl z-10">
-                  <div className={`inline-flex items-center gap-2 ${theme.badgeClass} px-3.5 2xl:px-4 py-1.5 2xl:py-2 rounded-full text-xs 2xl:text-sm font-black tracking-widest uppercase mb-4 2xl:mb-6 shadow-sm`}>
-                    <span>{badgeLabel}</span>
-                    <SparksIcon color={theme.badgeSparkColor} className="w-3.5 h-3.5 2xl:w-4 2xl:h-4" />
-                  </div>
+                {/* Left Text & Action Column (Takes 50% width) */}
+                <div className="w-full md:w-[50%] lg:w-[48%] flex flex-col justify-center z-10">
+                  {slide.badgeText && (
+                    <div className={`inline-flex items-center gap-2 ${theme.badgeClass} px-3.5 py-1.5 rounded-full text-xs font-black tracking-widest uppercase mb-3.5 shadow-sm w-fit`}>
+                      <span>{badgeLabel}</span>
+                      <SparksIcon color={theme.badgeSparkColor} className="w-3.5 h-3.5" />
+                    </div>
+                  )}
 
-                  <h2 className={`text-4xl lg:text-5xl 2xl:text-6xl min-[1800px]:text-7xl font-black ${theme.titleClass} leading-[1.02] tracking-tight`}>
+                  <h2 className={`text-3xl sm:text-4xl lg:text-5xl 2xl:text-6xl font-black ${theme.titleClass} leading-[1.04] tracking-tight`}>
                     {slide.title}
                   </h2>
 
-                  <p className={`text-base lg:text-lg 2xl:text-xl font-bold ${theme.subClass} mt-3 2xl:mt-4 leading-relaxed`}>
+                  <p className={`text-sm sm:text-base lg:text-lg font-medium ${theme.subClass} mt-2.5 max-w-lg leading-relaxed`}>
                     {subLabel}
                   </p>
 
-                  <div className="mt-6 2xl:mt-8 flex items-center gap-3 2xl:gap-4 flex-wrap">
+                  <div className="mt-6 flex items-center gap-3.5 flex-wrap">
                     <button
                       type="button"
                       onClick={() => handleSlideClick(slide)}
-                      className={`${theme.btnClass} font-black px-7 2xl:px-9 py-3 2xl:py-4 rounded-full text-sm 2xl:text-base shadow-lg hover:scale-105 active:scale-95 transition-all cursor-pointer flex items-center gap-2`}
+                      className={`${theme.btnClass} font-black px-7 2xl:px-9 py-3 2xl:py-3.5 rounded-full text-sm 2xl:text-base shadow-lg hover:scale-105 active:scale-95 transition-all cursor-pointer flex items-center gap-2`}
                     >
-                      <span>{slide.ctaText || "Explore Special"}</span>
+                      <span>{slide.ctaText || "Order Now"}</span>
                       <ArrowRightIcon className={`w-4 h-4 2xl:w-5 2xl:h-5 ${theme.btnIconColor}`} />
                     </button>
 
-                    {slide.ratingText ? (
-                      <span className={`text-xs 2xl:text-sm font-bold ${theme.ratingPillClass} px-3.5 2xl:px-4 py-1.5 2xl:py-2 rounded-full flex items-center gap-1.5 shadow-xs`}>
+                    {/* ONLY SHOW RATING IF USER PROVIDED IT IN SANITY CMS */}
+                    {slide.ratingText && slide.ratingText.trim() && (
+                      <span className={`text-xs 2xl:text-sm font-bold ${theme.ratingPillClass} px-3.5 2xl:px-4 py-2 rounded-full flex items-center gap-1.5 shadow-xs`}>
                         <StarIcon className="w-3.5 h-3.5 2xl:w-4 2xl:h-4 text-amber-400" />
                         <span>{slide.ratingText}</span>
-                      </span>
-                    ) : (
-                      <span className={`text-xs 2xl:text-sm font-bold ${theme.ratingPillClass} px-3.5 2xl:px-4 py-1.5 2xl:py-2 rounded-full flex items-center gap-1.5 shadow-xs`}>
-                        <StarIcon className="w-3.5 h-3.5 2xl:w-4 2xl:h-4 text-amber-400" />
-                        <span>4.9 Rated Chef&apos;s Special Dish</span>
                       </span>
                     )}
                   </div>
                 </div>
 
-                {/* Right Media (Image or Video) */}
+                {/* Right Media Column (Takes 50% width, Fills Generously) */}
                 <div
                   onClick={() => handleSlideClick(slide)}
-                  className="relative w-[340px] lg:w-[420px] 2xl:w-[560px] min-[1800px]:w-[640px] h-[260px] lg:h-[300px] 2xl:h-[400px] min-[1800px]:h-[440px] flex-shrink-0 cursor-pointer hover:scale-105 transition-transform rounded-[24px] overflow-hidden flex items-center justify-center"
-                  title={`Click to view: ${slide.title}`}
+                  className="w-full md:w-[50%] lg:w-[52%] h-[240px] sm:h-[280px] lg:h-[320px] 2xl:h-[350px] relative flex items-center justify-center md:justify-end cursor-pointer group/img"
+                  title={`Click to explore: ${slide.title}`}
                 >
                   {slide.mediaType === "video" && slide.videoUrl ? (
                     <video
@@ -332,18 +417,20 @@ export function BannerCarousel({
                       loop
                       muted
                       playsInline
-                      className="w-full h-full object-cover rounded-[24px]"
+                      className="w-full h-full object-cover rounded-2xl lg:rounded-3xl shadow-2xl border border-white/10"
                     />
                   ) : (
-                    <Image
-                      src={slide.imageUrl || "/assets/hero-dish-clean.webp"}
-                      alt={slide.title}
-                      fill
-                      unoptimized
-                      sizes="(max-width: 767px) 0px, (min-width: 1536px) 640px, 420px"
-                      className="object-contain object-right"
-                      priority={idx === 0}
-                    />
+                    <div className="relative w-full h-full max-h-[330px] rounded-2xl lg:rounded-3xl overflow-hidden shadow-2xl border border-white/10 bg-black/20 flex items-center justify-center">
+                      <Image
+                        src={slide.imageUrl || "/assets/hero-dish-clean.webp"}
+                        alt={slide.title || "Featured Offer"}
+                        fill
+                        unoptimized
+                        sizes="(max-width: 767px) 0px, 720px"
+                        className="object-cover md:object-contain object-center group-hover/img:scale-103 transition-transform duration-500"
+                        priority={idx === 0}
+                      />
+                    </div>
                   )}
                 </div>
               </div>
@@ -358,7 +445,7 @@ export function BannerCarousel({
               type="button"
               onClick={handlePrev}
               aria-label="Previous banner slide"
-              className="absolute left-9 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/80 hover:bg-white text-[#0A1068] shadow-lg flex items-center justify-center cursor-pointer transition-all hover:scale-110 active:scale-95 opacity-0 group-hover:opacity-100"
+              className="absolute left-9 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/90 hover:bg-white text-[#0A1068] shadow-xl flex items-center justify-center cursor-pointer transition-all hover:scale-110 active:scale-95 opacity-0 group-hover:opacity-100"
             >
               <ChevronLeftIcon className="w-5 h-5" />
             </button>
@@ -366,7 +453,7 @@ export function BannerCarousel({
               type="button"
               onClick={handleNext}
               aria-label="Next banner slide"
-              className="absolute right-9 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/80 hover:bg-white text-[#0A1068] shadow-lg flex items-center justify-center cursor-pointer transition-all hover:scale-110 active:scale-95 opacity-0 group-hover:opacity-100"
+              className="absolute right-9 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/90 hover:bg-white text-[#0A1068] shadow-xl flex items-center justify-center cursor-pointer transition-all hover:scale-110 active:scale-95 opacity-0 group-hover:opacity-100"
             >
               <ChevronRightIcon className="w-5 h-5" />
             </button>
@@ -414,46 +501,103 @@ export function BannerCarousel({
       >
         {slides.map((slide, idx) => {
           const theme = getThemeStyles(slide);
+          const isFullBleed = slide.bannerLayout === "full" || slide.hideText;
           const badgeLabel = slide.badgeText || (orderType === "Pickup" ? "TAKEAWAY SPECIAL" : "LIMITED-TIME OFFER");
           const subLabel = slide.subtitle || (orderType === "Pickup"
             ? `Takeaway ready in 15–20 min at ${locationShortName}`
             : `Delivering hot from ${locationShortName}'s top kitchens`);
 
+          // MOBILE FULL-BLEED BANNER MODE
+          if (isFullBleed && slide.imageUrl) {
+            return (
+              <div
+                key={slide._id || `m-slide-${idx}`}
+                onClick={() => handleSlideClick(slide)}
+                className="w-full min-w-full flex-shrink-0 snap-center relative rounded-[28px] overflow-hidden min-h-[185px] xs:min-h-[200px] shadow-lg cursor-pointer"
+              >
+                <Image
+                  src={slide.imageUrl}
+                  alt={slide.title || "Banner"}
+                  fill
+                  unoptimized
+                  priority={idx === 0}
+                  className="object-cover object-center"
+                />
+                {!slide.hideText && (slide.title || slide.badgeText) && (
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent flex flex-col justify-end p-4 z-10">
+                    {slide.badgeText && (
+                      <span className="bg-[#CCFF00] text-[#0A1068] px-2 py-0.5 rounded-full text-[9px] font-black uppercase mb-1.5 w-fit shadow-xs">
+                        {slide.badgeText}
+                      </span>
+                    )}
+                    <h2 className="text-[19px] xs:text-[21px] font-black text-white leading-tight">
+                      {slide.title}
+                    </h2>
+                    {slide.subtitle && (
+                      <p className="text-[11px] font-medium text-slate-200 mt-1 line-clamp-2">
+                        {slide.subtitle}
+                      </p>
+                    )}
+                    <div className="mt-2.5">
+                      <span className="bg-[#CCFF00] text-[#0A1068] font-black text-[10px] px-3 py-1.5 rounded-full shadow-md inline-flex items-center gap-1">
+                        <span>{slide.ctaText || "Order Now"}</span>
+                        <ArrowRightIcon className="w-3 h-3 text-[#0A1068]" />
+                      </span>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          }
+
+          // MOBILE BALANCED PROPORTIONS (PROPER IMAGE SIZING)
           return (
             <div
               key={slide._id || `m-slide-${idx}`}
               style={theme.inlineStyle}
-              className={`w-full min-w-full flex-shrink-0 snap-center ${theme.containerClass} p-4 pb-3.5 relative overflow-hidden flex items-center justify-between min-h-[165px]`}
+              className={`w-full min-w-full flex-shrink-0 snap-center ${theme.containerClass} p-4 pb-3.5 relative overflow-hidden flex items-center justify-between min-h-[175px] xs:min-h-[190px]`}
             >
               {/* Left Content */}
-              <div className="relative z-10 max-w-[54%] xs:max-w-[58%] sm:max-w-[210px] flex flex-col justify-center">
-                <div className={`inline-flex items-center gap-1 ${theme.badgeClass} px-2 py-0.5 rounded-full text-[9px] font-black tracking-widest uppercase mb-1.5 w-fit shadow-xs`}>
-                  <span>{badgeLabel}</span>
-                  <SparksIcon color={theme.badgeSparkColor} className="w-2.5 h-2.5" />
-                </div>
+              <div className="relative z-10 max-w-[55%] xs:max-w-[58%] flex flex-col justify-center">
+                {slide.badgeText && (
+                  <div className={`inline-flex items-center gap-1 ${theme.badgeClass} px-2 py-0.5 rounded-full text-[9px] font-black tracking-widest uppercase mb-1.5 w-fit shadow-xs`}>
+                    <span>{badgeLabel}</span>
+                    <SparksIcon color={theme.badgeSparkColor} className="w-2.5 h-2.5" />
+                  </div>
+                )}
 
-                <h2 className={`text-[21px] xs:text-[24px] sm:text-[26px] font-black ${theme.titleClass} leading-[1.08] tracking-tight`}>
+                <h2 className={`text-[20px] xs:text-[22px] sm:text-[24px] font-black ${theme.titleClass} leading-[1.08] tracking-tight`}>
                   {slide.title}
                 </h2>
 
-                <p className={`text-[11px] font-bold ${theme.subClass} mt-1 leading-snug max-w-[155px] xs:max-w-[170px]`}>
+                <p className={`text-[11px] font-medium ${theme.subClass} mt-1 leading-snug line-clamp-2`}>
                   {subLabel}
                 </p>
 
-                <button
-                  type="button"
-                  onClick={() => handleSlideClick(slide)}
-                  className={`mt-2.5 ${theme.btnClass} font-black text-[10px] xs:text-[11px] px-3 py-1.5 rounded-full shadow-md active:scale-95 transition-all flex items-center gap-1 cursor-pointer w-fit whitespace-nowrap`}
-                >
-                  <span>{slide.ctaText || "Order Now"}</span>
-                  <ArrowRightIcon className={`w-3 h-3 ${theme.btnIconColor}`} />
-                </button>
+                <div className="mt-2.5 flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleSlideClick(slide)}
+                    className={`${theme.btnClass} font-black text-[10px] xs:text-[11px] px-3.5 py-1.5 rounded-full shadow-md active:scale-95 transition-all flex items-center gap-1 cursor-pointer w-fit whitespace-nowrap`}
+                  >
+                    <span>{slide.ctaText || "Order Now"}</span>
+                    <ArrowRightIcon className={`w-3 h-3 ${theme.btnIconColor}`} />
+                  </button>
+
+                  {/* ONLY SHOW RATING IF ENTERED IN SANITY CMS */}
+                  {slide.ratingText && slide.ratingText.trim() && (
+                    <span className={`text-[9px] font-bold ${theme.ratingPillClass} px-2 py-1 rounded-full flex items-center gap-1 shadow-xs`}>
+                      <StarIcon className="w-2.5 h-2.5 text-amber-400" />
+                      <span>{slide.ratingText}</span>
+                    </span>
+                  )}
+                </div>
               </div>
 
-              {/* Right Media (Image or Video) */}
+              {/* Right Media (Prominent & Fills the Right Side) */}
               <div
                 onClick={() => handleSlideClick(slide)}
-                className="absolute -right-2 -bottom-2 w-[150px] h-[140px] xs:w-[170px] xs:h-[155px] cursor-pointer hover:scale-105 transition-transform pointer-events-auto flex items-end justify-end"
+                className="w-[43%] xs:w-[42%] h-[140px] xs:h-[155px] relative flex items-center justify-end cursor-pointer group"
                 title={`Tap to explore: ${slide.title}`}
               >
                 {slide.mediaType === "video" && slide.videoUrl ? (
@@ -463,18 +607,20 @@ export function BannerCarousel({
                     loop
                     muted
                     playsInline
-                    className="w-[140px] h-[130px] object-cover rounded-xl"
+                    className="w-full h-full object-cover rounded-xl shadow-md border border-white/10"
                   />
                 ) : (
-                  <Image
-                    src={slide.imageUrl || "/assets/hero-dish-clean.webp"}
-                    alt={slide.title}
-                    fill
-                    unoptimized
-                    sizes="(min-width: 768px) 0px, (max-width: 480px) 170px, 200px"
-                    className="object-contain object-bottom-right"
-                    priority={idx === 0}
-                  />
+                  <div className="relative w-full h-full rounded-xl overflow-hidden shadow-md border border-white/10 bg-black/15 flex items-center justify-center">
+                    <Image
+                      src={slide.imageUrl || "/assets/hero-dish-clean.webp"}
+                      alt={slide.title || "Offer"}
+                      fill
+                      unoptimized
+                      sizes="220px"
+                      className="object-cover xs:object-contain object-center"
+                      priority={idx === 0}
+                    />
+                  </div>
                 )}
               </div>
             </div>

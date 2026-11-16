@@ -13,6 +13,7 @@ export interface SanityBannerSlide {
   ratingText?: string;
   bannerLayout?: 'split' | 'full';
   hideText?: boolean;
+  imageBlendMode?: 'feather' | 'ambient' | 'screen' | 'multiply' | 'framed' | 'none';
   mediaType: 'image' | 'video';
   imageUrl: string | null;
   videoUrl: string | null;
@@ -24,7 +25,7 @@ export interface SanityBannerSlide {
   displayOrder: number;
 }
 
-const DEFAULT_BANNER: SanityBannerSlide = {
+export const DEFAULT_BANNER: SanityBannerSlide = {
   _id: 'default-hero-spaghetti',
   title: 'Up to 40% off dinner!',
   subtitle: "Handpicked offers from Bandra West's top kitchens delivered in under 35 minutes.",
@@ -32,6 +33,7 @@ const DEFAULT_BANNER: SanityBannerSlide = {
   ratingText: undefined, // Zero hardcoded rating badge
   bannerLayout: 'split',
   hideText: false,
+  imageBlendMode: 'feather',
   mediaType: 'image',
   imageUrl: '/assets/hero-dish-clean.webp',
   videoUrl: null,
@@ -52,6 +54,7 @@ export async function GET() {
       ratingText,
       bannerLayout,
       hideText,
+      imageBlendMode,
       mediaType,
       image,
       "videoFileUrl": videoFile.asset->url,
@@ -90,6 +93,7 @@ export async function GET() {
         ratingText: doc.ratingText && doc.ratingText.trim() ? doc.ratingText.trim() : undefined,
         bannerLayout: doc.bannerLayout || 'split',
         hideText: Boolean(doc.hideText),
+        imageBlendMode: doc.imageBlendMode || 'feather',
         mediaType: doc.mediaType === 'video' ? 'video' : 'image',
         imageUrl: resolvedImageUrl,
         videoUrl: doc.videoFileUrl || doc.videoUrl || null,

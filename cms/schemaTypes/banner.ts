@@ -80,6 +80,25 @@ export const bannerType = defineType({
       hidden: ({ parent }) => parent?.mediaType === 'video',
     }),
     defineField({
+      name: 'imageBlendMode',
+      title: 'Image Blending & Edge Style',
+      type: 'string',
+      options: {
+        list: [
+          { title: 'Seamless Soft Feather (Feathers edges so the photo melts softly into the card)', value: 'feather' },
+          { title: 'Ambient Food Glow (Warm blurred food aura behind the dish that radiates colors)', value: 'ambient' },
+          { title: 'Screen Blend (Removes dark/black photo backgrounds — great for black slate food photos)', value: 'screen' },
+          { title: 'Multiply Blend (Removes white photo backgrounds — great for white background cutouts)', value: 'multiply' },
+          { title: 'Glassmorphic Floating Frame (Modern frosted glass border with subtle inner glow)', value: 'framed' },
+          { title: 'Standard / Crisp Cutout (Clean rounded edges with shadow)', value: 'none' },
+        ],
+        layout: 'radio',
+      },
+      initialValue: 'feather',
+      hidden: ({ parent }) => parent?.mediaType === 'video',
+      description: 'Controls how the image edges blend with the banner card background.',
+    }),
+    defineField({
       name: 'videoFile',
       title: 'Upload Video File (.mp4 / .webm)',
       type: 'file',

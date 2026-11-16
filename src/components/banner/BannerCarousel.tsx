@@ -121,7 +121,6 @@ export function BannerCarousel({
   const handleSlideClick = (slide: SanityBannerSlide) => {
     const link = slide.ctaLink || "/";
 
-    // Deep link: ?q=burger or /search?q=burger
     if (link.includes("?q=") || link.includes("&q=")) {
       try {
         const url = new URL(link, "http://localhost");
@@ -133,7 +132,6 @@ export function BannerCarousel({
       } catch { }
     }
 
-    // Deep link: ?category=pizza
     if (link.includes("?category=") || link.includes("&category=")) {
       try {
         const url = new URL(link, "http://localhost");
@@ -145,13 +143,11 @@ export function BannerCarousel({
       } catch { }
     }
 
-    // Cart action
     if (link === "/cart" && onOpenCart) {
       onOpenCart();
       return;
     }
 
-    // Dish special action
     if (link.includes("dish=spaghetti") || link === "/" || link === "") {
       if (onSelectHeroDish) {
         onSelectHeroDish();
@@ -159,13 +155,11 @@ export function BannerCarousel({
       }
     }
 
-    // Generic route navigation
     router.push(link);
   };
 
   // Helper for Theme styling & Colors
   const getThemeStyles = (slide: SanityBannerSlide) => {
-    // If a custom background color is directly entered in CMS, use it!
     if (slide.customBgColor && slide.customBgColor.trim()) {
       const isWhiteText = slide.textColor !== "dark";
       return {
@@ -174,7 +168,7 @@ export function BannerCarousel({
         badgeSparkColor: isWhiteText ? "#0A1068" : "#CCFF00",
         titleClass: isWhiteText ? "text-white" : "text-[#0A1068]",
         subClass: isWhiteText ? "text-white/85" : "text-[#141A66]/90",
-        btnClass: isWhiteText ? "bg-white hover:bg-slate-100 text-black" : "bg-[#0A1068] hover:bg-[#060B68] text-white",
+        btnClass: isWhiteText ? "bg-white hover:bg-slate-100 text-black shadow-black/20" : "bg-[#0A1068] hover:bg-[#060B68] text-white shadow-indigo-950/30",
         btnIconColor: isWhiteText ? "text-black" : "text-[#CCFF00]",
         ratingPillClass: isWhiteText ? "text-white bg-white/20 backdrop-blur-xs" : "text-[#0A1068] bg-black/10 backdrop-blur-xs",
         dotsActive: isWhiteText ? "bg-white" : "bg-[#0A1068]",
@@ -182,7 +176,6 @@ export function BannerCarousel({
       };
     }
 
-    // Otherwise use presets
     switch (slide.theme) {
       case "black":
       case "dark":
@@ -192,7 +185,7 @@ export function BannerCarousel({
           badgeSparkColor: "#0B0C10",
           titleClass: "text-white",
           subClass: "text-slate-300",
-          btnClass: "bg-[#CCFF00] hover:bg-[#b8e600] text-[#0B0C10] font-black shadow-lg shadow-lime-900/30",
+          btnClass: "bg-[#CCFF00] hover:bg-[#b8e600] text-[#0B0C10] font-black shadow-lime-900/40",
           btnIconColor: "text-[#0B0C10]",
           ratingPillClass: "text-white bg-white/15 backdrop-blur-xs border border-white/10",
           dotsActive: "bg-[#CCFF00]",
@@ -205,7 +198,7 @@ export function BannerCarousel({
           badgeSparkColor: "#0A1068",
           titleClass: "text-white",
           subClass: "text-white/85",
-          btnClass: "bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] font-black shadow-lg shadow-indigo-950/40",
+          btnClass: "bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] font-black shadow-indigo-950/40",
           btnIconColor: "text-[#0A1068]",
           ratingPillClass: "text-white bg-white/15 backdrop-blur-xs border border-white/10",
           dotsActive: "bg-[#CCFF00]",
@@ -218,7 +211,7 @@ export function BannerCarousel({
           badgeSparkColor: "#7F1D1D",
           titleClass: "text-white",
           subClass: "text-white/90",
-          btnClass: "bg-white hover:bg-slate-100 text-[#991B1B] font-black shadow-lg shadow-red-950/30",
+          btnClass: "bg-white hover:bg-slate-100 text-[#991B1B] font-black shadow-red-950/30",
           btnIconColor: "text-[#DC2626]",
           ratingPillClass: "text-white bg-white/20 backdrop-blur-xs border border-white/15",
           dotsActive: "bg-white",
@@ -231,7 +224,7 @@ export function BannerCarousel({
           badgeSparkColor: "#064E3B",
           titleClass: "text-white",
           subClass: "text-white/90",
-          btnClass: "bg-white hover:bg-slate-100 text-[#064E3B] font-black shadow-lg shadow-emerald-950/30",
+          btnClass: "bg-white hover:bg-slate-100 text-[#064E3B] font-black shadow-emerald-950/30",
           btnIconColor: "text-[#059669]",
           ratingPillClass: "text-white bg-white/20 backdrop-blur-xs border border-white/15",
           dotsActive: "bg-white",
@@ -244,7 +237,7 @@ export function BannerCarousel({
           badgeSparkColor: "#C2410C",
           titleClass: "text-white",
           subClass: "text-white/90",
-          btnClass: "bg-white hover:bg-slate-100 text-[#C2410C] font-black shadow-lg",
+          btnClass: "bg-white hover:bg-slate-100 text-[#C2410C] font-black shadow-orange-950/30",
           btnIconColor: "text-[#EA580C]",
           ratingPillClass: "text-white bg-white/20 backdrop-blur-xs border border-white/15",
           dotsActive: "bg-white",
@@ -257,7 +250,7 @@ export function BannerCarousel({
           badgeSparkColor: "#3B0764",
           titleClass: "text-white",
           subClass: "text-white/85",
-          btnClass: "bg-[#CCFF00] hover:bg-[#b8e600] text-[#3B0764] font-black shadow-lg",
+          btnClass: "bg-[#CCFF00] hover:bg-[#b8e600] text-[#3B0764] font-black shadow-purple-950/30",
           btnIconColor: "text-[#3B0764]",
           ratingPillClass: "text-white bg-white/15 backdrop-blur-xs border border-white/10",
           dotsActive: "bg-[#CCFF00]",
@@ -271,7 +264,7 @@ export function BannerCarousel({
           badgeSparkColor: "#CCFF00",
           titleClass: "text-[#0A1068]",
           subClass: "text-[#141A66]/90",
-          btnClass: "bg-[#0A1068] hover:bg-[#060B68] text-white",
+          btnClass: "bg-[#0A1068] hover:bg-[#060B68] text-white shadow-amber-950/20",
           btnIconColor: "text-[#CCFF00]",
           ratingPillClass: "text-[#0A1068] bg-white/60 backdrop-blur-xs",
           dotsActive: "bg-[#0A1068]",
@@ -280,7 +273,154 @@ export function BannerCarousel({
     }
   };
 
-  if (slides.length === 0) return null;
+  // Helper for Image Blending Styles
+  const renderBlendedImage = (slide: SanityBannerSlide, isDesktopMode: boolean) => {
+    const blendMode = slide.imageBlendMode || "feather";
+    const imgUrl = slide.imageUrl || "/assets/hero-dish-clean.webp";
+
+    if (blendMode === "ambient") {
+      return (
+        <div className="relative w-full h-full flex items-center justify-center">
+          {/* Ambient blurred glow radiating food colors */}
+          <div
+            className="absolute inset-0 scale-110 blur-3xl opacity-60 pointer-events-none rounded-3xl"
+            style={{
+              backgroundImage: `url(${imgUrl})`,
+              backgroundPosition: "center",
+              backgroundSize: "cover",
+            }}
+          />
+          <div className="relative w-full h-full z-10 flex items-center justify-center">
+            <Image
+              src={imgUrl}
+              alt={slide.title || "Offer"}
+              fill
+              unoptimized
+              sizes={isDesktopMode ? "(max-width: 767px) 0px, 720px" : "220px"}
+              className="object-cover md:object-contain object-center drop-shadow-[0_16px_28px_rgba(0,0,0,0.4)]"
+            />
+          </div>
+        </div>
+      );
+    }
+
+    if (blendMode === "screen") {
+      return (
+        <div className="relative w-full h-full flex items-center justify-center">
+          <Image
+            src={imgUrl}
+            alt={slide.title || "Offer"}
+            fill
+            unoptimized
+            sizes={isDesktopMode ? "(max-width: 767px) 0px, 720px" : "220px"}
+            className="object-cover md:object-contain object-center mix-blend-screen"
+          />
+        </div>
+      );
+    }
+
+    if (blendMode === "multiply") {
+      return (
+        <div className="relative w-full h-full flex items-center justify-center">
+          <Image
+            src={imgUrl}
+            alt={slide.title || "Offer"}
+            fill
+            unoptimized
+            sizes={isDesktopMode ? "(max-width: 767px) 0px, 720px" : "220px"}
+            className="object-cover md:object-contain object-center mix-blend-multiply"
+          />
+        </div>
+      );
+    }
+
+    if (blendMode === "framed") {
+      return (
+        <div className="relative w-full h-full max-h-[330px] rounded-2xl lg:rounded-3xl overflow-hidden p-2 bg-white/10 backdrop-blur-md border border-white/20 shadow-2xl flex items-center justify-center">
+          <div className="relative w-full h-full rounded-xl lg:rounded-2xl overflow-hidden">
+            <Image
+              src={imgUrl}
+              alt={slide.title || "Offer"}
+              fill
+              unoptimized
+              sizes={isDesktopMode ? "(max-width: 767px) 0px, 720px" : "220px"}
+              className="object-cover md:object-contain object-center"
+            />
+          </div>
+        </div>
+      );
+    }
+
+    // Default "feather" (Soft feathered vignette mask melting edges into the card)
+    if (blendMode === "feather") {
+      return (
+        <div
+          className="relative w-full h-full max-h-[340px] flex items-center justify-center"
+          style={{
+            maskImage: "radial-gradient(ellipse 95% 88% at center, black 65%, transparent 100%)",
+            WebkitMaskImage: "radial-gradient(ellipse 95% 88% at center, black 65%, transparent 100%)",
+          }}
+        >
+          <Image
+            src={imgUrl}
+            alt={slide.title || "Offer"}
+            fill
+            unoptimized
+            sizes={isDesktopMode ? "(max-width: 767px) 0px, 720px" : "220px"}
+            className="object-cover md:object-contain object-center"
+          />
+        </div>
+      );
+    }
+
+    // Clean standard "none"
+    return (
+      <div className="relative w-full h-full max-h-[330px] rounded-2xl lg:rounded-3xl overflow-hidden shadow-2xl border border-white/10 bg-black/20 flex items-center justify-center">
+        <Image
+          src={imgUrl}
+          alt={slide.title || "Offer"}
+          fill
+          unoptimized
+          sizes={isDesktopMode ? "(max-width: 767px) 0px, 720px" : "220px"}
+          className="object-cover md:object-contain object-center"
+        />
+      </div>
+    );
+  };
+
+  // ---------------------------------------------------------------------------
+  // ZERO LAYOUT SHIFT SKELETON (IF BANNERS ARE NOT YET LOADED)
+  // ---------------------------------------------------------------------------
+  if (slides.length === 0) {
+    if (isDesktop) {
+      return (
+        <section className="w-full max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] mx-auto px-6 2xl:px-8 pt-5 pb-3">
+          <div className="w-full min-h-[300px] lg:min-h-[350px] 2xl:min-h-[380px] rounded-[36px] 2xl:rounded-[44px] bg-gradient-to-r from-[#0B0C10] via-[#141722] to-[#1C2030] p-8 lg:p-12 2xl:p-14 relative overflow-hidden flex items-center justify-between animate-pulse">
+            <div className="w-[50%] space-y-4">
+              <div className="w-28 h-6 bg-white/10 rounded-full" />
+              <div className="w-3/4 h-12 bg-white/10 rounded-2xl" />
+              <div className="w-1/2 h-5 bg-white/5 rounded-lg" />
+              <div className="w-40 h-12 bg-white/15 rounded-full mt-4" />
+            </div>
+            <div className="w-[45%] h-[280px] bg-white/5 rounded-3xl" />
+          </div>
+        </section>
+      );
+    }
+    return (
+      <section className="px-3.5 mt-3">
+        <div className="w-full min-h-[175px] xs:min-h-[190px] rounded-[28px] bg-gradient-to-r from-[#0B0C10] via-[#141722] to-[#1C2030] p-4 relative overflow-hidden flex items-center justify-between animate-pulse">
+          <div className="w-[55%] space-y-2">
+            <div className="w-20 h-4 bg-white/10 rounded-full" />
+            <div className="w-36 h-6 bg-white/10 rounded-lg" />
+            <div className="w-28 h-3 bg-white/5 rounded-md" />
+            <div className="w-24 h-7 bg-white/15 rounded-full mt-2" />
+          </div>
+          <div className="w-[40%] h-[120px] bg-white/5 rounded-2xl" />
+        </div>
+      </section>
+    );
+  }
 
   // ---------------------------------------------------------------------------
   // DESKTOP CAROUSEL
@@ -343,10 +483,16 @@ export function BannerCarousel({
                         </p>
                       )}
                       <div className="mt-5 flex items-center gap-3">
-                        <span className="bg-[#CCFF00] text-[#0A1068] font-black px-7 py-3 rounded-full text-sm shadow-lg flex items-center gap-2">
-                          <span>{slide.ctaText || "Order Now"}</span>
-                          <ArrowRightIcon className="w-4 h-4 text-[#0A1068]" />
-                        </span>
+                        <button
+                          type="button"
+                          className="group/btn relative overflow-hidden bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] font-black px-7 py-3 rounded-full text-sm shadow-lg hover:shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 flex items-center gap-2.5 cursor-pointer"
+                        >
+                          <span className="absolute inset-0 w-full h-full -translate-x-full group-hover/btn:translate-x-full transition-transform duration-1000 ease-in-out bg-gradient-to-r from-transparent via-white/40 to-transparent pointer-events-none" />
+                          <span className="relative z-10">{slide.ctaText || "Order Now"}</span>
+                          <span className="relative z-10 transition-transform duration-300 group-hover/btn:translate-x-1.5 group-hover/btn:scale-110">
+                            <ArrowRightIcon className="w-4 h-4 text-[#0A1068]" />
+                          </span>
+                        </button>
                         {slide.ratingText && slide.ratingText.trim() && (
                           <span className="text-xs font-bold text-white bg-white/20 backdrop-blur-md px-3.5 py-1.5 rounded-full flex items-center gap-1.5">
                             <StarIcon className="w-3.5 h-3.5 text-amber-400" />
@@ -385,13 +531,22 @@ export function BannerCarousel({
                   </p>
 
                   <div className="mt-6 flex items-center gap-3.5 flex-wrap">
+                    {/* CUSTOM HIGH-ENERGY ANIMATED ORDER NOW BUTTON */}
                     <button
                       type="button"
                       onClick={() => handleSlideClick(slide)}
-                      className={`${theme.btnClass} font-black px-7 2xl:px-9 py-3 2xl:py-3.5 rounded-full text-sm 2xl:text-base shadow-lg hover:scale-105 active:scale-95 transition-all cursor-pointer flex items-center gap-2`}
+                      className={`group/btn relative overflow-hidden ${theme.btnClass} font-black px-7 2xl:px-9 py-3.5 2xl:py-4 rounded-full text-sm 2xl:text-base shadow-lg hover:shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer flex items-center gap-2.5`}
                     >
-                      <span>{slide.ctaText || "Order Now"}</span>
-                      <ArrowRightIcon className={`w-4 h-4 2xl:w-5 2xl:h-5 ${theme.btnIconColor}`} />
+                      {/* Diagonal Glossy Shimmer Beam Sweep */}
+                      <span className="absolute inset-0 w-full h-full -translate-x-full group-hover/btn:translate-x-full transition-transform duration-1000 ease-in-out bg-gradient-to-r from-transparent via-white/40 to-transparent pointer-events-none" />
+
+                      {/* Button Label */}
+                      <span className="relative z-10">{slide.ctaText || "Order Now"}</span>
+
+                      {/* Smooth Forward Propelling Arrow */}
+                      <span className="relative z-10 transition-transform duration-300 group-hover/btn:translate-x-1.5 group-hover/btn:scale-110">
+                        <ArrowRightIcon className={`w-4 h-4 2xl:w-5 2xl:h-5 ${theme.btnIconColor}`} />
+                      </span>
                     </button>
 
                     {/* ONLY SHOW RATING IF USER PROVIDED IT IN SANITY CMS */}
@@ -404,7 +559,7 @@ export function BannerCarousel({
                   </div>
                 </div>
 
-                {/* Right Media Column (Takes 50% width, Fills Generously) */}
+                {/* Right Media Column with Blending & Feathering */}
                 <div
                   onClick={() => handleSlideClick(slide)}
                   className="w-full md:w-[50%] lg:w-[52%] h-[240px] sm:h-[280px] lg:h-[320px] 2xl:h-[350px] relative flex items-center justify-center md:justify-end cursor-pointer group/img"
@@ -420,17 +575,7 @@ export function BannerCarousel({
                       className="w-full h-full object-cover rounded-2xl lg:rounded-3xl shadow-2xl border border-white/10"
                     />
                   ) : (
-                    <div className="relative w-full h-full max-h-[330px] rounded-2xl lg:rounded-3xl overflow-hidden shadow-2xl border border-white/10 bg-black/20 flex items-center justify-center">
-                      <Image
-                        src={slide.imageUrl || "/assets/hero-dish-clean.webp"}
-                        alt={slide.title || "Featured Offer"}
-                        fill
-                        unoptimized
-                        sizes="(max-width: 767px) 0px, 720px"
-                        className="object-cover md:object-contain object-center group-hover/img:scale-103 transition-transform duration-500"
-                        priority={idx === 0}
-                      />
-                    </div>
+                    renderBlendedImage(slide, true)
                   )}
                 </div>
               </div>
@@ -539,7 +684,7 @@ export function BannerCarousel({
                       </p>
                     )}
                     <div className="mt-2.5">
-                      <span className="bg-[#CCFF00] text-[#0A1068] font-black text-[10px] px-3 py-1.5 rounded-full shadow-md inline-flex items-center gap-1">
+                      <span className="bg-[#CCFF00] text-[#0A1068] font-black text-[10px] px-3.5 py-1.5 rounded-full shadow-md inline-flex items-center gap-1.5">
                         <span>{slide.ctaText || "Order Now"}</span>
                         <ArrowRightIcon className="w-3 h-3 text-[#0A1068]" />
                       </span>
@@ -550,7 +695,7 @@ export function BannerCarousel({
             );
           }
 
-          // MOBILE BALANCED PROPORTIONS (PROPER IMAGE SIZING)
+          // MOBILE BALANCED PROPORTIONS (PROPER IMAGE SIZING WITH BLENDING)
           return (
             <div
               key={slide._id || `m-slide-${idx}`}
@@ -578,10 +723,10 @@ export function BannerCarousel({
                   <button
                     type="button"
                     onClick={() => handleSlideClick(slide)}
-                    className={`${theme.btnClass} font-black text-[10px] xs:text-[11px] px-3.5 py-1.5 rounded-full shadow-md active:scale-95 transition-all flex items-center gap-1 cursor-pointer w-fit whitespace-nowrap`}
+                    className={`group/mbtn relative overflow-hidden ${theme.btnClass} font-black text-[10px] xs:text-[11px] px-3.5 py-1.5 rounded-full shadow-md active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer w-fit whitespace-nowrap`}
                   >
-                    <span>{slide.ctaText || "Order Now"}</span>
-                    <ArrowRightIcon className={`w-3 h-3 ${theme.btnIconColor}`} />
+                    <span className="relative z-10">{slide.ctaText || "Order Now"}</span>
+                    <ArrowRightIcon className={`w-3 h-3 ${theme.btnIconColor} transition-transform group-hover/mbtn:translate-x-1`} />
                   </button>
 
                   {/* ONLY SHOW RATING IF ENTERED IN SANITY CMS */}
@@ -594,7 +739,7 @@ export function BannerCarousel({
                 </div>
               </div>
 
-              {/* Right Media (Prominent & Fills the Right Side) */}
+              {/* Right Media (Prominent & Fills the Right Side with Blending) */}
               <div
                 onClick={() => handleSlideClick(slide)}
                 className="w-[43%] xs:w-[42%] h-[140px] xs:h-[155px] relative flex items-center justify-end cursor-pointer group"
@@ -610,17 +755,7 @@ export function BannerCarousel({
                     className="w-full h-full object-cover rounded-xl shadow-md border border-white/10"
                   />
                 ) : (
-                  <div className="relative w-full h-full rounded-xl overflow-hidden shadow-md border border-white/10 bg-black/15 flex items-center justify-center">
-                    <Image
-                      src={slide.imageUrl || "/assets/hero-dish-clean.webp"}
-                      alt={slide.title || "Offer"}
-                      fill
-                      unoptimized
-                      sizes="220px"
-                      className="object-cover xs:object-contain object-center"
-                      priority={idx === 0}
-                    />
-                  </div>
+                  renderBlendedImage(slide, false)
                 )}
               </div>
             </div>

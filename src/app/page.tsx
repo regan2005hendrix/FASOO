@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useFocusTrap } from "@/lib/useFocusTrap";
 import { ReferralModal } from "@/components/referrals/ReferralModal";
 import { BannerCarousel } from "@/components/banner/BannerCarousel";
-import { SanityBannerSlide } from "@/app/api/banners/route";
+import { SanityBannerSlide, DEFAULT_BANNER } from "@/app/api/banners/route";
 
 // =============================================================================
 // BESPOKE SVG ICONS (100% EMOJI-FREE DESIGN SYSTEM)
@@ -1479,18 +1479,33 @@ export default function HomePage() {
   }, []);
 
   const [orderType, setOrderType] = useState<"Delivery" | "Pickup">("Delivery");
-  const [sanityBanners, setSanityBanners] = useState<SanityBannerSlide[]>([]);
+  const [sanityBanners, setSanityBanners] = useState<SanityBannerSlide[]>([DEFAULT_BANNER]);
 
-  // Fetch dynamic promotional banners from Sanity CMS
+  // Fetch dynamic promotional banners from Sanity CMS with instant cache hydration
   useEffect(() => {
+    // 1. Instant cache hydration on page reload
+    try {
+      const cached = localStorage.getItem("fasoo_cached_banners");
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setSanityBanners(parsed);
+        }
+      }
+    } catch { }
+
+    // 2. Fetch fresh banners from Sanity
     let isSubscribed = true;
     async function loadBanners() {
       try {
         const res = await fetch("/api/banners");
         if (res.ok) {
           const data = await res.json();
-          if (isSubscribed && data?.banners && Array.isArray(data.banners)) {
+          if (isSubscribed && data?.banners && Array.isArray(data.banners) && data.banners.length > 0) {
             setSanityBanners(data.banners);
+            try {
+              localStorage.setItem("fasoo_cached_banners", JSON.stringify(data.banners));
+            } catch { }
           }
         }
       } catch (err) {

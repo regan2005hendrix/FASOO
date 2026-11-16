@@ -57,6 +57,127 @@ function ChevronRightIcon({ className = "w-4 h-4" }: { className?: string }) {
   );
 }
 
+// Map text position to flex & alignment classes
+function getTextPositionClasses(pos?: string) {
+  switch (pos) {
+    case "top-left":
+      return {
+        container: "justify-start items-start text-left",
+        row: "justify-start",
+      };
+    case "bottom-left":
+      return {
+        container: "justify-end items-start text-left",
+        row: "justify-start",
+      };
+    case "center":
+      return {
+        container: "justify-center items-center text-center mx-auto",
+        row: "justify-center",
+      };
+    case "top-center":
+      return {
+        container: "justify-start items-center text-center mx-auto",
+        row: "justify-center",
+      };
+    case "bottom-center":
+      return {
+        container: "justify-end items-center text-center mx-auto",
+        row: "justify-center",
+      };
+    case "center-right":
+      return {
+        container: "justify-center items-end text-right ml-auto",
+        row: "justify-end",
+      };
+    case "top-right":
+      return {
+        container: "justify-start items-end text-right ml-auto",
+        row: "justify-end",
+      };
+    case "bottom-right":
+      return {
+        container: "justify-end items-end text-right ml-auto",
+        row: "justify-end",
+      };
+    case "center-left":
+    default:
+      return {
+        container: "justify-center items-start text-left",
+        row: "justify-start",
+      };
+  }
+}
+
+// Dynamic button shape, size & color resolver
+function getButtonStyles(slide: SanityBannerSlide, defaultThemeBtn: { btnClass: string; btnIconColor: string }) {
+  // Shape
+  let shapeClass = "rounded-full";
+  if (slide.btnStyle === "rounded") shapeClass = "rounded-xl 2xl:rounded-2xl";
+  if (slide.btnStyle === "square") shapeClass = "rounded-md";
+  const isTextOnly = slide.btnStyle === "textOnly";
+
+  // Size
+  let sizeClass = "px-7 2xl:px-9 py-3.5 2xl:py-4 text-sm 2xl:text-base";
+  let iconSize = "w-4 h-4 2xl:w-5 2xl:h-5";
+  if (slide.btnSize === "sm") {
+    sizeClass = "px-4 py-2 text-xs";
+    iconSize = "w-3 h-3 2xl:w-3.5 2xl:h-3.5";
+  } else if (slide.btnSize === "lg") {
+    sizeClass = "px-9 2xl:px-11 py-4 2xl:py-5 text-base 2xl:text-lg font-black";
+    iconSize = "w-5 h-5 2xl:w-6 2xl:h-6";
+  }
+
+  // Text-only link
+  if (isTextOnly) {
+    return {
+      className: `group/btn font-black hover:opacity-80 transition-all flex items-center gap-2 cursor-pointer underline underline-offset-4 decoration-2 ${slide.textColor === "white" ? "text-white" : "text-[#0A1068]"}`,
+      iconClass: `${iconSize} ${slide.textColor === "white" ? "text-[#CCFF00]" : "text-[#0A1068]"}`,
+      inlineStyle: {},
+      isTextOnly: true,
+    };
+  }
+
+  // Color theme
+  let colorClass = defaultThemeBtn.btnClass;
+  let iconColor = defaultThemeBtn.btnIconColor;
+  let inlineStyle: React.CSSProperties = {};
+
+  if (slide.btnColor === "lime") {
+    colorClass = "bg-[#CCFF00] hover:bg-[#b8e600] text-[#0B0C10] shadow-lime-900/40";
+    iconColor = "text-[#0B0C10]";
+  } else if (slide.btnColor === "navy") {
+    colorClass = "bg-[#0A1068] hover:bg-[#060B68] text-white shadow-indigo-950/40";
+    iconColor = "text-[#CCFF00]";
+  } else if (slide.btnColor === "white") {
+    colorClass = "bg-white hover:bg-slate-100 text-black shadow-black/20";
+    iconColor = "text-black";
+  } else if (slide.btnColor === "dark") {
+    colorClass = "bg-[#111827] hover:bg-black text-white shadow-black/40";
+    iconColor = "text-[#CCFF00]";
+  } else if (slide.btnColor === "red") {
+    colorClass = "bg-[#DC2626] hover:bg-[#B91C1C] text-white shadow-red-950/30";
+    iconColor = "text-white";
+  } else if (slide.btnColor === "orange") {
+    colorClass = "bg-[#EA580C] hover:bg-[#C2410C] text-white shadow-orange-950/30";
+    iconColor = "text-white";
+  } else if (slide.btnColor === "custom" && slide.btnCustomBgColor) {
+    colorClass = "shadow-lg";
+    inlineStyle = {
+      backgroundColor: slide.btnCustomBgColor,
+      color: slide.btnCustomTextColor || "#FFFFFF",
+    };
+    iconColor = "text-inherit";
+  }
+
+  return {
+    className: `group/btn relative overflow-hidden ${colorClass} ${shapeClass} ${sizeClass} font-black shadow-lg hover:shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer flex items-center gap-2.5`,
+    iconClass: `${iconSize} ${iconColor}`,
+    inlineStyle,
+    isTextOnly: false,
+  };
+}
+
 export function BannerCarousel({
   banners,
   isDesktop = false,
@@ -106,7 +227,7 @@ export function BannerCarousel({
     scrollToSlide(activeIndex === slides.length - 1 ? 0 : activeIndex + 1);
   };
 
-  // Auto-rotation every 7 seconds (pauses when user hovers)
+  // Auto-rotation every 7 seconds
   useEffect(() => {
     if (slides.length <= 1) return;
     const timer = setInterval(() => {
@@ -158,7 +279,7 @@ export function BannerCarousel({
     router.push(link);
   };
 
-  // Helper for Theme styling & Colors
+  // Theme styling & Colors
   const getThemeStyles = (slide: SanityBannerSlide) => {
     if (slide.customBgColor && slide.customBgColor.trim()) {
       const isWhiteText = slide.textColor !== "dark";
@@ -273,7 +394,7 @@ export function BannerCarousel({
     }
   };
 
-  // Helper for Image Blending Styles
+  // Image Blending Styles
   const renderBlendedImage = (slide: SanityBannerSlide, isDesktopMode: boolean) => {
     const blendMode = slide.imageBlendMode || "feather";
     const imgUrl = slide.imageUrl || "/assets/hero-dish-clean.webp";
@@ -281,7 +402,6 @@ export function BannerCarousel({
     if (blendMode === "ambient") {
       return (
         <div className="relative w-full h-full flex items-center justify-center">
-          {/* Ambient blurred glow radiating food colors */}
           <div
             className="absolute inset-0 scale-110 blur-3xl opacity-60 pointer-events-none rounded-3xl"
             style={{
@@ -389,7 +509,7 @@ export function BannerCarousel({
   };
 
   // ---------------------------------------------------------------------------
-  // ZERO LAYOUT SHIFT SKELETON (IF BANNERS ARE NOT YET LOADED)
+  // ZERO LAYOUT SHIFT SKELETON
   // ---------------------------------------------------------------------------
   if (slides.length === 0) {
     if (isDesktop) {
@@ -440,6 +560,8 @@ export function BannerCarousel({
         >
           {slides.map((slide, idx) => {
             const theme = getThemeStyles(slide);
+            const pos = getTextPositionClasses(slide.textPosition);
+            const btn = getButtonStyles(slide, theme);
             const isFullBleed = slide.bannerLayout === "full" || slide.hideText;
             const badgeLabel = slide.badgeText || (orderType === "Pickup" ? "TAKEAWAY SPECIAL" : "LIMITED-TIME OFFER");
             const subLabel = slide.subtitle || (orderType === "Pickup"
@@ -465,7 +587,7 @@ export function BannerCarousel({
 
                   {/* Optional Overlay Text only if hideText is NOT active */}
                   {!slide.hideText && (slide.title || slide.badgeText) && (
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent flex flex-col justify-end p-8 lg:p-12 2xl:p-16 z-10">
+                    <div className={`absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent flex flex-col ${pos.container} p-8 lg:p-12 2xl:p-16 z-10`}>
                       {slide.badgeText && (
                         <div className="inline-flex items-center gap-2 bg-[#CCFF00] text-[#0A1068] px-3.5 py-1.5 rounded-full text-xs font-black tracking-widest uppercase mb-3 shadow-md w-fit">
                           <span>{slide.badgeText}</span>
@@ -482,15 +604,18 @@ export function BannerCarousel({
                           {slide.subtitle}
                         </p>
                       )}
-                      <div className="mt-5 flex items-center gap-3">
+                      <div className={`mt-5 flex items-center gap-3 ${pos.row}`}>
                         <button
                           type="button"
-                          className="group/btn relative overflow-hidden bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] font-black px-7 py-3 rounded-full text-sm shadow-lg hover:shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 flex items-center gap-2.5 cursor-pointer"
+                          style={btn.inlineStyle}
+                          className={btn.className}
                         >
-                          <span className="absolute inset-0 w-full h-full -translate-x-full group-hover/btn:translate-x-full transition-transform duration-1000 ease-in-out bg-gradient-to-r from-transparent via-white/40 to-transparent pointer-events-none" />
+                          {!btn.isTextOnly && (
+                            <span className="absolute inset-0 w-full h-full -translate-x-full group-hover/btn:translate-x-full transition-transform duration-1000 ease-in-out bg-gradient-to-r from-transparent via-white/40 to-transparent pointer-events-none" />
+                          )}
                           <span className="relative z-10">{slide.ctaText || "Order Now"}</span>
                           <span className="relative z-10 transition-transform duration-300 group-hover/btn:translate-x-1.5 group-hover/btn:scale-110">
-                            <ArrowRightIcon className="w-4 h-4 text-[#0A1068]" />
+                            <ArrowRightIcon className={btn.iconClass} />
                           </span>
                         </button>
                         {slide.ratingText && slide.ratingText.trim() && (
@@ -513,8 +638,8 @@ export function BannerCarousel({
                 style={theme.inlineStyle}
                 className={`w-full min-w-full flex-shrink-0 snap-center ${theme.containerClass} p-8 lg:p-12 2xl:p-14 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6 min-h-[300px] lg:min-h-[350px] 2xl:min-h-[380px]`}
               >
-                {/* Left Text & Action Column (Takes 50% width) */}
-                <div className="w-full md:w-[50%] lg:w-[48%] flex flex-col justify-center z-10">
+                {/* Text & Action Column with Custom Position */}
+                <div className={`w-full md:w-[50%] lg:w-[48%] flex flex-col ${pos.container} z-10`}>
                   {slide.badgeText && (
                     <div className={`inline-flex items-center gap-2 ${theme.badgeClass} px-3.5 py-1.5 rounded-full text-xs font-black tracking-widest uppercase mb-3.5 shadow-sm w-fit`}>
                       <span>{badgeLabel}</span>
@@ -530,22 +655,20 @@ export function BannerCarousel({
                     {subLabel}
                   </p>
 
-                  <div className="mt-6 flex items-center gap-3.5 flex-wrap">
-                    {/* CUSTOM HIGH-ENERGY ANIMATED ORDER NOW BUTTON */}
+                  <div className={`mt-6 flex items-center gap-3.5 flex-wrap ${pos.row}`}>
+                    {/* CUSTOMIZABLE BUTTON WITH ANIMATION */}
                     <button
                       type="button"
                       onClick={() => handleSlideClick(slide)}
-                      className={`group/btn relative overflow-hidden ${theme.btnClass} font-black px-7 2xl:px-9 py-3.5 2xl:py-4 rounded-full text-sm 2xl:text-base shadow-lg hover:shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer flex items-center gap-2.5`}
+                      style={btn.inlineStyle}
+                      className={btn.className}
                     >
-                      {/* Diagonal Glossy Shimmer Beam Sweep */}
-                      <span className="absolute inset-0 w-full h-full -translate-x-full group-hover/btn:translate-x-full transition-transform duration-1000 ease-in-out bg-gradient-to-r from-transparent via-white/40 to-transparent pointer-events-none" />
-
-                      {/* Button Label */}
+                      {!btn.isTextOnly && (
+                        <span className="absolute inset-0 w-full h-full -translate-x-full group-hover/btn:translate-x-full transition-transform duration-1000 ease-in-out bg-gradient-to-r from-transparent via-white/40 to-transparent pointer-events-none" />
+                      )}
                       <span className="relative z-10">{slide.ctaText || "Order Now"}</span>
-
-                      {/* Smooth Forward Propelling Arrow */}
                       <span className="relative z-10 transition-transform duration-300 group-hover/btn:translate-x-1.5 group-hover/btn:scale-110">
-                        <ArrowRightIcon className={`w-4 h-4 2xl:w-5 2xl:h-5 ${theme.btnIconColor}`} />
+                        <ArrowRightIcon className={btn.iconClass} />
                       </span>
                     </button>
 
@@ -583,7 +706,7 @@ export function BannerCarousel({
           })}
         </div>
 
-        {/* Carousel Arrow Controls (Visible on hover when multiple slides) */}
+        {/* Carousel Arrow Controls */}
         {slides.length > 1 && (
           <>
             <button
@@ -646,6 +769,8 @@ export function BannerCarousel({
       >
         {slides.map((slide, idx) => {
           const theme = getThemeStyles(slide);
+          const pos = getTextPositionClasses(slide.textPosition);
+          const btn = getButtonStyles(slide, theme);
           const isFullBleed = slide.bannerLayout === "full" || slide.hideText;
           const badgeLabel = slide.badgeText || (orderType === "Pickup" ? "TAKEAWAY SPECIAL" : "LIMITED-TIME OFFER");
           const subLabel = slide.subtitle || (orderType === "Pickup"
@@ -669,7 +794,7 @@ export function BannerCarousel({
                   className="object-cover object-center"
                 />
                 {!slide.hideText && (slide.title || slide.badgeText) && (
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent flex flex-col justify-end p-4 z-10">
+                  <div className={`absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent flex flex-col ${pos.container} p-4 z-10`}>
                     {slide.badgeText && (
                       <span className="bg-[#CCFF00] text-[#0A1068] px-2 py-0.5 rounded-full text-[9px] font-black uppercase mb-1.5 w-fit shadow-xs">
                         {slide.badgeText}
@@ -683,11 +808,15 @@ export function BannerCarousel({
                         {slide.subtitle}
                       </p>
                     )}
-                    <div className="mt-2.5">
-                      <span className="bg-[#CCFF00] text-[#0A1068] font-black text-[10px] px-3.5 py-1.5 rounded-full shadow-md inline-flex items-center gap-1.5">
-                        <span>{slide.ctaText || "Order Now"}</span>
-                        <ArrowRightIcon className="w-3 h-3 text-[#0A1068]" />
-                      </span>
+                    <div className={`mt-2.5 flex items-center ${pos.row}`}>
+                      <button
+                        type="button"
+                        style={btn.inlineStyle}
+                        className={btn.className}
+                      >
+                        <span className="relative z-10">{slide.ctaText || "Order Now"}</span>
+                        <ArrowRightIcon className={btn.iconClass} />
+                      </button>
                     </div>
                   </div>
                 )}
@@ -703,7 +832,7 @@ export function BannerCarousel({
               className={`w-full min-w-full flex-shrink-0 snap-center ${theme.containerClass} p-4 pb-3.5 relative overflow-hidden flex items-center justify-between min-h-[175px] xs:min-h-[190px]`}
             >
               {/* Left Content */}
-              <div className="relative z-10 max-w-[55%] xs:max-w-[58%] flex flex-col justify-center">
+              <div className={`relative z-10 max-w-[55%] xs:max-w-[58%] flex flex-col ${pos.container}`}>
                 {slide.badgeText && (
                   <div className={`inline-flex items-center gap-1 ${theme.badgeClass} px-2 py-0.5 rounded-full text-[9px] font-black tracking-widest uppercase mb-1.5 w-fit shadow-xs`}>
                     <span>{badgeLabel}</span>
@@ -719,14 +848,15 @@ export function BannerCarousel({
                   {subLabel}
                 </p>
 
-                <div className="mt-2.5 flex items-center gap-2">
+                <div className={`mt-2.5 flex items-center gap-2 ${pos.row}`}>
                   <button
                     type="button"
                     onClick={() => handleSlideClick(slide)}
-                    className={`group/mbtn relative overflow-hidden ${theme.btnClass} font-black text-[10px] xs:text-[11px] px-3.5 py-1.5 rounded-full shadow-md active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer w-fit whitespace-nowrap`}
+                    style={btn.inlineStyle}
+                    className={btn.className}
                   >
                     <span className="relative z-10">{slide.ctaText || "Order Now"}</span>
-                    <ArrowRightIcon className={`w-3 h-3 ${theme.btnIconColor} transition-transform group-hover/mbtn:translate-x-1`} />
+                    <ArrowRightIcon className={btn.iconClass} />
                   </button>
 
                   {/* ONLY SHOW RATING IF ENTERED IN SANITY CMS */}

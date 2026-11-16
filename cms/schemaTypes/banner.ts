@@ -49,6 +49,26 @@ export const bannerType = defineType({
       description: 'Choose "Full-Bleed" if you upload a wide graphic with graphics/text designed into the image itself.',
     }),
     defineField({
+      name: 'textPosition',
+      title: 'Text & Button Position / Alignment',
+      type: 'string',
+      options: {
+        list: [
+          { title: 'Center Left (Standard / Recommended)', value: 'center-left' },
+          { title: 'Top Left', value: 'top-left' },
+          { title: 'Bottom Left', value: 'bottom-left' },
+          { title: 'Center (Centered Headline & Content)', value: 'center' },
+          { title: 'Top Center', value: 'top-center' },
+          { title: 'Bottom Center', value: 'bottom-center' },
+          { title: 'Center Right', value: 'center-right' },
+          { title: 'Top Right', value: 'top-right' },
+          { title: 'Bottom Right', value: 'bottom-right' },
+        ],
+      },
+      initialValue: 'center-left',
+      description: 'Controls where the headline, subtitle, and button sit inside the banner.',
+    }),
+    defineField({
       name: 'hideText',
       title: 'Hide Text Overlay on Banner',
       type: 'boolean',
@@ -166,6 +186,67 @@ export const bannerType = defineType({
       type: 'string',
       description: 'e.g. "/?q=burger", "/?category=Pizza", "/cart", or "/"',
       initialValue: '/?q=burger',
+    }),
+    defineField({
+      name: 'btnStyle',
+      title: 'Button Shape / Style',
+      type: 'string',
+      options: {
+        list: [
+          { title: 'Rounded Pill (Classic Capsule)', value: 'pill' },
+          { title: 'Rounded Rectangle (Soft Corners)', value: 'rounded' },
+          { title: 'Sharp Rectangle (Crisp Modern)', value: 'square' },
+          { title: 'Text Link Only (Minimalist Clickable Text with Arrow)', value: 'textOnly' },
+        ],
+        layout: 'radio',
+      },
+      initialValue: 'pill',
+    }),
+    defineField({
+      name: 'btnSize',
+      title: 'Button Size',
+      type: 'string',
+      options: {
+        list: [
+          { title: 'Small / Compact', value: 'sm' },
+          { title: 'Medium / Standard', value: 'md' },
+          { title: 'Large / Bold & Prominent', value: 'lg' },
+        ],
+        layout: 'radio',
+      },
+      initialValue: 'md',
+    }),
+    defineField({
+      name: 'btnColor',
+      title: 'Button Color Theme',
+      type: 'string',
+      options: {
+        list: [
+          { title: 'Auto (Matches Banner Theme)', value: 'auto' },
+          { title: 'Electric Lime (#CCFF00) - High Energy', value: 'lime' },
+          { title: 'Royal Navy (#0A1068)', value: 'navy' },
+          { title: 'Pure White (#FFFFFF)', value: 'white' },
+          { title: 'Midnight Black (#111827)', value: 'dark' },
+          { title: 'Crimson Red (#DC2626)', value: 'red' },
+          { title: 'Sunset Orange (#EA580C)', value: 'orange' },
+          { title: 'Custom Button Color (Specify below)', value: 'custom' },
+        ],
+      },
+      initialValue: 'auto',
+    }),
+    defineField({
+      name: 'btnCustomBgColor',
+      title: 'Custom Button Background Color',
+      type: 'string',
+      description: 'e.g. "#FF5722"',
+      hidden: ({ parent }) => parent?.btnColor !== 'custom',
+    }),
+    defineField({
+      name: 'btnCustomTextColor',
+      title: 'Custom Button Text Color',
+      type: 'string',
+      description: 'e.g. "#FFFFFF"',
+      hidden: ({ parent }) => parent?.btnColor !== 'custom',
     }),
 
     // --- VISIBILITY & ORDER ---

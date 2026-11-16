@@ -13,6 +13,12 @@ export interface SanityBannerSlide {
   ratingText?: string;
   bannerLayout?: 'split' | 'full';
   hideText?: boolean;
+  textPosition?: 'center-left' | 'top-left' | 'bottom-left' | 'center' | 'top-center' | 'bottom-center' | 'center-right' | 'top-right' | 'bottom-right';
+  btnStyle?: 'pill' | 'rounded' | 'square' | 'textOnly';
+  btnSize?: 'sm' | 'md' | 'lg';
+  btnColor?: 'auto' | 'lime' | 'navy' | 'white' | 'dark' | 'red' | 'orange' | 'custom';
+  btnCustomBgColor?: string;
+  btnCustomTextColor?: string;
   imageBlendMode?: 'feather' | 'ambient' | 'screen' | 'multiply' | 'framed' | 'none';
   mediaType: 'image' | 'video';
   imageUrl: string | null;
@@ -33,6 +39,10 @@ export const DEFAULT_BANNER: SanityBannerSlide = {
   ratingText: undefined, // Zero hardcoded rating badge
   bannerLayout: 'split',
   hideText: false,
+  textPosition: 'center-left',
+  btnStyle: 'pill',
+  btnSize: 'md',
+  btnColor: 'auto',
   imageBlendMode: 'feather',
   mediaType: 'image',
   imageUrl: '/assets/hero-dish-clean.webp',
@@ -54,6 +64,12 @@ export async function GET() {
       ratingText,
       bannerLayout,
       hideText,
+      textPosition,
+      btnStyle,
+      btnSize,
+      btnColor,
+      btnCustomBgColor,
+      btnCustomTextColor,
       imageBlendMode,
       mediaType,
       image,
@@ -80,9 +96,7 @@ export async function GET() {
         }
       }
 
-      // If customBgColor is set, default to custom theme
       const effectiveTheme = doc.customBgColor ? 'custom' : (doc.theme || 'black');
-      // If black or navy or dark, text color is white unless user explicitly picked dark
       const effectiveTextColor = doc.textColor || (effectiveTheme === 'gold' ? 'dark' : 'white');
 
       return {
@@ -93,6 +107,12 @@ export async function GET() {
         ratingText: doc.ratingText && doc.ratingText.trim() ? doc.ratingText.trim() : undefined,
         bannerLayout: doc.bannerLayout || 'split',
         hideText: Boolean(doc.hideText),
+        textPosition: doc.textPosition || 'center-left',
+        btnStyle: doc.btnStyle || 'pill',
+        btnSize: doc.btnSize || 'md',
+        btnColor: doc.btnColor || 'auto',
+        btnCustomBgColor: doc.btnCustomBgColor || undefined,
+        btnCustomTextColor: doc.btnCustomTextColor || undefined,
         imageBlendMode: doc.imageBlendMode || 'feather',
         mediaType: doc.mediaType === 'video' ? 'video' : 'image',
         imageUrl: resolvedImageUrl,

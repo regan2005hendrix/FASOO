@@ -1,0 +1,16 @@
+{
+  "name": "fasoo-studio",
+  "private": true,
+  "version": "1.0.0",
+  "main": "package.json",
+  "scripts": {
+    "dev": "sanity dev",
+    "start": "sanity start",
+    "build": "sanity build",
+    "deploy": "sanity deploy"
+  },
+  "dependencies": {
+    "sanity": "^3.77.0",
+    "styled-components": "^6.1.14"
+  }
+}

@@ -38,11 +38,12 @@ export async function GET() {
           imageUrl = urlForImage(cat.image)?.width(200)?.height(200)?.fit('crop')?.url() || '';
         } catch { }
       }
+      const rawCount = typeof cat.placeCount === 'string' ? cat.placeCount.trim() : '';
       return {
         id: cat._id,
         name: cat.name,
         slug: cat.slug?.current || cat.name.toLowerCase().replace(/\s+/g, '-'),
-        placeCount: cat.placeCount || '30 Places',
+        placeCount: rawCount,
         imageUrl,
         displayOrder: cat.displayOrder ?? 99,
       };

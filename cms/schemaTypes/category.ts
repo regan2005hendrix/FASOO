@@ -24,10 +24,9 @@ export const categoryType = defineType({
     }),
     defineField({
       name: 'placeCount',
-      title: 'Place / Kitchen Count Text',
+      title: 'Place / Kitchen Count Subtitle (Optional)',
       type: 'string',
-      description: 'e.g. "42 Places" or "34 Kitchens"',
-      initialValue: '30 Places',
+      description: 'e.g. "42 Places" or "34 Kitchens". Leave empty to show only the category title.',
     }),
     defineField({
       name: 'image',

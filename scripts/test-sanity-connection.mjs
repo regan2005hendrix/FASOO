@@ -9,14 +9,8 @@ const client = createClient({
 });
 
 async function main() {
-  const banners = await client.fetch(`*[_type == "banner"]{ _id, title }`);
-  console.log("Current banners in Sanity:", banners);
-
-  const categories = await client.fetch(`*[_type == "category"]{ _id, name }`);
-  console.log("Current categories in Sanity:", categories);
-
-  const dishes = await client.fetch(`*[_type == "dishHighlight"]{ _id, dishTitle }`);
-  console.log("Current dishes in Sanity:", dishes);
+  const categories = await client.fetch(`*[_type == "category"]{ _id, name, placeCount, displayOrder }`);
+  console.log("Current categories in Sanity:\n", JSON.stringify(categories, null, 2));
 }
 
 main().catch(console.error);

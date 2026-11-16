@@ -9,6 +9,15 @@ import { useFocusTrap } from "@/lib/useFocusTrap";
 import { ReferralModal } from "@/components/referrals/ReferralModal";
 import { BannerCarousel } from "@/components/banner/BannerCarousel";
 import { SanityBannerSlide, DEFAULT_BANNER } from "@/app/api/banners/route";
+import {
+  slugify,
+  getCategorySlug,
+  getRestaurantSlug,
+  getDishSlug,
+  matchCategorySlug,
+  matchRestaurantSlug,
+  matchDishSlug,
+} from "@/lib/slugs";
 
 // =============================================================================
 // BESPOKE SVG ICONS (100% EMOJI-FREE DESIGN SYSTEM)
@@ -665,14 +674,14 @@ const heroPromoDish: FoodItem = {
 
 // Category items
 const categories: Category[] = [
-  { id: "cat-pizza", label: "Pizza", image: "/assets/food-pizza-clean.png", count: "42 Places", foodItem: allRestaurants[1] },
-  { id: "cat-indian", label: "Indian", image: "/assets/food-indian-clean.png", count: "89 Places", foodItem: allRestaurants[2] },
-  { id: "cat-burgers", label: "Burgers", image: "/assets/food-burger-clean.png", count: "34 Places", foodItem: allRestaurants[3] },
-  { id: "cat-healthy", label: "Healthy", image: "/assets/food-healthy-clean.png", count: "28 Places", foodItem: allRestaurants[4] },
-  { id: "cat-dessert", label: "Dessert", image: "/assets/food-dessert-clean.png", count: "50 Places", foodItem: allRestaurants[5] },
-  { id: "cat-pasta", label: "Pasta", image: "/assets/hero-dish-clean.png", count: "36 Places", foodItem: allRestaurants[6] },
-  { id: "cat-biryani", label: "Biryani", image: "/assets/food-biryani-clean.png", count: "52 Places", foodItem: allRestaurants[7] },
-  { id: "cat-cold-drinks", label: "Cold Drinks", image: "/assets/food-colddrinks-clean.png", count: "44 Places", foodItem: allRestaurants[8] },
+  { id: "cat-pizza", label: "Pizza", image: "/assets/food-pizza-clean.png", count: "", foodItem: allRestaurants[1] },
+  { id: "cat-indian", label: "Indian", image: "/assets/food-indian-clean.png", count: "", foodItem: allRestaurants[2] },
+  { id: "cat-burgers", label: "Burgers", image: "/assets/food-burger-clean.png", count: "", foodItem: allRestaurants[3] },
+  { id: "cat-healthy", label: "Healthy", image: "/assets/food-healthy-clean.png", count: "", foodItem: allRestaurants[4] },
+  { id: "cat-dessert", label: "Dessert", image: "/assets/food-dessert-clean.png", count: "", foodItem: allRestaurants[5] },
+  { id: "cat-pasta", label: "Pasta", image: "/assets/hero-dish-clean.png", count: "", foodItem: allRestaurants[6] },
+  { id: "cat-biryani", label: "Biryani", image: "/assets/food-biryani-clean.png", count: "", foodItem: allRestaurants[7] },
+  { id: "cat-cold-drinks", label: "Cold Drinks", image: "/assets/food-colddrinks-clean.png", count: "", foodItem: allRestaurants[8] },
 ];
 
 // Restaurant Multi-Dish Menus Dataset (Video Reference Flow)
@@ -1411,7 +1420,17 @@ const availableCoupons: Coupon[] = [
 // MAIN COMPONENT
 // =============================================================================
 
-export default function HomePage() {
+export interface HomePageProps {
+  initialCategory?: string;
+  initialRestaurant?: string;
+  initialDish?: string;
+}
+
+export default function HomePage({
+  initialCategory,
+  initialRestaurant,
+  initialDish,
+}: HomePageProps = {}) {
   const {
     user,
     openAuthModal,
@@ -1526,7 +1545,11 @@ export default function HomePage() {
       if (cached) {
         const parsed = JSON.parse(cached);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          setFoodCategories(parsed);
+          const sanitized = parsed.map((item: any) => ({
+            ...item,
+            count: item.count === "30 Places" ? "" : (item.count || ""),
+          }));
+          setFoodCategories(sanitized);
         }
       }
     } catch { }
@@ -1546,7 +1569,7 @@ export default function HomePage() {
               return {
                 id: c.id || `cat-${c.slug}`,
                 label: c.name,
-                count: c.placeCount || "30 Places",
+                count: (typeof c.placeCount === "string" && c.placeCount.trim()) ? c.placeCount.trim() : "",
                 image: c.imageUrl || "/assets/food-pizza-clean.png",
                 foodItem: matchedRestaurant,
               };
@@ -1620,7 +1643,7 @@ export default function HomePage() {
   // Accessible Focus Traps & ESC Key Handlers (WCAG 2.2 AA Dialog Pattern)
   const dishDetailDialogRef = useFocusTrap({
     isOpen: isDishDetailOpen,
-    onClose: () => setIsDishDetailOpen(false),
+    onClose: closeDishDrawer,
   });
   const cartDrawerDialogRef = useFocusTrap({
     isOpen: isCartModalOpen,
@@ -2842,6 +2865,14 @@ export default function HomePage() {
 
     if (openDrawer) {
       setIsDishDetailOpen(true);
+      if (typeof window !== "undefined") {
+        const catSlug = getCategorySlug(dish.cuisine || activeFilter || "menu");
+        const rest = allRestaurants.find((r) => r.id === dish.restaurantId) || activeRestaurantMenu;
+        const restName = rest?.restaurantName || rest?.name || dish.restaurantName || "kitchen";
+        const restSlug = slugify(restName);
+        const dishSlug = getDishSlug(dish);
+        window.history.pushState(null, "", `/${catSlug}/${restSlug}/${dishSlug}`);
+      }
     }
 
     const showcaseEl = isMobileContext ? mobileShowcaseRef.current : desktopShowcaseRef.current;
@@ -2860,6 +2891,118 @@ export default function HomePage() {
 
     showToast(`Viewing ${dish.dishTitle || dish.name}`);
   };
+
+  function closeDishDrawer() {
+    setIsDishDetailOpen(false);
+    if (typeof window !== "undefined") {
+      if (activeRestaurantMenu) {
+        const catSlug = getCategorySlug(activeRestaurantMenu.cuisine || activeFilter || "kitchen");
+        const restSlug = getRestaurantSlug(activeRestaurantMenu);
+        window.history.pushState(null, "", `/${catSlug}/${restSlug}`);
+      } else if (activeFilter && activeFilter !== "All") {
+        window.history.pushState(null, "", `/${getCategorySlug(activeFilter)}`);
+      } else {
+        window.history.pushState(null, "", "/");
+      }
+    }
+  }
+
+  function openRestaurantMenu(restaurant: FoodItem) {
+    setActiveRestaurantMenu(restaurant);
+    if (typeof window !== "undefined") {
+      const catSlug = getCategorySlug(restaurant.cuisine || activeFilter || "kitchen");
+      const restSlug = getRestaurantSlug(restaurant);
+      window.history.pushState(null, "", `/${catSlug}/${restSlug}`);
+    }
+  }
+
+  function closeRestaurantMenu() {
+    setActiveRestaurantMenu(null);
+    if (typeof window !== "undefined") {
+      if (activeFilter && activeFilter !== "All") {
+        window.history.pushState(null, "", `/${getCategorySlug(activeFilter)}`);
+      } else {
+        window.history.pushState(null, "", "/");
+      }
+    }
+  }
+
+  function handleCategorySelect(categoryLabel: string) {
+    setActiveFilter(categoryLabel);
+    if (typeof window !== "undefined") {
+      if (categoryLabel === "All") {
+        window.history.pushState(null, "", "/");
+      } else {
+        window.history.pushState(null, "", `/${getCategorySlug(categoryLabel)}`);
+      }
+    }
+  }
+
+  // Dynamic Slug Initializer (URL deep linking e.g. /burger/the-smash-house/double-truffle-smash-cheeseburger)
+  useEffect(() => {
+    if (initialCategory) {
+      const matchedCat = matchCategorySlug(initialCategory, foodCategories);
+      if (matchedCat) {
+        setActiveFilter(matchedCat.label);
+      } else {
+        const pretty = initialCategory.charAt(0).toUpperCase() + initialCategory.slice(1);
+        setActiveFilter(pretty.endsWith("s") ? pretty : `${pretty}s`);
+      }
+    }
+
+    if (initialRestaurant) {
+      const matchedRest = matchRestaurantSlug(initialRestaurant, allRestaurants);
+      if (matchedRest) {
+        setActiveRestaurantMenu(matchedRest);
+      }
+    }
+
+    if (initialDish) {
+      const matchedDish = matchDishSlug(initialDish, allAvailableDishes);
+      if (matchedDish) {
+        handleSelectDishWithHorizontalScroll(matchedDish, isDesktop ? false : true, true);
+      }
+    }
+  }, [initialCategory, initialRestaurant, initialDish, foodCategories, allAvailableDishes, isDesktop]);
+
+  // Window Popstate Listener (Synchronize browser Back & Forward navigation)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const handlePopState = () => {
+      const path = window.location.pathname;
+      if (path === "/" || path === "") {
+        setIsDishDetailOpen(false);
+        setActiveRestaurantMenu(null);
+        setActiveFilter("All");
+        return;
+      }
+
+      const segments = path.split("/").filter(Boolean);
+      if (segments.length >= 1) {
+        const catMatch = matchCategorySlug(segments[0], foodCategories);
+        if (catMatch) setActiveFilter(catMatch.label);
+      }
+      if (segments.length >= 2) {
+        const restMatch = matchRestaurantSlug(segments[1], allRestaurants);
+        if (restMatch) setActiveRestaurantMenu(restMatch);
+      } else {
+        setActiveRestaurantMenu(null);
+      }
+      if (segments.length >= 3) {
+        const dishMatch = matchDishSlug(segments[2], allAvailableDishes);
+        if (dishMatch) {
+          setSelectedFoodItem(dishMatch);
+          setIsDishDetailOpen(true);
+        }
+      } else {
+        setIsDishDetailOpen(false);
+      }
+    };
+
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, [foodCategories, allAvailableDishes]);
 
   const scrollTrack = (direction: "left" | "right", isMobileContext = false) => {
     const container = isMobileContext ? mobileHorizontalScrollRef.current : desktopHorizontalScrollRef.current;
@@ -2957,7 +3100,7 @@ export default function HomePage() {
             <div className="flex items-center gap-2 sm:gap-3.5 min-w-0 flex-1">
               <button
                 type="button"
-                onClick={() => setActiveRestaurantMenu(null)}
+                onClick={closeRestaurantMenu}
                 className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer transition-all active:scale-95 flex-shrink-0 shadow-sm"
                 title="Back to all restaurants"
               >
@@ -3474,7 +3617,10 @@ export default function HomePage() {
                     <button
                       key={cat.id}
                       type="button"
-                      onClick={() => handleSelectDishWithHorizontalScroll(cat.foodItem, true, true)}
+                      onClick={() => {
+                        handleCategorySelect(cat.label);
+                        handleSelectDishWithHorizontalScroll(cat.foodItem, true, true);
+                      }}
                       className="flex flex-col items-center group shrink-0 w-[64px] active:scale-95 transition-transform cursor-pointer"
                       title={`Tap to customize ${cat.label}`}
                     >
@@ -3545,7 +3691,7 @@ export default function HomePage() {
                 return (
                   <div
                     key={restaurant.id}
-                    onClick={() => setActiveRestaurantMenu(restaurant)}
+                    onClick={() => openRestaurantMenu(restaurant)}
                     className="bg-white rounded-[24px] p-2.5 shadow-[0_4px_14px_rgba(10,16,104,0.04)] border border-purple-100/50 flex items-center justify-between gap-2.5 cursor-pointer hover:shadow-[0_6px_20px_rgba(10,16,104,0.08)] active:scale-[0.99] transition-all relative overflow-hidden group"
                   >
                     {/* Round-Square Thumbnail */}
@@ -3832,7 +3978,12 @@ export default function HomePage() {
                 onClick={() => {
                   setSearchQuery("");
                   setActiveFilter("All");
-                  showToast("FASOO Gourmet Kitchen");
+                  setActiveRestaurantMenu(null);
+                  setSelectedFoodItem(null);
+                  setIsDishDetailOpen(false);
+                  if (typeof window !== "undefined") {
+                    window.history.pushState(null, "", "/");
+                  }
                 }}
                 className="flex items-center gap-2 cursor-pointer group"
               >
@@ -4049,7 +4200,8 @@ export default function HomePage() {
                               r.cuisine.toLowerCase() === cat.label.toLowerCase() ||
                               r.id === cat.foodItem.id
                           ) || allRestaurants[0];
-                        setActiveRestaurantMenu(target);
+                        handleCategorySelect(cat.label);
+                        openRestaurantMenu(target);
                       }}
                       className="w-full bg-white rounded-[24px] 2xl:rounded-[30px] p-4 2xl:p-5 flex flex-col items-center justify-center border border-purple-100/60 shadow-[0_6px_20px_rgba(10,16,104,0.04)] hover:shadow-[0_12px_28px_rgba(10,16,104,0.1)] hover:-translate-y-1 transition-all group cursor-pointer"
                     >
@@ -4068,9 +4220,11 @@ export default function HomePage() {
                       <span className="font-black text-base 2xl:text-lg text-[#0A1068] mt-2 2xl:mt-2.5 group-hover:text-indigo-600 transition-colors">
                         {cat.label}
                       </span>
-                      <span className="text-[11px] 2xl:text-xs font-bold text-slate-600 mt-0.5">
-                        {cat.count}
-                      </span>
+                      {cat.count && cat.count.trim() ? (
+                        <span className="text-[11px] 2xl:text-xs font-bold text-slate-600 mt-0.5">
+                          {cat.count}
+                        </span>
+                      ) : null}
                     </button>
                   ))}
                 </div>
@@ -4136,7 +4290,7 @@ export default function HomePage() {
                   >
                     {/* Dish Art Banner with Round-Square corners */}
                     <div
-                      onClick={() => setActiveRestaurantMenu(restaurant)}
+                      onClick={() => openRestaurantMenu(restaurant)}
                       className="relative w-full h-44 2xl:h-48 rounded-[22px] 2xl:rounded-[26px] bg-[#F7F3FD] overflow-hidden flex items-center justify-center p-3 cursor-pointer border border-purple-100/40"
                     >
                       <Image
@@ -4193,7 +4347,7 @@ export default function HomePage() {
                     </div>
 
                     {/* Info details */}
-                    <div className="mt-4 flex-1 cursor-pointer" onClick={() => setActiveRestaurantMenu(restaurant)}>
+                    <div className="mt-4 flex-1 cursor-pointer" onClick={() => openRestaurantMenu(restaurant)}>
                       <div className="flex items-center justify-between">
                         <div>
                           <h3 className="font-black text-xl text-[#0A1068] tracking-tight group-hover:text-indigo-600 transition-colors">
@@ -4232,7 +4386,7 @@ export default function HomePage() {
                     <div className="mt-4 flex items-center gap-2">
                       <button
                         type="button"
-                        onClick={() => setActiveRestaurantMenu(restaurant)}
+                        onClick={() => openRestaurantMenu(restaurant)}
                         className={`flex-1 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all shadow-sm cursor-pointer flex items-center justify-center gap-1 ${isOrdered
                           ? "bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-500"
                           : "bg-[#0A1068] hover:bg-[#141A88] text-white"
@@ -4643,7 +4797,7 @@ export default function HomePage() {
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto animate-fade-in"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setIsDishDetailOpen(false);
+            if (e.target === e.currentTarget) closeDishDrawer();
           }}
         >
           <div
@@ -4667,7 +4821,7 @@ export default function HomePage() {
               {/* Close Button at Top Right - Always accessible & fully in viewport */}
               <button
                 type="button"
-                onClick={() => setIsDishDetailOpen(false)}
+                onClick={closeDishDrawer}
                 className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-[#0A1068] shadow-md flex items-center justify-center cursor-pointer transition-transform hover:scale-105"
                 title="Close dialog"
                 aria-label="Close dish details"
@@ -4859,7 +5013,7 @@ export default function HomePage() {
                 type="button"
                 onClick={() => {
                   addToCart(selectedFoodItem, itemQuantity, selectedAddons, selectedSpice);
-                  setIsDishDetailOpen(false);
+                  closeDishDrawer();
                 }}
                 className="flex-1 bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-sm py-3.5 px-6 rounded-2xl shadow-xl flex items-center justify-between transition-all cursor-pointer active:scale-98"
               >

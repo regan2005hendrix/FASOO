@@ -83,54 +83,7 @@ export const couponType = defineType({
       description: 'Visual badge on coupon card (e.g. "LIMITED TIME", "40% OFF", "WEEKEND OFFER")',
     }),
 
-    // DURATION & VALIDITY SETTINGS
-    defineField({
-      name: 'validityType',
-      title: 'Coupon Duration & Validity Mode',
-      type: 'string',
-      description: 'Choose whether this coupon is ongoing, active for a set duration (hours/days/weeks/months/years), or has a custom date range.',
-      options: {
-        list: [
-          { title: 'Always Active / Ongoing (No Expiry)', value: 'always' },
-          { title: 'Set Duration (e.g. 3 Days, 1 Week, 1 Month, 1 Year)', value: 'duration' },
-          { title: 'Custom Date Range (Specific Start & Expiry Date/Time)', value: 'date_range' },
-        ],
-        layout: 'radio',
-      },
-      initialValue: 'always',
-      validation: (rule) => rule.required(),
-    }),
-    defineField({
-      name: 'durationValue',
-      title: 'Duration Amount',
-      type: 'number',
-      description: 'Number of time units (e.g. 1, 3, 7, 14, 30)',
-      hidden: ({ parent }) => parent?.validityType !== 'duration',
-      validation: (rule) =>
-        rule.custom((val, context: any) => {
-          if (context.parent?.validityType === 'duration' && (!val || val <= 0)) {
-            return 'Please enter a valid positive duration amount (e.g. 1, 3, 7).';
-          }
-          return true;
-        }),
-    }),
-    defineField({
-      name: 'durationUnit',
-      title: 'Duration Unit',
-      type: 'string',
-      description: 'Select the time unit for the coupon duration',
-      options: {
-        list: [
-          { title: 'Hours', value: 'hours' },
-          { title: 'Days', value: 'days' },
-          { title: 'Weeks', value: 'weeks' },
-          { title: 'Months', value: 'months' },
-          { title: 'Years', value: 'years' },
-        ],
-      },
-      initialValue: 'days',
-      hidden: ({ parent }) => parent?.validityType !== 'duration',
-    }),
+    // VALIDITY PERIOD
     defineField({
       name: 'validFrom',
       title: 'Valid From (Start Date & Time)',
@@ -141,8 +94,7 @@ export const couponType = defineType({
       name: 'validUntil',
       title: 'Valid Until (Expiry Date & Time)',
       type: 'datetime',
-      description: 'When this coupon expires. If set, the coupon will automatically stop working after this date/time.',
-      hidden: ({ parent }) => parent?.validityType === 'always',
+      description: 'When this coupon expires (leave blank for ongoing / no expiry)',
     }),
     defineField({
       name: 'isSingleUsePerUser',
@@ -157,22 +109,17 @@ export const couponType = defineType({
       title: 'code',
       subtitle: 'title',
       isActive: 'isActive',
-      validityType: 'validityType',
       validUntil: 'validUntil',
     },
-    prepare({ title, subtitle, isActive, validityType, validUntil }) {
-      const activeText = isActive === false ? '❌ Inactive' : '✅ Active';
-      let timeText = 'Always Active';
-      if (validityType === 'duration' || validityType === 'date_range') {
-        if (validUntil) {
-          const isExpired = new Date(validUntil).getTime() < Date.now();
-          timeText = isExpired ? '⚠️ Expired' : `Valid until ${new Date(validUntil).toLocaleDateString()}`;
-        } else {
-          timeText = 'Set Duration';
-        }
+    prepare({ title, subtitle, isActive, validUntil }) {
+      const activeText = isActive === false ? '[Inactive]' : '[Active]';
+      let timeText = 'Ongoing Offer';
+      if (validUntil) {
+        const isExpired = new Date(validUntil).getTime() < Date.now();
+        timeText = isExpired ? 'Expired' : `Valid until ${new Date(validUntil).toLocaleDateString()}`;
       }
       return {
-        title: `${title} [${activeText}]`,
+        title: `${title} ${activeText}`,
         subtitle: `${subtitle} • ${timeText}`,
       };
     },

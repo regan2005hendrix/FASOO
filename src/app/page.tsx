@@ -2624,6 +2624,34 @@ export default function HomePage({
       if (activeFilter === "Offers" && !rest.hasOffer && !rest.discountBadge) return false;
       if (activeFilter === "Top Rated" && parseFloat(rest.rating) < 4.6) return false;
 
+      // Category / Cuisine matching for food categories (e.g. Pasta, Burgers, Pizza, Indian, Biryani, Dessert, Healthy)
+      if (
+        activeFilter &&
+        activeFilter !== "All" &&
+        activeFilter !== "Veg Only" &&
+        activeFilter !== "Egg" &&
+        activeFilter !== "Offers" &&
+        activeFilter !== "Top Rated"
+      ) {
+        const filterSlug = slugify(activeFilter);
+        const cuisineSlug = slugify(rest.cuisine || "");
+        const nameSlug = slugify(rest.name || "");
+        const dishSlug = slugify(rest.dishTitle || "");
+
+        const matches =
+          cuisineSlug === filterSlug ||
+          cuisineSlug.includes(filterSlug) ||
+          filterSlug.includes(cuisineSlug) ||
+          nameSlug.includes(filterSlug) ||
+          dishSlug.includes(filterSlug) ||
+          (filterSlug === "burger" && cuisineSlug === "burgers") ||
+          (filterSlug === "burgers" && cuisineSlug === "burgers") ||
+          (filterSlug === "pizza" && cuisineSlug === "pizza") ||
+          (filterSlug === "pizzas" && cuisineSlug === "pizza");
+
+        if (!matches) return false;
+      }
+
       return true;
     });
   }, [searchQuery, activeFilter, isVegOnly]);
@@ -3071,12 +3099,21 @@ export default function HomePage({
     const matched = matchCategorySlug(categoryLabel, foodCategories);
     const label = matched ? matched.label : (categoryLabel.charAt(0).toUpperCase() + categoryLabel.slice(1));
     setActiveFilter(label);
+    setActiveRestaurantMenu(null);
+    setIsDishDetailOpen(false);
+
     if (typeof window !== "undefined") {
       if (label === "All") {
         window.history.pushState(null, "", "/");
       } else {
         window.history.pushState(null, "", `/${getCategorySlug(label)}`);
       }
+      setTimeout(() => {
+        const target = document.getElementById("all-restaurants") || document.getElementById("categories-section");
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth" });
+        }
+      }, 50);
     }
   }
 
@@ -3090,12 +3127,24 @@ export default function HomePage({
         const pretty = initialCategory.charAt(0).toUpperCase() + initialCategory.slice(1);
         setActiveFilter(pretty.endsWith("s") ? pretty : `${pretty}s`);
       }
+
+      if (!initialRestaurant && !initialDish && typeof window !== "undefined") {
+        setTimeout(() => {
+          const target = document.getElementById("all-restaurants") || document.getElementById("categories-section");
+          if (target) {
+            target.scrollIntoView({ behavior: "smooth" });
+          }
+        }, 100);
+      }
     }
 
     if (initialRestaurant) {
       const matchedRest = matchRestaurantSlug(initialRestaurant, allRestaurants);
       if (matchedRest) {
         setActiveRestaurantMenu(matchedRest);
+        if (typeof window !== "undefined") {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
       }
     }
 
@@ -3200,26 +3249,68 @@ export default function HomePage({
   }, [allAvailableDishes, isDesktop]);
 
   const handleOpenDishByQuery = (dishQuery: string) => {
-    const clean = dishQuery.trim().toLowerCase();
-    const matched = allAvailableDishes.find((d) =>
-      d.id.toLowerCase() === clean ||
-      d.name.toLowerCase().includes(clean) ||
-      (d.dishTitle && d.dishTitle.toLowerCase().includes(clean))
-    );
+    if (!dishQuery) return;
+    const clean = dishQuery.trim();
+    // 1. Try slug match
+    const matchedSlug = matchDishSlug(clean, allAvailableDishes);
+    // 2. Fallback to name, title or id match
+    const matched =
+      matchedSlug ||
+      allAvailableDishes.find((d) => {
+        const c = clean.toLowerCase();
+        const n = (d.name || "").toLowerCase();
+        const dt = (d.dishTitle || "").toLowerCase();
+        const id = (d.id || "").toLowerCase();
+        return (
+          id === c ||
+          n === c ||
+          dt === c ||
+          n.includes(c) ||
+          dt.includes(c) ||
+          c.includes(slugify(n)) ||
+          c.includes(slugify(dt))
+        );
+      });
+
     if (matched) {
+      // If the dish belongs to a specific kitchen, open that restaurant
+      const parentRest = allRestaurants.find((r) => r.id === matched.restaurantId);
+      if (parentRest) {
+        setActiveRestaurantMenu(parentRest);
+      }
       handleSelectDishWithHorizontalScroll(matched, isDesktop ? false : true, true);
     }
   };
 
   const handleOpenRestaurantByQuery = (restQuery: string) => {
-    const clean = restQuery.trim().toLowerCase();
-    const matched = allRestaurants.find((r) =>
-      r.id.toLowerCase() === clean ||
-      r.name.toLowerCase().includes(clean) ||
-      (r.restaurantName && r.restaurantName.toLowerCase().includes(clean))
-    );
+    if (!restQuery) return;
+    const clean = restQuery.trim();
+    // 1. Try slug match
+    const matchedSlug = matchRestaurantSlug(clean, allRestaurants);
+    // 2. Fallback to name or id match
+    const matched =
+      matchedSlug ||
+      allRestaurants.find((r) => {
+        const c = clean.toLowerCase();
+        const n = (r.name || "").toLowerCase();
+        const rn = (r.restaurantName || "").toLowerCase();
+        const id = (r.id || "").toLowerCase();
+        return (
+          id === c ||
+          n === c ||
+          rn === c ||
+          n.includes(c) ||
+          rn.includes(c) ||
+          c.includes(slugify(n)) ||
+          c.includes(slugify(rn))
+        );
+      });
+
     if (matched) {
       setActiveRestaurantMenu(matched);
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
     }
   };
 

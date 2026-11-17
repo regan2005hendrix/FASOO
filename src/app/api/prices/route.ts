@@ -55,6 +55,17 @@ function computeDiscountExpiry(item: any): {
     };
   }
 
+  // If discount starts in the future, price is originalPrice
+  if (item.discountStartsAt && new Date(item.discountStartsAt).getTime() > now) {
+    return {
+      activePrice: originalPrice,
+      originalPrice,
+      hasActiveDiscount: false,
+      isExpired: false,
+      remainingText: 'Upcoming offer',
+    };
+  }
+
   // Check timed duration
   let discountEndsAtDate: Date | undefined;
 
@@ -87,8 +98,8 @@ function computeDiscountExpiry(item: any): {
     discountEndsAtDate = new Date(startMs + msToAdd);
   }
 
-  // Always active discount
-  if (!discountEndsAtDate || item.discountDurationType === 'always') {
+  // Always active discount if no end date
+  if (!discountEndsAtDate) {
     return {
       activePrice: sellingPrice,
       originalPrice,

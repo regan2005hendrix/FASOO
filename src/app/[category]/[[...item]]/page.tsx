@@ -18,14 +18,14 @@ const VALID_CATEGORIES = new Set([
 
 // Known restaurant slugs
 const VALID_RESTAURANTS = new Set([
-  "nori-noodles",
-  "si-nonnas",
-  "curry-leaf",
-  "smash-patty", "the-smash-house",
-  "green-bowl",
-  "sweet-treat", "sweet-tooth",
-  "biryani-kilo", "dum-safar",
-  "sip-chill",
+  "nori-noodles", "nori-and-noodles",
+  "si-nonnas", "si-nonna",
+  "curry-leaf", "curry-leaf-co",
+  "smash-patty", "the-smash-house", "smash-house",
+  "green-bowl", "green-theory-salads", "green-theory",
+  "sweet-treat", "sweet-truth", "sweet-truth-patisserie", "sweet-tooth",
+  "biryani-kilo", "biryani-by-kilo", "dum-safar",
+  "sip-chill", "sip-chill-beverages",
 ]);
 
 interface DynamicSlugPageProps {

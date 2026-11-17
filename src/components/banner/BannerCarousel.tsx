@@ -244,45 +244,69 @@ export function BannerCarousel({
 
   // Click Handler for CTA actions & Deep links
   const handleSlideClick = (slide: SanityBannerSlide) => {
-    const link = slide.ctaLink || "/";
+    let raw = (slide.ctaLink || "").trim();
 
-    if (link.includes("?q=") || link.includes("&q=")) {
+    if (!raw || raw === "/" || raw === "#") {
+      if (onSelectHeroDish) {
+        onSelectHeroDish();
+      }
+      return;
+    }
+
+    // 1. Strip domain/origin if an absolute URL was entered (e.g. https://fasoofood.vercel.app/burger/the-smash-house)
+    let pathname = raw;
+    let search = "";
+
+    if (raw.startsWith("http://") || raw.startsWith("https://")) {
       try {
-        const url = new URL(link, "http://localhost");
-        const query = url.searchParams.get("q");
+        const parsed = new URL(raw);
+        const host = parsed.hostname.toLowerCase();
+        const isInternal =
+          host.includes("fasoo") ||
+          host.includes("vercel.app") ||
+          host === "localhost" ||
+          host === "127.0.0.1" ||
+          (typeof window !== "undefined" && parsed.origin === window.location.origin);
+
+        if (isInternal) {
+          pathname = parsed.pathname;
+          search = parsed.search;
+        } else {
+          // Genuinely external destination
+          if (typeof window !== "undefined") {
+            window.open(raw, "_blank", "noopener,noreferrer");
+          }
+          return;
+        }
+      } catch {
+        pathname = raw;
+      }
+    } else if (raw.includes("?")) {
+      const parts = raw.split("?");
+      pathname = parts[0] || "/";
+      search = "?" + parts[1];
+    }
+
+    // 2. Query param dispatchers (?q=..., ?category=..., ?dish=..., ?restaurant=...)
+    if (search) {
+      try {
+        const sp = new URLSearchParams(search);
+        const query = sp.get("q") || sp.get("search");
         if (query && onFilterSearch) {
           onFilterSearch(query);
           return;
         }
-      } catch { }
-    }
-
-    if (link.includes("?category=") || link.includes("&category=")) {
-      try {
-        const url = new URL(link, "http://localhost");
-        const cat = url.searchParams.get("category");
+        const cat = sp.get("category");
         if (cat && onSelectCategory) {
           onSelectCategory(cat);
           return;
         }
-      } catch { }
-    }
-
-    if (link.includes("?dish=") || link.includes("&dish=")) {
-      try {
-        const url = new URL(link, "http://localhost");
-        const dishParam = url.searchParams.get("dish");
+        const dishParam = sp.get("dish");
         if (dishParam && onSelectDish) {
           onSelectDish(dishParam);
           return;
         }
-      } catch { }
-    }
-
-    if (link.includes("?restaurant=") || link.includes("&restaurant=") || link.includes("?kitchen=") || link.includes("&kitchen=")) {
-      try {
-        const url = new URL(link, "http://localhost");
-        const restParam = url.searchParams.get("restaurant") || url.searchParams.get("kitchen");
+        const restParam = sp.get("restaurant") || sp.get("kitchen");
         if (restParam && onSelectRestaurant) {
           onSelectRestaurant(restParam);
           return;
@@ -290,48 +314,54 @@ export function BannerCarousel({
       } catch { }
     }
 
-    if (link === "/cart" && onOpenCart) {
+    if (pathname === "/cart" && onOpenCart) {
       onOpenCart();
       return;
     }
 
-    // Support hierarchical slug paths directly in client (e.g. /burger/the-smash-house/double-truffle-smash-cheeseburger)
-    if (link.startsWith("/") && !link.includes("?")) {
-      const segments = link.split("/").filter(Boolean);
-      if (segments.length === 3) {
-        if (onSelectCategory) onSelectCategory(segments[0]);
-        if (onSelectRestaurant) onSelectRestaurant(segments[1]);
-        if (onSelectDish) onSelectDish(segments[2]);
-        if (typeof window !== "undefined") {
-          window.history.pushState(null, "", link);
-        }
-        return;
+    // 3. Hierarchical slug path handling (/category/restaurant/dish, /category/restaurant, /category)
+    const segments = pathname.split("/").filter(Boolean);
+
+    if (segments.length === 3) {
+      // /category/restaurant/dish
+      if (onSelectCategory) onSelectCategory(segments[0]);
+      if (onSelectRestaurant) onSelectRestaurant(segments[1]);
+      if (onSelectDish) onSelectDish(segments[2]);
+      if (typeof window !== "undefined") {
+        window.history.pushState(null, "", `/${segments[0]}/${segments[1]}/${segments[2]}`);
       }
-      if (segments.length === 2) {
-        if (onSelectCategory) onSelectCategory(segments[0]);
-        if (onSelectRestaurant) onSelectRestaurant(segments[1]);
-        if (typeof window !== "undefined") {
-          window.history.pushState(null, "", link);
-        }
-        return;
-      }
-      if (segments.length === 1 && segments[0] !== "" && segments[0] !== "cart") {
-        if (onSelectCategory) onSelectCategory(segments[0]);
-        if (typeof window !== "undefined") {
-          window.history.pushState(null, "", link);
-        }
-        return;
-      }
+      return;
     }
 
-    if (link.includes("dish=spaghetti") || link === "/" || link === "") {
+    if (segments.length === 2) {
+      // /category/restaurant
+      if (onSelectCategory) onSelectCategory(segments[0]);
+      if (onSelectRestaurant) onSelectRestaurant(segments[1]);
+      if (typeof window !== "undefined") {
+        window.history.pushState(null, "", `/${segments[0]}/${segments[1]}`);
+      }
+      return;
+    }
+
+    if (segments.length === 1 && segments[0] !== "" && segments[0] !== "cart") {
+      const single = segments[0];
+      // Try opening as restaurant or category
+      if (onSelectRestaurant) onSelectRestaurant(single);
+      if (onSelectCategory) onSelectCategory(single);
+      if (typeof window !== "undefined") {
+        window.history.pushState(null, "", `/${single}`);
+      }
+      return;
+    }
+
+    if (pathname.includes("dish=spaghetti") || pathname === "/" || pathname === "") {
       if (onSelectHeroDish) {
         onSelectHeroDish();
         return;
       }
     }
 
-    router.push(link);
+    router.push(pathname);
   };
 
   // Theme styling & Colors

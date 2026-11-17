@@ -110,6 +110,12 @@ export const DEFAULT_COUPONS: SanityCoupon[] = [
 
 function calculateExpiryAndRemaining(item: any): { isExpired: boolean; validUntilDate?: Date; remainingText: string } {
   const now = Date.now();
+
+  // If validFrom is in the future, coupon is not active yet
+  if (item.validFrom && new Date(item.validFrom).getTime() > now) {
+    return { isExpired: true, remainingText: 'Starts Soon' };
+  }
+
   let validUntilDate: Date | undefined;
 
   if (item.validUntil) {
@@ -141,7 +147,8 @@ function calculateExpiryAndRemaining(item: any): { isExpired: boolean; validUnti
     validUntilDate = new Date(startMs + msToAdd);
   }
 
-  if (!validUntilDate || item.validityType === 'always') {
+  // If no expiry date is set, the coupon is always active
+  if (!validUntilDate) {
     return { isExpired: false, remainingText: 'Ongoing Offer' };
   }
 

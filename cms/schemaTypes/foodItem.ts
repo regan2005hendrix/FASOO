@@ -55,58 +55,18 @@ export const foodItemType = defineType({
       initialValue: true,
     }),
 
-    // TIMED DISCOUNT CONTROLS
-    defineField({
-      name: 'discountDurationType',
-      title: 'Discount Duration & Expiry Mode',
-      type: 'string',
-      description: 'Set whether this discounted price is ongoing or active for a specific duration (hours/days/weeks/months/years).',
-      options: {
-        list: [
-          { title: 'Always Active (No Expiry)', value: 'always' },
-          { title: 'Preset Duration (e.g. 3 Days, 1 Week, 1 Month, 1 Year)', value: 'duration' },
-          { title: 'Custom Date Range (Specific Start & End Date/Time)', value: 'date_range' },
-        ],
-        layout: 'radio',
-      },
-      initialValue: 'always',
-    }),
-    defineField({
-      name: 'durationValue',
-      title: 'Duration Amount',
-      type: 'number',
-      description: 'Number of time units (e.g. 1, 3, 7, 14, 30)',
-      hidden: ({ parent }) => parent?.discountDurationType !== 'duration',
-    }),
-    defineField({
-      name: 'durationUnit',
-      title: 'Duration Unit',
-      type: 'string',
-      description: 'Select the time unit for this discount',
-      options: {
-        list: [
-          { title: 'Hours', value: 'hours' },
-          { title: 'Days', value: 'days' },
-          { title: 'Weeks', value: 'weeks' },
-          { title: 'Months', value: 'months' },
-          { title: 'Years', value: 'years' },
-        ],
-      },
-      initialValue: 'days',
-      hidden: ({ parent }) => parent?.discountDurationType !== 'duration',
-    }),
+    // DISCOUNT VALIDITY PERIOD
     defineField({
       name: 'discountStartsAt',
-      title: 'Discount Starts At',
+      title: 'Valid From (Start Date & Time)',
       type: 'datetime',
       description: 'When the discount begins (leave empty to start immediately)',
     }),
     defineField({
       name: 'discountEndsAt',
-      title: 'Discount Ends At',
+      title: 'Valid Until (Expiry Date & Time)',
       type: 'datetime',
-      description: 'When this discount expires. After this datetime, the website automatically reverts to the originalPrice.',
-      hidden: ({ parent }) => parent?.discountDurationType === 'always',
+      description: 'When this discount expires (leave blank for ongoing discount). After this datetime, the website automatically reverts to originalPrice.',
     }),
 
     defineField({
@@ -129,15 +89,14 @@ export const foodItemType = defineType({
       price: 'price',
       originalPrice: 'originalPrice',
       discountEndsAt: 'discountEndsAt',
-      discountDurationType: 'discountDurationType',
     },
-    prepare({ title, subtitle, price, originalPrice, discountEndsAt, discountDurationType }) {
+    prepare({ title, subtitle, price, originalPrice, discountEndsAt }) {
       const priceText = originalPrice && originalPrice > price
         ? `₹${price} (was ₹${originalPrice})`
         : `₹${price}`;
 
       let expiryText = '';
-      if (discountDurationType !== 'always' && discountEndsAt) {
+      if (discountEndsAt) {
         const isExpired = new Date(discountEndsAt).getTime() < Date.now();
         expiryText = isExpired ? ' • [Expired]' : ` • [Ends ${new Date(discountEndsAt).toLocaleDateString()}]`;
       }

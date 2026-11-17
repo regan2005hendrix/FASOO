@@ -323,8 +323,7 @@ export function BannerCarousel({
     const segments = pathname.split("/").filter(Boolean);
 
     if (segments.length === 3) {
-      // /category/restaurant/dish
-      if (onSelectCategory) onSelectCategory(segments[0]);
+      // /category/restaurant/dish -> Open restaurant and dish modal without pushing intermediate category history
       if (onSelectRestaurant) onSelectRestaurant(segments[1]);
       if (onSelectDish) onSelectDish(segments[2]);
       if (typeof window !== "undefined") {
@@ -334,8 +333,7 @@ export function BannerCarousel({
     }
 
     if (segments.length === 2) {
-      // /category/restaurant
-      if (onSelectCategory) onSelectCategory(segments[0]);
+      // /category/restaurant -> Open restaurant view directly without pushing intermediate category history
       if (onSelectRestaurant) onSelectRestaurant(segments[1]);
       if (typeof window !== "undefined") {
         window.history.pushState(null, "", `/${segments[0]}/${segments[1]}`);

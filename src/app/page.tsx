@@ -3067,8 +3067,6 @@ export default function HomePage({
         const catSlug = getCategorySlug(activeRestaurantMenu.cuisine || activeFilter || "kitchen");
         const restSlug = getRestaurantSlug(activeRestaurantMenu);
         window.history.pushState(null, "", `/${catSlug}/${restSlug}`);
-      } else if (activeFilter && activeFilter !== "All") {
-        window.history.pushState(null, "", `/${getCategorySlug(activeFilter)}`);
       } else {
         window.history.pushState(null, "", "/");
       }
@@ -3086,23 +3084,21 @@ export default function HomePage({
 
   function closeRestaurantMenu() {
     setActiveRestaurantMenu(null);
+    setActiveFilter("All");
     if (typeof window !== "undefined") {
-      if (activeFilter && activeFilter !== "All") {
-        window.history.pushState(null, "", `/${getCategorySlug(activeFilter)}`);
-      } else {
-        window.history.pushState(null, "", "/");
-      }
+      window.history.pushState(null, "", "/");
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   }
 
-  function handleCategorySelect(categoryLabel: string) {
+  function handleCategorySelect(categoryLabel: string, updateHistory = true) {
     const matched = matchCategorySlug(categoryLabel, foodCategories);
     const label = matched ? matched.label : (categoryLabel.charAt(0).toUpperCase() + categoryLabel.slice(1));
     setActiveFilter(label);
     setActiveRestaurantMenu(null);
     setIsDishDetailOpen(false);
 
-    if (typeof window !== "undefined") {
+    if (updateHistory && typeof window !== "undefined") {
       if (label === "All") {
         window.history.pushState(null, "", "/");
       } else {
@@ -3760,7 +3756,13 @@ export default function HomePage({
                 <button
                   key={chip}
                   type="button"
-                  onClick={() => setActiveFilter(activeFilter === chip ? "All" : chip)}
+                  onClick={() => {
+                    const next = activeFilter === chip ? "All" : chip;
+                    setActiveFilter(next);
+                    if (typeof window !== "undefined" && next === "All") {
+                      window.history.pushState(null, "", "/");
+                    }
+                  }}
                   className={`py-1 px-3.5 rounded-full font-black text-[12px] transition-all shadow-sm flex-shrink-0 active:scale-95 cursor-pointer flex items-center gap-1 ${activeFilter === chip
                     ? "bg-[#0A1068] text-white"
                     : "bg-white text-[#0A1068] border border-purple-200/50"
@@ -4002,7 +4004,7 @@ export default function HomePage({
                           r.cuisine.toLowerCase() === cat.label.toLowerCase() ||
                           r.id === cat.foodItem.id
                       ) || allRestaurants[0];
-                    handleCategorySelect(cat.label);
+                    handleCategorySelect(cat.label, false);
                     openRestaurantMenu(target);
                   }}
                   className="w-full bg-white rounded-[24px] 2xl:rounded-[30px] p-4 2xl:p-5 flex flex-col items-center justify-center border border-purple-100/60 shadow-[0_6px_20px_rgba(10,16,104,0.04)] hover:shadow-[0_12px_28px_rgba(10,16,104,0.1)] hover:-translate-y-1 transition-all group cursor-pointer"
@@ -4061,7 +4063,13 @@ export default function HomePage({
                   <button
                     key={chip}
                     type="button"
-                    onClick={() => setActiveFilter(activeFilter === chip ? "All" : chip)}
+                    onClick={() => {
+                    const next = activeFilter === chip ? "All" : chip;
+                    setActiveFilter(next);
+                    if (typeof window !== "undefined" && next === "All") {
+                      window.history.pushState(null, "", "/");
+                    }
+                  }}
                     className={`py-1.5 2xl:py-2 px-3.5 2xl:px-4 rounded-full font-black text-xs 2xl:text-sm transition-all shadow-xs cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${activeFilter === chip
                       ? "bg-[#0A1068] text-white shadow-md scale-102"
                       : "bg-white text-[#0A1068] border border-purple-200 hover:border-purple-300"

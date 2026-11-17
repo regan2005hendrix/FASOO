@@ -7,12 +7,22 @@ export interface CartItemInput {
   restaurantName?: string;
 }
 
+export interface PricingCouponRule {
+  code: string;
+  discountType: "percent" | "flat" | "free_delivery";
+  discountValue: number;
+  minOrder: number;
+  maxDiscount?: number;
+  isActive?: boolean;
+}
+
 export interface PricingParams {
   items: CartItemInput[];
   couponCode?: string | null;
   orderType?: "Delivery" | "Pickup";
   tipAmount?: number;
   referralDiscountAmount?: number;
+  availableCoupons?: PricingCouponRule[];
 }
 
 export interface PricingResult {
@@ -34,6 +44,7 @@ export function calculateBill({
   couponCode = null,
   orderType = "Delivery",
   tipAmount = 0,
+  availableCoupons = [],
 }: PricingParams): PricingResult {
   const validationErrors: string[] = [];
 
@@ -63,10 +74,32 @@ export function calculateBill({
   // 3. Evaluate Coupon Discount
   let discount = 0;
   let appliedCoupon: string | null = null;
+  let isFreeDelApplied = false;
   const normalizedCoupon = couponCode ? couponCode.trim().toUpperCase() : null;
 
   if (normalizedCoupon) {
-    if (normalizedCoupon === "DINNER40") {
+    // A. Check dynamic CMS coupons first
+    const dynamicMatch = availableCoupons.find(
+      (c) => c.code.trim().toUpperCase() === normalizedCoupon && c.isActive !== false
+    );
+
+    if (dynamicMatch) {
+      if (itemTotal >= dynamicMatch.minOrder) {
+        appliedCoupon = dynamicMatch.code.toUpperCase();
+        if (dynamicMatch.discountType === "percent") {
+          const rawDiscount = Math.round(itemTotal * (dynamicMatch.discountValue / 100));
+          discount = dynamicMatch.maxDiscount ? Math.min(dynamicMatch.maxDiscount, rawDiscount) : rawDiscount;
+        } else if (dynamicMatch.discountType === "flat") {
+          discount = Math.min(itemTotal, dynamicMatch.discountValue);
+        } else if (dynamicMatch.discountType === "free_delivery") {
+          isFreeDelApplied = true;
+        }
+      } else {
+        validationErrors.push(`${dynamicMatch.code} requires a minimum order of ₹${dynamicMatch.minOrder}.`);
+      }
+    }
+    // B. Fallback to hardcoded core coupons if not dynamically matched
+    else if (normalizedCoupon === "DINNER40") {
       if (itemTotal >= 499) {
         discount = Math.min(250, Math.round(itemTotal * 0.4));
         appliedCoupon = "DINNER40";
@@ -79,6 +112,7 @@ export function calculateBill({
     } else if (normalizedCoupon === "FREEDEL") {
       if (itemTotal >= 399) {
         appliedCoupon = "FREEDEL";
+        isFreeDelApplied = true;
       } else {
         validationErrors.push("FREEDEL requires a minimum order of ₹399.");
       }
@@ -96,7 +130,9 @@ export function calculateBill({
       } else {
         validationErrors.push("FASOO100 requires a minimum order of ₹599.");
       }
-    } else if (
+    }
+    // C. Referral & Reward Vouchers
+    else if (
       /^REWARD-150-[A-Z0-9]{4,12}$/.test(normalizedCoupon) ||
       /^(FASOO|REF)-[A-Z0-9]{4,10}$/.test(normalizedCoupon) ||
       /^FASOO[A-Z0-9]{4,10}$/.test(normalizedCoupon)
@@ -115,7 +151,11 @@ export function calculateBill({
   // 4. Delivery Fee Calculation
   const isPickup = orderType === "Pickup";
   const isTrialItem = items.length > 0 && itemTotal === 1;
-  const isFreeDelivery = isPickup || isTrialItem || (appliedCoupon === "FREEDEL" && itemTotal >= 399);
+  const isFreeDelivery =
+    isPickup ||
+    isTrialItem ||
+    isFreeDelApplied ||
+    (appliedCoupon === "FREEDEL" && itemTotal >= 399);
   const deliveryFee = items.length === 0 ? 0 : isFreeDelivery ? 0 : 35;
 
   // 5. Platform Fee
@@ -142,4 +182,3 @@ export function calculateBill({
     validationErrors,
   };
 }
-

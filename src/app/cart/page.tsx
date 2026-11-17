@@ -34,6 +34,8 @@ interface DisplayCoupon {
   benefit: string;
   minOrder: number;
   isVoucher?: boolean;
+  remainingText?: string;
+  isExpired?: boolean;
 }
 
 function IconBike({ className = "w-4 h-4" }: { className?: string }) {
@@ -173,6 +175,37 @@ export default function CartPage() {
   const [customCouponInput, setCustomCouponInput] = useState("");
   const [customCouponError, setCustomCouponError] = useState<string | null>(null);
   const [isValidatingCoupon, setIsValidatingCoupon] = useState(false);
+  const [cmsCoupons, setCmsCoupons] = useState<any[]>([]);
+
+  useEffect(() => {
+    try {
+      const cached = localStorage.getItem("fasoo_cached_coupons");
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setCmsCoupons(parsed);
+        }
+      }
+    } catch {}
+
+    async function loadCmsCoupons() {
+      try {
+        const res = await fetch("/api/coupons");
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.coupons && Array.isArray(data.coupons)) {
+            setCmsCoupons(data.coupons);
+            try {
+              localStorage.setItem("fasoo_cached_coupons", JSON.stringify(data.coupons));
+            } catch {}
+          }
+        }
+      } catch (err) {
+        console.warn("Could not load coupons in cart:", err);
+      }
+    }
+    loadCmsCoupons();
+  }, []);
 
   // Live GPS Geolocation & Address Modal States
   const [isAddressModalOpen, setIsAddressModalOpen] = useState(false);
@@ -563,6 +596,29 @@ export default function CartPage() {
     const clean = code.trim().toUpperCase();
     if (!clean) return;
 
+    // Check dynamic CMS coupons first
+    const matchedCms = cmsCoupons.find(
+      (c) => c.code.toUpperCase() === clean && c.isActive !== false
+    );
+    if (matchedCms) {
+      if (matchedCms.isExpired) {
+        setCustomCouponError(`Coupon "${clean}" has expired.`);
+        return;
+      }
+      if (itemTotal < matchedCms.minOrder) {
+        setCustomCouponError(`${clean} requires a minimum order of ₹${matchedCms.minOrder}. Add ₹${matchedCms.minOrder - itemTotal} more to apply!`);
+        return;
+      }
+      if (matchedCms.isSingleUsePerUser && usedCouponCodes.includes(clean)) {
+        setCustomCouponError(`Coupon "${clean}" has already been used on a previous order.`);
+        return;
+      }
+      setAppliedCoupon(clean);
+      setCustomCouponInput(clean);
+      setCustomCouponError(null);
+      return;
+    }
+
     if (clean === "FAMILY500") {
       if (itemTotal < 1499) {
         setCustomCouponError(`FAMILY500 requires a minimum order of ₹1499. Add ₹${1499 - itemTotal} more to apply!`);
@@ -658,8 +714,21 @@ export default function CartPage() {
     )
   );
 
-  const discount =
-    appliedCoupon === "DINNER40"
+  const matchedDynamicCoupon = cmsCoupons.find(
+    (c) => c.code.toUpperCase() === appliedCoupon?.toUpperCase() && c.isActive !== false
+  );
+
+  const discount = matchedDynamicCoupon
+    ? (itemTotal >= matchedDynamicCoupon.minOrder
+        ? (matchedDynamicCoupon.discountType === "percent"
+            ? (matchedDynamicCoupon.maxDiscount
+                ? Math.min(matchedDynamicCoupon.maxDiscount, Math.round(itemTotal * (matchedDynamicCoupon.discountValue / 100)))
+                : Math.round(itemTotal * (matchedDynamicCoupon.discountValue / 100)))
+            : matchedDynamicCoupon.discountType === "flat"
+              ? Math.min(itemTotal, matchedDynamicCoupon.discountValue)
+              : 0)
+        : 0)
+    : appliedCoupon === "DINNER40"
       ? (isDinner40Eligible ? Math.min(250, Math.round(itemTotal * 0.4)) : 0)
       : appliedCoupon === "FIRST20"
         ? Math.min(150, Math.round(itemTotal * 0.2))
@@ -671,18 +740,36 @@ export default function CartPage() {
 
   const standardDeliveryFee = orderType === "Pickup" ? 0 : 35;
   const isTrialOrder = cartItems.length > 0 && itemTotal === 1;
-  const isFreeDelivery = isTrialOrder || (appliedCoupon === "FREEDEL" && isFreedelEligible) || orderType === "Pickup";
+  const isFreeDelivery =
+    isTrialOrder ||
+    (appliedCoupon === "FREEDEL" && isFreedelEligible) ||
+    (matchedDynamicCoupon?.discountType === "free_delivery" && itemTotal >= matchedDynamicCoupon.minOrder) ||
+    orderType === "Pickup";
   const deliveryFee = isFreeDelivery ? 0 : standardDeliveryFee;
   const platformFee = cartItems.length === 0 || isTrialOrder ? 0 : 5;
   const taxes = cartItems.length === 0 || isTrialOrder ? 0 : Math.round((itemTotal - discount) * 0.05);
   const finalTotal = cartItems.length === 0 ? 0 : itemTotal - discount + deliveryFee + platformFee + taxes + selectedTip;
 
-  const standardCoupons: DisplayCoupon[] = useMemo(() => [
-    { code: "DINNER40", label: "40% OFF up to ₹250 on orders above ₹499", benefit: "40% OFF", minOrder: 499 },
-    { code: "FIRST20", label: "20% OFF on your very first order (up to ₹150)", benefit: "20% OFF", minOrder: 0 },
-    { code: "FREEDEL", label: "Free delivery on orders above ₹399", benefit: "FREE DEL", minOrder: 399 },
-    { code: "FAMILY500", label: "Flat ₹500 OFF on Family & Multi-Meal Combos (min order ₹1499)", benefit: "FLAT ₹500", minOrder: 1499 },
-  ], []);
+  const standardCoupons: DisplayCoupon[] = useMemo(() => {
+    if (cmsCoupons.length > 0) {
+      return cmsCoupons
+        .filter((c) => c.isActive !== false)
+        .map((c) => ({
+          code: c.code,
+          label: c.title || c.description,
+          benefit: c.badgeText || (c.discountType === "percent" ? `${c.discountValue}% OFF` : c.discountType === "free_delivery" ? "FREE DEL" : `₹${c.discountValue} OFF`),
+          minOrder: c.minOrder,
+          remainingText: c.remainingText,
+          isExpired: c.isExpired,
+        }));
+    }
+    return [
+      { code: "DINNER40", label: "40% OFF up to ₹250 on orders above ₹499", benefit: "40% OFF", minOrder: 499 },
+      { code: "FIRST20", label: "20% OFF on your very first order (up to ₹150)", benefit: "20% OFF", minOrder: 0 },
+      { code: "FREEDEL", label: "Free delivery on orders above ₹399", benefit: "FREE DEL", minOrder: 399 },
+      { code: "FAMILY500", label: "Flat ₹500 OFF on Family & Multi-Meal Combos (min order ₹1499)", benefit: "FLAT ₹500", minOrder: 1499 },
+    ];
+  }, [cmsCoupons]);
 
   const voucherCoupons: DisplayCoupon[] = useMemo(() => {
     return (earnedRewardVouchers || [])
@@ -1811,6 +1898,11 @@ export default function CartPage() {
                               {c.isVoucher && (
                                 <span className="text-[9px] font-black uppercase bg-amber-200 text-amber-900 px-1.5 py-0.5 rounded-full">
                                   Referral Reward
+                                </span>
+                              )}
+                              {c.remainingText && c.remainingText !== "Ongoing Offer" && (
+                                <span className="text-[9px] font-bold text-amber-700 bg-amber-100/90 px-2 py-0.5 rounded-full border border-amber-200">
+                                  {c.remainingText}
                                 </span>
                               )}
                             </div>

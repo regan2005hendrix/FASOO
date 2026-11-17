@@ -11,6 +11,8 @@ import { BannerCarousel } from "@/components/banner/BannerCarousel";
 import { SanityBannerSlide, DEFAULT_BANNER } from "@/app/api/banners/route";
 import { HomeSectionConfig, DEFAULT_HOME_SECTIONS } from "@/app/api/layout/route";
 import { SanityDishItem } from "@/app/api/dishes/route";
+import { SanityCoupon, DEFAULT_COUPONS } from "@/app/api/coupons/route";
+import { FoodPriceOverride } from "@/app/api/prices/route";
 import {
   slugify,
   getCategorySlug,
@@ -385,6 +387,9 @@ export interface Coupon {
   discountValue: number;
   minOrder: number;
   maxDiscount?: number;
+  remainingText?: string;
+  badgeText?: string;
+  isExpired?: boolean;
 }
 
 export interface CartItem {
@@ -1380,43 +1385,19 @@ function resolveCustomLocation(query: string): LocationItem {
   };
 }
 
-// Coupons (Zero auto-applied coupons)
-const availableCoupons: Coupon[] = [
-  {
-    code: "FIRST20",
-    title: "First Order Special: 20% OFF",
-    description: "Get flat 20% discount on your order (up to ₹150 off)",
-    discountType: "percent",
-    discountValue: 20,
-    minOrder: 0,
-    maxDiscount: 150,
-  },
-  {
-    code: "FREEDEL",
-    title: "Free Delivery on ₹399+",
-    description: "Save ₹35 delivery partner fee on orders above ₹399",
-    discountType: "free_delivery",
-    discountValue: 35,
-    minOrder: 399,
-  },
-  {
-    code: "DINNER40",
-    title: "Dinner Feast: 40% OFF",
-    description: "Save 40% on dinner orders above ₹499 (up to ₹250)",
-    discountType: "percent",
-    discountValue: 40,
-    minOrder: 499,
-    maxDiscount: 250,
-  },
-  {
-    code: "FAMILY500",
-    title: "Family Feast Combo: Flat ₹500 OFF",
-    description: "Flat ₹500 off on gourmet family meals and multi-dish combos above ₹1499",
-    discountType: "flat",
-    discountValue: 500,
-    minOrder: 1499,
-  },
-];
+// Default Fallback Coupons (Dynamic Coupons are loaded from Sanity CMS)
+const DEFAULT_COUPONS_LIST: Coupon[] = DEFAULT_COUPONS.map((c) => ({
+  code: c.code,
+  title: c.title,
+  description: c.description,
+  discountType: c.discountType,
+  discountValue: c.discountValue,
+  minOrder: c.minOrder,
+  maxDiscount: c.maxDiscount,
+  remainingText: c.remainingText,
+  badgeText: c.badgeText,
+  isExpired: c.isExpired,
+}));
 
 // =============================================================================
 // MAIN COMPONENT
@@ -1504,6 +1485,8 @@ export default function HomePage({
   const [foodCategories, setFoodCategories] = useState<Category[]>(categories);
   const [homeSections, setHomeSections] = useState<HomeSectionConfig[]>(DEFAULT_HOME_SECTIONS);
   const [sanityCuratedDishes, setSanityCuratedDishes] = useState<SanityDishItem[]>([]);
+  const [availableCoupons, setAvailableCoupons] = useState<Coupon[]>(DEFAULT_COUPONS_LIST);
+  const [foodPriceOverrides, setFoodPriceOverrides] = useState<Record<string, FoodPriceOverride>>({});
 
   // Fetch dynamic promotional banners from Sanity CMS with instant cache hydration
   useEffect(() => {
@@ -1645,6 +1628,103 @@ export default function HomePage({
       isSubscribed = false;
     };
   }, []);
+
+  // Fetch dynamic coupons from Sanity CMS with instant cache hydration
+  useEffect(() => {
+    try {
+      const cached = localStorage.getItem("fasoo_cached_coupons");
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setAvailableCoupons(parsed);
+        }
+      }
+    } catch { }
+
+    let isSubscribed = true;
+    async function loadCoupons() {
+      try {
+        const res = await fetch("/api/coupons");
+        if (res.ok) {
+          const data = await res.json();
+          if (isSubscribed && data?.coupons && Array.isArray(data.coupons) && data.coupons.length > 0) {
+            setAvailableCoupons(data.coupons);
+            try {
+              localStorage.setItem("fasoo_cached_coupons", JSON.stringify(data.coupons));
+            } catch { }
+          }
+        }
+      } catch (err) {
+        console.warn("Could not load dynamic coupons from Sanity:", err);
+      }
+    }
+    loadCoupons();
+    return () => {
+      isSubscribed = false;
+    };
+  }, []);
+
+  // Fetch dynamic food prices & timed discounts from Sanity CMS with instant cache hydration
+  useEffect(() => {
+    try {
+      const cached = localStorage.getItem("fasoo_cached_food_prices");
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (parsed && typeof parsed === "object") {
+          setFoodPriceOverrides(parsed);
+        }
+      }
+    } catch { }
+
+    let isSubscribed = true;
+    async function loadPrices() {
+      try {
+        const res = await fetch("/api/prices");
+        if (res.ok) {
+          const data = await res.json();
+          if (isSubscribed && data?.overrides && typeof data.overrides === "object") {
+            setFoodPriceOverrides(data.overrides);
+            try {
+              localStorage.setItem("fasoo_cached_food_prices", JSON.stringify(data.overrides));
+            } catch { }
+          }
+        }
+      } catch (err) {
+        console.warn("Could not load food prices from Sanity:", err);
+      }
+    }
+    loadPrices();
+    return () => {
+      isSubscribed = false;
+    };
+  }, []);
+
+  // Helper to resolve authoritative dynamic price and timed discount
+  const getEffectiveDishPricing = useCallback(
+    (dish: { id?: string; name?: string; dishTitle?: string; price: number; originalPrice?: number }) => {
+      const title = dish.dishTitle || dish.name || "";
+      const slugKey = title ? title.toLowerCase().replace(/[^a-z0-9]/g, "-") : "";
+      const override = (dish.id && foodPriceOverrides[dish.id]) || (slugKey && foodPriceOverrides[slugKey]);
+
+      if (override) {
+        return {
+          price: override.price,
+          originalPrice: override.originalPrice || dish.originalPrice,
+          hasActiveDiscount: override.hasActiveDiscount,
+          badgeText: override.badgeText,
+          remainingText: override.remainingText,
+        };
+      }
+      return {
+        price: dish.price,
+        originalPrice: dish.originalPrice,
+        hasActiveDiscount: Boolean(dish.originalPrice && dish.originalPrice > dish.price),
+        badgeText: "",
+        remainingText: "",
+      };
+    },
+    [foodPriceOverrides]
+  );
 
   useEffect(() => {
     try {
@@ -2318,7 +2398,8 @@ export default function HomePage({
       .filter((opt) => selectedAddonsSorted.includes(opt.name))
       .reduce((sum, opt) => sum + opt.extraPrice, 0);
 
-    const unitPrice = item.price + addonsExtraPrice;
+    const pricing = getEffectiveDishPricing(item);
+    const unitPrice = pricing.price + addonsExtraPrice;
     const addonKey = selectedAddonsSorted.length > 0 ? selectedAddonsSorted.join("|") : "default";
     const compositeId = `${item.id}__${addonKey}__${spice}`;
 
@@ -2342,7 +2423,7 @@ export default function HomePage({
           name: item.dishTitle || item.name,
           restaurantName: item.restaurantName,
           price: unitPrice,
-          originalPrice: item.originalPrice ? item.originalPrice + addonsExtraPrice : undefined,
+          originalPrice: pricing.originalPrice ? pricing.originalPrice + addonsExtraPrice : undefined,
           quantity: Math.min(10, Math.max(1, quantity)),
           image: item.image,
           selectedOptions: selectedAddonsSorted,
@@ -2426,9 +2507,13 @@ export default function HomePage({
       return;
     }
 
-    const matched = availableCoupons.find((c) => c.code === code);
+    const matched = availableCoupons.find((c) => c.code.toUpperCase() === code);
     if (!matched) {
       setCouponError(`Invalid coupon "${code}". Try FIRST20, FREEDEL, or DINNER40!`);
+      return;
+    }
+    if (matched.isExpired) {
+      setCouponError(`Coupon "${code}" has expired.`);
       return;
     }
     if (cartSubtotal < matched.minOrder) {
@@ -3691,42 +3776,57 @@ export default function HomePage({
               </div>
             </div>
             <div className="flex items-center gap-3 overflow-x-auto no-scrollbar scroll-smooth pb-2 pt-1 touch-pan-x">
-              {(sanityCuratedDishes.length > 0 ? sanityCuratedDishes : allAvailableDishes.slice(0, 6)).map((dish: any) => (
-                <div
-                  key={dish.id}
-                  onClick={() => handleOpenDishByQuery(dish.dishTitle || dish.name)}
-                  className="w-[190px] shrink-0 bg-white rounded-2xl p-2.5 shadow-[0_4px_16px_rgba(10,16,104,0.06)] border border-purple-100 flex flex-col justify-between cursor-pointer active:scale-95 transition-all group"
-                >
-                  <div className="w-full h-28 relative rounded-xl bg-[#F7F2FD] overflow-hidden p-1 flex items-center justify-center">
-                    <Image
-                      src={dish.imageUrl || dish.image || "/assets/food-pizza-clean.png"}
-                      alt={dish.dishTitle || dish.name}
-                      fill
-                      sizes="190px"
-                      className="object-contain rounded-lg group-hover:scale-105 transition-transform"
-                    />
-                    {dish.badgeText && (
-                      <span className="absolute top-1.5 left-1.5 bg-[#0A1068] text-[#CCFF00] font-black text-[9px] px-2 py-0.5 rounded-full uppercase tracking-wider shadow-xs">
-                        {dish.badgeText}
-                      </span>
-                    )}
-                  </div>
-                  <div className="mt-2">
-                    <h4 className="font-black text-xs text-[#0A1068] line-clamp-1 leading-snug">
-                      {dish.dishTitle || dish.name}
-                    </h4>
-                    <p className="text-[10px] font-bold text-slate-500 truncate mt-0.5">
-                      {dish.restaurantName}
-                    </p>
-                    <div className="flex items-center justify-between mt-2 pt-1 border-t border-purple-50">
-                      <span className="font-black text-xs text-[#0A1068]">₹{dish.price}</span>
-                      <button className="bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] font-black text-[11px] px-3 py-1 rounded-lg">
-                        + Add
-                      </button>
+              {(sanityCuratedDishes.length > 0 ? sanityCuratedDishes : allAvailableDishes.slice(0, 6)).map((dish: any) => {
+                const pricing = getEffectiveDishPricing(dish);
+                return (
+                  <div
+                    key={dish.id}
+                    onClick={() => handleOpenDishByQuery(dish.dishTitle || dish.name)}
+                    className="w-[190px] shrink-0 bg-white rounded-2xl p-2.5 shadow-[0_4px_16px_rgba(10,16,104,0.06)] border border-purple-100 flex flex-col justify-between cursor-pointer active:scale-95 transition-all group"
+                  >
+                    <div className="w-full h-28 relative rounded-xl bg-[#F7F2FD] overflow-hidden p-1 flex items-center justify-center">
+                      <Image
+                        src={dish.imageUrl || dish.image || "/assets/food-pizza-clean.png"}
+                        alt={dish.dishTitle || dish.name}
+                        fill
+                        sizes="190px"
+                        className="object-contain rounded-lg group-hover:scale-105 transition-transform"
+                      />
+                      {(pricing.badgeText || dish.badgeText) && (
+                        <span className="absolute top-1.5 left-1.5 bg-[#0A1068] text-[#CCFF00] font-black text-[9px] px-2 py-0.5 rounded-full uppercase tracking-wider shadow-xs">
+                          {pricing.badgeText || dish.badgeText}
+                        </span>
+                      )}
+                    </div>
+                    <div className="mt-2">
+                      <h4 className="font-black text-xs text-[#0A1068] line-clamp-1 leading-snug">
+                        {dish.dishTitle || dish.name}
+                      </h4>
+                      <p className="text-[10px] font-bold text-slate-500 truncate mt-0.5">
+                        {dish.restaurantName}
+                      </p>
+                      <div className="flex items-center justify-between mt-2 pt-1 border-t border-purple-50">
+                        <div className="flex flex-col">
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-black text-xs text-[#0A1068]">₹{pricing.price}</span>
+                            {pricing.originalPrice && pricing.originalPrice > pricing.price && (
+                              <span className="text-[10px] text-slate-400 line-through font-bold">₹{pricing.originalPrice}</span>
+                            )}
+                          </div>
+                          {pricing.remainingText && pricing.remainingText !== "Ongoing Offer" && (
+                            <span className="text-[8.5px] font-bold text-amber-600 truncate mt-0.5">
+                              {pricing.remainingText}
+                            </span>
+                          )}
+                        </div>
+                        <button className="bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] font-black text-[11px] px-3 py-1 rounded-lg">
+                          + Add
+                        </button>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </section>
         );
@@ -4054,44 +4154,59 @@ export default function HomePage({
             </div>
 
             <div className="w-full grid grid-cols-2 md:grid-cols-4 gap-4 2xl:gap-6">
-              {(sanityCuratedDishes.length > 0 ? sanityCuratedDishes : allAvailableDishes.slice(0, 4)).map((dish: any) => (
-                <div
-                  key={dish.id}
-                  onClick={() => handleOpenDishByQuery(dish.dishTitle || dish.name)}
-                  className="bg-white rounded-[24px] 2xl:rounded-[30px] p-4 2xl:p-5 flex flex-col justify-between border border-purple-100/60 shadow-[0_6px_20px_rgba(10,16,104,0.04)] hover:shadow-[0_12px_28px_rgba(10,16,104,0.1)] hover:-translate-y-1 transition-all group cursor-pointer"
-                >
-                  <div className="w-full h-40 2xl:h-48 relative rounded-2xl bg-[#F7F2FD] overflow-hidden p-2 flex items-center justify-center">
-                    <Image
-                      src={dish.imageUrl || dish.image || "/assets/food-pizza-clean.png"}
-                      alt={dish.dishTitle || dish.name}
-                      fill
-                      sizes="(min-width: 1536px) 300px, 240px"
-                      className="object-contain rounded-xl group-hover:scale-105 transition-transform"
-                    />
-                    {dish.badgeText && (
-                      <span className="absolute top-2.5 left-2.5 bg-[#0A1068] text-[#CCFF00] font-black text-[10px] 2xl:text-xs px-2.5 py-1 rounded-full uppercase tracking-wider shadow-xs">
-                        {dish.badgeText}
-                      </span>
-                    )}
-                  </div>
-                  <div className="mt-3 flex-1 flex flex-col justify-between">
-                    <div>
-                      <h4 className="font-black text-sm 2xl:text-base text-[#0A1068] line-clamp-1 group-hover:text-indigo-600 transition-colors">
-                        {dish.dishTitle || dish.name}
-                      </h4>
-                      <p className="text-xs font-bold text-slate-500 truncate mt-0.5">
-                        {dish.restaurantName}
-                      </p>
+              {(sanityCuratedDishes.length > 0 ? sanityCuratedDishes : allAvailableDishes.slice(0, 4)).map((dish: any) => {
+                const pricing = getEffectiveDishPricing(dish);
+                return (
+                  <div
+                    key={dish.id}
+                    onClick={() => handleOpenDishByQuery(dish.dishTitle || dish.name)}
+                    className="bg-white rounded-[24px] 2xl:rounded-[30px] p-4 2xl:p-5 flex flex-col justify-between border border-purple-100/60 shadow-[0_6px_20px_rgba(10,16,104,0.04)] hover:shadow-[0_12px_28px_rgba(10,16,104,0.1)] hover:-translate-y-1 transition-all group cursor-pointer"
+                  >
+                    <div className="w-full h-40 2xl:h-48 relative rounded-2xl bg-[#F7F2FD] overflow-hidden p-2 flex items-center justify-center">
+                      <Image
+                        src={dish.imageUrl || dish.image || "/assets/food-pizza-clean.png"}
+                        alt={dish.dishTitle || dish.name}
+                        fill
+                        sizes="(min-width: 1536px) 300px, 240px"
+                        className="object-contain rounded-xl group-hover:scale-105 transition-transform"
+                      />
+                      {(pricing.badgeText || dish.badgeText) && (
+                        <span className="absolute top-2.5 left-2.5 bg-[#0A1068] text-[#CCFF00] font-black text-[10px] 2xl:text-xs px-2.5 py-1 rounded-full uppercase tracking-wider shadow-xs">
+                          {pricing.badgeText || dish.badgeText}
+                        </span>
+                      )}
                     </div>
-                    <div className="flex items-center justify-between mt-3 pt-2 border-t border-purple-100/60">
-                      <span className="font-black text-sm 2xl:text-base text-[#0A1068]">₹{dish.price}</span>
-                      <button className="bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] font-black text-xs px-3.5 py-1.5 rounded-xl shadow-xs transition-transform active:scale-95">
-                        + Add to Order
-                      </button>
+                    <div className="mt-3 flex-1 flex flex-col justify-between">
+                      <div>
+                        <h4 className="font-black text-sm 2xl:text-base text-[#0A1068] line-clamp-1 group-hover:text-indigo-600 transition-colors">
+                          {dish.dishTitle || dish.name}
+                        </h4>
+                        <p className="text-xs font-bold text-slate-500 truncate mt-0.5">
+                          {dish.restaurantName}
+                        </p>
+                      </div>
+                      <div className="flex items-center justify-between mt-3 pt-2 border-t border-purple-100/60">
+                        <div className="flex flex-col">
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-black text-sm 2xl:text-base text-[#0A1068]">₹{pricing.price}</span>
+                            {pricing.originalPrice && pricing.originalPrice > pricing.price && (
+                              <span className="text-xs text-slate-400 line-through font-bold">₹{pricing.originalPrice}</span>
+                            )}
+                          </div>
+                          {pricing.remainingText && pricing.remainingText !== "Ongoing Offer" && (
+                            <span className="text-[10px] font-bold text-amber-600 truncate mt-0.5">
+                              {pricing.remainingText}
+                            </span>
+                          )}
+                        </div>
+                        <button className="bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] font-black text-xs px-3.5 py-1.5 rounded-xl shadow-xs transition-transform active:scale-95">
+                          + Add to Order
+                        </button>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </section>
         );
@@ -5565,6 +5680,11 @@ export default function HomePage({
                                 >
                                   {coupon.title}
                                 </span>
+                                {coupon.remainingText && coupon.remainingText !== "Ongoing Offer" && (
+                                  <span className="text-[9px] font-bold text-amber-700 bg-amber-100/90 px-1.5 py-0.5 rounded-full border border-amber-200 shrink-0">
+                                    {coupon.remainingText}
+                                  </span>
+                                )}
                               </div>
                               <p className="text-[10.5px] text-slate-500 mt-0.5">
                                 {isUsed ? "Already used on a previous order" : coupon.description}

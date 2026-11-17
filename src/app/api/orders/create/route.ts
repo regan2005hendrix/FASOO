@@ -3,6 +3,7 @@ import crypto from "crypto";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { calculateBill, CartItemInput } from "@/lib/pricing";
+import { client as sanityClient } from "@/sanity/lib/client";
 
 export async function POST(req: Request) {
   try {
@@ -344,12 +345,39 @@ export async function POST(req: Request) {
       });
     }
 
+    // Load active CMS coupons if coupon provided
+    let availableCoupons: any[] = [];
+    if (couponCode) {
+      try {
+        const raw = await sanityClient.fetch(
+          `*[_type == "coupon" && isActive != false]{
+            code,
+            discountType,
+            discountValue,
+            minOrder,
+            maxDiscount,
+            isActive,
+            validUntil
+          }`
+        );
+        if (Array.isArray(raw)) {
+          const now = Date.now();
+          availableCoupons = raw.filter(
+            (c: any) => !c.validUntil || new Date(c.validUntil).getTime() >= now
+          );
+        }
+      } catch (err) {
+        console.warn("Could not query dynamic coupons in order create:", err);
+      }
+    }
+
     // Compute Authoritative Pricing Server-Side using verified items
     const pricing = calculateBill({
       items,
       couponCode,
       orderType,
       tipAmount,
+      availableCoupons,
     });
 
     // 4. Resolve Restaurant ID

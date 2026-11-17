@@ -56,6 +56,8 @@ interface Coupon {
   discount_value: number;
   min_order_amount: number;
   max_discount_amount: number | null;
+  remaining_text?: string;
+  badge_text?: string;
 }
 
 function IconHome({ className = "w-4 h-4" }: { className?: string }) {
@@ -425,6 +427,27 @@ export default function UserDashboardPage({
   // Load Coupons
   const loadCoupons = useCallback(async () => {
     try {
+      const res = await fetch("/api/coupons");
+      if (res.ok) {
+        const json = await res.json();
+        if (json?.coupons && Array.isArray(json.coupons)) {
+          const mapped: Coupon[] = json.coupons.map((c: any) => ({
+            id: c.id,
+            code: c.code,
+            title: c.title,
+            description: c.description,
+            discount_type: c.discountType,
+            discount_value: c.discountValue,
+            min_order_amount: c.minOrder,
+            max_discount_amount: c.maxDiscount || null,
+            remaining_text: c.remainingText,
+            badge_text: c.badgeText,
+          }));
+          setCoupons(mapped);
+          return;
+        }
+      }
+
       const { data, error } = await supabase
         .from("coupons")
         .select("*")
@@ -1545,9 +1568,16 @@ export default function UserDashboardPage({
                               Redeemed
                             </span>
                           ) : (
-                            <span className="text-[10px] font-black uppercase text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
-                              Verified
-                            </span>
+                            <>
+                              <span className="text-[10px] font-black uppercase text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
+                                Verified
+                              </span>
+                              {c.remaining_text && c.remaining_text !== "Ongoing Offer" && (
+                                <span className="text-[10px] font-bold text-amber-700 bg-amber-100/90 px-2 py-0.5 rounded-md border border-amber-200">
+                                  {c.remaining_text}
+                                </span>
+                              )}
+                            </>
                           )}
                         </div>
                         <div

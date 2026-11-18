@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/client";
@@ -152,6 +152,21 @@ const SECTION_TABS: Array<{ id: DashboardSection; label: string }> = [
   { id: "history", label: "History" },
 ];
 
+const MOBILE_ORDER_SECTIONS: DashboardSection[] = [
+  "available", "active", "my_orders", "completed", "history",
+];
+const MOBILE_ORDER_LABELS: Record<DashboardSection, string> = {
+  overview: "Overview",
+  available: "Available Orders",
+  active: "Active Orders",
+  my_orders: "My Orders",
+  completed: "Completed Orders",
+  history: "Order History",
+  cod: "COD Ledger",
+  performance: "Performance",
+  ratings: "Ratings",
+};
+
 const CLOSED_STATUSES = new Set(["delivered", "cancelled", "refunded", "payment_failed"]);
 
 function stageLabel(stage: string | null | undefined): string {
@@ -167,6 +182,9 @@ function stageLabel(stage: string | null | undefined): string {
 export function DeliveryDashboardClient() {
   const { user, openAuthModal } = useAuth();
   const [section, setSection] = useState<DashboardSection>("overview");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileOrdersOpen, setMobileOrdersOpen] = useState(false);
+  const mobileMenuRef = useRef<HTMLDivElement>(null);
   const [loading, setLoading] = useState(true);
   const [authRequired, setAuthRequired] = useState(false);
   const [isRegisteredPartner, setIsRegisteredPartner] = useState(false);
@@ -189,6 +207,27 @@ export function DeliveryDashboardClient() {
   const [codSubmitting, setCodSubmitting] = useState(false);
   const [chatOrder, setChatOrder] = useState<AssignedOrder | null>(null);
   const [historyQuery, setHistoryQuery] = useState("");
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const closeOnOutsideClick = (event: PointerEvent) => {
+      if (!mobileMenuRef.current?.contains(event.target as Node)) setMobileMenuOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [mobileMenuOpen]);
+
+  const selectMobileSection = (nextSection: DashboardSection) => {
+    setSection(nextSection);
+    setMobileMenuOpen(false);
+  };
 
   const fetchDashboardData = useCallback(async () => {
     try {
@@ -522,7 +561,7 @@ export function DeliveryDashboardClient() {
   }
 
   return (
-    <div className="min-h-screen bg-[#ECE4F9] text-[#0A1068] pb-24 sm:pb-12 w-full max-w-full min-w-0 overflow-x-clip">
+    <div className="min-h-screen bg-[#ECE4F9] text-[#0A1068] pb-8 sm:pb-12 w-full max-w-full min-w-0 overflow-x-clip">
       {/* Top Sticky Header */}
       <header className="sticky top-0 z-30 bg-[#0A1068] text-white border-b border-white/10 shadow-md w-full max-w-full">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
@@ -570,7 +609,7 @@ export function DeliveryDashboardClient() {
 
             <Link
               href="/delivery/profile"
-              className="flex items-center gap-2 rounded-xl bg-white/10 hover:bg-white/20 px-2.5 py-1.5 transition-colors"
+              className="hidden sm:flex items-center gap-2 rounded-xl bg-white/10 hover:bg-white/20 px-2.5 py-1.5 transition-colors"
             >
               {partner.avatar_url ? (
                 <Image
@@ -587,11 +626,71 @@ export function DeliveryDashboardClient() {
               )}
               <span className="hidden md:inline text-xs font-bold">My Profile</span>
             </Link>
+            <div ref={mobileMenuRef} className="relative sm:hidden">
+              <button
+                type="button"
+                aria-label="Delivery menu"
+                aria-expanded={mobileMenuOpen}
+                aria-controls="delivery-mobile-menu"
+                onClick={() => setMobileMenuOpen((open) => !open)}
+                className="h-10 w-10 rounded-xl border border-white/20 bg-white/10 flex flex-col items-center justify-center gap-1 hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#CCFF00]"
+              >
+                <span className="w-4 h-0.5 rounded bg-white" />
+                <span className="w-4 h-0.5 rounded bg-white" />
+                <span className="w-4 h-0.5 rounded bg-white" />
+              </button>
+              {mobileMenuOpen && (
+                <nav
+                  id="delivery-mobile-menu"
+                  aria-label="Delivery sections"
+                  className="absolute right-0 top-[calc(100%+12px)] w-[min(20rem,calc(100vw-2rem))] max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-2xl border border-[#0A1068]/10 bg-white p-2 text-[#0A1068] shadow-2xl"
+                >
+                  <button type="button" aria-current={section === "overview" ? "page" : undefined}
+                    onClick={() => selectMobileSection("overview")}
+                    className={`w-full rounded-xl px-4 py-3 text-left text-sm font-bold ${section === "overview" ? "bg-[#ECE4F9]" : "hover:bg-[#ECE4F9]/70"}`}>
+                    Overview
+                  </button>
+                  <button type="button" aria-expanded={mobileOrdersOpen} aria-controls="delivery-mobile-orders"
+                    onClick={() => setMobileOrdersOpen((open) => !open)}
+                    className="w-full rounded-xl px-4 py-3 flex items-center justify-between text-left text-sm font-bold hover:bg-[#ECE4F9]/70">
+                    <span>Orders</span>
+                    <span aria-hidden="true" className={`text-lg leading-none transition-transform ${mobileOrdersOpen ? "rotate-90" : ""}`}>›</span>
+                  </button>
+                  {mobileOrdersOpen && (
+                    <div id="delivery-mobile-orders" className="ml-3 border-l-2 border-[#ECE4F9] pl-2">
+                      {MOBILE_ORDER_SECTIONS.map((id) => {
+                        const count = id === "available" ? availableOrders.length : id === "active" ? activeOrders.length : null;
+                        return (
+                          <button key={id} type="button" aria-current={section === id ? "page" : undefined}
+                            onClick={() => selectMobileSection(id)}
+                            className={`w-full rounded-xl px-3 py-2.5 flex items-center justify-between text-left text-sm font-semibold ${section === id ? "bg-[#ECE4F9]" : "hover:bg-[#ECE4F9]/70"}`}>
+                            <span>{MOBILE_ORDER_LABELS[id]}</span>
+                            {count !== null && <span className="rounded-full bg-[#0A1068] px-2 py-0.5 text-[11px] text-white tabular-nums">{count}</span>}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                  <div className="my-1 border-t border-[#0A1068]/10" />
+                  {(["cod", "performance", "ratings"] as DashboardSection[]).map((id) => (
+                    <button key={id} type="button" aria-current={section === id ? "page" : undefined}
+                      onClick={() => selectMobileSection(id)}
+                      className={`w-full rounded-xl px-4 py-3 text-left text-sm font-bold ${section === id ? "bg-[#ECE4F9]" : "hover:bg-[#ECE4F9]/70"}`}>
+                      {id === "cod" ? "COD Ledger" : id === "performance" ? "Performance" : "Ratings"}
+                    </button>
+                  ))}
+                  <Link href="/delivery/profile" onClick={() => setMobileMenuOpen(false)}
+                    className="block rounded-xl px-4 py-3 text-sm font-bold hover:bg-[#ECE4F9]/70">
+                    My Profile
+                  </Link>
+                </nav>
+              )}
+            </div>
           </div>
         </div>
 
         {/* Horizontal Sub-Navigation Tabs */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 overflow-x-auto no-scrollbar border-t border-white/10 overscroll-x-contain touch-pan-x">
+        <div className="hidden sm:block max-w-7xl mx-auto px-4 sm:px-6 overflow-x-auto no-scrollbar border-t border-white/10 overscroll-x-contain touch-pan-x">
           <nav className="flex items-center gap-1 py-2" aria-label="Delivery sections">
             {SECTION_TABS.map((t) => {
               const isSelected = section === t.id;
@@ -629,18 +728,12 @@ export function DeliveryDashboardClient() {
                 </button>
               );
             })}
-            <Link
-              href="/delivery/profile"
-              className="shrink-0 min-h-[36px] px-3.5 rounded-xl text-xs font-extrabold text-white/80 hover:bg-white/10 hover:text-white flex items-center"
-            >
-              My Profile
-            </Link>
           </nav>
         </div>
       </header>
 
       {/* Main Content Container */}
-      <main className="flex-1 min-w-0 w-full max-w-full mx-auto max-w-7xl px-4 sm:px-6 pt-5 pb-28 sm:pb-8 space-y-5 overflow-x-clip">
+      <main className="flex-1 min-w-0 w-full max-w-full mx-auto max-w-7xl px-4 sm:px-6 pt-5 pb-8 space-y-5 overflow-x-clip">
         {partner.account_status !== "active" && (
           <div className="rounded-2xl bg-red-600 text-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-sm">
             <div>
@@ -1179,39 +1272,6 @@ export function DeliveryDashboardClient() {
         )}
       </main>
 
-      {/* Mobile Bottom Dock Navigation */}
-      <nav
-        className="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-[#0A1068]/15 px-2 py-1.5 flex items-center justify-around shadow-lg"
-        aria-label="Mobile quick navigation"
-      >
-        <MobileDockButton
-          label="Overview"
-          active={section === "overview"}
-          onClick={() => setSection("overview")}
-        />
-        <MobileDockButton
-          label={`Open (${availableOrders.length})`}
-          active={section === "available"}
-          onClick={() => setSection("available")}
-        />
-        <MobileDockButton
-          label={`Active (${activeOrders.length})`}
-          active={section === "active"}
-          onClick={() => setSection("active")}
-        />
-        <MobileDockButton
-          label="COD"
-          active={section === "cod"}
-          onClick={() => setSection("cod")}
-        />
-        <Link
-          href="/delivery/profile"
-          className="px-2.5 py-2 rounded-xl text-[11px] font-extrabold text-[#0A1068]/75 hover:bg-[#ECE4F9]"
-        >
-          Profile
-        </Link>
-      </nav>
-
       {/* COD Confirmation Modal */}
       {codOrderModal && (
         <div
@@ -1338,28 +1398,6 @@ function KpiCard({
         </p>
       )}
     </div>
-  );
-}
-
-function MobileDockButton({
-  label,
-  active,
-  onClick,
-}: {
-  label: string;
-  active: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`px-2.5 py-2 rounded-xl text-[11px] font-extrabold transition-colors cursor-pointer ${
-        active ? "bg-[#0A1068] text-[#CCFF00]" : "text-[#0A1068]/75 hover:bg-[#ECE4F9]"
-      }`}
-    >
-      {label}
-    </button>
   );
 }
 

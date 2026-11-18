@@ -480,7 +480,23 @@ export function BannerCarousel({
   // Image Blending Styles
   const renderBlendedImage = (slide: SanityBannerSlide, isDesktopMode: boolean) => {
     const blendMode = slide.imageBlendMode || "feather";
-    const imgUrl = slide.imageUrl || "/assets/hero-dish-clean.webp";
+    const imgUrl = (isDesktopMode ? slide.imageUrl : slide.mobileImageUrl) || "/assets/hero-dish-clean.webp";
+
+    if (!isDesktopMode) {
+      return (
+        <Image
+          src={imgUrl}
+          alt={slide.title || "Offer"}
+          fill
+          unoptimized
+          sizes="(max-width: 767px) 45vw, 220px"
+          className="object-contain object-center"
+          onError={(event) => {
+            event.currentTarget.src = "/assets/hero-dish-clean.webp";
+          }}
+        />
+      );
+    }
 
     if (blendMode === "ambient") {
       return (
@@ -861,15 +877,15 @@ export function BannerCarousel({
             : `Delivering hot from ${locationShortName}'s top kitchens`);
 
           // MOBILE FULL-BLEED BANNER MODE
-          if (isFullBleed && slide.imageUrl) {
+          if (isFullBleed && slide.mobileImageUrl) {
             return (
               <div
                 key={slide._id || `m-slide-${idx}`}
                 onClick={() => handleSlideClick(slide)}
-                className="w-full min-w-full flex-shrink-0 snap-center relative rounded-[28px] overflow-hidden min-h-[185px] xs:min-h-[200px] shadow-lg cursor-pointer"
+                className="w-full min-w-full flex-shrink-0 snap-center relative rounded-[28px] overflow-hidden aspect-[3/2] shadow-lg cursor-pointer"
               >
                 <Image
-                  src={slide.imageUrl}
+                  src={slide.mobileImageUrl}
                   alt={slide.title || "Banner"}
                   fill
                   unoptimized
@@ -912,10 +928,10 @@ export function BannerCarousel({
             <div
               key={slide._id || `m-slide-${idx}`}
               style={theme.inlineStyle}
-              className={`w-full min-w-full flex-shrink-0 snap-center ${theme.containerClass} p-4 pb-3.5 relative overflow-hidden flex items-center justify-between min-h-[175px] xs:min-h-[190px]`}
+              className={`w-full min-w-full flex-shrink-0 snap-center ${theme.containerClass} p-4 relative overflow-hidden grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-center gap-3 min-h-[190px]`}
             >
               {/* Left Content */}
-              <div className={`relative z-10 max-w-[55%] xs:max-w-[58%] flex flex-col ${pos.container}`}>
+              <div className={`relative z-10 min-w-0 w-full flex flex-col ${pos.container}`}>
                 {slide.badgeText && (
                   <div className={`inline-flex items-center gap-1 ${theme.badgeClass} px-2 py-0.5 rounded-full text-[9px] font-black tracking-widest uppercase mb-1.5 w-fit shadow-xs`}>
                     <span>{badgeLabel}</span>
@@ -931,12 +947,12 @@ export function BannerCarousel({
                   {subLabel}
                 </p>
 
-                <div className={`mt-2.5 flex items-center gap-2 ${pos.row}`}>
+                <div className="mt-2.5 flex flex-col items-start gap-2">
                   <button
                     type="button"
                     onClick={() => handleSlideClick(slide)}
                     style={btn.inlineStyle}
-                    className={btn.className}
+                    className={`${btn.className} max-w-full !px-3 !py-2 !text-xs !gap-1 !rounded-xl whitespace-nowrap`}
                   >
                     <span className="relative z-10">{slide.ctaText || "Order Now"}</span>
                     <ArrowRightIcon className={btn.iconClass} />
@@ -944,7 +960,7 @@ export function BannerCarousel({
 
                   {/* ONLY SHOW RATING IF ENTERED IN SANITY CMS */}
                   {slide.ratingText && slide.ratingText.trim() && (
-                    <span className={`text-[9px] font-bold ${theme.ratingPillClass} px-2 py-1 rounded-full flex items-center gap-1 shadow-xs`}>
+                    <span className={`max-w-full text-[9px] font-bold ${theme.ratingPillClass} px-2 py-1 rounded-xl flex items-center gap-1 shadow-xs`}>
                       <StarIcon className="w-2.5 h-2.5 text-amber-400" />
                       <span>{slide.ratingText}</span>
                     </span>
@@ -955,7 +971,7 @@ export function BannerCarousel({
               {/* Right Media (Prominent & Fills the Right Side with Blending) */}
               <div
                 onClick={() => handleSlideClick(slide)}
-                className="w-[43%] xs:w-[42%] h-[140px] xs:h-[155px] relative flex items-center justify-end cursor-pointer group"
+                className="w-full min-w-0 h-[150px] relative flex items-center justify-end cursor-pointer group"
                 title={`Tap to explore: ${slide.title}`}
               >
                 {slide.mediaType === "video" && slide.videoUrl ? (

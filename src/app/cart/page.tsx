@@ -1339,7 +1339,7 @@ export default function CartPage() {
           <main className="flex-1 min-w-0 w-full max-w-full mx-auto max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] px-3 sm:px-6 2xl:px-8 py-4 sm:py-8 2xl:py-10 pb-36 lg:pb-10 overflow-x-clip">
             {/* Guest Sign-In Notice Banner */}
             {!user && cartItems.length > 0 && (
-              <div className="mb-6 bg-gradient-to-r from-[#070CA6] via-[#0A1068] to-[#141A88] text-white p-5 sm:p-6 rounded-[28px] shadow-xl border-2 border-[#CCFF00]/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-pop">
+              <div className="hidden lg:flex mb-6 bg-gradient-to-r from-[#070CA6] via-[#0A1068] to-[#141A88] text-white p-5 sm:p-6 rounded-[28px] shadow-xl border-2 border-[#CCFF00]/60 flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div className="flex items-start sm:items-center gap-3.5">
                   <div className="w-12 h-12 rounded-2xl bg-[#CCFF00] text-[#0A1068] flex items-center justify-center flex-shrink-0 font-black shadow-lg">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-6 h-6">
@@ -2281,7 +2281,7 @@ export default function CartPage() {
                     type="button"
                     disabled={cartItems.length === 0 || isPlacingOrder}
                     onClick={handlePlaceOrder}
-                    className={`w-full mt-4 font-black text-base py-4 rounded-2xl shadow-xl flex items-center justify-center gap-2 transition-all ${cartItems.length === 0
+                    className={`hidden lg:flex w-full mt-4 font-black text-base py-4 rounded-2xl shadow-xl items-center justify-center gap-2 transition-all ${cartItems.length === 0
                         ? "bg-slate-200 text-slate-400 cursor-not-allowed shadow-none"
                         : !user
                           ? "bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] cursor-pointer hover:scale-[1.01] active:scale-98 border-2 border-[#0A1068]"

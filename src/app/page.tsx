@@ -3352,7 +3352,8 @@ export default function HomePage({
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
                   <span className="text-sm sm:text-base font-black text-white leading-tight truncate">
-                    {restaurant.name}
+                    <span className="sm:hidden">FASOO</span>
+                    <span className="hidden sm:inline">{restaurant.name}</span>
                   </span>
                   <span className="bg-[#CCFF00] text-[#0A1068] font-black text-[9px] sm:text-[10px] px-1.5 py-0.2 rounded-full uppercase flex-shrink-0 shadow-xs">
                     Verified
@@ -3375,7 +3376,7 @@ export default function HomePage({
                     return next;
                   });
                 }}
-                className={`cursor-pointer flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-full border transition-all select-none shadow-xs ${isVegOnly
+                className={`hidden sm:flex cursor-pointer items-center gap-1 px-2 sm:px-2.5 py-1 rounded-full border transition-all select-none shadow-xs ${isVegOnly
                   ? "bg-emerald-950/90 border-emerald-400 text-emerald-300 ring-1 ring-emerald-400/50"
                   : "bg-white/10 border-white/20 hover:bg-white/15 text-white"
                   }`}
@@ -3399,7 +3400,7 @@ export default function HomePage({
               <button
                 type="button"
                 onClick={() => setIsReferralModalOpen(true)}
-                className="bg-gradient-to-r from-[#CCFF00] to-lime-300 hover:brightness-105 text-[#0A1068] px-2.5 sm:px-3 py-1 rounded-full font-black text-[11px] sm:text-xs flex items-center gap-1 transition-all active:scale-95 cursor-pointer flex-shrink-0 shadow-sm"
+                className="hidden sm:flex bg-gradient-to-r from-[#CCFF00] to-lime-300 hover:brightness-105 text-[#0A1068] px-2.5 sm:px-3 py-1 rounded-full font-black text-[11px] sm:text-xs items-center gap-1 transition-all active:scale-95 cursor-pointer flex-shrink-0 shadow-sm"
                 title="Refer Friends & Earn ₹150 Vouchers"
               >
                 <IconGift className="w-3.5 h-3.5 text-[#0A1068]" />
@@ -3410,7 +3411,7 @@ export default function HomePage({
               <button
                 type="button"
                 onClick={() => toggleFavorite(restaurant.id, restaurant.name)}
-                className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white border border-white/20 cursor-pointer transition-transform active:scale-95 flex-shrink-0"
+                className="hidden sm:flex w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/10 hover:bg-white/20 items-center justify-center text-white border border-white/20 cursor-pointer transition-transform active:scale-95 flex-shrink-0"
                 title="Save Kitchen"
               >
                 <IconHeart className="w-4 h-4" filled={favoriteIds.includes(restaurant.id)} />

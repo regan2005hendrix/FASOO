@@ -92,11 +92,20 @@ export const bannerType = defineType({
     }),
     defineField({
       name: 'image',
-      title: 'Banner Image',
+      title: 'Desktop Banner Image',
+      description: 'Desktop only. Split layout: 1200 × 900 px (4:3). Full image layout: 1920 × 640 px (3:1).',
       type: 'image',
       options: {
         hotspot: true,
       },
+      hidden: ({ parent }) => parent?.mediaType === 'video',
+    }),
+    defineField({
+      name: 'mobileImage',
+      title: 'Mobile Banner Image',
+      type: 'image',
+      description: 'Mobile only. Split layout: 800 × 1000 px (4:5). Full image layout: 1080 × 720 px (3:2). Without an upload, mobile uses the built-in fallback rather than the desktop image.',
+      options: { hotspot: true },
       hidden: ({ parent }) => parent?.mediaType === 'video',
     }),
     defineField({

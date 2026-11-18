@@ -22,6 +22,7 @@ export interface SanityBannerSlide {
   imageBlendMode?: 'feather' | 'ambient' | 'screen' | 'multiply' | 'framed' | 'none';
   mediaType: 'image' | 'video';
   imageUrl: string | null;
+  mobileImageUrl?: string | null;
   videoUrl: string | null;
   theme: 'black' | 'gold' | 'navy' | 'emerald' | 'crimson' | 'orange' | 'purple' | 'dark' | 'custom';
   customBgColor?: string;
@@ -73,6 +74,7 @@ export async function GET() {
       imageBlendMode,
       mediaType,
       image,
+      mobileImage,
       "videoFileUrl": videoFile.asset->url,
       videoUrl,
       theme,
@@ -116,6 +118,7 @@ export async function GET() {
         imageBlendMode: doc.imageBlendMode || 'feather',
         mediaType: doc.mediaType === 'video' ? 'video' : 'image',
         imageUrl: resolvedImageUrl,
+        mobileImageUrl: doc.mobileImage ? urlForImage(doc.mobileImage).url() : null,
         videoUrl: doc.videoFileUrl || doc.videoUrl || null,
         theme: effectiveTheme,
         customBgColor: doc.customBgColor || undefined,

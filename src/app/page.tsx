@@ -1487,6 +1487,7 @@ export default function HomePage({
   const [orderType, setOrderType] = useState<"Delivery" | "Pickup">("Delivery");
   const [sanityBanners, setSanityBanners] = useState<SanityBannerSlide[]>([DEFAULT_BANNER]);
   const [foodCategories, setFoodCategories] = useState<Category[]>(categories);
+  const [dynamicRestaurants, setDynamicRestaurants] = useState<FoodItem[]>(allRestaurants);
   const [homeSections, setHomeSections] = useState<HomeSectionConfig[]>(DEFAULT_HOME_SECTIONS);
   const [sanityCuratedDishes, setSanityCuratedDishes] = useState<SanityDishItem[]>([]);
   const [availableCoupons, setAvailableCoupons] = useState<Coupon[]>(DEFAULT_COUPONS_LIST);
@@ -1578,6 +1579,41 @@ export default function HomePage({
       }
     }
     loadCategories();
+    return () => {
+      isSubscribed = false;
+    };
+  }, []);
+
+  // Fetch dynamic kitchens & restaurants from Sanity CMS with instant cache hydration
+  useEffect(() => {
+    try {
+      const cached = localStorage.getItem("fasoo_cached_restaurants");
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setDynamicRestaurants(parsed);
+        }
+      }
+    } catch { }
+
+    let isSubscribed = true;
+    async function loadRestaurants() {
+      try {
+        const res = await fetch("/api/restaurants");
+        if (res.ok) {
+          const data = await res.json();
+          if (isSubscribed && data?.restaurants && Array.isArray(data.restaurants) && data.restaurants.length > 0) {
+            setDynamicRestaurants(data.restaurants);
+            try {
+              localStorage.setItem("fasoo_cached_restaurants", JSON.stringify(data.restaurants));
+            } catch { }
+          }
+        }
+      } catch (err) {
+        console.warn("Could not load dynamic restaurants from Sanity:", err);
+      }
+    }
+    loadRestaurants();
     return () => {
       isSubscribed = false;
     };
@@ -2608,7 +2644,8 @@ export default function HomePage({
   }, [searchQuery, isVegOnly, activeFilter, allAvailableDishes, restaurantMenus]);
 
   const filteredRestaurants = useMemo(() => {
-    return allRestaurants.filter((rest) => {
+    const list = dynamicRestaurants.length > 0 ? dynamicRestaurants : allRestaurants;
+    return list.filter((rest) => {
       if (isVegOnly && !rest.isVeg) return false;
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();

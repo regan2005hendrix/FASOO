@@ -4,12 +4,14 @@ import { bannerType } from './banner';
 import { categoryType } from './category';
 import { dishHighlightType } from './dishHighlight';
 import { foodItemType } from './foodItem';
+import { restaurantType } from './restaurant';
 import { couponType } from './coupon';
 
 export const schemaTypes: SchemaTypeDefinition[] = [
   homepageLayoutType,
   bannerType,
   categoryType,
+  restaurantType,
   couponType,
   foodItemType,
   dishHighlightType,

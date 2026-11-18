@@ -24,6 +24,7 @@ export interface SanityBannerSlide {
   imageUrl: string | null;
   mobileImageUrl?: string | null;
   videoUrl: string | null;
+  mobileVideoUrl?: string | null;
   theme: 'black' | 'gold' | 'navy' | 'emerald' | 'crimson' | 'orange' | 'purple' | 'dark' | 'custom';
   customBgColor?: string;
   textColor: 'dark' | 'white';
@@ -48,6 +49,7 @@ export const DEFAULT_BANNER: SanityBannerSlide = {
   mediaType: 'image',
   imageUrl: '/assets/hero-dish-clean.webp',
   videoUrl: null,
+  mobileVideoUrl: null,
   theme: 'gold',
   textColor: 'dark',
   ctaText: "Order Chef's Spaghetti Special",
@@ -77,6 +79,8 @@ export async function GET() {
       mobileImage,
       "videoFileUrl": videoFile.asset->url,
       videoUrl,
+      "mobileVideoFileUrl": mobileVideoFile.asset->url,
+      mobileVideoUrl,
       theme,
       customBgColor,
       textColor,
@@ -120,6 +124,7 @@ export async function GET() {
         imageUrl: resolvedImageUrl,
         mobileImageUrl: doc.mobileImage ? urlForImage(doc.mobileImage).url() : null,
         videoUrl: doc.videoFileUrl || doc.videoUrl || null,
+        mobileVideoUrl: doc.mobileVideoFileUrl || doc.mobileVideoUrl || null,
         theme: effectiveTheme,
         customBgColor: doc.customBgColor || undefined,
         textColor: effectiveTextColor,

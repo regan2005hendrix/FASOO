@@ -4405,6 +4405,10 @@ export default function HomePage({
               <input
                 type="text"
                 value={searchQuery}
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="off"
+                spellCheck="false"
                 onFocus={() => setIsSearchFocused(true)}
                 onBlur={() => setTimeout(() => setIsSearchFocused(false), 250)}
                 onChange={(e) => {
@@ -4765,6 +4769,10 @@ export default function HomePage({
                 <input
                   type="text"
                   value={searchQuery}
+                  autoComplete="off"
+                  autoCorrect="off"
+                  autoCapitalize="off"
+                  spellCheck="false"
                   onFocus={() => setIsSearchFocused(true)}
                   onBlur={() => setTimeout(() => setIsSearchFocused(false), 250)}
                   onChange={(e) => {

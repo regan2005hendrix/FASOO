@@ -129,7 +129,8 @@ export const bannerType = defineType({
     }),
     defineField({
       name: 'videoFile',
-      title: 'Upload Video File (.mp4 / .webm)',
+      title: 'Desktop Video File (.mp4 / .webm)',
+      description: 'Desktop video upload. Recommended aspect ratio: 16:9 or 21:9 landscape.',
       type: 'file',
       options: {
         accept: 'video/*',
@@ -138,7 +139,25 @@ export const bannerType = defineType({
     }),
     defineField({
       name: 'videoUrl',
-      title: 'Or Video URL (e.g. direct MP4 link)',
+      title: 'Or Desktop Video URL (direct link)',
+      description: 'Direct link to desktop MP4 / WebM video.',
+      type: 'url',
+      hidden: ({ parent }) => parent?.mediaType !== 'video',
+    }),
+    defineField({
+      name: 'mobileVideoFile',
+      title: 'Mobile Video File (.mp4 / .webm)',
+      description: 'Dedicated mobile video upload. Recommended aspect ratio: 4:5, 9:16 (vertical) or 1:1 (square). Prevents desktop/mobile size conflicts.',
+      type: 'file',
+      options: {
+        accept: 'video/*',
+      },
+      hidden: ({ parent }) => parent?.mediaType !== 'video',
+    }),
+    defineField({
+      name: 'mobileVideoUrl',
+      title: 'Or Mobile Video URL (direct link)',
+      description: 'Direct link to mobile MP4 / WebM video (vertical or square).',
       type: 'url',
       hidden: ({ parent }) => parent?.mediaType !== 'video',
     }),

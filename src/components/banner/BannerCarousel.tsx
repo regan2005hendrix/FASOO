@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { SanityBannerSlide } from "@/app/api/banners/route";
+import BannerMedia from "./BannerMedia";
 
 interface BannerCarouselProps {
   banners: SanityBannerSlide[];
@@ -477,135 +477,7 @@ export function BannerCarousel({
     }
   };
 
-  // Image Blending Styles
-  const renderBlendedImage = (slide: SanityBannerSlide, isDesktopMode: boolean) => {
-    const blendMode = slide.imageBlendMode || "feather";
-    const imgUrl = (isDesktopMode ? slide.imageUrl : slide.mobileImageUrl) || "/assets/hero-dish-clean.webp";
 
-    if (!isDesktopMode) {
-      return (
-        <Image
-          src={imgUrl}
-          alt={slide.title || "Offer"}
-          fill
-          unoptimized
-          sizes="(max-width: 767px) 45vw, 220px"
-          className="object-contain object-center"
-          onError={(event) => {
-            event.currentTarget.src = "/assets/hero-dish-clean.webp";
-          }}
-        />
-      );
-    }
-
-    if (blendMode === "ambient") {
-      return (
-        <div className="relative w-full h-full flex items-center justify-center">
-          <div
-            className="absolute inset-0 scale-110 blur-3xl opacity-60 pointer-events-none rounded-3xl"
-            style={{
-              backgroundImage: `url(${imgUrl})`,
-              backgroundPosition: "center",
-              backgroundSize: "cover",
-            }}
-          />
-          <div className="relative w-full h-full z-10 flex items-center justify-center">
-            <Image
-              src={imgUrl}
-              alt={slide.title || "Offer"}
-              fill
-              unoptimized
-              sizes={isDesktopMode ? "(max-width: 767px) 0px, 720px" : "220px"}
-              className="object-cover md:object-contain object-center drop-shadow-[0_16px_28px_rgba(0,0,0,0.4)]"
-            />
-          </div>
-        </div>
-      );
-    }
-
-    if (blendMode === "screen") {
-      return (
-        <div className="relative w-full h-full flex items-center justify-center">
-          <Image
-            src={imgUrl}
-            alt={slide.title || "Offer"}
-            fill
-            unoptimized
-            sizes={isDesktopMode ? "(max-width: 767px) 0px, 720px" : "220px"}
-            className="object-cover md:object-contain object-center mix-blend-screen"
-          />
-        </div>
-      );
-    }
-
-    if (blendMode === "multiply") {
-      return (
-        <div className="relative w-full h-full flex items-center justify-center">
-          <Image
-            src={imgUrl}
-            alt={slide.title || "Offer"}
-            fill
-            unoptimized
-            sizes={isDesktopMode ? "(max-width: 767px) 0px, 720px" : "220px"}
-            className="object-cover md:object-contain object-center mix-blend-multiply"
-          />
-        </div>
-      );
-    }
-
-    if (blendMode === "framed") {
-      return (
-        <div className="relative w-full h-full max-h-[330px] rounded-2xl lg:rounded-3xl overflow-hidden p-2 bg-white/10 backdrop-blur-md border border-white/20 shadow-2xl flex items-center justify-center">
-          <div className="relative w-full h-full rounded-xl lg:rounded-2xl overflow-hidden">
-            <Image
-              src={imgUrl}
-              alt={slide.title || "Offer"}
-              fill
-              unoptimized
-              sizes={isDesktopMode ? "(max-width: 767px) 0px, 720px" : "220px"}
-              className="object-cover md:object-contain object-center"
-            />
-          </div>
-        </div>
-      );
-    }
-
-    // Default "feather" (Soft feathered vignette mask melting edges into the card)
-    if (blendMode === "feather") {
-      return (
-        <div
-          className="relative w-full h-full max-h-[340px] flex items-center justify-center"
-          style={{
-            maskImage: "radial-gradient(ellipse 95% 88% at center, black 65%, transparent 100%)",
-            WebkitMaskImage: "radial-gradient(ellipse 95% 88% at center, black 65%, transparent 100%)",
-          }}
-        >
-          <Image
-            src={imgUrl}
-            alt={slide.title || "Offer"}
-            fill
-            unoptimized
-            sizes={isDesktopMode ? "(max-width: 767px) 0px, 720px" : "220px"}
-            className="object-cover md:object-contain object-center"
-          />
-        </div>
-      );
-    }
-
-    // Clean standard "none"
-    return (
-      <div className="relative w-full h-full max-h-[330px] rounded-2xl lg:rounded-3xl overflow-hidden shadow-2xl border border-white/10 bg-black/20 flex items-center justify-center">
-        <Image
-          src={imgUrl}
-          alt={slide.title || "Offer"}
-          fill
-          unoptimized
-          sizes={isDesktopMode ? "(max-width: 767px) 0px, 720px" : "220px"}
-          className="object-cover md:object-contain object-center"
-        />
-      </div>
-    );
-  };
 
   // ---------------------------------------------------------------------------
   // ZERO LAYOUT SHIFT SKELETON
@@ -667,21 +539,19 @@ export function BannerCarousel({
               ? `Handpicked takeaway offers from ${locationShortName} ready in 15–20 minutes!`
               : `Handpicked offers from ${locationShortName}'s top kitchens delivered in under 35 minutes.`);
 
-            // FULL-BLEED POSTER BANNER MODE (Edge-to-Edge Image Creative)
-            if (isFullBleed && slide.imageUrl) {
+            // FULL-BLEED POSTER BANNER MODE (Edge-to-Edge Media Creative)
+            if (isFullBleed && (slide.imageUrl || slide.videoUrl)) {
               return (
                 <div
                   key={slide._id || `slide-${idx}`}
                   onClick={() => handleSlideClick(slide)}
                   className="w-full min-w-full flex-shrink-0 snap-center relative rounded-[36px] 2xl:rounded-[44px] overflow-hidden min-h-[300px] lg:min-h-[360px] 2xl:min-h-[400px] cursor-pointer shadow-xl group/card"
                 >
-                  <Image
-                    src={slide.imageUrl}
-                    alt={slide.title || "Promotional Banner"}
-                    fill
-                    unoptimized
+                  <BannerMedia
+                    slide={slide}
+                    isDesktop={true}
+                    isFullBleed={true}
                     priority={idx === 0}
-                    className="object-cover object-center group-hover/card:scale-102 transition-transform duration-500"
                   />
 
                   {/* Optional Overlay Text only if hideText is NOT active */}
@@ -787,18 +657,12 @@ export function BannerCarousel({
                   className="w-full md:w-[50%] lg:w-[52%] h-[240px] sm:h-[280px] lg:h-[320px] 2xl:h-[350px] relative flex items-center justify-center md:justify-end cursor-pointer group/img"
                   title={`Click to explore: ${slide.title}`}
                 >
-                  {slide.mediaType === "video" && slide.videoUrl ? (
-                    <video
-                      src={slide.videoUrl}
-                      autoPlay
-                      loop
-                      muted
-                      playsInline
-                      className="w-full h-full object-cover rounded-2xl lg:rounded-3xl shadow-2xl border border-white/10"
-                    />
-                  ) : (
-                    renderBlendedImage(slide, true)
-                  )}
+                  <BannerMedia
+                    slide={slide}
+                    isDesktop={true}
+                    isFullBleed={false}
+                    priority={idx === 0}
+                  />
                 </div>
               </div>
             );
@@ -877,20 +741,18 @@ export function BannerCarousel({
             : `Delivering hot from ${locationShortName}'s top kitchens`);
 
           // MOBILE FULL-BLEED BANNER MODE
-          if (isFullBleed && slide.mobileImageUrl) {
+          if (isFullBleed && (slide.mobileImageUrl || slide.imageUrl || slide.mobileVideoUrl || slide.videoUrl)) {
             return (
               <div
                 key={slide._id || `m-slide-${idx}`}
                 onClick={() => handleSlideClick(slide)}
                 className="w-full min-w-full flex-shrink-0 snap-center relative rounded-[28px] overflow-hidden aspect-[3/2] shadow-lg cursor-pointer"
               >
-                <Image
-                  src={slide.mobileImageUrl}
-                  alt={slide.title || "Banner"}
-                  fill
-                  unoptimized
+                <BannerMedia
+                  slide={slide}
+                  isDesktop={false}
+                  isFullBleed={true}
                   priority={idx === 0}
-                  className="object-cover object-center"
                 />
                 {!slide.hideText && (slide.title || slide.badgeText) && (
                   <div className={`absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent flex flex-col ${pos.container} p-4 z-10`}>
@@ -974,18 +836,12 @@ export function BannerCarousel({
                 className="w-full min-w-0 h-[150px] relative flex items-center justify-end cursor-pointer group"
                 title={`Tap to explore: ${slide.title}`}
               >
-                {slide.mediaType === "video" && slide.videoUrl ? (
-                  <video
-                    src={slide.videoUrl}
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    className="w-full h-full object-cover rounded-xl shadow-md border border-white/10"
-                  />
-                ) : (
-                  renderBlendedImage(slide, false)
-                )}
+                <BannerMedia
+                  slide={slide}
+                  isDesktop={false}
+                  isFullBleed={false}
+                  priority={idx === 0}
+                />
               </div>
             </div>
           );

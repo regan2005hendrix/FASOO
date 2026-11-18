@@ -5,6 +5,7 @@ import {
   insertOrderTrackingEvent,
   isValidUuid,
 } from "@/lib/deliveryAuth";
+import { OUT_OF_DUTY_MESSAGE } from "@/lib/deliveryWorkflow";
 
 export async function POST(
   _req: Request,
@@ -40,7 +41,7 @@ export async function POST(
       return NextResponse.json(
         {
           success: false,
-          error: "Switch your duty status to Online before selecting an open order.",
+          error: OUT_OF_DUTY_MESSAGE,
         },
         { status: 400 }
       );

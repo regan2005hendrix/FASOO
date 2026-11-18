@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useAuth } from "@/context/AuthContext";
+import { cacheDeliveryMe, getDeliveryPageCache } from "@/lib/deliveryPageCache";
 
 interface PartnerProfileData {
   id: string;
@@ -38,6 +39,14 @@ interface PartnerReview {
   review_text: string;
   created_at: string;
 }
+
+type ProfileMePayload = {
+  success: boolean;
+  isRegisteredPartner: boolean;
+  partner: PartnerProfileData | null;
+  stats: PartnerStatsData | null;
+  reviews: PartnerReview[];
+};
 
 function formatDateIst(iso: string): string {
   try {
@@ -79,32 +88,38 @@ export function DeliveryProfileClient() {
   const [feedback, setFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const loadProfile = useCallback(async () => {
-    setLoading(true);
+  const applyProfile = useCallback((p: PartnerProfileData, nextStats: PartnerStatsData | null, nextReviews: PartnerReview[], updateForm = true) => {
+    setPartner(p);
+    setStats(nextStats);
+    setReviews(nextReviews);
+    if (updateForm) {
+      setFormState({
+        fullName: p.full_name || "",
+        phoneNumber: p.phone_number || "",
+        residentialAddress: p.residential_address || "",
+        city: p.city || "Mumbai",
+        pincode: p.pincode || "400050",
+        vehicleType: p.vehicle_type || "Electric Scooter",
+        vehicleRegistration: p.vehicle_registration || "",
+      });
+    }
+  }, []);
+
+  const loadProfile = useCallback(async (showLoading = true) => {
+    if (showLoading) setLoading(true);
     try {
       const res = await fetch("/api/delivery/me", { cache: "no-store" });
-      const json = await res.json();
+      const json = (await res.json()) as ProfileMePayload & { schemaMissing?: boolean; error?: string };
       if (json.schemaMissing) {
-        setSchemaMissingMsg(json.error);
+        setSchemaMissingMsg(json.error || "Delivery database setup is incomplete.");
         setLoading(false);
         return;
       }
       if (res.ok && json.success) {
         setIsRegistered(Boolean(json.isRegisteredPartner));
         if (json.partner) {
-          const p = json.partner as PartnerProfileData;
-          setPartner(p);
-          setStats(json.stats);
-          setReviews(json.reviews || []);
-          setFormState({
-            fullName: p.full_name || "",
-            phoneNumber: p.phone_number || "",
-            residentialAddress: p.residential_address || "",
-            city: p.city || "Mumbai",
-            pincode: p.pincode || "400050",
-            vehicleType: p.vehicle_type || "Electric Scooter",
-            vehicleRegistration: p.vehicle_registration || "",
-          });
+          applyProfile(json.partner, json.stats, json.reviews || [], showLoading);
+          if (user?.id) cacheDeliveryMe(user.id, json);
         }
       }
     } catch {
@@ -112,15 +127,21 @@ export function DeliveryProfileClient() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [applyProfile, user?.id]);
 
   useEffect(() => {
     if (!authLoading && user) {
-      void loadProfile();
+      const cached = getDeliveryPageCache<ProfileMePayload, unknown>(user.id)?.me;
+      if (cached?.partner) {
+        setIsRegistered(true);
+        applyProfile(cached.partner, cached.stats, cached.reviews || []);
+        setLoading(false);
+      }
+      void loadProfile(!cached?.partner);
     } else if (!authLoading && !user) {
       setLoading(false);
     }
-  }, [authLoading, user, loadProfile]);
+  }, [authLoading, user, loadProfile, applyProfile]);
 
   const handleSaveDetails = async (e: React.FormEvent) => {
     e.preventDefault();

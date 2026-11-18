@@ -7,16 +7,19 @@ import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { OrderChatDrawer } from "@/components/OrderChatDrawer";
 import { DeliveryCharts } from "@/components/delivery/DeliveryCharts";
+import { cacheDeliveryMe, cacheDeliveryOrders, getDeliveryPageCache } from "@/lib/deliveryPageCache";
 import {
   DELIVERY_WORKFLOW_STEPS,
   RATING_LABELS,
   getNextPartnerStage,
   formatInr,
   formatIstDateTime,
+  OUT_OF_DUTY_MESSAGE,
 } from "@/lib/deliveryWorkflow";
 
 type DashboardSection =
   | "overview"
+  | "statistics"
   | "available"
   | "my_orders"
   | "active"
@@ -140,8 +143,17 @@ interface AssignedOrder {
   unreadMessagesCount: number;
 }
 
+type DashboardMePayload = {
+  isRegisteredPartner: boolean;
+  partner: PartnerRecord | null;
+  stats: PartnerStats | null;
+  charts: PartnerCharts | null;
+  reviews: PartnerReview[];
+};
+type DashboardOrdersPayload = { orders: AssignedOrder[]; availableOrders: AvailableOrder[] };
+
 const SECTION_TABS: Array<{ id: DashboardSection; label: string }> = [
-  { id: "overview", label: "Overview" },
+  { id: "overview", label: "Orders Home" },
   { id: "available", label: "Available Orders" },
   { id: "active", label: "Active" },
   { id: "my_orders", label: "My Orders" },
@@ -150,13 +162,15 @@ const SECTION_TABS: Array<{ id: DashboardSection; label: string }> = [
   { id: "performance", label: "Performance" },
   { id: "ratings", label: "Ratings" },
   { id: "history", label: "History" },
+  { id: "statistics", label: "Statistics" },
 ];
 
 const MOBILE_ORDER_SECTIONS: DashboardSection[] = [
   "available", "active", "my_orders", "completed", "history",
 ];
 const MOBILE_ORDER_LABELS: Record<DashboardSection, string> = {
-  overview: "Overview",
+  overview: "Orders Home",
+  statistics: "Statistics",
   available: "Available Orders",
   active: "Active Orders",
   my_orders: "My Orders",
@@ -180,7 +194,7 @@ function stageLabel(stage: string | null | undefined): string {
  * 7-stage sequential actions, COD verification, performance analytics, and customer chat.
  */
 export function DeliveryDashboardClient() {
-  const { user, openAuthModal } = useAuth();
+  const { user, isLoading: authLoading, openAuthModal } = useAuth();
   const [section, setSection] = useState<DashboardSection>("overview");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileOrdersOpen, setMobileOrdersOpen] = useState(false);
@@ -197,6 +211,7 @@ export function DeliveryDashboardClient() {
   const [availableOrders, setAvailableOrders] = useState<AvailableOrder[]>([]);
   const [bannerError, setBannerError] = useState("");
   const [bannerSuccess, setBannerSuccess] = useState("");
+  const [dutyNotice, setDutyNotice] = useState("");
   const [actionOrderId, setActionOrderId] = useState<string | null>(null);
   const [claimingOrderId, setClaimingOrderId] = useState<string | null>(null);
   const [togglingDuty, setTogglingDuty] = useState(false);
@@ -207,6 +222,14 @@ export function DeliveryDashboardClient() {
   const [codSubmitting, setCodSubmitting] = useState(false);
   const [chatOrder, setChatOrder] = useState<AssignedOrder | null>(null);
   const [historyQuery, setHistoryQuery] = useState("");
+
+  useEffect(() => {
+    if (!dutyNotice) return;
+    const timer = window.setTimeout(() => setDutyNotice(""), 5000);
+    return () => window.clearTimeout(timer);
+  }, [dutyNotice]);
+
+  const showOutOfDuty = () => setDutyNotice(OUT_OF_DUTY_MESSAGE);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -231,13 +254,16 @@ export function DeliveryDashboardClient() {
 
   const fetchDashboardData = useCallback(async () => {
     try {
-      const meRes = await fetch("/api/delivery/me", { cache: "no-store" });
+      const [meRes, ordRes] = await Promise.all([
+        fetch("/api/delivery/me", { cache: "no-store" }),
+        fetch("/api/delivery/orders", { cache: "no-store" }),
+      ]);
       if (meRes.status === 401) {
         setAuthRequired(true);
         setLoading(false);
         return;
       }
-      const meJson = await meRes.json();
+      const meJson = (await meRes.json()) as DashboardMePayload & { userEmail?: string };
       setAuthRequired(false);
 
       if (!meJson.isRegisteredPartner) {
@@ -253,23 +279,38 @@ export function DeliveryDashboardClient() {
       setStats(meJson.stats);
       setCharts(meJson.charts);
       setReviews(meJson.reviews || []);
+      if (user?.id) cacheDeliveryMe(user.id, meJson);
 
-      const ordRes = await fetch("/api/delivery/orders", { cache: "no-store" });
       if (ordRes.ok) {
-        const ordJson = await ordRes.json();
+        const ordJson = (await ordRes.json()) as DashboardOrdersPayload;
         setOrders(ordJson.orders || []);
         setAvailableOrders(ordJson.availableOrders || []);
+        if (user?.id) cacheDeliveryOrders(user.id, ordJson);
       }
     } catch {
       setBannerError("Could not sync delivery workspace. Pull or click Refresh.");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user?.id]);
 
   useEffect(() => {
+    if (authLoading) return;
+    if (user?.id) {
+      const cached = getDeliveryPageCache<DashboardMePayload, DashboardOrdersPayload>(user.id);
+      if (cached?.me?.isRegisteredPartner && cached.me.partner && cached.me.stats && cached.me.charts && cached.orders) {
+        setIsRegisteredPartner(true);
+        setPartner(cached.me.partner);
+        setStats(cached.me.stats);
+        setCharts(cached.me.charts);
+        setReviews(cached.me.reviews || []);
+        setOrders(cached.orders.orders || []);
+        setAvailableOrders(cached.orders.availableOrders || []);
+        setLoading(false);
+      }
+    }
     void fetchDashboardData();
-  }, [fetchDashboardData, user?.id]);
+  }, [authLoading, fetchDashboardData, user?.id]);
 
   // Real-time Supabase subscriptions for immediate order, COD, rating, and message updates
   useEffect(() => {
@@ -383,6 +424,10 @@ export function DeliveryDashboardClient() {
   };
 
   const handleClaimOrder = async (order: AvailableOrder) => {
+    if (!partner?.is_online) {
+      showOutOfDuty();
+      return;
+    }
     if (claimingOrderId) return;
     setClaimingOrderId(order.id);
     setBannerError("");
@@ -393,6 +438,7 @@ export function DeliveryDashboardClient() {
       });
       const json = await res.json();
       if (!res.ok) {
+        if (json.error === OUT_OF_DUTY_MESSAGE) showOutOfDuty();
         if (json.alreadyClaimed) {
           setAvailableOrders((prev) => prev.filter((o) => o.id !== order.id));
         }
@@ -416,6 +462,10 @@ export function DeliveryDashboardClient() {
   };
 
   const handleAdvanceStage = async (order: AssignedOrder, targetStage: string) => {
+    if (!partner?.is_online) {
+      showOutOfDuty();
+      return;
+    }
     setActionOrderId(order.id);
     setBannerError("");
     setBannerSuccess("");
@@ -432,6 +482,7 @@ export function DeliveryDashboardClient() {
       });
       const json = await res.json();
       if (!res.ok) {
+        if (json.error === OUT_OF_DUTY_MESSAGE) showOutOfDuty();
         setBannerError(json.error || "Failed to update order stage.");
       } else {
         setBannerSuccess(`Order #${order.order_number} updated to ${stageLabel(targetStage)}.`);
@@ -445,6 +496,10 @@ export function DeliveryDashboardClient() {
   };
 
   const openCodModal = (order: AssignedOrder) => {
+    if (!partner?.is_online) {
+      showOutOfDuty();
+      return;
+    }
     setCodOrderModal(order);
     setCodAmountInput(String(order.codCollection?.expected_amount ?? order.grand_total));
     setCodNotesInput("");
@@ -453,6 +508,10 @@ export function DeliveryDashboardClient() {
 
   const handleSubmitCod = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!partner?.is_online) {
+      showOutOfDuty();
+      return;
+    }
     if (!codOrderModal || codSubmitting) return;
     setCodSubmitting(true);
     setBannerError("");
@@ -467,6 +526,7 @@ export function DeliveryDashboardClient() {
       });
       const json = await res.json();
       if (!res.ok) {
+        if (json.error === OUT_OF_DUTY_MESSAGE) showOutOfDuty();
         setBannerError(json.error || "COD collection confirmation failed.");
         if (json.partialFlagged || json.mismatch) {
           setCodOrderModal(null);
@@ -648,7 +708,7 @@ export function DeliveryDashboardClient() {
                   <button type="button" aria-current={section === "overview" ? "page" : undefined}
                     onClick={() => selectMobileSection("overview")}
                     className={`w-full rounded-xl px-4 py-3 text-left text-sm font-bold ${section === "overview" ? "bg-[#ECE4F9]" : "hover:bg-[#ECE4F9]/70"}`}>
-                    Overview
+                    Orders Home
                   </button>
                   <button type="button" aria-expanded={mobileOrdersOpen} aria-controls="delivery-mobile-orders"
                     onClick={() => setMobileOrdersOpen((open) => !open)}
@@ -672,11 +732,11 @@ export function DeliveryDashboardClient() {
                     </div>
                   )}
                   <div className="my-1 border-t border-[#0A1068]/10" />
-                  {(["cod", "performance", "ratings"] as DashboardSection[]).map((id) => (
+                  {(["statistics", "cod", "performance", "ratings"] as DashboardSection[]).map((id) => (
                     <button key={id} type="button" aria-current={section === id ? "page" : undefined}
                       onClick={() => selectMobileSection(id)}
                       className={`w-full rounded-xl px-4 py-3 text-left text-sm font-bold ${section === id ? "bg-[#ECE4F9]" : "hover:bg-[#ECE4F9]/70"}`}>
-                      {id === "cod" ? "COD Ledger" : id === "performance" ? "Performance" : "Ratings"}
+                      {MOBILE_ORDER_LABELS[id]}
                     </button>
                   ))}
                   <Link href="/delivery/profile" onClick={() => setMobileMenuOpen(false)}
@@ -773,10 +833,13 @@ export function DeliveryDashboardClient() {
           </div>
         )}
 
-        {/* OVERVIEW SECTION */}
-        {section === "overview" && (
-          <div className="space-y-6">
-            {/* Primary Live Priority Strip */}
+        {/* STATISTICS */}
+        {section === "statistics" && (
+          <section className="space-y-4">
+            <div>
+              <h2 className="text-xl font-black text-[#0A1068]">Delivery Statistics</h2>
+              <p className="text-xs text-[#0A1068]/65">Your assignments, completed deliveries, ratings, and cash summary.</p>
+            </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
               <KpiCard label="Total Assigned" value={stats.totalAssignedOrders} />
               <KpiCard label="Accepted Orders" value={stats.totalAcceptedOrders} />
@@ -808,8 +871,13 @@ export function DeliveryDashboardClient() {
                 sub={`${stats.collectedCodCount} settlements`}
               />
             </div>
+          </section>
+        )}
 
-            {/* Active Deliveries Quick Action Queue inside Overview */}
+        {/* ORDERS HOME */}
+        {section === "overview" && (
+          <div className="space-y-6">
+            {/* Active Deliveries Quick Action Queue */}
             <section className="rounded-3xl bg-white border border-[#0A1068]/10 p-5 shadow-xs space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <div>
@@ -1272,6 +1340,12 @@ export function DeliveryDashboardClient() {
         )}
       </main>
 
+      {dutyNotice && (
+        <div role="alert" className="fixed bottom-5 left-4 right-4 z-50 mx-auto max-w-md rounded-2xl bg-[#0A1068] px-5 py-4 text-sm font-bold text-white shadow-2xl ring-2 ring-[#CCFF00]">
+          {dutyNotice}
+        </div>
+      )}
+
       {/* COD Confirmation Modal */}
       {codOrderModal && (
         <div
@@ -1453,7 +1527,7 @@ function AvailableOrderCard({
 
       <button
         type="button"
-        disabled={!isAccountActive || !isOnline || isClaiming}
+        disabled={!isAccountActive || isClaiming}
         onClick={() => onClaim(order)}
         className="w-full min-h-[44px] px-4 rounded-xl bg-[#0A1068] text-[#CCFF00] text-xs font-black hover:bg-[#0d1582] transition-colors disabled:opacity-45 cursor-pointer"
       >

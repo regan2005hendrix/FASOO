@@ -10,6 +10,7 @@ import {
   DELIVERY_WORKFLOW_STEPS,
   DeliveryStage,
   mapStageToOrderStatus,
+  OUT_OF_DUTY_MESSAGE,
 } from "@/lib/deliveryWorkflow";
 
 const STAGE_TIMESTAMP_COL: Record<string, string> = {
@@ -42,6 +43,12 @@ export async function POST(
     if (ctx.partner.account_status !== "active") {
       return NextResponse.json(
         { success: false, error: "Your delivery partner account is currently inactive." },
+        { status: 403 }
+      );
+    }
+    if (!ctx.partner.is_online) {
+      return NextResponse.json(
+        { success: false, error: OUT_OF_DUTY_MESSAGE },
         { status: 403 }
       );
     }

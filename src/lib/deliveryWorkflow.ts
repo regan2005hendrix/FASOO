@@ -12,6 +12,8 @@ export type DeliveryStage =
   | "refunded"
   | "payment_failed";
 
+export const OUT_OF_DUTY_MESSAGE = "You are out of duty. Please switch Online to continue with this delivery.";
+
 export interface DeliveryStageStep {
   key: DeliveryStage;
   partnerActionLabel: string;

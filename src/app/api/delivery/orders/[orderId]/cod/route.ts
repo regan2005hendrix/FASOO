@@ -5,6 +5,7 @@ import {
   insertOrderTrackingEvent,
   isValidUuid,
 } from "@/lib/deliveryAuth";
+import { OUT_OF_DUTY_MESSAGE } from "@/lib/deliveryWorkflow";
 
 export async function POST(
   req: Request,
@@ -27,6 +28,12 @@ export async function POST(
     if (ctx.partner.account_status !== "active") {
       return NextResponse.json(
         { success: false, error: "Inactive partner accounts cannot collect payments." },
+        { status: 403 }
+      );
+    }
+    if (!ctx.partner.is_online) {
+      return NextResponse.json(
+        { success: false, error: OUT_OF_DUTY_MESSAGE },
         { status: 403 }
       );
     }

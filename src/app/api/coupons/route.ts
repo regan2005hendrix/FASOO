@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { client } from '@/sanity/lib/client';
+import { DEFAULT_COUPONS } from '@/lib/cms-defaults';
 
 export const revalidate = 60;
 export const dynamic = 'force-dynamic';
@@ -24,89 +25,6 @@ export interface SanityCoupon {
   isExpired?: boolean;
   remainingText?: string;
 }
-
-export const DEFAULT_COUPONS: SanityCoupon[] = [
-  {
-    id: 'default-first20',
-    code: 'FIRST20',
-    title: 'First Order Special: 20% OFF',
-    description: 'Get flat 20% discount on your order (up to ₹150 off)',
-    discountType: 'percent',
-    discountValue: 20,
-    minOrder: 0,
-    maxDiscount: 150,
-    isActive: true,
-    badgeText: 'FIRST ORDER',
-    validityType: 'always',
-    isSingleUsePerUser: true,
-    isExpired: false,
-    remainingText: 'Ongoing Offer',
-  },
-  {
-    id: 'default-freedel',
-    code: 'FREEDEL',
-    title: 'Free Delivery on ₹399+',
-    description: 'Save ₹35 delivery partner fee on orders above ₹399',
-    discountType: 'free_delivery',
-    discountValue: 35,
-    minOrder: 399,
-    maxDiscount: 35,
-    isActive: true,
-    badgeText: 'FREE DELIVERY',
-    validityType: 'always',
-    isSingleUsePerUser: false,
-    isExpired: false,
-    remainingText: 'Ongoing Offer',
-  },
-  {
-    id: 'default-dinner40',
-    code: 'DINNER40',
-    title: 'Dinner Feast: 40% OFF',
-    description: 'Save 40% on dinner orders above ₹499 (up to ₹250)',
-    discountType: 'percent',
-    discountValue: 40,
-    minOrder: 499,
-    maxDiscount: 250,
-    isActive: true,
-    badgeText: '40% OFF',
-    validityType: 'always',
-    isSingleUsePerUser: true,
-    isExpired: false,
-    remainingText: 'Ongoing Offer',
-  },
-  {
-    id: 'default-family500',
-    code: 'FAMILY500',
-    title: 'Family Feast Combo: Flat ₹500 OFF',
-    description: 'Flat ₹500 off on gourmet family meals and multi-dish combos above ₹1499',
-    discountType: 'flat',
-    discountValue: 500,
-    minOrder: 1499,
-    maxDiscount: 500,
-    isActive: true,
-    badgeText: 'FLAT ₹500',
-    validityType: 'always',
-    isSingleUsePerUser: true,
-    isExpired: false,
-    remainingText: 'Ongoing Offer',
-  },
-  {
-    id: 'default-fasoo100',
-    code: 'FASOO100',
-    title: 'Gourmet Welcome: Flat ₹100 OFF',
-    description: 'Flat ₹100 discount on orders above ₹599',
-    discountType: 'flat',
-    discountValue: 100,
-    minOrder: 599,
-    maxDiscount: 100,
-    isActive: true,
-    badgeText: 'FLAT ₹100',
-    validityType: 'always',
-    isSingleUsePerUser: true,
-    isExpired: false,
-    remainingText: 'Ongoing Offer',
-  },
-];
 
 function calculateExpiryAndRemaining(item: any): { isExpired: boolean; validUntilDate?: Date; remainingText: string } {
   const now = Date.now();

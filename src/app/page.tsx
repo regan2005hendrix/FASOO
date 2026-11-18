@@ -8,10 +8,11 @@ import { createClient } from "@/lib/supabase/client";
 import { useFocusTrap } from "@/lib/useFocusTrap";
 import { ReferralModal } from "@/components/referrals/ReferralModal";
 import { BannerCarousel } from "@/components/banner/BannerCarousel";
-import { SanityBannerSlide, DEFAULT_BANNER } from "@/app/api/banners/route";
-import { HomeSectionConfig, DEFAULT_HOME_SECTIONS } from "@/app/api/layout/route";
-import { SanityDishItem } from "@/app/api/dishes/route";
-import { SanityCoupon, DEFAULT_COUPONS } from "@/app/api/coupons/route";
+import type { SanityBannerSlide } from "@/app/api/banners/route";
+import type { HomeSectionConfig } from "@/app/api/layout/route";
+import type { SanityDishItem } from "@/app/api/dishes/route";
+import type { SanityCoupon } from "@/app/api/coupons/route";
+import { DEFAULT_BANNER, DEFAULT_COUPONS, DEFAULT_HOME_SECTIONS } from "@/lib/cms-defaults";
 import { FoodPriceOverride } from "@/app/api/prices/route";
 import {
   slugify,
@@ -360,6 +361,7 @@ export interface FoodItem {
   description: string;
   ingredients: string[];
   options?: FoodOption[];
+  menuItems?: FoodItem[];
 }
 
 export interface Category {
@@ -2572,6 +2574,45 @@ export default function HomePage({
     showToast("Coupon removed");
   };
 
+  // Dynamic restaurant menus synced from Sanity CMS with instant fallback to static menus
+  const dynamicRestaurantMenus = useMemo<Record<string, FoodItem[]>>(() => {
+    const menus: Record<string, FoodItem[]> = { ...restaurantMenus };
+    dynamicRestaurants.forEach((rest: any) => {
+      if (Array.isArray(rest.menuItems) && rest.menuItems.length > 0) {
+        const fullDishes: FoodItem[] = rest.menuItems.map((dish: any) => ({
+          id: dish.id,
+          name: dish.name || '',
+          dishTitle: dish.dishTitle || dish.name || '',
+          restaurantId: dish.restaurantId || rest.id,
+          restaurantName: dish.restaurantName || rest.name,
+          cuisine: dish.cuisine || rest.cuisine || 'Gourmet',
+          price: typeof dish.price === 'number' ? dish.price : 0,
+          originalPrice: dish.originalPrice,
+          rating: dish.rating || rest.rating || '4.7',
+          ratingCount: dish.ratingCount || rest.ratingCount || '2K+',
+          timing: dish.timing || rest.timing || '25–35 min',
+          pickupTiming: dish.pickupTiming || rest.pickupTiming || '15–20 min',
+          deliveryFee: dish.deliveryFee || rest.deliveryFee || '₹0 delivery',
+          discountBadge: dish.discountBadge,
+          hasOffer: Boolean(dish.originalPrice && dish.originalPrice > dish.price),
+          image: dish.image || rest.image || '/assets/dish-nori-clean.png',
+          mobileImage: dish.mobileImage || dish.image || rest.mobileImage || rest.image || '/assets/dish-nori-clean.png',
+          videoUrl: dish.videoUrl || rest.videoUrl,
+          isVeg: Boolean(dish.isVeg),
+          hasEgg: Boolean(dish.hasEgg),
+          description: dish.description || '',
+          ingredients: dish.ingredients || [],
+          options: dish.options || [],
+        }));
+        menus[rest.id] = fullDishes;
+        if (rest.restaurantId && rest.restaurantId !== rest.id) {
+          menus[rest.restaurantId] = fullDishes;
+        }
+      }
+    });
+    return menus;
+  }, [dynamicRestaurants]);
+
   // Comprehensive catalog of all available dishes across all menus
   const allAvailableDishes = useMemo(() => {
     const list: FoodItem[] = [];
@@ -2582,7 +2623,7 @@ export default function HomePage({
       list.push(heroPromoDish);
     }
 
-    Object.values(restaurantMenus).forEach((menu) => {
+    Object.values(dynamicRestaurantMenus).forEach((menu) => {
       menu.forEach((dish) => {
         if (!seenIds.has(dish.id)) {
           seenIds.add(dish.id);
@@ -2592,7 +2633,7 @@ export default function HomePage({
     });
 
     return list;
-  }, [heroPromoDish, restaurantMenus]);
+  }, [heroPromoDish, dynamicRestaurantMenus]);
 
   // Multi-attribute live search index
   const searchResults = useMemo(() => {
@@ -2624,7 +2665,7 @@ export default function HomePage({
       const matchName = rest.name.toLowerCase().includes(q);
       const matchCuisine = rest.cuisine.toLowerCase().includes(q);
       const matchDesc = (rest.description || "").toLowerCase().includes(q);
-      const menu = restaurantMenus[rest.id] || [];
+      const menu = dynamicRestaurantMenus[rest.id] || [];
       const matchMenu = menu.some(
         (d) =>
           (!isVegActive || d.isVeg) &&
@@ -2641,7 +2682,7 @@ export default function HomePage({
       totalCount: matchedRestaurants.length + matchedDishes.length,
       isActive: true,
     };
-  }, [searchQuery, isVegOnly, activeFilter, allAvailableDishes, restaurantMenus]);
+  }, [searchQuery, isVegOnly, activeFilter, allAvailableDishes, dynamicRestaurantMenus]);
 
   const filteredRestaurants = useMemo(() => {
     const list = dynamicRestaurants.length > 0 ? dynamicRestaurants : allRestaurants;
@@ -2652,7 +2693,7 @@ export default function HomePage({
         const matchName = rest.name.toLowerCase().includes(q);
         const matchCuisine = rest.cuisine.toLowerCase().includes(q);
         const matchDish = (rest.dishTitle || rest.name).toLowerCase().includes(q);
-        const menu = restaurantMenus[rest.id] || [];
+        const menu = dynamicRestaurantMenus[rest.id] || [];
         const matchMenu = menu.some(
           (d) =>
             d.name.toLowerCase().includes(q) ||
@@ -3356,7 +3397,7 @@ export default function HomePage({
   // RESTAURANT MENU VIEW (VIDEO REFERENCE AT 00:03 - 00:17)
   // ===========================================================================
   const renderRestaurantMenuView = (restaurant: FoodItem) => {
-    const rawList = restaurantMenus[restaurant.id] || [restaurant];
+    const rawList = dynamicRestaurantMenus[restaurant.id] || dynamicRestaurantMenus[restaurant.restaurantId || ""] || restaurantMenus[restaurant.id] || [restaurant];
     const menuItems = rawList.filter((item) => {
       if (isVegOnly && !item.isVeg) return false;
       return true;

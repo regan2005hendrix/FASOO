@@ -5,6 +5,29 @@ import { urlForImage } from '@/sanity/lib/image';
 export const revalidate = 60;
 export const dynamic = 'force-dynamic';
 
+export interface SanityRestaurantDish {
+  id: string;
+  name: string;
+  dishTitle?: string;
+  restaurantId: string;
+  restaurantName: string;
+  cuisine?: string;
+  price: number;
+  originalPrice?: number;
+  rating?: string;
+  ratingCount?: string;
+  timing?: string;
+  deliveryFee?: string;
+  discountBadge?: string;
+  isVeg: boolean;
+  hasEgg?: boolean;
+  description: string;
+  image: string;
+  mobileImage?: string;
+  videoUrl?: string;
+  displayOrder: number;
+}
+
 export interface SanityRestaurantItem {
   id: string;
   name: string;
@@ -27,6 +50,7 @@ export interface SanityRestaurantItem {
   mobileVideoUrl?: string;
   description: string;
   displayOrder: number;
+  menuItems?: SanityRestaurantDish[];
 }
 
 export async function GET() {
@@ -52,7 +76,29 @@ export async function GET() {
       "mobileVideoFileUrl": mobileVideoFile.asset->url,
       mobileVideoUrl,
       description,
-      displayOrder
+      displayOrder,
+      menuItems[]-> {
+        _id,
+        name,
+        dishId,
+        restaurantName,
+        category,
+        price,
+        originalPrice,
+        isDiscountActive,
+        discountStartsAt,
+        discountEndsAt,
+        badgeText,
+        isVeg,
+        hasEgg,
+        description,
+        image,
+        mobileImage,
+        "videoFileUrl": videoFile.asset->url,
+        videoUrl,
+        displayOrder,
+        isAvailable
+      }
     }`;
 
     const raw = await client.fetch(groq);
@@ -77,6 +123,44 @@ export async function GET() {
 
       const restId = r.slug?.current || r.name.toLowerCase().replace(/[^a-z0-9]/g, '-');
 
+      const mappedMenuItems: SanityRestaurantDish[] = Array.isArray(r.menuItems)
+        ? r.menuItems
+            .filter((item: any) => item && (item.isAvailable === undefined || item.isAvailable === true))
+            .map((item: any, itemIdx: number) => {
+              let dishImg = '';
+              if (item.image?.asset) {
+                try {
+                  dishImg = urlForImage(item.image)?.width(600)?.height(500)?.fit('crop')?.url() || '';
+                } catch { }
+              }
+              let dishMobileImg = '';
+              if (item.mobileImage?.asset) {
+                try {
+                  dishMobileImg = urlForImage(item.mobileImage)?.width(500)?.height(500)?.fit('crop')?.url() || '';
+                } catch { }
+              }
+              const dishId = item.dishId || item._id;
+              return {
+                id: dishId,
+                name: item.name || '',
+                dishTitle: item.name || '',
+                restaurantId: restId,
+                restaurantName: item.restaurantName || r.name || 'Kitchen Brand',
+                cuisine: item.category || r.cuisine || 'Gourmet',
+                price: typeof item.price === 'number' ? item.price : 0,
+                originalPrice: typeof item.originalPrice === 'number' ? item.originalPrice : undefined,
+                discountBadge: item.badgeText || undefined,
+                isVeg: Boolean(item.isVeg),
+                hasEgg: Boolean(item.hasEgg),
+                description: item.description || '',
+                image: dishImg || imageUrl || '/assets/dish-nori-clean.png',
+                mobileImage: dishMobileImg || dishImg || mobileImageUrl || imageUrl || '/assets/dish-nori-clean.png',
+                videoUrl: item.videoFileUrl || item.videoUrl || undefined,
+                displayOrder: typeof item.displayOrder === 'number' ? item.displayOrder : itemIdx + 1,
+              };
+            })
+        : [];
+
       return {
         id: restId,
         restaurantId: restId,
@@ -99,6 +183,7 @@ export async function GET() {
         mobileVideoUrl: r.mobileVideoFileUrl || r.mobileVideoUrl || r.videoFileUrl || r.videoUrl || undefined,
         description: r.description || '',
         displayOrder: typeof r.displayOrder === 'number' ? r.displayOrder : idx + 1,
+        menuItems: mappedMenuItems,
       };
     });
 

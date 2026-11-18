@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { client } from '@/sanity/lib/client';
 import { urlForImage } from '@/sanity/lib/image';
+import { DEFAULT_BANNER } from '@/lib/cms-defaults';
 
 export const revalidate = 30; // ISR cache for 30 seconds
 export const dynamic = 'force-dynamic';
@@ -32,30 +33,6 @@ export interface SanityBannerSlide {
   ctaLink: string;
   displayOrder: number;
 }
-
-export const DEFAULT_BANNER: SanityBannerSlide = {
-  _id: 'default-hero-spaghetti',
-  title: 'Up to 40% off dinner!',
-  subtitle: "Handpicked offers from Bandra West's top kitchens delivered in under 35 minutes.",
-  badgeText: 'LIMITED-TIME OFFER',
-  ratingText: undefined, // Zero hardcoded rating badge
-  bannerLayout: 'split',
-  hideText: false,
-  textPosition: 'center-left',
-  btnStyle: 'pill',
-  btnSize: 'md',
-  btnColor: 'auto',
-  imageBlendMode: 'feather',
-  mediaType: 'image',
-  imageUrl: '/assets/hero-dish-clean.webp',
-  videoUrl: null,
-  mobileVideoUrl: null,
-  theme: 'gold',
-  textColor: 'dark',
-  ctaText: "Order Chef's Spaghetti Special",
-  ctaLink: '/?dish=spaghetti',
-  displayOrder: 99,
-};
 
 export async function GET() {
   try {

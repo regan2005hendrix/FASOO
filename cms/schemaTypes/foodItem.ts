@@ -27,10 +27,42 @@ export const foodItemType = defineType({
       validation: (rule) => rule.required(),
     }),
     defineField({
+      name: 'restaurantRef',
+      title: 'Linked Kitchen / Restaurant',
+      type: 'reference',
+      to: [{ type: 'restaurant' }],
+      description: 'Select the kitchen this dish belongs to (Si Nonna\'s, The Smash House, etc.)',
+    }),
+    defineField({
       name: 'category',
       title: 'Food Category',
       type: 'string',
       description: 'Category slug (e.g. burgers, pizza, indian, healthy, dessert, pasta, biryani)',
+    }),
+    defineField({
+      name: 'displayOrder',
+      title: 'Menu Position / Sequence (1st, 2nd, 3rd...)',
+      type: 'number',
+      description: 'Position of this item on the restaurant menu',
+      initialValue: 1,
+    }),
+    defineField({
+      name: 'isVeg',
+      title: 'Vegetarian (Green Indicator)',
+      type: 'boolean',
+      initialValue: true,
+    }),
+    defineField({
+      name: 'hasEgg',
+      title: 'Contains Egg',
+      type: 'boolean',
+      initialValue: false,
+    }),
+    defineField({
+      name: 'description',
+      title: 'Culinary Description',
+      type: 'text',
+      rows: 2,
     }),
 
     // PRICING CONTROLS
@@ -125,6 +157,31 @@ export const foodItemType = defineType({
       initialValue: true,
     }),
   ],
+  orderings: [
+    {
+      title: 'Kitchen & Menu Sequence',
+      name: 'restaurantOrder',
+      by: [
+        { field: 'restaurantName', direction: 'asc' },
+        { field: 'displayOrder', direction: 'asc' },
+      ],
+    },
+    {
+      title: 'Item Name (A-Z)',
+      name: 'nameAsc',
+      by: [{ field: 'name', direction: 'asc' }],
+    },
+    {
+      title: 'Price (Lowest First)',
+      name: 'priceAsc',
+      by: [{ field: 'price', direction: 'asc' }],
+    },
+    {
+      title: 'Price (Highest First)',
+      name: 'priceDesc',
+      by: [{ field: 'price', direction: 'desc' }],
+    },
+  ],
   preview: {
     select: {
       title: 'name',
@@ -132,8 +189,9 @@ export const foodItemType = defineType({
       price: 'price',
       originalPrice: 'originalPrice',
       discountEndsAt: 'discountEndsAt',
+      media: 'image',
     },
-    prepare({ title, subtitle, price, originalPrice, discountEndsAt }) {
+    prepare({ title, subtitle, price, originalPrice, discountEndsAt, media }) {
       const priceText = originalPrice && originalPrice > price
         ? `₹${price} (was ₹${originalPrice})`
         : `₹${price}`;
@@ -147,6 +205,7 @@ export const foodItemType = defineType({
       return {
         title: title || 'Menu Item',
         subtitle: `${subtitle || 'Kitchen'} • ${priceText}${expiryText}`,
+        media,
       };
     },
   },

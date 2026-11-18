@@ -137,6 +137,21 @@ export const restaurantType = defineType({
       type: 'text',
       rows: 2,
     }),
+
+    // ORDERABLE RESTAURANT MENU DISHES
+    defineField({
+      name: 'menuItems',
+      title: 'Restaurant Menu Dishes (Drag to Reorder: 1st, 2nd, 3rd...)',
+      description: 'Add dishes and arrange their exact display order (1, 2, 3...). The order here controls how the menu is displayed on the website.',
+      type: 'array',
+      of: [
+        {
+          type: 'reference',
+          to: [{ type: 'foodItem' }],
+        },
+      ],
+    }),
+
     defineField({
       name: 'displayOrder',
       title: 'Display Sequence (1 = first, 2 = second, etc.)',
@@ -155,11 +170,13 @@ export const restaurantType = defineType({
       title: 'name',
       subtitle: 'cuisine',
       media: 'image',
+      menuItems: 'menuItems',
     },
-    prepare({ title, subtitle, media }) {
+    prepare({ title, subtitle, media, menuItems }) {
+      const count = Array.isArray(menuItems) ? menuItems.length : 0;
       return {
         title: title || 'Kitchen / Restaurant',
-        subtitle: subtitle ? `Cuisine: ${subtitle}` : 'Cloud Kitchen',
+        subtitle: `${subtitle ? `Cuisine: ${subtitle}` : 'Cloud Kitchen'} • ${count} menu dishes`,
         media,
       };
     },

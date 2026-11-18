@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { client } from '@/sanity/lib/client';
+import { DEFAULT_HOME_SECTIONS } from '@/lib/cms-defaults';
 
 export const revalidate = 30; // ISR cache for 30 seconds
 export const dynamic = 'force-dynamic';
@@ -11,14 +12,6 @@ export interface HomeSectionConfig {
   enabled: boolean;
   customTitle?: string;
 }
-
-export const DEFAULT_HOME_SECTIONS: HomeSectionConfig[] = [
-  { sectionId: 'banners', enabled: true },
-  { sectionId: 'categories', enabled: true },
-  { sectionId: 'restaurants', enabled: true },
-  { sectionId: 'curatedDishes', enabled: true },
-  { sectionId: 'referral', enabled: true },
-];
 
 export async function GET() {
   try {

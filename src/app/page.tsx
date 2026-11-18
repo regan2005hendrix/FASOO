@@ -686,11 +686,11 @@ const heroPromoDish: FoodItem = {
 // Category items
 const categories: Category[] = [
   { id: "cat-pizza", label: "Pizza", image: "/assets/food-pizza-clean.png", count: "", foodItem: allRestaurants[1] },
-  { id: "cat-indian", label: "Indian", image: "/assets/food-indian-clean.png", count: "", foodItem: allRestaurants[2] },
+  { id: "cat-indian", label: "Indian", image: "/assets/category-generated/indian-desktop.webp", mobileImage: "/assets/category-generated/indian-mobile.webp", count: "", foodItem: allRestaurants[2] },
   { id: "cat-burgers", label: "Burgers", image: "/assets/food-burger-clean.png", count: "", foodItem: allRestaurants[3] },
-  { id: "cat-healthy", label: "Healthy", image: "/assets/food-healthy-clean.png", count: "", foodItem: allRestaurants[4] },
-  { id: "cat-dessert", label: "Dessert", image: "/assets/food-dessert-clean.png", count: "", foodItem: allRestaurants[5] },
-  { id: "cat-pasta", label: "Pasta", image: "/assets/hero-dish-clean.png", count: "", foodItem: allRestaurants[6] },
+  { id: "cat-healthy", label: "Healthy", image: "/assets/category-generated/healthy-desktop.webp", mobileImage: "/assets/category-generated/healthy-mobile.webp", count: "", foodItem: allRestaurants[4] },
+  { id: "cat-dessert", label: "Dessert", image: "/assets/category-generated/dessert-desktop.webp", mobileImage: "/assets/category-generated/dessert-mobile.webp", count: "", foodItem: allRestaurants[5] },
+  { id: "cat-pasta", label: "Pasta", image: "/assets/category-generated/pasta-desktop.webp", mobileImage: "/assets/category-generated/pasta-mobile.webp", count: "", foodItem: allRestaurants[6] },
   { id: "cat-biryani", label: "Biryani", image: "/assets/food-biryani-clean.png", count: "", foodItem: allRestaurants[7] },
   { id: "cat-cold-drinks", label: "Cold Drinks", image: "/assets/food-colddrinks-clean.png", count: "", foodItem: allRestaurants[8] },
 ];

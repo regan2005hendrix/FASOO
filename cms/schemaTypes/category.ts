@@ -35,7 +35,7 @@ export const categoryType = defineType({
       options: {
         hotspot: true,
       },
-      description: 'Desktop category image (e.g. 300 × 300 px or 4:3)',
+      description: 'Desktop category image, 5:4 ratio (160 × 128 px for an 80 × 64 px tile)',
     }),
     defineField({
       name: 'mobileImage',
@@ -44,7 +44,7 @@ export const categoryType = defineType({
       options: {
         hotspot: true,
       },
-      description: 'Dedicated mobile category icon / image (e.g. 160 × 160 px square)',
+      description: 'Mobile category image, approximately 6:5 ratio (122 × 102 px for a 61 × 51 px tile)',
     }),
     defineField({
       name: 'displayOrder',

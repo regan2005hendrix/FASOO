@@ -37,13 +37,13 @@ export async function GET() {
       let imageUrl = '';
       if (cat.image?.asset) {
         try {
-          imageUrl = urlForImage(cat.image)?.width(300)?.height(300)?.fit('crop')?.url() || '';
+          imageUrl = urlForImage(cat.image)?.width(160)?.height(128)?.fit('crop')?.url() || '';
         } catch { }
       }
       let mobileImageUrl = '';
       if (cat.mobileImage?.asset) {
         try {
-          mobileImageUrl = urlForImage(cat.mobileImage)?.width(160)?.height(160)?.fit('crop')?.url() || '';
+          mobileImageUrl = urlForImage(cat.mobileImage)?.width(122)?.height(102)?.fit('crop')?.url() || '';
         } catch { }
       }
       const rawCount = typeof cat.placeCount === 'string' ? cat.placeCount.trim() : '';

@@ -10,7 +10,7 @@
     "deploy": "sanity deploy"
   },
   "dependencies": {
-    "sanity": "^3.77.0",
+    "sanity": "^6.24.0",
     "styled-components": "^6.1.15"
   }
 }

@@ -11,6 +11,7 @@ export interface SanityCategoryItem {
   slug: string;
   placeCount: string;
   imageUrl: string;
+  mobileImageUrl?: string;
   displayOrder: number;
 }
 
@@ -22,6 +23,7 @@ export async function GET() {
       slug,
       placeCount,
       image,
+      mobileImage,
       displayOrder
     }`;
 
@@ -35,7 +37,13 @@ export async function GET() {
       let imageUrl = '';
       if (cat.image?.asset) {
         try {
-          imageUrl = urlForImage(cat.image)?.width(200)?.height(200)?.fit('crop')?.url() || '';
+          imageUrl = urlForImage(cat.image)?.width(300)?.height(300)?.fit('crop')?.url() || '';
+        } catch { }
+      }
+      let mobileImageUrl = '';
+      if (cat.mobileImage?.asset) {
+        try {
+          mobileImageUrl = urlForImage(cat.mobileImage)?.width(160)?.height(160)?.fit('crop')?.url() || '';
         } catch { }
       }
       const rawCount = typeof cat.placeCount === 'string' ? cat.placeCount.trim() : '';
@@ -45,6 +53,7 @@ export async function GET() {
         slug: cat.slug?.current || cat.name.toLowerCase().replace(/\s+/g, '-'),
         placeCount: rawCount,
         imageUrl,
+        mobileImageUrl: mobileImageUrl || imageUrl,
         displayOrder: cat.displayOrder ?? 99,
       };
     });

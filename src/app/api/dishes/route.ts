@@ -15,6 +15,9 @@ export interface SanityDishItem {
   badgeText: string;
   description: string;
   imageUrl: string;
+  mobileImageUrl?: string;
+  videoUrl?: string;
+  mobileVideoUrl?: string;
 }
 
 export async function GET() {
@@ -28,7 +31,12 @@ export async function GET() {
       isVeg,
       badgeText,
       description,
-      image
+      image,
+      mobileImage,
+      "videoFileUrl": videoFile.asset->url,
+      videoUrl,
+      "mobileVideoFileUrl": mobileVideoFile.asset->url,
+      mobileVideoUrl
     }`;
 
     const raw = await client.fetch(groq);
@@ -40,7 +48,13 @@ export async function GET() {
       let imageUrl = '';
       if (d.image?.asset) {
         try {
-          imageUrl = urlForImage(d.image)?.width(400)?.height(300)?.fit('crop')?.url() || '';
+          imageUrl = urlForImage(d.image)?.width(800)?.height(600)?.fit('crop')?.url() || '';
+        } catch { }
+      }
+      let mobileImageUrl = '';
+      if (d.mobileImage?.asset) {
+        try {
+          mobileImageUrl = urlForImage(d.mobileImage)?.width(500)?.height(500)?.fit('crop')?.url() || '';
         } catch { }
       }
       return {
@@ -53,6 +67,9 @@ export async function GET() {
         badgeText: d.badgeText || '',
         description: d.description || '',
         imageUrl,
+        mobileImageUrl: mobileImageUrl || imageUrl,
+        videoUrl: d.videoFileUrl || d.videoUrl || undefined,
+        mobileVideoUrl: d.mobileVideoFileUrl || d.mobileVideoUrl || d.videoFileUrl || d.videoUrl || undefined,
       };
     });
 

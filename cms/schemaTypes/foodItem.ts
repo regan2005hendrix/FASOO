@@ -75,6 +75,49 @@ export const foodItemType = defineType({
       type: 'string',
       description: 'Special badge (e.g. "SAVE ₹60", "LIMITED TIME", "BESTSELLER")',
     }),
+
+    // MEDIA: DESKTOP & MOBILE
+    defineField({
+      name: 'image',
+      title: 'Desktop Dish Image / Card Banner',
+      type: 'image',
+      description: 'Desktop image. Recommended: 800 × 600 px (4:3) or 800 × 450 px (16:9).',
+      options: { hotspot: true },
+    }),
+    defineField({
+      name: 'mobileImage',
+      title: 'Mobile Dish Image / Square Thumbnail',
+      type: 'image',
+      description: 'Dedicated mobile image. Recommended: 500 × 500 px (1:1 square).',
+      options: { hotspot: true },
+    }),
+    defineField({
+      name: 'videoFile',
+      title: 'Desktop Video File (.mp4 / .webm)',
+      type: 'file',
+      description: 'Optional desktop video file (16:9 landscape).',
+      options: { accept: 'video/*' },
+    }),
+    defineField({
+      name: 'videoUrl',
+      title: 'Desktop Video URL',
+      type: 'url',
+      description: 'Direct link to desktop MP4 video.',
+    }),
+    defineField({
+      name: 'mobileVideoFile',
+      title: 'Mobile Video File (.mp4 / .webm)',
+      type: 'file',
+      description: 'Optional mobile video file (vertical 9:16 or square 1:1).',
+      options: { accept: 'video/*' },
+    }),
+    defineField({
+      name: 'mobileVideoUrl',
+      title: 'Mobile Video URL',
+      type: 'url',
+      description: 'Direct link to mobile MP4 video.',
+    }),
+
     defineField({
       name: 'isAvailable',
       title: 'Item In Stock',

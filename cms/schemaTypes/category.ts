@@ -30,12 +30,21 @@ export const categoryType = defineType({
     }),
     defineField({
       name: 'image',
-      title: 'Category Photo / Icon',
+      title: 'Desktop Category Photo / Icon',
       type: 'image',
       options: {
         hotspot: true,
       },
-      description: 'Appetizing photo for this category tile',
+      description: 'Desktop category image (e.g. 300 × 300 px or 4:3)',
+    }),
+    defineField({
+      name: 'mobileImage',
+      title: 'Mobile Category Photo / Icon',
+      type: 'image',
+      options: {
+        hotspot: true,
+      },
+      description: 'Dedicated mobile category icon / image (e.g. 160 × 160 px square)',
     }),
     defineField({
       name: 'displayOrder',

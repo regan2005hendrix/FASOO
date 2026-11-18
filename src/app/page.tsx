@@ -352,6 +352,9 @@ export interface FoodItem {
   tagType?: "popular" | "bestseller" | "chef";
   tagLabel?: string;
   image: string;
+  mobileImage?: string;
+  videoUrl?: string;
+  mobileVideoUrl?: string;
   isVeg: boolean;
   hasEgg?: boolean;
   description: string;
@@ -363,6 +366,7 @@ export interface Category {
   id: string;
   label: string;
   image: string;
+  mobileImage?: string;
   count: string;
   foodItem: FoodItem;
 }
@@ -1558,6 +1562,7 @@ export default function HomePage({
                 label: c.name,
                 count: (typeof c.placeCount === "string" && c.placeCount.trim()) ? c.placeCount.trim() : "",
                 image: c.imageUrl || "/assets/food-pizza-clean.png",
+                mobileImage: c.mobileImageUrl || c.imageUrl || "/assets/food-pizza-clean.png",
                 foodItem: matchedRestaurant,
               };
             });
@@ -3713,7 +3718,7 @@ export default function HomePage({
                 >
                   <div className="w-[62px] h-[52px] relative transition-transform group-hover:scale-105 rounded-[16px] bg-[#F7F2FD] p-1 border border-purple-100 flex items-center justify-center">
                     <Image
-                      src={cat.image}
+                      src={cat.mobileImage || cat.image}
                       alt={cat.label}
                       fill
                       sizes="62px"
@@ -3781,6 +3786,7 @@ export default function HomePage({
             <div className="px-3.5 mt-2.5 space-y-2.5">
               {filteredRestaurants.map((restaurant) => {
                 const inCartItem = cart.find((c) => c.id === restaurant.id);
+                const override = foodPriceOverrides[restaurant.id] || foodPriceOverrides[restaurant.name.toLowerCase().replace(/[^a-z0-9]/g, '-')];
                 return (
                   <div
                     key={restaurant.id}
@@ -3788,18 +3794,29 @@ export default function HomePage({
                     className="bg-white rounded-[24px] p-2.5 shadow-[0_4px_14px_rgba(10,16,104,0.04)] border border-purple-100/50 flex items-center justify-between gap-2.5 cursor-pointer hover:shadow-[0_6px_20px_rgba(10,16,104,0.08)] active:scale-[0.99] transition-all relative overflow-hidden group"
                   >
                     <div className="w-[72px] h-[72px] relative flex-shrink-0 rounded-[20px] bg-[#F5EEFD] p-1 border border-purple-100/60 overflow-hidden flex items-center justify-center">
-                      <Image
-                        src={restaurant.image}
-                        alt={restaurant.name}
-                        fill
-                        sizes="72px"
-                        loading="lazy"
-                        decoding="async"
-                        className="object-contain p-0.5 rounded-[16px] group-hover:scale-105 transition-transform"
-                        onError={(e) => {
-                          (e.currentTarget as HTMLImageElement).src = "/assets/food-healthy-clean.png";
-                        }}
-                      />
+                      {(override?.mobileVideoUrl || override?.videoUrl || restaurant.mobileVideoUrl || restaurant.videoUrl) ? (
+                        <video
+                          src={override?.mobileVideoUrl || override?.videoUrl || restaurant.mobileVideoUrl || restaurant.videoUrl}
+                          autoPlay
+                          loop
+                          muted
+                          playsInline
+                          className="w-full h-full object-cover rounded-[16px]"
+                        />
+                      ) : (
+                        <Image
+                          src={override?.mobileImageUrl || override?.imageUrl || restaurant.mobileImage || restaurant.image}
+                          alt={restaurant.name}
+                          fill
+                          sizes="72px"
+                          loading="lazy"
+                          decoding="async"
+                          className="object-contain p-0.5 rounded-[16px] group-hover:scale-105 transition-transform"
+                          onError={(e) => {
+                            (e.currentTarget as HTMLImageElement).src = "/assets/food-healthy-clean.png";
+                          }}
+                        />
+                      )}
                     </div>
 
                     <div className="flex-1 min-w-0 pr-1">
@@ -3879,13 +3896,24 @@ export default function HomePage({
                     className="w-[190px] shrink-0 bg-white rounded-2xl p-2.5 shadow-[0_4px_16px_rgba(10,16,104,0.06)] border border-purple-100 flex flex-col justify-between cursor-pointer active:scale-95 transition-all group"
                   >
                     <div className="w-full h-28 relative rounded-xl bg-[#F7F2FD] overflow-hidden p-1 flex items-center justify-center">
-                      <Image
-                        src={dish.imageUrl || dish.image || "/assets/food-pizza-clean.png"}
-                        alt={dish.dishTitle || dish.name}
-                        fill
-                        sizes="190px"
-                        className="object-contain rounded-lg group-hover:scale-105 transition-transform"
-                      />
+                      {(dish.mobileVideoUrl || dish.videoUrl) ? (
+                        <video
+                          src={dish.mobileVideoUrl || dish.videoUrl}
+                          autoPlay
+                          loop
+                          muted
+                          playsInline
+                          className="w-full h-full object-cover rounded-lg"
+                        />
+                      ) : (
+                        <Image
+                          src={dish.mobileImageUrl || dish.imageUrl || dish.image || "/assets/food-pizza-clean.png"}
+                          alt={dish.dishTitle || dish.name}
+                          fill
+                          sizes="190px"
+                          className="object-contain rounded-lg group-hover:scale-105 transition-transform"
+                        />
+                      )}
                       {(pricing.badgeText || dish.badgeText) && (
                         <span className="absolute top-1.5 left-1.5 bg-[#0A1068] text-[#CCFF00] font-black text-[9px] px-2 py-0.5 rounded-full uppercase tracking-wider shadow-xs">
                           {pricing.badgeText || dish.badgeText}
@@ -4090,6 +4118,9 @@ export default function HomePage({
               {filteredRestaurants.map((restaurant) => {
                 const inCartItem = cart.find((ci) => ci.id === restaurant.id);
                 const isOrdered = !!inCartItem;
+                const override = foodPriceOverrides[restaurant.id] || foodPriceOverrides[restaurant.name.toLowerCase().replace(/[^a-z0-9]/g, '-')];
+                const desktopImg = override?.imageUrl || restaurant.image;
+                const desktopVideo = override?.videoUrl || restaurant.videoUrl;
 
                 return (
                   <div
@@ -4103,22 +4134,33 @@ export default function HomePage({
                       onClick={() => openRestaurantMenu(restaurant)}
                       className="relative w-full h-44 2xl:h-48 rounded-[22px] 2xl:rounded-[26px] bg-[#F7F3FD] overflow-hidden flex items-center justify-center p-3 cursor-pointer border border-purple-100/40"
                     >
-                      <Image
-                        src={restaurant.image}
-                        alt={restaurant.name}
-                        fill
-                        sizes="(min-width: 1536px) 360px, 300px"
-                        loading="lazy"
-                        decoding="async"
-                        className={
-                          restaurant.image.includes("biryani") || restaurant.image.includes("colddrinks")
-                            ? "object-contain p-2 group-hover:scale-105 transition-transform drop-shadow-sm"
-                            : "object-cover group-hover:scale-105 transition-transform"
-                        }
-                        onError={(e) => {
-                          (e.currentTarget as HTMLImageElement).src = "/assets/food-healthy-clean.png";
-                        }}
-                      />
+                      {desktopVideo ? (
+                        <video
+                          src={desktopVideo}
+                          autoPlay
+                          loop
+                          muted
+                          playsInline
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                        />
+                      ) : (
+                        <Image
+                          src={desktopImg}
+                          alt={restaurant.name}
+                          fill
+                          sizes="(min-width: 1536px) 360px, 300px"
+                          loading="lazy"
+                          decoding="async"
+                          className={
+                            desktopImg.includes("biryani") || desktopImg.includes("colddrinks")
+                              ? "object-contain p-2 group-hover:scale-105 transition-transform drop-shadow-sm"
+                              : "object-cover group-hover:scale-105 transition-transform"
+                          }
+                          onError={(e) => {
+                            (e.currentTarget as HTMLImageElement).src = "/assets/food-healthy-clean.png";
+                          }}
+                        />
+                      )}
 
                       <div className="absolute top-3 left-3 flex items-center gap-2 z-10">
                         {isOrdered ? (
@@ -4263,13 +4305,24 @@ export default function HomePage({
                     className="bg-white rounded-[24px] 2xl:rounded-[30px] p-4 2xl:p-5 flex flex-col justify-between border border-purple-100/60 shadow-[0_6px_20px_rgba(10,16,104,0.04)] hover:shadow-[0_12px_28px_rgba(10,16,104,0.1)] hover:-translate-y-1 transition-all group cursor-pointer"
                   >
                     <div className="w-full h-40 2xl:h-48 relative rounded-2xl bg-[#F7F2FD] overflow-hidden p-2 flex items-center justify-center">
-                      <Image
-                        src={dish.imageUrl || dish.image || "/assets/food-pizza-clean.png"}
-                        alt={dish.dishTitle || dish.name}
-                        fill
-                        sizes="(min-width: 1536px) 300px, 240px"
-                        className="object-contain rounded-xl group-hover:scale-105 transition-transform"
-                      />
+                      {dish.videoUrl ? (
+                        <video
+                          src={dish.videoUrl}
+                          autoPlay
+                          loop
+                          muted
+                          playsInline
+                          className="w-full h-full object-cover rounded-xl"
+                        />
+                      ) : (
+                        <Image
+                          src={dish.imageUrl || dish.image || "/assets/food-pizza-clean.png"}
+                          alt={dish.dishTitle || dish.name}
+                          fill
+                          sizes="(min-width: 1536px) 300px, 240px"
+                          className="object-contain rounded-xl group-hover:scale-105 transition-transform"
+                        />
+                      )}
                       {(pricing.badgeText || dish.badgeText) && (
                         <span className="absolute top-2.5 left-2.5 bg-[#0A1068] text-[#CCFF00] font-black text-[10px] 2xl:text-xs px-2.5 py-1 rounded-full uppercase tracking-wider shadow-xs">
                           {pricing.badgeText || dish.badgeText}
@@ -5294,13 +5347,24 @@ export default function HomePage({
           >
             {/* Top Banner Image with Close Button, Heart Button & Badges */}
             <div className="relative w-full h-48 sm:h-52 bg-gradient-to-br from-[#F5EFFF] to-[#EAE0F8] flex items-center justify-center flex-shrink-0">
-              <Image
-                src={selectedFoodItem.image}
-                alt={selectedFoodItem.dishTitle || selectedFoodItem.name}
-                fill
-                sizes="500px"
-                className="object-contain p-4 drop-shadow-md"
-              />
+              {((isDesktop ? selectedFoodItem.videoUrl : (selectedFoodItem.mobileVideoUrl || selectedFoodItem.videoUrl))) ? (
+                <video
+                  src={isDesktop ? selectedFoodItem.videoUrl : (selectedFoodItem.mobileVideoUrl || selectedFoodItem.videoUrl)}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <Image
+                  src={(isDesktop ? selectedFoodItem.image : (selectedFoodItem.mobileImage || selectedFoodItem.image))}
+                  alt={selectedFoodItem.dishTitle || selectedFoodItem.name}
+                  fill
+                  sizes="500px"
+                  className="object-contain p-4 drop-shadow-md"
+                />
+              )}
               {/* Close Button at Top Right - Always accessible & fully in viewport */}
               <button
                 type="button"

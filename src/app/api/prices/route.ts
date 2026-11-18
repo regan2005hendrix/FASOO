@@ -18,6 +18,10 @@ export interface FoodPriceOverride {
   remainingText?: string;
   badgeText?: string;
   isAvailable: boolean;
+  imageUrl?: string;
+  mobileImageUrl?: string;
+  videoUrl?: string;
+  mobileVideoUrl?: string;
 }
 
 function computeDiscountExpiry(item: any): {
@@ -168,6 +172,12 @@ export async function GET() {
       discountEndsAt,
       badgeText,
       isAvailable,
+      "imageUrl": image.asset->url,
+      "mobileImageUrl": mobileImage.asset->url,
+      "videoFileUrl": videoFile.asset->url,
+      videoUrl,
+      "mobileVideoFileUrl": mobileVideoFile.asset->url,
+      mobileVideoUrl,
       _createdAt
     }`;
 
@@ -199,6 +209,10 @@ export async function GET() {
         remainingText: computed.remainingText,
         badgeText: d.badgeText || (computed.hasActiveDiscount && computed.originalPrice ? `SAVE ₹${computed.originalPrice - computed.activePrice}` : ''),
         isAvailable: d.isAvailable !== false,
+        imageUrl: d.imageUrl || undefined,
+        mobileImageUrl: d.mobileImageUrl || d.imageUrl || undefined,
+        videoUrl: d.videoFileUrl || d.videoUrl || undefined,
+        mobileVideoUrl: d.mobileVideoFileUrl || d.mobileVideoUrl || d.videoFileUrl || d.videoUrl || undefined,
       };
 
       items.push(overrideItem);

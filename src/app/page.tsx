@@ -3758,7 +3758,10 @@ export default function HomePage({
   // ===========================================================================
   // DYNAMIC HOMEPAGE COMPONENT BUILDER & SECTION RENDERERS
   // ===========================================================================
-  const renderMobileSection = (sectionId: string, customTitle?: string) => {
+  const renderMobileSection = (sectionId: string, customTitle?: string, config: Partial<HomeSectionConfig> = {}) => {
+    const visibleCategories = foodCategories.slice(0, config.mobileItemLimit);
+    const visibleRestaurants = filteredRestaurants.slice(0, config.mobileItemLimit);
+    const visibleDishes = (sanityCuratedDishes.length > 0 ? sanityCuratedDishes : allAvailableDishes).slice(0, config.mobileItemLimit ?? (sanityCuratedDishes.length > 0 ? undefined : 6));
     switch (sectionId) {
       case "videoBanner":
         return <HomepageVideoBanner key="m-video-banner" banner={homepageVideo} isDesktop={false} heading={customTitle} />;
@@ -3766,7 +3769,7 @@ export default function HomePage({
         return (
           <BannerCarousel
             key="m-banners"
-            banners={sanityBanners}
+            banners={sanityBanners.slice(0, config.mobileItemLimit)}
             isDesktop={false}
             orderType={orderType}
             locationShortName={currentLocation.shortName}
@@ -3787,17 +3790,17 @@ export default function HomePage({
         return (
           <section key="m-categories" className="mt-4 px-3.5">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5">
+              <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                 <h2 className="text-[20px] font-black text-[#0A1068] tracking-tight">
                   {customTitle || "What are you hungry for?"}
                 </h2>
-                <Sparks color="#CCFF00" className="w-3.5 h-3.5" />
+                {config.showItemCount === true && <span className="rounded-full bg-[#0A1068] px-2 py-1 text-[10px] font-bold text-[#CCFF00]">{visibleCategories.length} Categories</span>}
               </div>
               <span className="text-[10px] font-black text-slate-800 tracking-wide">Tap to scroll</span>
             </div>
 
             <div className="mt-2.5 flex items-center gap-3 overflow-x-auto no-scrollbar scroll-smooth pb-1 px-1 overscroll-x-contain touch-pan-x">
-              {foodCategories.map((cat) => (
+              {visibleCategories.map((cat) => (
                 <button
                   key={cat.id}
                   type="button"
@@ -3837,6 +3840,7 @@ export default function HomePage({
             <div className="px-3.5 flex items-center justify-between">
               <h2 className="text-[20px] font-black text-[#0A1068] tracking-tight">
                 {customTitle || "Restaurants near you"}
+                {config.showItemCount !== false && <span className="ml-2 inline-block rounded-full bg-[#0A1068] px-2 py-1 align-middle text-[10px] font-bold text-[#CCFF00]">{visibleRestaurants.length} Kitchens</span>}
               </h2>
               <button
                 type="button"
@@ -3876,7 +3880,7 @@ export default function HomePage({
 
             {/* Mobile Restaurant Cards */}
             <div className="px-3.5 mt-2.5 space-y-2.5">
-              {filteredRestaurants.map((restaurant) => {
+              {visibleRestaurants.map((restaurant) => {
                 const inCartItem = cart.find((c) => c.id === restaurant.id);
                 const override = foodPriceOverrides[restaurant.id] || foodPriceOverrides[restaurant.name.toLowerCase().replace(/[^a-z0-9]/g, '-')];
                 return (
@@ -3971,15 +3975,16 @@ export default function HomePage({
         return (
           <section key="m-curatedDishes" className="mt-5 px-3.5">
             <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-1.5">
+              <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                 <h2 className="text-[20px] font-black text-[#0A1068] tracking-tight">
                   {customTitle || "Curated Gourmet Specials"}
                 </h2>
+                {config.showItemCount === true && <span className="rounded-full bg-[#0A1068] px-2 py-1 text-[10px] font-bold text-[#CCFF00]">{visibleDishes.length} Dishes</span>}
                 <Sparks color="#CCFF00" className="w-3.5 h-3.5" />
               </div>
             </div>
             <div className="flex items-center gap-3 overflow-x-auto no-scrollbar scroll-smooth pb-2 pt-1 touch-pan-x">
-              {(sanityCuratedDishes.length > 0 ? sanityCuratedDishes : allAvailableDishes.slice(0, 6)).map((dish: any) => {
+              {visibleDishes.map((dish: any) => {
                 const pricing = getEffectiveDishPricing(dish);
                 return (
                   <div
@@ -4075,7 +4080,10 @@ export default function HomePage({
     }
   };
 
-  const renderDesktopSection = (sectionId: string, customTitle?: string) => {
+  const renderDesktopSection = (sectionId: string, customTitle?: string, config: Partial<HomeSectionConfig> = {}) => {
+    const visibleCategories = foodCategories.slice(0, config.desktopItemLimit);
+    const visibleRestaurants = filteredRestaurants.slice(0, config.desktopItemLimit);
+    const visibleDishes = (sanityCuratedDishes.length > 0 ? sanityCuratedDishes : allAvailableDishes).slice(0, config.desktopItemLimit ?? (sanityCuratedDishes.length > 0 ? undefined : 4));
     switch (sectionId) {
       case "videoBanner":
         return <HomepageVideoBanner key="d-video-banner" banner={homepageVideo} isDesktop={true} heading={customTitle} />;
@@ -4083,7 +4091,7 @@ export default function HomePage({
         return (
           <BannerCarousel
             key="d-banners"
-            banners={sanityBanners}
+            banners={sanityBanners.slice(0, config.desktopItemLimit)}
             isDesktop={true}
             orderType={orderType}
             locationShortName={currentLocation.shortName}
@@ -4111,12 +4119,12 @@ export default function HomePage({
                 <h2 className="text-2xl 2xl:text-3xl font-black text-[#0A1068] tracking-tight">
                   {customTitle || "What are you hungry for?"}
                 </h2>
-                <Sparks color="#CCFF00" className="w-5 h-5 2xl:w-6 2xl:h-6" />
+                {config.showItemCount === true && <span className="rounded-full bg-[#0A1068] px-3 py-1 text-xs font-bold text-[#CCFF00]">{visibleCategories.length} Categories</span>}
               </div>
             </div>
 
             <div className="w-full grid grid-cols-4 sm:grid-cols-4 lg:grid-cols-8 gap-3 sm:gap-4 2xl:gap-5">
-              {foodCategories.map((cat) => (
+              {visibleCategories.map((cat) => (
                 <button
                   key={cat.id}
                   type="button"
@@ -4166,9 +4174,9 @@ export default function HomePage({
                 <h2 className="text-2xl 2xl:text-3xl font-black text-[#0A1068] tracking-tight">
                   {customTitle || "Restaurants near you"}
                 </h2>
-                <span className="bg-[#0A1068] text-[#CCFF00] font-black text-xs 2xl:text-sm px-3 2xl:px-3.5 py-1 rounded-full whitespace-nowrap shadow-xs">
-                  {filteredRestaurants.length} Kitchens
-                </span>
+                {config.showItemCount !== false && <span className="bg-[#0A1068] text-[#CCFF00] font-black text-xs 2xl:text-sm px-3 2xl:px-3.5 py-1 rounded-full whitespace-nowrap shadow-xs">
+                  {visibleRestaurants.length} Kitchens
+                </span>}
               </div>
 
               {/* Desktop Filter Chips with SVGs (NO EMOJIS!) */}
@@ -4209,7 +4217,7 @@ export default function HomePage({
 
             {/* 3-Column on Standard Desktop, 4-Column on Big Screens (2xl / 1536px+) */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 min-[1800px]:grid-cols-4 gap-6 2xl:gap-7">
-              {filteredRestaurants.map((restaurant) => {
+              {visibleRestaurants.map((restaurant) => {
                 const inCartItem = cart.find((ci) => ci.id === restaurant.id);
                 const isOrdered = !!inCartItem;
                 const override = foodPriceOverrides[restaurant.id] || foodPriceOverrides[restaurant.name.toLowerCase().replace(/[^a-z0-9]/g, '-')];
@@ -4382,6 +4390,7 @@ export default function HomePage({
                 <h2 className="text-2xl 2xl:text-3xl font-black text-[#0A1068] tracking-tight">
                   {customTitle || "Curated Gourmet Specials"}
                 </h2>
+                {config.showItemCount === true && <span className="rounded-full bg-[#0A1068] px-3 py-1 text-xs font-bold text-[#CCFF00]">{visibleDishes.length} Dishes</span>}
                 <Sparks color="#CCFF00" className="w-5 h-5 2xl:w-6 2xl:h-6" />
               </div>
               <span className="text-xs 2xl:text-sm font-bold text-slate-500">
@@ -4390,7 +4399,7 @@ export default function HomePage({
             </div>
 
             <div className="w-full grid grid-cols-2 md:grid-cols-4 gap-4 2xl:gap-6">
-              {(sanityCuratedDishes.length > 0 ? sanityCuratedDishes : allAvailableDishes.slice(0, 4)).map((dish: any) => {
+              {visibleDishes.map((dish: any) => {
                 const pricing = getEffectiveDishPricing(dish);
                 return (
                   <div
@@ -4653,7 +4662,7 @@ export default function HomePage({
                 .map((sec, index) => ({ ...sec, position: sec.mobileOrder ?? index + 1 }))
                 .sort((a, b) => a.position - b.position)
                 .filter((sec) => sec.enabled !== false)
-                .map((sec) => renderMobileSection(sec.sectionId, sec.customTitle))}
+                .map((sec) => renderMobileSection(sec.sectionId, sec.customTitle, sec))}
             </>
           )}
         </main>
@@ -5059,7 +5068,7 @@ export default function HomePage({
                 .map((sec, index) => ({ ...sec, position: sec.desktopOrder ?? index + 1 }))
                 .sort((a, b) => a.position - b.position)
                 .filter((sec) => sec.enabled !== false)
-                .map((sec) => renderDesktopSection(sec.sectionId, sec.customTitle))}
+                .map((sec) => renderDesktopSection(sec.sectionId, sec.customTitle, sec))}
             </>
           )}
         </main>
@@ -7145,8 +7154,8 @@ export default function HomePage({
 
       {/* Global Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-6 left-1/2 -translate-x-1/2 z-50 bg-[#0A1068] text-white px-5 py-2.5 rounded-full shadow-2xl border-2 border-[#CCFF00] font-black text-xs flex items-center gap-2 animate-fade-in pointer-events-none">
-          <span className="w-2 h-2 rounded-full bg-[#CCFF00] inline-block animate-ping"></span>
+        <div role="status" aria-live="polite" aria-atomic="true" style={{ bottom: `calc(${isDesktop ? 1.5 : cart.length > 0 ? 9.5 : 5.5}rem + env(safe-area-inset-bottom, 0px))` }} className="fixed left-1/2 -translate-x-1/2 z-[100] w-max max-w-[calc(100vw-2rem)] bg-[#0A1068] text-white px-5 py-2.5 rounded-2xl shadow-2xl border-2 border-[#CCFF00] font-black text-xs flex items-center gap-2 animate-fade-in pointer-events-none">
+          <span className="w-2 h-2 shrink-0 rounded-full bg-[#CCFF00] inline-block animate-ping"></span>
           <span>{toastMessage}</span>
         </div>
       )}

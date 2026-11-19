@@ -56,6 +56,23 @@ export const homepageLayoutType = defineType({
               validation: rule => rule.integer().min(1),
             }),
             defineField({
+              name: 'mobileItemLimit', title: 'Number of Items on Mobile', type: 'number',
+              description: 'Leave blank to show all available items. Limits this homepage section only; search and full menus stay available.',
+              hidden: ({parent}) => !['banners', 'categories', 'restaurants', 'curatedDishes'].includes(parent?.sectionId),
+              validation: rule => rule.integer().min(1).max(100),
+            }),
+            defineField({
+              name: 'desktopItemLimit', title: 'Number of Items on Desktop', type: 'number',
+              description: 'Leave blank to show all available items. Set a number such as 4, 6, or 8.',
+              hidden: ({parent}) => !['banners', 'categories', 'restaurants', 'curatedDishes'].includes(parent?.sectionId),
+              validation: rule => rule.integer().min(1).max(100),
+            }),
+            defineField({
+              name: 'showItemCount', title: 'Show Item Count beside Heading', type: 'boolean',
+              description: 'Displays the number of items currently shown in this section. Restaurant counts are shown by default.',
+              hidden: ({parent}) => !['categories', 'restaurants', 'curatedDishes'].includes(parent?.sectionId),
+            }),
+            defineField({
               name: 'customTitle',
               title: 'Custom Section Heading (Optional)',
               type: 'string',

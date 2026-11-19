@@ -13,6 +13,9 @@ export interface HomeSectionConfig {
   customTitle?: string;
   mobileOrder?: number;
   desktopOrder?: number;
+  mobileItemLimit?: number;
+  desktopItemLimit?: number;
+  showItemCount?: boolean;
 }
 
 export async function GET() {
@@ -25,18 +28,24 @@ export async function GET() {
         enabled,
         mobileOrder,
         desktopOrder,
+        mobileItemLimit,
+        desktopItemLimit,
+        showItemCount,
         customTitle
       }
     }`;
 
-    const doc = await client.withConfig({ useCdn: false }).fetch(groq);
+    const doc = await client.withConfig({ useCdn: false }).fetch<{ sections?: HomeSectionConfig[] } | null>(groq);
 
     if (doc?.sections && Array.isArray(doc.sections) && doc.sections.length > 0) {
-      const validSections: HomeSectionConfig[] = doc.sections.map((sec: any) => ({
+      const validSections: HomeSectionConfig[] = doc.sections.map((sec) => ({
         sectionId: sec.sectionId,
         enabled: sec.enabled !== false,
         mobileOrder: typeof sec.mobileOrder === 'number' ? sec.mobileOrder : undefined,
         desktopOrder: typeof sec.desktopOrder === 'number' ? sec.desktopOrder : undefined,
+        mobileItemLimit: typeof sec.mobileItemLimit === 'number' && Number.isInteger(sec.mobileItemLimit) && sec.mobileItemLimit > 0 ? Math.min(100, sec.mobileItemLimit) : undefined,
+        desktopItemLimit: typeof sec.desktopItemLimit === 'number' && Number.isInteger(sec.desktopItemLimit) && sec.desktopItemLimit > 0 ? Math.min(100, sec.desktopItemLimit) : undefined,
+        showItemCount: typeof sec.showItemCount === 'boolean' ? sec.showItemCount : undefined,
         customTitle: sec.customTitle || undefined,
       }));
       return NextResponse.json({ sections: validSections, source: 'sanity' });

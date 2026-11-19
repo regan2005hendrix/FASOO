@@ -5,7 +5,7 @@ import { DEFAULT_HOME_SECTIONS } from '@/lib/cms-defaults';
 export const revalidate = 30; // ISR cache for 30 seconds
 export const dynamic = 'force-dynamic';
 
-export type HomeSectionId = 'banners' | 'categories' | 'restaurants' | 'curatedDishes' | 'referral';
+export type HomeSectionId = 'banners' | 'videoBanner' | 'categories' | 'restaurants' | 'curatedDishes' | 'referral';
 
 export interface HomeSectionConfig {
   sectionId: HomeSectionId;

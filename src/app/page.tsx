@@ -8,6 +8,8 @@ import { createClient } from "@/lib/supabase/client";
 import { useFocusTrap } from "@/lib/useFocusTrap";
 import { ReferralModal } from "@/components/referrals/ReferralModal";
 import { BannerCarousel } from "@/components/banner/BannerCarousel";
+import { HomepageVideoBanner } from "@/components/banner/HomepageVideoBanner";
+import type { HomepageVideo } from "@/lib/homepageVideo";
 import type { SanityBannerSlide } from "@/app/api/banners/route";
 import type { HomeSectionConfig } from "@/app/api/layout/route";
 import type { SanityDishItem } from "@/app/api/dishes/route";
@@ -1488,6 +1490,7 @@ export default function HomePage({
 
   const [orderType, setOrderType] = useState<"Delivery" | "Pickup">("Delivery");
   const [sanityBanners, setSanityBanners] = useState<SanityBannerSlide[]>([DEFAULT_BANNER]);
+  const [homepageVideo, setHomepageVideo] = useState<HomepageVideo | null>(null);
   const [foodCategories, setFoodCategories] = useState<Category[]>(categories);
   const [dynamicRestaurants, setDynamicRestaurants] = useState<FoodItem[]>(allRestaurants);
   const [homeSections, setHomeSections] = useState<HomeSectionConfig[]>(DEFAULT_HOME_SECTIONS);
@@ -1496,6 +1499,15 @@ export default function HomePage({
   const [foodPriceOverrides, setFoodPriceOverrides] = useState<Record<string, FoodPriceOverride>>({});
 
   // Fetch dynamic promotional banners from Sanity CMS with instant cache hydration
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/api/video-banner', { signal: controller.signal })
+      .then(res => res.ok ? res.json() : null)
+      .then(data => { if (data) setHomepageVideo(data.banner || null); })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
+
   useEffect(() => {
     // 1. Instant cache hydration on page reload
     try {
@@ -3748,6 +3760,8 @@ export default function HomePage({
   // ===========================================================================
   const renderMobileSection = (sectionId: string, customTitle?: string) => {
     switch (sectionId) {
+      case "videoBanner":
+        return <HomepageVideoBanner key="m-video-banner" banner={homepageVideo} isDesktop={false} heading={customTitle} />;
       case "banners":
         return (
           <BannerCarousel
@@ -4063,6 +4077,8 @@ export default function HomePage({
 
   const renderDesktopSection = (sectionId: string, customTitle?: string) => {
     switch (sectionId) {
+      case "videoBanner":
+        return <HomepageVideoBanner key="d-video-banner" banner={homepageVideo} isDesktop={true} heading={customTitle} />;
       case "banners":
         return (
           <BannerCarousel

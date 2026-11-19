@@ -30,6 +30,7 @@ export const homepageLayoutType = defineType({
               options: {
                 list: [
                   { title: 'Promotional Banners Carousel (Hero Slider)', value: 'banners' },
+                  { title: 'Video Banner (Square on Mobile)', value: 'videoBanner' },
                   { title: 'Food Categories ("What are you hungry for?")', value: 'categories' },
                   { title: 'Cloud Kitchens & Restaurants ("Restaurants near you")', value: 'restaurants' },
                   { title: 'Curated Gourmet Dishes (Chef Specials from CMS)', value: 'curatedDishes' },
@@ -60,6 +61,7 @@ export const homepageLayoutType = defineType({
             prepare({ sectionId, enabled, customTitle }) {
               const labelMap: Record<string, string> = {
                 banners: 'Promotional Banners Carousel',
+                videoBanner: 'Video Banner (Square on Mobile)',
                 categories: 'Food Categories ("What are you hungry for?")',
                 restaurants: 'Restaurants & Cloud Kitchens',
                 curatedDishes: 'Curated Gourmet Dishes (Chef Specials)',

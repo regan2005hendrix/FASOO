@@ -3,6 +3,9 @@ export interface HomepageVideo {
   desktopImageUrl?: string | null;
   mobileImageUrl?: string | null;
   title: string;
+  textPlacement?: 'inside' | 'below';
+  borderWidth?: number;
+  borderColor?: string;
   desktopVideoUrl: string | null;
   mobileVideoUrl: string | null;
   desktopPosterUrl: string | null;

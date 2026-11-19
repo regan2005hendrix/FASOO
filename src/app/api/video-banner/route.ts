@@ -9,6 +9,7 @@ export async function GET() {
   try {
     const doc = await client.withConfig({ useCdn: false }).fetch(`*[_type == "videoBanner" && isActive == true] | order(_updatedAt desc)[0] {
       title, mediaType, desktopImage, mobileImage, headline, subtitle, ctaText, ctaLink, desktopPoster, mobilePoster,
+      textPlacement, borderWidth, borderColor, customBorderColor,
       "desktopVideoUrl": desktopVideo.asset->url,
       "mobileVideoUrl": mobileVideo.asset->url
     }`);
@@ -18,6 +19,9 @@ export async function GET() {
       desktopImageUrl: doc.desktopImage ? urlForImage(doc.desktopImage).width(1920).url() : null,
       mobileImageUrl: doc.mobileImage ? urlForImage(doc.mobileImage).width(1080).url() : null,
       title: doc.title || 'Featured video',
+      textPlacement: doc.textPlacement === 'below' ? 'below' : 'inside',
+      borderWidth: typeof doc.borderWidth === 'number' ? Math.min(12, Math.max(0, Math.round(doc.borderWidth))) : 0,
+      borderColor: /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(doc.borderColor === 'custom' ? doc.customBorderColor || '' : doc.borderColor || '') ? (doc.borderColor === 'custom' ? doc.customBorderColor : doc.borderColor) : '#0A1068',
       desktopVideoUrl: doc.desktopVideoUrl || null,
       mobileVideoUrl: doc.mobileVideoUrl || null,
       desktopPosterUrl: doc.desktopPoster ? urlForImage(doc.desktopPoster).width(1920).url() : null,

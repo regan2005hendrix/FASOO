@@ -4650,6 +4650,8 @@ export default function HomePage({
           ) : (
             <>
               {homeSections
+                .map((sec, index) => ({ ...sec, position: sec.mobileOrder ?? index + 1 }))
+                .sort((a, b) => a.position - b.position)
                 .filter((sec) => sec.enabled !== false)
                 .map((sec) => renderMobileSection(sec.sectionId, sec.customTitle))}
             </>
@@ -5054,6 +5056,8 @@ export default function HomePage({
           ) : (
             <>
               {homeSections
+                .map((sec, index) => ({ ...sec, position: sec.desktopOrder ?? index + 1 }))
+                .sort((a, b) => a.position - b.position)
                 .filter((sec) => sec.enabled !== false)
                 .map((sec) => renderDesktopSection(sec.sectionId, sec.customTitle))}
             </>

@@ -11,6 +11,8 @@ export interface HomeSectionConfig {
   sectionId: HomeSectionId;
   enabled: boolean;
   customTitle?: string;
+  mobileOrder?: number;
+  desktopOrder?: number;
 }
 
 export async function GET() {
@@ -21,16 +23,20 @@ export async function GET() {
       sections[] {
         sectionId,
         enabled,
+        mobileOrder,
+        desktopOrder,
         customTitle
       }
     }`;
 
-    const doc = await client.fetch(groq);
+    const doc = await client.withConfig({ useCdn: false }).fetch(groq);
 
     if (doc?.sections && Array.isArray(doc.sections) && doc.sections.length > 0) {
       const validSections: HomeSectionConfig[] = doc.sections.map((sec: any) => ({
         sectionId: sec.sectionId,
         enabled: sec.enabled !== false,
+        mobileOrder: typeof sec.mobileOrder === 'number' ? sec.mobileOrder : undefined,
+        desktopOrder: typeof sec.desktopOrder === 'number' ? sec.desktopOrder : undefined,
         customTitle: sec.customTitle || undefined,
       }));
       return NextResponse.json({ sections: validSections, source: 'sanity' });

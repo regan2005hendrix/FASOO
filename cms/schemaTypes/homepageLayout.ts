@@ -30,7 +30,7 @@ export const homepageLayoutType = defineType({
               options: {
                 list: [
                   { title: 'Promotional Banners Carousel (Hero Slider)', value: 'banners' },
-                  { title: 'Video Banner (Square on Mobile)', value: 'videoBanner' },
+                  { title: 'Media Banner — Video or Image (Square on Mobile)', value: 'videoBanner' },
                   { title: 'Food Categories ("What are you hungry for?")', value: 'categories' },
                   { title: 'Cloud Kitchens & Restaurants ("Restaurants near you")', value: 'restaurants' },
                   { title: 'Curated Gourmet Dishes (Chef Specials from CMS)', value: 'curatedDishes' },
@@ -44,6 +44,16 @@ export const homepageLayoutType = defineType({
               title: 'Visible on Live Website',
               type: 'boolean',
               initialValue: true,
+            }),
+            defineField({
+              name: 'mobileOrder', title: 'Mobile Position (Optional)', type: 'number',
+              description: 'Leave blank to use the drag-and-drop order. Otherwise set positions for each section (1 = first).',
+              validation: rule => rule.integer().min(1),
+            }),
+            defineField({
+              name: 'desktopOrder', title: 'Desktop Position (Optional)', type: 'number',
+              description: 'Leave blank to use the drag-and-drop order. Otherwise set positions for each section (1 = first).',
+              validation: rule => rule.integer().min(1),
             }),
             defineField({
               name: 'customTitle',
@@ -61,7 +71,7 @@ export const homepageLayoutType = defineType({
             prepare({ sectionId, enabled, customTitle }) {
               const labelMap: Record<string, string> = {
                 banners: 'Promotional Banners Carousel',
-                videoBanner: 'Video Banner (Square on Mobile)',
+                videoBanner: 'Media Banner — Video or Image',
                 categories: 'Food Categories ("What are you hungry for?")',
                 restaurants: 'Restaurants & Cloud Kitchens',
                 curatedDishes: 'Curated Gourmet Dishes (Chef Specials)',

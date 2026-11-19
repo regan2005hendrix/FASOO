@@ -1,4 +1,7 @@
 export interface HomepageVideo {
+  mediaType?: 'video' | 'image';
+  desktopImageUrl?: string | null;
+  mobileImageUrl?: string | null;
   title: string;
   desktopVideoUrl: string | null;
   mobileVideoUrl: string | null;

@@ -8,11 +8,15 @@ export const dynamic = 'force-dynamic';
 export async function GET() {
   try {
     const doc = await client.withConfig({ useCdn: false }).fetch(`*[_type == "videoBanner" && isActive == true] | order(_updatedAt desc)[0] {
-      title, headline, subtitle, ctaText, ctaLink, desktopPoster, mobilePoster,
+      title, mediaType, desktopImage, mobileImage, headline, subtitle, ctaText, ctaLink, desktopPoster, mobilePoster,
       "desktopVideoUrl": desktopVideo.asset->url,
       "mobileVideoUrl": mobileVideo.asset->url
     }`);
-    const banner: HomepageVideo | null = doc && (doc.desktopVideoUrl || doc.mobileVideoUrl) ? {
+    const hasMedia = doc && (doc.mediaType === 'image' ? doc.desktopImage || doc.mobileImage : doc.desktopVideoUrl || doc.mobileVideoUrl);
+    const banner: HomepageVideo | null = hasMedia ? {
+      mediaType: doc.mediaType === 'image' ? 'image' : 'video',
+      desktopImageUrl: doc.desktopImage ? urlForImage(doc.desktopImage).width(1920).url() : null,
+      mobileImageUrl: doc.mobileImage ? urlForImage(doc.mobileImage).width(1080).url() : null,
       title: doc.title || 'Featured video',
       desktopVideoUrl: doc.desktopVideoUrl || null,
       mobileVideoUrl: doc.mobileVideoUrl || null,

@@ -111,9 +111,9 @@ export const DEFAULT_COUPONS: SanityCoupon[] = [
 
 export const DEFAULT_HOME_SECTIONS: HomeSectionConfig[] = [
   { sectionId: 'banners', enabled: true },
-  { sectionId: 'videoBanner', enabled: true },
   { sectionId: 'categories', enabled: true },
   { sectionId: 'restaurants', enabled: true },
+  { sectionId: 'videoBanner', enabled: true },
   { sectionId: 'curatedDishes', enabled: true },
   { sectionId: 'referral', enabled: true },
 ];

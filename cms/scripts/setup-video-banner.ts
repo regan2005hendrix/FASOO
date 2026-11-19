@@ -16,9 +16,9 @@ async function main() {
   for (const layout of layouts) {
     if (layout.sections?.some(section => section.sectionId === 'videoBanner')) continue;
     const section = { _key: 'sec_video_banner', _type: 'homeSection', sectionId: 'videoBanner', enabled: true };
-    const hero = layout.sections?.find(item => item.sectionId === 'banners');
+    const restaurant = layout.sections?.find(item => item.sectionId === 'restaurants');
     const patch = client.patch(layout._id).ifRevisionId(layout._rev).setIfMissing({ sections: [] });
-    if (hero) patch.insert('after', `sections[_key=="${hero._key}"]`, [section]);
+    if (restaurant) patch.insert('after', `sections[_key=="${restaurant._key}"]`, [section]);
     else patch.append('sections', [section]);
     await patch.commit();
   }

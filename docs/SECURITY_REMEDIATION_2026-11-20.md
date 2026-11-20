@@ -11,7 +11,7 @@ The application fixes are live at https://fasoofood.vercel.app/. Security releas
 - Removed browser write access to orders, order items, referral stats/redemptions, and reward vouchers. The validated order endpoint now writes through the server client. Owned reads still work.
 - Removed public execution of the privileged referral RPC and internal trigger functions; fixed the referral function search path.
 - Replaced instance-local login throttling with an atomic database limiter. Added application throttling, cross-origin rejection, HTML escaping, Retry-After responses, and controlled failure behavior.
-- Patched vulnerable transitive dependencies. npm production audit: zero reported vulnerabilities. Removed the duplicate Browserslist configuration that blocked production builds.
+- Patched vulnerable transitive dependencies. Website and separate Sanity Studio dependency audits: zero reported vulnerabilities. Both lockfiles are patched. Removed the duplicate Browserslist configuration that blocked production builds.
 
 ## Deployment access
 

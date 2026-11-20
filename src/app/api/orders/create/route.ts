@@ -9,7 +9,6 @@ export async function POST(req: Request) {
   try {
     const supabase = await createClient();
     const adminSupabase = createAdminClient();
-    const db = adminSupabase || supabase;
 
     // 1. Authenticate user
     const {
@@ -26,6 +25,12 @@ export async function POST(req: Request) {
         { status: 401 }
       );
     }
+
+    // Only the server can write priced orders and rewards; browser writes are revoked.
+    if (!adminSupabase) {
+      return NextResponse.json({ success: false, error: "Ordering is temporarily unavailable." }, { status: 503 });
+    }
+    const db = adminSupabase;
 
     // 2. Parse request body
     const body = await req.json();
@@ -477,6 +482,9 @@ export async function POST(req: Request) {
           );
         }
 
+        if (!keySecret) {
+          return NextResponse.json({ success: false, error: "Payment verification is unavailable." }, { status: 503 });
+        }
         if (keySecret) {
           if (!razorpaySignature) {
             return NextResponse.json(
@@ -532,7 +540,7 @@ export async function POST(req: Request) {
       delivery_otp: deliveryOtp,
     };
 
-    const { data: newOrder, error: orderInsertError } = await supabase
+    const { data: newOrder, error: orderInsertError } = await db
       .from("orders")
       .insert(orderPayload)
       .select()
@@ -559,7 +567,7 @@ export async function POST(req: Request) {
       selected_options: it.selectedOptions || [],
     }));
 
-    const { error: itemsInsertError } = await supabase
+    const { error: itemsInsertError } = await db
       .from("order_items")
       .insert(orderItemRows);
 
@@ -569,7 +577,7 @@ export async function POST(req: Request) {
 
     // 9. Seed initial tracking timeline and COD ledger entry when delivery tables exist
     try {
-      await supabase.from("order_tracking_events").insert({
+      await db.from("order_tracking_events").insert({
         order_id: newOrder.id,
         delivery_stage: "placed",
         title: "Order Confirmed",
@@ -578,7 +586,7 @@ export async function POST(req: Request) {
         actor_role: "customer",
       });
       if (paymentGateway === "cash_on_delivery") {
-        await supabase.from("cod_collections").insert({
+        await db.from("cod_collections").insert({
           order_id: newOrder.id,
           expected_amount: pricing.grandTotal,
           collected_amount: 0,
@@ -592,7 +600,7 @@ export async function POST(req: Request) {
     // 10. Record referral redemption or mark personal reward voucher used
     try {
       if (matchedReferral) {
-        await supabase.from("referral_redemptions").insert({
+        await db.from("referral_redemptions").insert({
           referrer_id: matchedReferral.user_id,
           referee_id: user.id,
           order_id: newOrder.id,
@@ -600,7 +608,7 @@ export async function POST(req: Request) {
           status: "pending",
         });
       } else if (matchedRewardVoucher) {
-        await supabase
+        await db
           .from("user_reward_vouchers")
           .update({ is_used: true, used_at: new Date().toISOString() })
           .eq("id", matchedRewardVoucher.id);

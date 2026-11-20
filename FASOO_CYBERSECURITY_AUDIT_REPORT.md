@@ -178,7 +178,7 @@ A deep scan of the repository was conducted using `git log -S`, filesystem patte
    - *Status:* **Secure.**  
    - *Analysis:* Strictly held in server environment variables. Used only in backend API routes (`/api/orders/create`, `/api/payment/verify`, `/api/payment/webhook`).
 5. **Admin Portal Password Fallback (SEC-006):**  
-   - *Pre-Remediation Finding:* `scripts/run_master_qa_audit.mjs` contained fallback plaintext `"FasooHQ-94c8a2e7b110"`.
+   - *Pre-Remediation Finding:* `scripts/run_master_qa_audit.mjs` contained fallback plaintext `"[REDACTED — credential rotated]"`.
    - *Remediation:* Excised the plaintext fallback string. The script now reads strictly from `process.env.ADMIN_PORTAL_PASSWORD`.
 
 ---
@@ -420,7 +420,7 @@ sequenceDiagram
 ### SEC-006: Admin Password Fallback & Git Exposure
 - **Severity:** P1 — High | CVSS: 7.5
 - **Affected File:** `scripts/run_master_qa_audit.mjs`
-- **Vulnerability:** Plaintext administrator password `"FasooHQ-94c8a2e7b110"` present as fallback.
+- **Vulnerability:** Plaintext administrator password `"[REDACTED — credential rotated]"` present as fallback.
 - **Remediation Code Implemented:**
   Fallback credential excised. Password is strictly acquired from `process.env.ADMIN_PORTAL_PASSWORD`.
 - **Retest Status:** **VERIFIED (Pass)**

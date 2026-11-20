@@ -1,3 +1,4 @@
+import "server-only";
 import crypto from "crypto";
 import { cookies } from "next/headers";
 import { createClient, SupabaseClient } from "@supabase/supabase-js";

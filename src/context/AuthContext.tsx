@@ -105,10 +105,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             full_name: (meta?.full_name as string) || (meta?.name as string) || "FASOO Foodie",
             email: currentUser.email || null,
             avatar_url: avatarFromMeta && !avatarFromMeta.startsWith("data:") ? avatarFromMeta : null,
-            is_gold_member: true,
+            is_gold_member: false,
           };
 
-          await supabase.from("profiles").upsert(fallback);
+          // Do not overwrite a profile created concurrently by the signup trigger.
+          await supabase.from("profiles").upsert(fallback, { onConflict: "id", ignoreDuplicates: true });
           setProfile(fallback);
         }
       } catch {
@@ -298,7 +299,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           ) {
             return {
               error:
-                "Twilio Trial Restriction: Twilio trial accounts cannot send custom SMS messages to India (Error 572006). In your Supabase Dashboard > Authentication > Providers > Phone, scroll down to 'Phone Numbers for Testing', add your number (+918976030646) with OTP code 123456 to test immediately without SMS fees.",
+                "SMS sign-in is temporarily unavailable. Please use email or Google sign-in.",
             };
           }
           return { error: error.message };

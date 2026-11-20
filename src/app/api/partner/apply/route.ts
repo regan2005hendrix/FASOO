@@ -1,3 +1,4 @@
+import { enforceRateLimit, escapeHtml, rejectCrossOrigin, requestIp } from "@/lib/security";
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createSupabaseAdminClient } from "@/lib/adminAuth";
@@ -5,6 +6,10 @@ import { insertDeliveryAuditLog } from "@/lib/deliveryAuth";
 
 export async function POST(req: Request) {
   try {
+    const originError = rejectCrossOrigin(req);
+    if (originError) return originError;
+    const limited = await enforceRateLimit("partner-application", requestIp(req), 10, 900);
+    if (limited) return limited;
     const body = await req.json().catch(() => null);
     if (!body || typeof body !== "object") {
       return NextResponse.json({ success: false, error: "Invalid request payload." }, { status: 400 });
@@ -30,7 +35,7 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
-    if (fullName.length < 2 || !email.includes("@") || phone.length < 8) {
+    if (fullName.length < 2 || !/^\S+@[^\s@]+\.[^\s@]+$/.test(email) || phone.length < 8) {
       return NextResponse.json(
         { success: false, error: "Valid full name, email address, and mobile number are required." },
         { status: 400 }
@@ -58,6 +63,8 @@ export async function POST(req: Request) {
       );
     }
 
+    const emailLimit = await enforceRateLimit("partner-email", email, 3, 3600);
+    if (emailLimit) return emailLimit;
     const adminClient = createSupabaseAdminClient();
     const roleLabel = partnerType === "kitchen" ? "Gourmet Kitchen Partner" : "Delivery Partner";
 
@@ -134,14 +141,14 @@ export async function POST(req: Request) {
           <div style="font-family:system-ui,sans-serif;color:#0A1068;max-width:560px;margin:0 auto;padding:24px;border:1px solid #e2e8f0;border-radius:16px;">
             <h2 style="margin:0 0 8px;">FASOO Partner Application Confirmed</h2>
             <p style="margin:0 0 16px;color:#475569;">Reference Code: <strong>${referenceCode}</strong></p>
-            <p>Hi ${fullName},</p>
-            <p>We received your application to join FASOO as a <strong>${roleLabel}</strong> in <strong>${city}</strong>.</p>
+            <p>Hi ${escapeHtml(fullName)},</p>
+            <p>We received your application to join FASOO as a <strong>${roleLabel}</strong> in <strong>${escapeHtml(city)}</strong>.</p>
             <ul style="line-height:1.6;">
-              <li><strong>Applicant:</strong> ${fullName} (${email} · ${phone})</li>
+              <li><strong>Applicant:</strong> ${escapeHtml(fullName)} (${escapeHtml(email)} · ${escapeHtml(phone)})</li>
               ${
                 partnerType === "kitchen"
-                  ? `<li><strong>Kitchen:</strong> ${kitchenName}${fssaiNumber ? ` · FSSAI: ${fssaiNumber}` : ""}</li>`
-                  : `<li><strong>Vehicle:</strong> ${vehicleType || "Two-Wheeler"}${vehicleRegistration ? ` (${vehicleRegistration})` : ""}</li>`
+                  ? `<li><strong>Kitchen:</strong> ${escapeHtml(kitchenName)}${fssaiNumber ? ` · FSSAI: ${escapeHtml(fssaiNumber)}` : ""}</li>`
+                  : `<li><strong>Vehicle:</strong> ${escapeHtml(vehicleType || "Two-Wheeler")}${vehicleRegistration ? ` (${escapeHtml(vehicleRegistration)})` : ""}</li>`
               }
             </ul>
             <p>Our onboarding desk will review your details and reach out with activation steps.</p>

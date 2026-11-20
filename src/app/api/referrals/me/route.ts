@@ -6,7 +6,6 @@ export async function GET(req: Request) {
   try {
     const supabase = await createClient();
     const adminSupabase = createAdminClient();
-    const db = adminSupabase || supabase;
 
     const {
       data: { user },
@@ -19,6 +18,11 @@ export async function GET(req: Request) {
         { status: 401 }
       );
     }
+
+    if (!adminSupabase) {
+      return NextResponse.json({ success: false, error: "Referral rewards are temporarily unavailable." }, { status: 503 });
+    }
+    const db = adminSupabase;
 
     // Deterministic user referral code (e.g. FASOO-1B4BFC)
     const codeSuffix = user.id.replace(/-/g, "").substring(0, 6).toUpperCase();

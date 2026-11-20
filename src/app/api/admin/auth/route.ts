@@ -6,49 +6,7 @@ import {
   verifyAdminCredentials,
 } from "@/lib/adminAuth";
 
-// In-Memory Rate Limiter to prevent Brute-Force Attacks (SEC-008)
-interface RateLimitEntry {
-  attempts: number;
-  blockedUntil: number;
-}
-const loginAttempts = new Map<string, RateLimitEntry>();
-
-function getClientIp(req: Request): string {
-  const forwarded = req.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0].trim();
-  return req.headers.get("x-real-ip") || "127.0.0.1";
-}
-
-function checkRateLimit(ip: string): { allowed: boolean; retryAfterSeconds?: number } {
-  const now = Date.now();
-  const record = loginAttempts.get(ip);
-  if (!record) return { allowed: true };
-
-  if (record.blockedUntil > now) {
-    const retryAfter = Math.ceil((record.blockedUntil - now) / 1000);
-    return { allowed: false, retryAfterSeconds: retryAfter };
-  }
-
-  if (record.blockedUntil > 0 && record.blockedUntil <= now) {
-    loginAttempts.delete(ip);
-  }
-
-  return { allowed: true };
-}
-
-function recordFailedAttempt(ip: string) {
-  const now = Date.now();
-  const record = loginAttempts.get(ip) || { attempts: 0, blockedUntil: 0 };
-  record.attempts += 1;
-  if (record.attempts >= 5) {
-    record.blockedUntil = now + 15 * 60 * 1000; // 15-minute lockout
-  }
-  loginAttempts.set(ip, record);
-}
-
-function resetAttempts(ip: string) {
-  loginAttempts.delete(ip);
-}
+import { enforceRateLimit, rejectCrossOrigin, requestIp } from "@/lib/security";
 
 function isSecureRequest(req: Request): boolean {
   const proto = req.headers.get("x-forwarded-proto");
@@ -67,24 +25,16 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
-    const ip = getClientIp(req);
-    const rateCheck = checkRateLimit(ip);
-    if (!rateCheck.allowed) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: `Too many failed login attempts. Account temporarily locked for security. Please retry in ${rateCheck.retryAfterSeconds} seconds.`,
-        },
-        { status: 429 }
-      );
-    }
+    const originError = rejectCrossOrigin(req);
+    if (originError) return originError;
+    const limited = await enforceRateLimit("admin-login", requestIp(req), 10, 900);
+    if (limited) return limited;
 
     const body = await req.json().catch(() => null);
     const username = typeof body?.username === "string" ? body.username : "";
     const password = typeof body?.password === "string" ? body.password : "";
 
     if (!verifyAdminCredentials(username, password)) {
-      recordFailedAttempt(ip);
       await new Promise((r) => setTimeout(r, 250));
       return NextResponse.json(
         { success: false, error: "Invalid private admin credentials." },
@@ -92,7 +42,6 @@ export async function POST(req: Request) {
       );
     }
 
-    resetAttempts(ip);
     const token = createAdminSessionToken(username.trim());
     const response = NextResponse.json({ success: true });
     response.cookies.set(ADMIN_COOKIE_NAME, token, {
@@ -104,12 +53,15 @@ export async function POST(req: Request) {
     });
     return response;
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Authentication error";
+    console.error("Admin authentication failed", err instanceof Error ? err.name : "UnknownError");
+    const message = "Authentication is temporarily unavailable.";
     return NextResponse.json({ success: false, error: message }, { status: 500 });
   }
 }
 
 export async function DELETE(req: Request) {
+  const originError = rejectCrossOrigin(req);
+  if (originError) return originError;
   const response = NextResponse.json({ success: true });
   response.cookies.set(ADMIN_COOKIE_NAME, "", {
     httpOnly: true,

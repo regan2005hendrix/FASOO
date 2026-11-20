@@ -4674,7 +4674,7 @@ export default function HomePage({
           <div className="flex items-center gap-3">
             <div>
               <div className="font-black text-base tracking-tight flex items-center gap-2 flex-wrap">
-                <BrandLogo className="h-12 w-36" />
+                <BrandLogo className="h-12 w-12" />
                 <span className="text-[9px] bg-[#CCFF00] text-[#0A1068] font-extrabold uppercase px-1.5 py-0.5 rounded-full">
                   Verified
                 </span>
@@ -4888,7 +4888,7 @@ export default function HomePage({
                 className="flex items-center gap-2 cursor-pointer group"
               >
                 <div>
-                  <BrandLogo eager className="h-10 w-[120px] 2xl:h-12 2xl:w-36" />
+                  <BrandLogo eager className="h-10 w-10 2xl:h-12 2xl:w-12" />
                 </div>
               </div>
 
@@ -5075,7 +5075,7 @@ export default function HomePage({
               <div className="flex items-center gap-3.5">
                 <div>
                   <div className="text-2xl font-black tracking-tight text-white flex items-center gap-2 flex-wrap">
-                    <BrandLogo className="h-14 w-[168px]" />
+                    <BrandLogo className="h-14 w-14" />
                     <span className="text-[10px] bg-[#CCFF00] text-[#0A1068] font-extrabold uppercase px-2 py-0.5 rounded-full">
                       Verified Kitchens
                     </span>

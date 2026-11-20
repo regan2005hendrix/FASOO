@@ -1,23 +1,24 @@
 import Image from "next/image";
 
 interface BrandLogoProps {
+  /** Retained for callers that already explicitly requested the square mark. */
   markOnly?: boolean;
   className?: string;
   eager?: boolean;
   decorative?: boolean;
 }
 
-/** Uses the supplied brand artwork without changing its colours or lettering. */
-export function BrandLogo({ markOnly = false, className = "", eager = false, decorative = false }: BrandLogoProps) {
+/** Clean vector artwork keeps the leaf-F mark crisp at every display size. */
+export function BrandLogo({ className = "", eager = false, decorative = false }: BrandLogoProps) {
   return (
     <Image
-      src={markOnly ? "/brand/fasoo-favicon.png" : "/brand/fasoo-logo.png"}
+      src="/brand/fasoo-mark.svg"
       alt={decorative ? "" : "FASOO"}
-      width={markOnly ? 64 : 168}
-      height={markOnly ? 64 : 56}
-      sizes={markOnly ? "64px" : "(min-width: 1024px) 168px, 140px"}
+      width={64}
+      height={64}
+      sizes="64px"
       loading={eager ? "eager" : "lazy"}
-      className={`shrink-0 object-cover ${markOnly ? "rounded-xl" : "rounded-lg"} ${className}`}
+      className={`shrink-0 aspect-square object-contain rounded-xl bg-[#002b1f] ${className}`}
     />
   );
 }

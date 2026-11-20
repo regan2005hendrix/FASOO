@@ -7,11 +7,11 @@ interface BrandLogoProps {
   decorative?: boolean;
 }
 
-/** Uses the supplied brand artwork without changing its colours or lettering. */
+/** Clean vector artwork keeps the leaf-F mark crisp at every display size. */
 export function BrandLogo({ markOnly = false, className = "", eager = false, decorative = false }: BrandLogoProps) {
   return (
     <Image
-      src={markOnly ? "/brand/fasoo-mark.png" : "/brand/fasoo-logo.png"}
+      src={markOnly ? "/brand/fasoo-mark.svg" : "/brand/fasoo-logo-clean.svg"}
       alt={decorative ? "" : "FASOO"}
       width={markOnly ? 64 : 168}
       height={markOnly ? 64 : 56}

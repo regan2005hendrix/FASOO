@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandLogo } from "@/components/BrandLogo";
 import React, { useState, useEffect } from "react";
 import { useAuth, AuthModalView } from "@/context/AuthContext";
 import { useFocusTrap } from "@/lib/useFocusTrap";
@@ -297,7 +298,7 @@ export function AuthModal() {
 
           <div className="flex items-center gap-3.5">
             <div className="w-12 h-12 rounded-2xl bg-[#CCFF00] text-[#0A1068] font-black text-xl flex items-center justify-center shadow-lg">
-              F
+              <BrandLogo markOnly decorative className="h-full w-full" />
             </div>
             <div>
               <h2 id="auth-modal-title" className="text-xl font-black tracking-tight text-white">

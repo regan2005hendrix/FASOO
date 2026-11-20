@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandLogo } from "@/components/BrandLogo";
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -658,7 +659,7 @@ export default function UserDashboardPage({
 
             <div className="flex items-center gap-2 sm:gap-3 min-w-0">
               <div className="hidden sm:flex w-10 h-10 rounded-2xl bg-[#CCFF00] text-[#0A1068] font-black items-center justify-center text-lg shadow-sm shrink-0">
-                F
+                <BrandLogo markOnly decorative className="h-full w-full" />
               </div>
               <div className="min-w-0">
                 <h1 className="text-xs sm:text-base md:text-lg font-black tracking-tight text-white leading-tight truncate">
@@ -1645,7 +1646,7 @@ export default function UserDashboardPage({
         <div className="max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-semibold text-indigo-300">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-xl bg-[#CCFF00] text-[#0A1068] font-black flex items-center justify-center text-base">
-              F
+              <BrandLogo markOnly decorative className="h-full w-full" />
             </div>
             <div>
               <span className="font-black text-white text-sm">FASOO GOURMET</span> • Live Member Dashboard

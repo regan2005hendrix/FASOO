@@ -12,7 +12,7 @@ export function getOrganizationSchema() {
     name: "FASOO Food Technologies Pvt Ltd",
     alternateName: "FASOO",
     url: BASE_URL,
-    logo: `${BASE_URL}/assets/hero-banner-perfect.png`,
+    logo: `${BASE_URL}/brand/fasoo-logo.png`,
     description: "FASOO is an on-demand food delivery platform connecting food lovers with artisanal cloud kitchens and gourmet restaurants across Mumbai.",
     contactPoint: {
       "@type": "ContactPoint",

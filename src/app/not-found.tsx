@@ -1,3 +1,4 @@
+import { BrandLogo } from "@/components/BrandLogo";
 import Link from "next/link";
 import type { Metadata } from "next";
 
@@ -14,7 +15,7 @@ export default function NotFound() {
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-[#CCFF00] text-[#0A1068] font-black text-xl flex items-center justify-center shadow-md">
-              F
+              <BrandLogo markOnly decorative className="h-full w-full" />
             </div>
             <div>
               <span className="font-black text-lg tracking-tight">FASOO.</span>

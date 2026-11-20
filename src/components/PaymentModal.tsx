@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandLogo } from "@/components/BrandLogo";
 import React, { useState, useEffect } from "react";
 import QRCode from "qrcode";
 
@@ -191,7 +192,7 @@ export default function PaymentModal({
                   )}
                   {/* Center Watermark Logo */}
                   <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-lg bg-[#0A1068] text-[#CCFF00] font-black text-xs flex items-center justify-center shadow-md border-2 border-white pointer-events-none">
-                    F
+                    <BrandLogo markOnly decorative className="h-full w-full" />
                   </div>
                 </div>
 

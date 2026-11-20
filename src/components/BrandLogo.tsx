@@ -1,0 +1,23 @@
+import Image from "next/image";
+
+interface BrandLogoProps {
+  markOnly?: boolean;
+  className?: string;
+  eager?: boolean;
+  decorative?: boolean;
+}
+
+/** Uses the supplied brand artwork without changing its colours or lettering. */
+export function BrandLogo({ markOnly = false, className = "", eager = false, decorative = false }: BrandLogoProps) {
+  return (
+    <Image
+      src={markOnly ? "/brand/fasoo-favicon.png" : "/brand/fasoo-logo.png"}
+      alt={decorative ? "" : "FASOO"}
+      width={markOnly ? 64 : 168}
+      height={markOnly ? 64 : 56}
+      sizes={markOnly ? "64px" : "(min-width: 1024px) 168px, 140px"}
+      loading={eager ? "eager" : "lazy"}
+      className={`shrink-0 object-cover ${markOnly ? "rounded-xl" : "rounded-lg"} ${className}`}
+    />
+  );
+}

@@ -11,13 +11,13 @@ interface BrandLogoProps {
 export function BrandLogo({ markOnly = false, className = "", eager = false, decorative = false }: BrandLogoProps) {
   return (
     <Image
-      src={markOnly ? "/brand/fasoo-favicon.png" : "/brand/fasoo-logo.png"}
+      src={markOnly ? "/brand/fasoo-mark.png" : "/brand/fasoo-logo.png"}
       alt={decorative ? "" : "FASOO"}
       width={markOnly ? 64 : 168}
       height={markOnly ? 64 : 56}
       sizes={markOnly ? "64px" : "(min-width: 1024px) 168px, 140px"}
       loading={eager ? "eager" : "lazy"}
-      className={`shrink-0 object-cover ${markOnly ? "rounded-xl" : "rounded-lg"} ${className}`}
+      className={`shrink-0 object-cover ${markOnly ? "rounded-xl bg-[#002b1f]" : "rounded-lg"} ${className}`}
     />
   );
 }

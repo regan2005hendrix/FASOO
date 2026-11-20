@@ -4889,9 +4889,6 @@ export default function HomePage({
               >
                 <div>
                   <BrandLogo eager className="h-10 w-[120px] 2xl:h-12 2xl:w-36" />
-                  <span className="hidden xl:block text-[8px] lg:text-[9px] font-extrabold tracking-widest text-[#CCFF00] uppercase">
-                    Gourmet Kitchens
-                  </span>
                 </div>
               </div>
 

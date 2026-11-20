@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandLogo } from "@/components/BrandLogo";
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -177,7 +178,7 @@ export function AdminDashboardClient({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-[#CCFF00] text-[#0A1068] font-black text-base flex items-center justify-center flex-shrink-0">
-              F
+              <BrandLogo markOnly decorative className="h-full w-full" />
             </div>
             <div>
               <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-white">

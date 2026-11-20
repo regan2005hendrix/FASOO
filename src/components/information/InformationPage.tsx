@@ -1,3 +1,4 @@
+import { BrandLogo } from "@/components/BrandLogo";
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { PartnerApplicationClient } from '@/components/partner/PartnerApplicationClient';
@@ -66,7 +67,7 @@ export async function InformationPage({pageKey}:{pageKey:InformationPageKey}) {
   return <div className="flex min-h-screen flex-col bg-[#ECE4F9] text-[#0A1068]">
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(breadcrumb).replace(/</g,'\\u003c')}}/>
     <header className="sticky top-0 z-40 bg-[#070CA6] text-white shadow-xl"><div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
-      <Link href="/" className="flex items-center gap-2.5"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#CCFF00] text-xl font-black text-[#0A1068]">F</span><span><span className="text-xl font-black tracking-tight">{chrome.brandName}</span><span className="block text-[8px] font-extrabold uppercase tracking-widest text-[#CCFF00]">{chrome.brandTagline}</span></span></Link>
+      <Link href="/" className="flex items-center gap-2.5"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#CCFF00] text-xl font-black text-[#0A1068]"><BrandLogo markOnly decorative className="h-full w-full" /></span><span><span className="text-xl font-black tracking-tight">{chrome.brandName}</span><span className="block text-[8px] font-extrabold uppercase tracking-widest text-[#CCFF00]">{chrome.brandTagline}</span></span></Link>
       <Link href="/" className="shrink-0 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs font-black hover:bg-white/20">{chrome.homeLabel}</Link>
     </div></header>
     <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-10 sm:px-6"><div className="rounded-[32px] border border-purple-100 bg-white p-6 shadow-[0_12px_36px_rgba(10,16,104,0.06)] sm:p-10">

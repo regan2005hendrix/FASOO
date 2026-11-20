@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandLogo } from "@/components/BrandLogo";
 import React, { Suspense, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -24,7 +25,7 @@ function LoginContent() {
     <div className="min-h-screen bg-[#ECE4F9] flex items-center justify-center p-6">
       <div className="w-full max-w-md rounded-3xl bg-white p-8 border border-[#0A1068]/15 shadow-sm text-center">
         <div className="w-14 h-14 mx-auto rounded-2xl bg-[#0A1068] text-[#CCFF00] flex items-center justify-center font-black text-xl mb-4">
-          F
+          <BrandLogo markOnly decorative className="h-full w-full" />
         </div>
         <h1 className="text-2xl font-black text-[#0A1068]">Sign In to FASOO</h1>
         <p className="mt-2 text-sm text-[#0A1068]/70">

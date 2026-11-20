@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import Image from "next/image";
+import { BrandLogo } from "@/components/BrandLogo";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { createClient } from "@/lib/supabase/client";
@@ -4513,6 +4514,7 @@ export default function HomePage({
         {/* Mobile Header */}
         <header className="bg-gradient-to-b from-[#0204BD] via-[#0306CA] to-[#0A0FD7] text-white pt-4 pb-5 px-3.5 rounded-b-[32px] shadow-lg relative z-40">
           <div className="flex items-center justify-between gap-1 relative">
+            <BrandLogo markOnly eager className="mr-2 h-9 w-9" />
             <div className="flex-1 min-w-0 pr-1">
               <p className="text-[10px] font-black tracking-[0.16em] text-[#8692E6] uppercase mb-0.5">
                 Delivering to
@@ -4670,12 +4672,9 @@ export default function HomePage({
         {/* Mobile Modern Full-Width Footer */}
         <footer className="mt-8 pt-8 pb-24 px-5 bg-gradient-to-b from-[#070CA6] via-[#0A1068] to-[#04084F] rounded-t-[32px] text-white space-y-4 shadow-2xl border-t-2 border-[#CCFF00]/40 w-full">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#CCFF00] text-[#0A1068] font-black text-xl flex items-center justify-center shadow-md">
-              F
-            </div>
             <div>
-              <div className="font-black text-base tracking-tight flex items-center gap-2">
-                <span>FASOO GOURMET</span>
+              <div className="font-black text-base tracking-tight flex items-center gap-2 flex-wrap">
+                <BrandLogo className="h-12 w-36" />
                 <span className="text-[9px] bg-[#CCFF00] text-[#0A1068] font-extrabold uppercase px-1.5 py-0.5 rounded-full">
                   Verified
                 </span>
@@ -4888,11 +4887,8 @@ export default function HomePage({
                 }}
                 className="flex items-center gap-2 cursor-pointer group"
               >
-                <div className="w-9 h-9 lg:w-10 lg:h-10 2xl:w-11 2xl:h-11 rounded-2xl bg-[#CCFF00] flex items-center justify-center text-[#0A1068] font-black text-lg lg:text-xl 2xl:text-2xl shadow-lg group-hover:scale-105 transition-transform flex-shrink-0">
-                  F
-                </div>
                 <div>
-                  <span className="text-lg lg:text-xl 2xl:text-2xl font-black tracking-tight text-white leading-none">FASOO.</span>
+                  <BrandLogo eager className="h-10 w-[120px] 2xl:h-12 2xl:w-36" />
                   <span className="hidden xl:block text-[8px] lg:text-[9px] font-extrabold tracking-widest text-[#CCFF00] uppercase">
                     Gourmet Kitchens
                   </span>
@@ -5080,12 +5076,9 @@ export default function HomePage({
             {/* Row 1: Brand Header & Trust Highlights */}
             <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 pb-8 border-b border-indigo-900/60">
               <div className="flex items-center gap-3.5">
-                <div className="w-12 h-12 rounded-2xl bg-[#CCFF00] text-[#0A1068] font-black text-2xl flex items-center justify-center shadow-lg shadow-[#CCFF00]/20 flex-shrink-0">
-                  F
-                </div>
                 <div>
-                  <div className="text-2xl font-black tracking-tight text-white flex items-center gap-2">
-                    <span>FASOO GOURMET</span>
+                  <div className="text-2xl font-black tracking-tight text-white flex items-center gap-2 flex-wrap">
+                    <BrandLogo className="h-14 w-[168px]" />
                     <span className="text-[10px] bg-[#CCFF00] text-[#0A1068] font-extrabold uppercase px-2 py-0.5 rounded-full">
                       Verified Kitchens
                     </span>

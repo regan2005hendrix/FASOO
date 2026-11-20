@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandLogo } from "@/components/BrandLogo";
 import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -560,7 +561,7 @@ export function DeliveryDashboardClient() {
       <div className="min-h-screen bg-[#ECE4F9] flex items-center justify-center p-6">
         <div className="w-full max-w-md rounded-3xl bg-white p-8 border border-[#0A1068]/15 shadow-sm text-center">
           <div className="w-14 h-14 mx-auto rounded-2xl bg-[#0A1068] text-[#CCFF00] flex items-center justify-center font-black text-xl mb-4">
-            F
+            <BrandLogo markOnly decorative className="h-full w-full" />
           </div>
           <h1 className="text-2xl font-black text-[#0A1068]">Delivery Partner Sign In</h1>
           <p className="mt-2 text-sm text-[#0A1068]/70">
@@ -631,7 +632,7 @@ export function DeliveryDashboardClient() {
               className="w-9 h-9 rounded-xl bg-[#CCFF00] text-[#0A1068] font-black text-lg flex items-center justify-center shrink-0"
               aria-label="FASOO Home"
             >
-              F
+              <BrandLogo markOnly decorative className="h-full w-full" />
             </Link>
             <div className="min-w-0">
               <div className="flex items-center gap-2">

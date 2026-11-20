@@ -1,0 +1,2101 @@
+{
+  "privacy": {
+    "_id": "site-page-privacy",
+    "_type": "informationPage",
+    "pageKey": "privacy",
+    "title": "Privacy Policy",
+    "badge": "Legal & Trust",
+    "subtitle": "Last Updated: November 2026 • FASOO Food Technologies Pvt Ltd",
+    "seoTitle": "Privacy Policy & Data Protection",
+    "seoDescription": "Privacy policy, user data handling, and encryption standards for FASOO Food Technologies Pvt Ltd.",
+    "showFooterLinks": true,
+    "components": [
+      {
+        "_type": "textSection",
+        "_key": "content_1",
+        "enabled": true,
+        "title": "1. Introduction",
+        "body": [
+          {
+            "_type": "block",
+            "_key": "content_3",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_2",
+                "text": "At FASOO (\"we\", \"our\", or \"us\"), we are committed to protecting your privacy and ensuring transparency in how your personal data is collected, processed, and safeguarded. This Privacy Policy outlines our practices regarding information collected through our website and digital services.",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "_type": "textSection",
+        "_key": "content_4",
+        "enabled": true,
+        "title": "2. Information We Collect",
+        "body": [
+          {
+            "_type": "block",
+            "_key": "content_7",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_5",
+                "text": "Contact Information:",
+                "marks": [
+                  "strong"
+                ]
+              },
+              {
+                "_type": "span",
+                "_key": "content_6",
+                "text": " Full name, phone number, and delivery address.",
+                "marks": []
+              }
+            ],
+            "listItem": "bullet",
+            "level": 1
+          },
+          {
+            "_type": "block",
+            "_key": "content_10",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_8",
+                "text": "Geolocation & GPS Data:",
+                "marks": [
+                  "strong"
+                ]
+              },
+              {
+                "_type": "span",
+                "_key": "content_9",
+                "text": " Precise GPS coordinates and neighborhood information used exclusively to calculate real-time kitchen distances and delivery ETAs.",
+                "marks": []
+              }
+            ],
+            "listItem": "bullet",
+            "level": 1
+          },
+          {
+            "_type": "block",
+            "_key": "content_13",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_11",
+                "text": "Order & Preference Data:",
+                "marks": [
+                  "strong"
+                ]
+              },
+              {
+                "_type": "span",
+                "_key": "content_12",
+                "text": " Saved dietary preferences (e.g., Pure Veg filter), past orders, favorite restaurants, and dish customizations.",
+                "marks": []
+              }
+            ],
+            "listItem": "bullet",
+            "level": 1
+          },
+          {
+            "_type": "block",
+            "_key": "content_16",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_14",
+                "text": "Technical Information:",
+                "marks": [
+                  "strong"
+                ]
+              },
+              {
+                "_type": "span",
+                "_key": "content_15",
+                "text": " Device type, browser specifications, and anonymous performance telemetry.",
+                "marks": []
+              }
+            ],
+            "listItem": "bullet",
+            "level": 1
+          }
+        ]
+      },
+      {
+        "_type": "textSection",
+        "_key": "content_17",
+        "enabled": true,
+        "title": "3. How We Use Your Information",
+        "body": [
+          {
+            "_type": "block",
+            "_key": "content_19",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_18",
+                "text": "We utilize collected data strictly for the following operational objectives:",
+                "marks": []
+              }
+            ]
+          },
+          {
+            "_type": "block",
+            "_key": "content_21",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_20",
+                "text": "Matching your delivery address with the nearest hyper-local cloud kitchens.",
+                "marks": []
+              }
+            ],
+            "listItem": "bullet",
+            "level": 1
+          },
+          {
+            "_type": "block",
+            "_key": "content_23",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_22",
+                "text": "Processing transactions securely without storing full debit/credit card numbers on our servers.",
+                "marks": []
+              }
+            ],
+            "listItem": "bullet",
+            "level": 1
+          },
+          {
+            "_type": "block",
+            "_key": "content_25",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_24",
+                "text": "Updating live delivery progress and dispatch notifications via SMS/notifications.",
+                "marks": []
+              }
+            ],
+            "listItem": "bullet",
+            "level": 1
+          },
+          {
+            "_type": "block",
+            "_key": "content_27",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_26",
+                "text": "Personalizing your culinary suggestions based on dietary choices such as Pure Veg options.",
+                "marks": []
+              }
+            ],
+            "listItem": "bullet",
+            "level": 1
+          }
+        ]
+      },
+      {
+        "_type": "textSection",
+        "_key": "content_28",
+        "enabled": true,
+        "title": "4. Data Security & Storage",
+        "body": [
+          {
+            "_type": "block",
+            "_key": "content_30",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_29",
+                "text": "We implement bank-grade 256-bit SSL/TLS encryption for all data in transit. Access to personal customer information is strictly gated via role-based authentication and multi-factor verification for our authorized culinary logistics personnel only.",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "_type": "textSection",
+        "_key": "content_31",
+        "enabled": true,
+        "title": "5. Sharing of Information",
+        "body": [
+          {
+            "_type": "block",
+            "_key": "content_33",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_32",
+                "text": "We do not sell, rent, or lease your personal information to third parties. We share only necessary delivery details (name, delivery address, phone number) with our assigned delivery executives solely to complete your order handoff.",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "_type": "textSection",
+        "_key": "content_34",
+        "enabled": true,
+        "title": "6. User Rights & Contact",
+        "body": [
+          {
+            "_type": "block",
+            "_key": "content_36",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_35",
+                "text": "You retain the right to review, rectify, or request deletion of your account information at any moment. For privacy inquiries or data requests, contact our Data Protection Officer at:",
+                "marks": []
+              }
+            ]
+          },
+          {
+            "_type": "block",
+            "_key": "content_41",
+            "style": "normal",
+            "markDefs": [
+              {
+                "_type": "link",
+                "_key": "content_39",
+                "href": "mailto:regan2005hendrix@gmail.com"
+              }
+            ],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_37",
+                "text": "Official Contact Email:",
+                "marks": [
+                  "strong"
+                ]
+              },
+              {
+                "_type": "span",
+                "_key": "content_38",
+                "text": " ",
+                "marks": []
+              },
+              {
+                "_type": "span",
+                "_key": "content_40",
+                "text": "regan2005hendrix@gmail.com",
+                "marks": [
+                  "content_39"
+                ]
+              }
+            ]
+          },
+          {
+            "_type": "block",
+            "_key": "content_44",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_42",
+                "text": "Registered Office:",
+                "marks": [
+                  "strong"
+                ]
+              },
+              {
+                "_type": "span",
+                "_key": "content_43",
+                "text": " FASOO Food Technologies Pvt Ltd, Ground Floor, Trade Star Building, Andheri-Kurla Road, Andheri East, Mumbai, Maharashtra 400069, India",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "terms": {
+    "_id": "site-page-terms",
+    "_type": "informationPage",
+    "pageKey": "terms",
+    "title": "Terms of Service",
+    "badge": "Legal & Compliance",
+    "subtitle": "Last Updated: November 2026 • FASOO Food Technologies Pvt Ltd",
+    "seoTitle": "Terms of Service & Ordering Guidelines",
+    "seoDescription": "Terms and conditions of ordering, delivery fulfillment, cancellations, and refund guidelines for FASOO Food Technologies Pvt Ltd.",
+    "showFooterLinks": true,
+    "components": [
+      {
+        "_type": "textSection",
+        "_key": "content_45",
+        "enabled": true,
+        "title": "1. Agreement to Terms",
+        "body": [
+          {
+            "_type": "block",
+            "_key": "content_47",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_46",
+                "text": "By accessing or placing an order through the FASOO platform, you agree to be bound by these Terms of Service. If you do not agree with any part of these terms, please refrain from using our digital services.",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "_type": "textSection",
+        "_key": "content_48",
+        "enabled": true,
+        "title": "2. Placing Orders & Fulfillment",
+        "body": [
+          {
+            "_type": "block",
+            "_key": "content_50",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_49",
+                "text": "All orders are freshly prepared upon receipt by our certified culinary partner kitchens.",
+                "marks": []
+              }
+            ],
+            "listItem": "bullet",
+            "level": 1
+          },
+          {
+            "_type": "block",
+            "_key": "content_52",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_51",
+                "text": "Estimated delivery times (typically 20–35 minutes) are calculated in real time based on distance, traffic, and kitchen queue volume.",
+                "marks": []
+              }
+            ],
+            "listItem": "bullet",
+            "level": 1
+          },
+          {
+            "_type": "block",
+            "_key": "content_54",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_53",
+                "text": "Both Delivery and Takeaway/Self-Pickup options are supported across authorized operational zones.",
+                "marks": []
+              }
+            ],
+            "listItem": "bullet",
+            "level": 1
+          }
+        ]
+      },
+      {
+        "_type": "textSection",
+        "_key": "content_55",
+        "enabled": true,
+        "title": "3. Pricing, Taxes & Discounts",
+        "body": [
+          {
+            "_type": "block",
+            "_key": "content_57",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_56",
+                "text": "All menu item prices are displayed in Indian Rupees (₹) and are inclusive of packaging fees where specified.",
+                "marks": []
+              }
+            ],
+            "listItem": "bullet",
+            "level": 1
+          },
+          {
+            "_type": "block",
+            "_key": "content_59",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_58",
+                "text": "Government taxes (GST @ 5%) and nominal platform convenience charges are itemized transparently in the bill summary before checkout.",
+                "marks": []
+              }
+            ],
+            "listItem": "bullet",
+            "level": 1
+          },
+          {
+            "_type": "block",
+            "_key": "content_61",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_60",
+                "text": "Promotional discounts (e.g. DINNER40, FIRST20) are subject to specific minimum cart thresholds and validity windows.",
+                "marks": []
+              }
+            ],
+            "listItem": "bullet",
+            "level": 1
+          }
+        ]
+      },
+      {
+        "_type": "textSection",
+        "_key": "content_62",
+        "enabled": true,
+        "title": "4. Cancellations & Refunds",
+        "body": [
+          {
+            "_type": "block",
+            "_key": "content_64",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_63",
+                "text": "Because food items are prepared fresh immediately upon order confirmation, cancellation is permitted only prior to kitchen prep commencement. In the rare event of food spillage, missing items, or delivery delays exceeding guaranteed SLAs, our 24/7 Live Support will initiate an instant refund or replacement credit.",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "_type": "textSection",
+        "_key": "content_65",
+        "enabled": true,
+        "title": "5. Dietary & Allergen Declarations",
+        "body": [
+          {
+            "_type": "block",
+            "_key": "content_67",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_66",
+                "text": "We provide clear Pure Veg and allergen tagging. While our kitchens exercise stringent cross-contamination controls, customers with severe medical allergies are advised to review ingredient lists carefully and include special preparation instructions in their order notes.",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "_type": "textSection",
+        "_key": "content_68",
+        "enabled": true,
+        "title": "6. Contact & Legal Notices",
+        "body": [
+          {
+            "_type": "block",
+            "_key": "content_73",
+            "style": "normal",
+            "markDefs": [
+              {
+                "_type": "link",
+                "_key": "content_71",
+                "href": "mailto:regan2005hendrix@gmail.com"
+              }
+            ],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_69",
+                "text": "Official Legal & Support Email:",
+                "marks": [
+                  "strong"
+                ]
+              },
+              {
+                "_type": "span",
+                "_key": "content_70",
+                "text": " ",
+                "marks": []
+              },
+              {
+                "_type": "span",
+                "_key": "content_72",
+                "text": "regan2005hendrix@gmail.com",
+                "marks": [
+                  "content_71"
+                ]
+              }
+            ]
+          },
+          {
+            "_type": "block",
+            "_key": "content_76",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_74",
+                "text": "Corporate Address:",
+                "marks": [
+                  "strong"
+                ]
+              },
+              {
+                "_type": "span",
+                "_key": "content_75",
+                "text": " FASOO Food Technologies Pvt Ltd, Ground Floor, Trade Star Building, Andheri-Kurla Road, Andheri East, Mumbai, Maharashtra 400069, India",
+                "marks": []
+              }
+            ]
+          },
+          {
+            "_type": "block",
+            "_key": "content_79",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_77",
+                "text": "Customer Helpline:",
+                "marks": [
+                  "strong"
+                ]
+              },
+              {
+                "_type": "span",
+                "_key": "content_78",
+                "text": " 1800-FASOO-FOOD (24x7 Toll Free)",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "refunds": {
+    "_id": "site-page-refunds",
+    "_type": "informationPage",
+    "pageKey": "refunds",
+    "title": "Refund & Cancellation Policy",
+    "badge": "Customer Guarantee",
+    "subtitle": "Instant Pre-Prep Cancellation • Spill Protection Guarantee • Transparent Resolution",
+    "seoTitle": "Refund & Order Cancellation Policy",
+    "seoDescription": "FASOO's transparent refund, return, and cancellation policy. Instant pre-kitchen cancellation, meal spill protection, and prompt customer support.",
+    "showFooterLinks": false,
+    "components": [
+      {
+        "_type": "featureGrid",
+        "_key": "content_80",
+        "enabled": true,
+        "title": "Highlights",
+        "cards": [
+          {
+            "_type": "pageFeatureCard",
+            "_key": "content_81",
+            "title": "60-Second Window",
+            "description": "Instant 1-click cancellation right after order placement before kitchen prep starts.",
+            "tone": "green",
+            "icon": "check"
+          },
+          {
+            "_type": "pageFeatureCard",
+            "_key": "content_82",
+            "title": "Spill Protection",
+            "description": "Damaged food containers or breached tamper seals qualify for 100% full refund.",
+            "tone": "indigo",
+            "icon": "shield"
+          },
+          {
+            "_type": "pageFeatureCard",
+            "_key": "content_83",
+            "title": "Fast Resolution",
+            "description": "Approved refunds processed promptly with dedicated customer care ticket resolution.",
+            "tone": "purple",
+            "icon": "clock"
+          }
+        ]
+      },
+      {
+        "_type": "textSection",
+        "_key": "content_84",
+        "enabled": true,
+        "title": "1. Order Cancellation Policy",
+        "body": [
+          {
+            "_type": "block",
+            "_key": "content_88",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_85",
+                "text": "Because our culinary partner kitchens start preparing gourmet meals from fresh ingredients within minutes of receiving an order, orders can be cancelled free of charge within ",
+                "marks": []
+              },
+              {
+                "_type": "span",
+                "_key": "content_86",
+                "text": "60 seconds",
+                "marks": [
+                  "strong"
+                ]
+              },
+              {
+                "_type": "span",
+                "_key": "content_87",
+                "text": " of placement directly from your active Order Status screen.",
+                "marks": []
+              }
+            ]
+          },
+          {
+            "_type": "block",
+            "_key": "content_90",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_89",
+                "text": "Once the partner kitchen has accepted and initiated preparation of your fresh meal, cancellations are non-refundable as fresh perishables cannot be recovered or re-served.",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "_type": "textSection",
+        "_key": "content_91",
+        "enabled": true,
+        "title": "2. Missing or Incorrect Items",
+        "body": [
+          {
+            "_type": "block",
+            "_key": "content_96",
+            "style": "normal",
+            "markDefs": [
+              {
+                "_type": "link",
+                "_key": "content_93",
+                "href": "mailto:regan2005hendrix@gmail.com"
+              }
+            ],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_92",
+                "text": "If your delivered order is missing an item or contains an incorrect dish, report it immediately to our customer care team via email at ",
+                "marks": []
+              },
+              {
+                "_type": "span",
+                "_key": "content_94",
+                "text": "regan2005hendrix@gmail.com",
+                "marks": [
+                  "content_93"
+                ]
+              },
+              {
+                "_type": "span",
+                "_key": "content_95",
+                "text": ". We will either dispatch an express replacement immediately or provide a full credit/refund for the impacted dish.",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "_type": "textSection",
+        "_key": "content_97",
+        "enabled": true,
+        "title": "3. Transit Damage & Tamper Seal Guarantee",
+        "body": [
+          {
+            "_type": "block",
+            "_key": "content_99",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_98",
+                "text": "Every FASOO delivery is packaged with non-peel serialized safety seals. If a container arrives spilled, cold, crushed, or with a breached seal, please take a quick photo and contact us within 2 hours of delivery for a 100% full refund.",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "_type": "textSection",
+        "_key": "content_100",
+        "enabled": true,
+        "title": "4. Refund Methods and Timelines",
+        "body": [
+          {
+            "_type": "block",
+            "_key": "content_102",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_101",
+                "text": "Approved refunds are initiated immediately by our support desk. The credit will reflect in your original payment mode or bank account within 3 to 5 business days, depending on your banking institution.",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "_type": "contactSection",
+        "_key": "content_103",
+        "enabled": true,
+        "title": "Contact & Next Steps",
+        "body": [
+          {
+            "_type": "block",
+            "_key": "content_105",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_104",
+                "text": "Have an issue with your active order?",
+                "marks": []
+              }
+            ]
+          },
+          {
+            "_type": "block",
+            "_key": "content_109",
+            "style": "normal",
+            "markDefs": [
+              {
+                "_type": "link",
+                "_key": "content_107",
+                "href": "mailto:regan2005hendrix@gmail.com"
+              }
+            ],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_106",
+                "text": "Email Customer Support: ",
+                "marks": []
+              },
+              {
+                "_type": "span",
+                "_key": "content_108",
+                "text": "regan2005hendrix@gmail.com",
+                "marks": [
+                  "content_107"
+                ]
+              }
+            ]
+          }
+        ],
+        "buttonLabel": "Track Your Orders →",
+        "buttonLink": "/orders"
+      }
+    ]
+  },
+  "hygiene": {
+    "_id": "site-page-hygiene",
+    "_type": "informationPage",
+    "pageKey": "hygiene",
+    "title": "Food Hygiene Charter",
+    "badge": "Culinary Excellence & Trust",
+    "subtitle": "FSSAI Certified Cloud Kitchens • 100% Sanitized Fleet • Tamper-Evident Packaging",
+    "seoTitle": "Food Hygiene Charter & Culinary Safety",
+    "seoDescription": "Learn about FASOO's rigorous FSSAI-compliant Food Hygiene Charter, sterile cloud kitchen protocols, tamper-proof seals, and thermal transport safety.",
+    "showFooterLinks": false,
+    "components": [
+      {
+        "_type": "featureGrid",
+        "_key": "content_110",
+        "enabled": true,
+        "title": "Highlights",
+        "cards": [
+          {
+            "_type": "pageFeatureCard",
+            "_key": "content_111",
+            "title": "FSSAI Certified",
+            "description": "100% compliance with Food Safety and Standards Authority of India hygiene mandates.",
+            "tone": "green",
+            "icon": "check"
+          },
+          {
+            "_type": "pageFeatureCard",
+            "_key": "content_112",
+            "title": "Sterile Double Seal",
+            "description": "Tamper-evident food boxes sealed immediately after culinary plating.",
+            "tone": "indigo",
+            "icon": "shield"
+          },
+          {
+            "_type": "pageFeatureCard",
+            "_key": "content_113",
+            "title": "Thermal Transit",
+            "description": "Dispatched hot at >65°C in heat-insulated delivery carrier pods.",
+            "tone": "purple",
+            "icon": "clock"
+          }
+        ]
+      },
+      {
+        "_type": "textSection",
+        "_key": "content_114",
+        "enabled": true,
+        "title": "1. Kitchen Sanitation & Chef Protocols",
+        "body": [
+          {
+            "_type": "block",
+            "_key": "content_116",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_115",
+                "text": "Every cloud kitchen operating under FASOO undergoes strict daily sanitization routines. Cooking surfaces, cutting boards, and cutlery are sanitized every two hours. All culinary personnel are required to wear medical-grade nitrile gloves, sterilized chef coats, and disposable hairnets during preparation and packing.",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "_type": "textSection",
+        "_key": "content_117",
+        "enabled": true,
+        "title": "2. Daily Ingredient Quality & Organic Sourcing",
+        "body": [
+          {
+            "_type": "block",
+            "_key": "content_119",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_118",
+                "text": "We source fresh vegetables, artisanal dairy, and premium spices every morning from verified organic farms and temperature-controlled cold-chain distributors. We maintain a zero-preservative rule: sauces, stocks, and doughs are crafted fresh each day with zero artificial colorants or chemical enhancers.",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "_type": "textSection",
+        "_key": "content_120",
+        "enabled": true,
+        "title": "3. 100% Segregated Pure Veg Stations",
+        "body": [
+          {
+            "_type": "block",
+            "_key": "content_122",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_121",
+                "text": "For our pure vegetarian clientele, all vegetarian culinary offerings are prepared on dedicated, isolated workstations utilizing color-coded green utensils, separate fryers, and sealed packaging to ensure zero cross-contact.",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "_type": "textSection",
+        "_key": "content_123",
+        "enabled": true,
+        "title": "4. Verified Delivery Partner Hygiene",
+        "body": [
+          {
+            "_type": "block",
+            "_key": "content_125",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_124",
+                "text": "Our delivery partner fleet is equipped with insulated thermal bags that are steam-cleaned and sanitized every morning. Delivery partners undergo mandatory daily temperature screenings before their dispatch shifts.",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "_type": "textSection",
+        "_key": "content_126",
+        "enabled": true,
+        "title": "5. Tamper-Proof Packaging Assurance",
+        "body": [
+          {
+            "_type": "block",
+            "_key": "content_128",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_127",
+                "text": "Your food never leaves our kitchens unsealed. Every carton is secured with serialized, non-peel safety tape. If your delivery package arrives with a broken or breached seal, do not accept it — contact us immediately for an instant re-cook or full refund.",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "_type": "contactSection",
+        "_key": "content_129",
+        "enabled": true,
+        "title": "Contact & Next Steps",
+        "body": [
+          {
+            "_type": "block",
+            "_key": "content_131",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_130",
+                "text": "Need to report a culinary hygiene concern?",
+                "marks": []
+              }
+            ]
+          },
+          {
+            "_type": "block",
+            "_key": "content_135",
+            "style": "normal",
+            "markDefs": [
+              {
+                "_type": "link",
+                "_key": "content_133",
+                "href": "mailto:regan2005hendrix@gmail.com"
+              }
+            ],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_132",
+                "text": "Contact our Quality Assurance Desk: ",
+                "marks": []
+              },
+              {
+                "_type": "span",
+                "_key": "content_134",
+                "text": "regan2005hendrix@gmail.com",
+                "marks": [
+                  "content_133"
+                ]
+              }
+            ]
+          }
+        ],
+        "buttonLabel": "View Refund Policy →",
+        "buttonLink": "/refunds"
+      }
+    ]
+  },
+  "security": {
+    "_id": "site-page-security",
+    "_type": "informationPage",
+    "pageKey": "security",
+    "title": "Security & Hygiene Policy",
+    "badge": "Safety & Trust Guarantee",
+    "subtitle": "FSSAI Certified Cloud Kitchens • Verified Delivery Partner Fleet",
+    "seoTitle": "Hygiene & Food Security Standards",
+    "seoDescription": "Learn about FASOO's 100% hygienic kitchen certifications, temperature-controlled transit, tamper-proof packaging, and rider safety protocols.",
+    "showFooterLinks": true,
+    "components": [
+      {
+        "_type": "featureGrid",
+        "_key": "content_136",
+        "enabled": true,
+        "title": "Highlights",
+        "cards": [
+          {
+            "_type": "pageFeatureCard",
+            "_key": "content_137",
+            "title": "100% Hygienic Kitchens",
+            "description": "Daily sanitized prep stations & temperature-logged storage.",
+            "tone": "green",
+            "icon": "check"
+          },
+          {
+            "_type": "pageFeatureCard",
+            "_key": "content_138",
+            "title": "Tamper-Evident Seals",
+            "description": "Every meal boxed with serialized non-peel tamper safety tape.",
+            "tone": "indigo",
+            "icon": "shield"
+          },
+          {
+            "_type": "pageFeatureCard",
+            "_key": "content_139",
+            "title": "Verified Delivery Partners",
+            "description": "Sanitized thermal bags & daily rider temperature logs.",
+            "tone": "purple",
+            "icon": "clock"
+          }
+        ]
+      },
+      {
+        "_type": "textSection",
+        "_key": "content_140",
+        "enabled": true,
+        "title": "1. Food Preparation Safety Protocols",
+        "body": [
+          {
+            "_type": "block",
+            "_key": "content_142",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_141",
+                "text": "Every kitchen listed on FASOO undergoes weekly hygiene audits. All chefs and prep staff wear sterile headwear, nitrile gloves, and aprons. Raw ingredients are sourced daily from certified organic farms and temperature-controlled dairies.",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "_type": "textSection",
+        "_key": "content_143",
+        "enabled": true,
+        "title": "2. Pure Veg Kitchen Segregation",
+        "body": [
+          {
+            "_type": "block",
+            "_key": "content_145",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_144",
+                "text": "For our vegetarian customers, kitchens operating Pure Veg lines feature entirely separate utensils, cooking surfaces, and frying vats to guarantee zero animal-product contact.",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "_type": "textSection",
+        "_key": "content_146",
+        "enabled": true,
+        "title": "3. Digital Platform & Cloud Infrastructure",
+        "body": [
+          {
+            "_type": "block",
+            "_key": "content_148",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_147",
+                "text": "Our digital infrastructure runs on modern serverless cloud environments with automated DDoS mitigation, rate limiting, and continuous vulnerability scans. Customer passwords and sensitive session tokens are salted and hashed using bcrypt.",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "_type": "textSection",
+        "_key": "content_149",
+        "enabled": true,
+        "title": "4. Report a Security Concern",
+        "body": [
+          {
+            "_type": "block",
+            "_key": "content_151",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_150",
+                "text": "If you believe you have discovered a security or safety anomaly, please report it immediately to our security response team:",
+                "marks": []
+              }
+            ]
+          },
+          {
+            "_type": "block",
+            "_key": "content_156",
+            "style": "normal",
+            "markDefs": [
+              {
+                "_type": "link",
+                "_key": "content_154",
+                "href": "mailto:regan2005hendrix@gmail.com"
+              }
+            ],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_152",
+                "text": "Security Response Email:",
+                "marks": [
+                  "strong"
+                ]
+              },
+              {
+                "_type": "span",
+                "_key": "content_153",
+                "text": " ",
+                "marks": []
+              },
+              {
+                "_type": "span",
+                "_key": "content_155",
+                "text": "regan2005hendrix@gmail.com",
+                "marks": [
+                  "content_154"
+                ]
+              }
+            ]
+          },
+          {
+            "_type": "block",
+            "_key": "content_159",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_157",
+                "text": "Headquarters:",
+                "marks": [
+                  "strong"
+                ]
+              },
+              {
+                "_type": "span",
+                "_key": "content_158",
+                "text": " Mumbai, Maharashtra, India",
+                "marks": []
+              }
+            ]
+          },
+          {
+            "_type": "block",
+            "_key": "content_162",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_160",
+                "text": "PGP Key Fingerprint:",
+                "marks": [
+                  "strong"
+                ]
+              },
+              {
+                "_type": "span",
+                "_key": "content_161",
+                "text": " 4A89 2F10 9E34 77BC",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "support": {
+    "_id": "site-page-support",
+    "_type": "informationPage",
+    "pageKey": "support",
+    "title": "Live Order Assistance",
+    "badge": "Customer Care Desk",
+    "subtitle": "Real-Time Kitchen Dispatch Support • Rider Coordination • Dedicated Culinary Help",
+    "seoTitle": "Live Order Assistance & Customer Support",
+    "seoDescription": "Need help with your FASOO food delivery? Access live order assistance, dispatch tracking, rider communication, and direct customer care support.",
+    "showFooterLinks": false,
+    "components": [
+      {
+        "_type": "featureGrid",
+        "_key": "content_163",
+        "enabled": true,
+        "title": "Highlights",
+        "cards": [
+          {
+            "_type": "pageFeatureCard",
+            "_key": "content_164",
+            "title": "Real-Time Tracking",
+            "description": "Live order dispatch status from kitchen preparation to doorstep arrival.",
+            "tone": "green",
+            "icon": "check"
+          },
+          {
+            "_type": "pageFeatureCard",
+            "_key": "content_165",
+            "title": "Direct Support Email",
+            "description": "Priority ticket resolution via regan2005hendrix@gmail.com.",
+            "tone": "indigo",
+            "icon": "shield"
+          },
+          {
+            "_type": "pageFeatureCard",
+            "_key": "content_166",
+            "title": "Operating Hours",
+            "description": "Culinary support active 9:00 AM to 1:00 AM IST, 7 days a week.",
+            "tone": "purple",
+            "icon": "clock"
+          }
+        ]
+      },
+      {
+        "_type": "textSection",
+        "_key": "content_167",
+        "enabled": true,
+        "title": "1. How to Track an Active Order",
+        "body": [
+          {
+            "_type": "block",
+            "_key": "content_172",
+            "style": "normal",
+            "markDefs": [
+              {
+                "_type": "link",
+                "_key": "content_169",
+                "href": "/orders"
+              }
+            ],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_168",
+                "text": "To check the live preparation and delivery status of your order, navigate to your ",
+                "marks": []
+              },
+              {
+                "_type": "span",
+                "_key": "content_170",
+                "text": "Order History & Tracking page",
+                "marks": [
+                  "content_169"
+                ]
+              },
+              {
+                "_type": "span",
+                "_key": "content_171",
+                "text": ". You will see your order progress through four verified stages: Order Placed, Kitchen Preparing, Out with Delivery Partner, and Delivered.",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "_type": "textSection",
+        "_key": "content_173",
+        "enabled": true,
+        "title": "2. Need to Update Delivery Instructions?",
+        "body": [
+          {
+            "_type": "block",
+            "_key": "content_175",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_174",
+                "text": "If you need to adjust your gate code, delivery landmarks, or request contactless drop-off after ordering, you can do so directly from your active order summary, or email our dispatch team immediately with your Order ID.",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "_type": "faqSection",
+        "_key": "content_176",
+        "enabled": true,
+        "title": "3. Frequently Asked Questions",
+        "items": [
+          {
+            "_type": "pageQuestion",
+            "_key": "content_177",
+            "question": "What is the typical delivery timeline?",
+            "answer": [
+              {
+                "_type": "block",
+                "_key": "content_179",
+                "style": "normal",
+                "markDefs": [],
+                "children": [
+                  {
+                    "_type": "span",
+                    "_key": "content_178",
+                    "text": "Most cloud kitchen orders are prepared fresh and delivered hot within 20 to 30 minutes, depending on your distance from our local culinary hub.",
+                    "marks": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_type": "pageQuestion",
+            "_key": "content_180",
+            "question": "Are vegetarian orders completely segregated?",
+            "answer": [
+              {
+                "_type": "block",
+                "_key": "content_182",
+                "style": "normal",
+                "markDefs": [],
+                "children": [
+                  {
+                    "_type": "span",
+                    "_key": "content_181",
+                    "text": "Yes, 100%. All vegetarian items are prepared in isolated green-certified cooking lines with dedicated utensils and tamper-evident packaging.",
+                    "marks": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_type": "pageQuestion",
+            "_key": "content_183",
+            "question": "How do I report a missing dish or delivery delay?",
+            "answer": [
+              {
+                "_type": "block",
+                "_key": "content_188",
+                "style": "normal",
+                "markDefs": [
+                  {
+                    "_type": "link",
+                    "_key": "content_185",
+                    "href": "mailto:regan2005hendrix@gmail.com"
+                  }
+                ],
+                "children": [
+                  {
+                    "_type": "span",
+                    "_key": "content_184",
+                    "text": "Email ",
+                    "marks": []
+                  },
+                  {
+                    "_type": "span",
+                    "_key": "content_186",
+                    "text": "regan2005hendrix@gmail.com",
+                    "marks": [
+                      "content_185"
+                    ]
+                  },
+                  {
+                    "_type": "span",
+                    "_key": "content_187",
+                    "text": " with your Order ID and photo evidence if applicable. Our support desk responds promptly.",
+                    "marks": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "_type": "contactSection",
+        "_key": "content_189",
+        "enabled": true,
+        "title": "Contact & Next Steps",
+        "body": [
+          {
+            "_type": "block",
+            "_key": "content_191",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_190",
+                "text": "Corporate Headquarters",
+                "marks": []
+              }
+            ]
+          },
+          {
+            "_type": "block",
+            "_key": "content_193",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_192",
+                "text": "Highrise Royale, Sector 9, Bandra West, Mumbai — 400050",
+                "marks": []
+              }
+            ]
+          }
+        ],
+        "buttonLabel": "Go to Live Orders →",
+        "buttonLink": "/orders"
+      }
+    ]
+  },
+  "partner": {
+    "_id": "site-page-partner",
+    "_type": "informationPage",
+    "pageKey": "partner",
+    "title": "Kitchen & Delivery Partner Program",
+    "badge": "Partnership & Growth",
+    "subtitle": "Empowering Artisanal Cloud Kitchens & Professional Delivery Fleets Across Mumbai",
+    "seoTitle": "Kitchen & Delivery Partner Program",
+    "seoDescription": "Join FASOO as a culinary cloud kitchen partner or verified delivery partner. Scale your food brand with gourmet culinary logistics and premium reach.",
+    "showFooterLinks": false,
+    "components": [
+      {
+        "_type": "partnerApplication",
+        "_key": "content_194",
+        "enabled": true,
+        "title": "Partner Application Form",
+        "copy": [
+          {
+            "_type": "formCopy",
+            "_key": "formText_1",
+            "key": "formText_1",
+            "label": "Text: Selected",
+            "value": "Selected"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_2",
+            "key": "formText_2",
+            "label": "Text: For Gourmet Kitchen Partners",
+            "value": "For Gourmet Kitchen Partners"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_3",
+            "key": "formText_3",
+            "label": "Text: Join our curated network of gourmet cloud kitchens. Gain access to high-int",
+            "value": "Join our curated network of gourmet cloud kitchens. Gain access to high-intent customer demand, reliable order delivery, and dedicated brand placement."
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_4",
+            "key": "formText_4",
+            "label": "Text: Zero onboarding fees for verified kitchens",
+            "value": "Zero onboarding fees for verified kitchens"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_5",
+            "key": "formText_5",
+            "label": "Text: FSSAI hygiene audit support & packaging supply",
+            "value": "FSSAI hygiene audit support & packaging supply"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_6",
+            "key": "formText_6",
+            "label": "Text: Weekly direct settlement payouts",
+            "value": "Weekly direct settlement payouts"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_7",
+            "key": "formText_7",
+            "label": "Button / form state: Selected: Gourmet Kitchen Partner",
+            "value": "Selected: Gourmet Kitchen Partner"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_8",
+            "key": "formText_8",
+            "label": "Button / form state: Select Gourmet Kitchen Partner →",
+            "value": "Select Gourmet Kitchen Partner →"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_9",
+            "key": "formText_9",
+            "label": "Text: Selected",
+            "value": "Selected"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_10",
+            "key": "formText_10",
+            "label": "Text: For Delivery Partners",
+            "value": "For Delivery Partners"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_11",
+            "key": "formText_11",
+            "label": "Text: Deliver hot meals as a verified FASOO delivery professional. Pick orders fr",
+            "value": "Deliver hot meals as a verified FASOO delivery professional. Pick orders freely, earn competitive payouts, and retain 100% of customer tips."
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_12",
+            "key": "formText_12",
+            "label": "Text: 100% direct tip retention (zero deductions)",
+            "value": "100% direct tip retention (zero deductions)"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_13",
+            "key": "formText_13",
+            "label": "Text: Pick open orders yourself & flexible shifts",
+            "value": "Pick open orders yourself & flexible shifts"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_14",
+            "key": "formText_14",
+            "label": "Text: Free sanitized thermal food carrier & uniform",
+            "value": "Free sanitized thermal food carrier & uniform"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_15",
+            "key": "formText_15",
+            "label": "Button / form state: Selected: Delivery Partner",
+            "value": "Selected: Delivery Partner"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_16",
+            "key": "formText_16",
+            "label": "Button / form state: Select Delivery Partner →",
+            "value": "Select Delivery Partner →"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_17",
+            "key": "formText_17",
+            "label": "Text: Already onboarded? Open Delivery Portal →",
+            "value": "Already onboarded? Open Delivery Portal →"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_18",
+            "key": "formText_18",
+            "label": "Button / form state: Gourmet Kitchen Application",
+            "value": "Gourmet Kitchen Application"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_19",
+            "key": "formText_19",
+            "label": "Button / form state: Delivery Partner Application",
+            "value": "Delivery Partner Application"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_20",
+            "key": "formText_20",
+            "label": "Text: Apply as ",
+            "value": "Apply as "
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_21",
+            "key": "formText_21",
+            "label": "Button / form state: Gourmet Kitchen Partner",
+            "value": "Gourmet Kitchen Partner"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_22",
+            "key": "formText_22",
+            "label": "Button / form state: Delivery Partner",
+            "value": "Delivery Partner"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_23",
+            "key": "formText_23",
+            "label": "Text: Submit your contact details to register your application and receive an ins",
+            "value": "Submit your contact details to register your application and receive an instant confirmation reference."
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_24",
+            "key": "formText_24",
+            "label": "Text: Application Submitted — ",
+            "value": "Application Submitted — "
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_25",
+            "key": "formText_25",
+            "label": "Text: Your ",
+            "value": "Your "
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_26",
+            "key": "formText_26",
+            "label": "Text:  application has already been submitted (",
+            "value": " application has already been submitted ("
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_27",
+            "key": "formText_27",
+            "label": "Text: ). We will reach out to you shortly.",
+            "value": "). We will reach out to you shortly."
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_28",
+            "key": "formText_28",
+            "label": "Text: Full Name *",
+            "value": "Full Name *"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_29",
+            "key": "formText_29",
+            "label": "Input placeholder: Your full name",
+            "value": "Your full name"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_30",
+            "key": "formText_30",
+            "label": "Text: Email Address (For Confirmation) *",
+            "value": "Email Address (For Confirmation) *"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_31",
+            "key": "formText_31",
+            "label": "Input placeholder: name@example.com",
+            "value": "name@example.com"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_32",
+            "key": "formText_32",
+            "label": "Text: Mobile Number *",
+            "value": "Mobile Number *"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_33",
+            "key": "formText_33",
+            "label": "Input placeholder: +91 98200 12345",
+            "value": "+91 98200 12345"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_34",
+            "key": "formText_34",
+            "label": "Text: City / Operating Area",
+            "value": "City / Operating Area"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_35",
+            "key": "formText_35",
+            "label": "Input placeholder: Mumbai",
+            "value": "Mumbai"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_36",
+            "key": "formText_36",
+            "label": "Text: Gourmet Kitchen / Brand Name *",
+            "value": "Gourmet Kitchen / Brand Name *"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_37",
+            "key": "formText_37",
+            "label": "Input placeholder: e.g. Bandra Artisanal Kitchen",
+            "value": "e.g. Bandra Artisanal Kitchen"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_38",
+            "key": "formText_38",
+            "label": "Text: FSSAI License Number",
+            "value": "FSSAI License Number"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_39",
+            "key": "formText_39",
+            "label": "Input placeholder: Optional 14-digit FSSAI ID",
+            "value": "Optional 14-digit FSSAI ID"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_40",
+            "key": "formText_40",
+            "label": "Text: Two-Wheeler Vehicle Type *",
+            "value": "Two-Wheeler Vehicle Type *"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_41",
+            "key": "formText_41",
+            "label": "Text: Vehicle Registration Number",
+            "value": "Vehicle Registration Number"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_42",
+            "key": "formText_42",
+            "label": "Button / form state: *",
+            "value": "*"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_43",
+            "key": "formText_43",
+            "label": "Button / form state: (Optional for Bicycles)",
+            "value": "(Optional for Bicycles)"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_44",
+            "key": "formText_44",
+            "label": "Input placeholder: MH-02-AB-1234",
+            "value": "MH-02-AB-1234"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_45",
+            "key": "formText_45",
+            "label": "Text: Format: XX-00-XX-0000 (State letters, 2-digit RTO code, series letters, 4 d",
+            "value": "Format: XX-00-XX-0000 (State letters, 2-digit RTO code, series letters, 4 digits)"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_46",
+            "key": "formText_46",
+            "label": "Text: Additional Notes (Optional)",
+            "value": "Additional Notes (Optional)"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_47",
+            "key": "formText_47",
+            "label": "Input placeholder: Preferred shift hours, cuisine specialty, or questions...",
+            "value": "Preferred shift hours, cuisine specialty, or questions..."
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_48",
+            "key": "formText_48",
+            "label": "Button / form state: Submitting Application...",
+            "value": "Submitting Application..."
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_49",
+            "key": "formText_49",
+            "label": "Button / form state: Gourmet Kitchen Partner",
+            "value": "Gourmet Kitchen Partner"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "formText_50",
+            "key": "formText_50",
+            "label": "Button / form state: Delivery Partner",
+            "value": "Delivery Partner"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "vehicle_51",
+            "key": "vehicle_Electric Scooter",
+            "label": "Vehicle option: Electric Scooter",
+            "value": "Electric Scooter (Ather, Ola, TVS iQube, Chetak)"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "vehicle_52",
+            "key": "vehicle_Petrol Scooter",
+            "label": "Vehicle option: Petrol Scooter",
+            "value": "Petrol Scooter / Moped (Activa, Access, Jupiter)"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "vehicle_53",
+            "key": "vehicle_Petrol Motorcycle",
+            "label": "Vehicle option: Petrol Motorcycle",
+            "value": "Petrol Motorcycle / Bike (Splendor, Pulsar, Shine)"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "vehicle_54",
+            "key": "vehicle_Electric Bicycle",
+            "label": "Vehicle option: Electric Bicycle",
+            "value": "Electric Bicycle / E-Bike (Yulu, E-Cycle)"
+          },
+          {
+            "_type": "formCopy",
+            "_key": "vehicle_55",
+            "key": "vehicle_Bicycle",
+            "label": "Vehicle option: Bicycle",
+            "value": "Standard Bicycle (Short-Distance Zone)"
+          }
+        ]
+      },
+      {
+        "_type": "textSection",
+        "_key": "content_195",
+        "enabled": true,
+        "title": "1. Kitchen Partner Eligibility Criteria",
+        "body": [
+          {
+            "_type": "block",
+            "_key": "content_197",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_196",
+                "text": "To maintain our quality standards, all applicant cloud kitchens must hold an active FSSAI registration, follow commercial cleanroom hygiene guidelines, pass our unannounced on-site kitchen inspection, and agree to use FASOO serialized tamper-proof safety packaging for all dispatched orders.",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "_type": "textSection",
+        "_key": "content_198",
+        "enabled": true,
+        "title": "2. Delivery Fleet Standards & Rider Safety",
+        "body": [
+          {
+            "_type": "block",
+            "_key": "content_200",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_199",
+                "text": "FASOO delivery partners represent our brand at customer doorsteps. Riders must have a valid commercial two-wheeler license, complete hygiene orientation, adhere to daily temperature logs, and practice contactless delivery protocols.",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "_type": "textSection",
+        "_key": "content_201",
+        "enabled": true,
+        "title": "3. How to Apply for Partnership",
+        "body": [
+          {
+            "_type": "block",
+            "_key": "content_203",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_202",
+                "text": "To onboard your kitchen or apply as a delivery courier partner, email our partnership acquisition team with your business name, kitchen location, FSSAI number (for kitchens), or vehicle details (for riders):",
+                "marks": []
+              }
+            ]
+          },
+          {
+            "_type": "block",
+            "_key": "content_205",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_204",
+                "text": "Partner Onboarding Desk",
+                "marks": []
+              }
+            ]
+          },
+          {
+            "_type": "block",
+            "_key": "content_209",
+            "style": "normal",
+            "markDefs": [
+              {
+                "_type": "link",
+                "_key": "content_207",
+                "href": "mailto:regan2005hendrix@gmail.com"
+              }
+            ],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_206",
+                "text": "Email: ",
+                "marks": []
+              },
+              {
+                "_type": "span",
+                "_key": "content_208",
+                "text": "regan2005hendrix@gmail.com",
+                "marks": [
+                  "content_207"
+                ]
+              }
+            ]
+          },
+          {
+            "_type": "block",
+            "_key": "content_211",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_210",
+                "text": "Address: Highrise Royale, Sector 9, Bandra West, Mumbai — 400050",
+                "marks": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "_type": "contactSection",
+        "_key": "content_212",
+        "enabled": true,
+        "title": "Contact & Next Steps",
+        "body": [
+          {
+            "_type": "block",
+            "_key": "content_214",
+            "style": "normal",
+            "markDefs": [],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_213",
+                "text": "Learn more about our hygiene standards",
+                "marks": []
+              }
+            ]
+          },
+          {
+            "_type": "block",
+            "_key": "content_218",
+            "style": "normal",
+            "markDefs": [
+              {
+                "_type": "link",
+                "_key": "content_216",
+                "href": "/hygiene"
+              }
+            ],
+            "children": [
+              {
+                "_type": "span",
+                "_key": "content_215",
+                "text": "Read our ",
+                "marks": []
+              },
+              {
+                "_type": "span",
+                "_key": "content_217",
+                "text": "Food Hygiene Charter",
+                "marks": [
+                  "content_216"
+                ]
+              }
+            ]
+          }
+        ],
+        "buttonLabel": "Back to Home Menu →",
+        "buttonLink": "/"
+      }
+    ]
+  }
+}

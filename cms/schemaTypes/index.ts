@@ -7,8 +7,12 @@ import { dishHighlightType } from './dishHighlight';
 import { foodItemType } from './foodItem';
 import { restaurantType } from './restaurant';
 import { couponType } from './coupon';
+import { informationPageType, informationChromeType, pageRichTextType } from './informationPage';
 
 export const schemaTypes: SchemaTypeDefinition[] = [
+  informationPageType,
+  informationChromeType,
+  pageRichTextType,
   homepageLayoutType,
   bannerType,
   videoBannerType,

@@ -1,0 +1,11 @@
+{
+  "brandName": "FASOO.",
+  "brandTagline": "Gourmet Kitchens",
+  "homeLabel": "← Back to Home",
+  "copyright": "© {year} FASOO Food Technologies Pvt Ltd. All rights reserved.",
+  "footerLinks": [
+    {"_type":"informationFooterLink","_key":"privacy","label":"Privacy Policy","href":"/privacy"},
+    {"_type":"informationFooterLink","_key":"terms","label":"Terms of Service","href":"/terms"},
+    {"_type":"informationFooterLink","_key":"security","label":"Security","href":"/security"}
+  ]
+}

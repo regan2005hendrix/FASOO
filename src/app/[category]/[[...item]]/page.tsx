@@ -1,4 +1,4 @@
-import HomePage from "@/app/page";
+import HomePage from "@/components/home/HomePageClient";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
 

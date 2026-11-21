@@ -1,4 +1,4 @@
-import { FoodItem, Category } from "@/app/page";
+import type { FoodItem, Category } from "@/components/home/HomePageClient";
 
 export function slugify(text: string): string {
   if (!text) return "";

@@ -22,12 +22,6 @@ export const restaurantType = defineType({
       },
     }),
     defineField({
-      name: 'dishTitle',
-      title: 'Signature Dish Headline',
-      type: 'string',
-      description: 'e.g. "Neapolitan Wood-Fired Margherita Pizza"',
-    }),
-    defineField({
       name: 'cuisine',
       title: 'Cuisine',
       type: 'string',
@@ -96,16 +90,16 @@ export const restaurantType = defineType({
     // MEDIA: DESKTOP & MOBILE
     defineField({
       name: 'image',
-      title: 'Desktop Restaurant Banner / Dish Photo',
+      title: 'Restaurant Brand / Storefront Image (Desktop)',
       type: 'image',
-      description: 'Desktop image. Recommended: 800 × 600 px (4:3) or 800 × 450 px (16:9).',
+      description: 'Desktop restaurant brand banner. Recommended: 800 × 600 px (4:3) or 800 × 450 px (16:9).',
       options: { hotspot: true },
     }),
     defineField({
       name: 'mobileImage',
-      title: 'Mobile Restaurant Thumbnail',
+      title: 'Restaurant Brand / Storefront Thumbnail (Mobile)',
       type: 'image',
-      description: 'Mobile image. Recommended: 500 × 500 px (1:1 square).',
+      description: 'Mobile restaurant brand thumbnail. Recommended: 500 × 500 px (1:1 square).',
       options: { hotspot: true },
     }),
     defineField({
@@ -138,20 +132,6 @@ export const restaurantType = defineType({
       rows: 2,
     }),
 
-    // ORDERABLE RESTAURANT MENU DISHES
-    defineField({
-      name: 'menuItems',
-      title: 'Restaurant Menu Dishes (Drag to Reorder: 1st, 2nd, 3rd...)',
-      description: 'Add dishes and arrange their exact display order (1, 2, 3...). The order here controls how the menu is displayed on the website.',
-      type: 'array',
-      of: [
-        {
-          type: 'reference',
-          to: [{ type: 'foodItem' }],
-        },
-      ],
-    }),
-
     defineField({
       name: 'displayOrder',
       title: 'Display Sequence (1 = first, 2 = second, etc.)',
@@ -169,14 +149,13 @@ export const restaurantType = defineType({
     select: {
       title: 'name',
       subtitle: 'cuisine',
+      rating: 'rating',
       media: 'image',
-      menuItems: 'menuItems',
     },
-    prepare({ title, subtitle, media, menuItems }) {
-      const count = Array.isArray(menuItems) ? menuItems.length : 0;
+    prepare({ title, subtitle, rating, media }) {
       return {
         title: title || 'Kitchen / Restaurant',
-        subtitle: `${subtitle ? `Cuisine: ${subtitle}` : 'Cloud Kitchen'} • ${count} menu dishes`,
+        subtitle: `${subtitle ? `Cuisine: ${subtitle}` : 'Cloud Kitchen'} • Rating: ${rating || '4.7'}`,
         media,
       };
     },

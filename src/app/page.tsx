@@ -419,7 +419,6 @@ const allRestaurants: FoodItem[] = [
   {
     id: "nori-noodles",
     name: "Nori & Noodles",
-    dishTitle: "Signature Wok Tossed Asian Noodles",
     restaurantId: "nori-noodles",
     restaurantName: "Nori & Noodles",
     cuisine: "Asian",
@@ -433,21 +432,16 @@ const allRestaurants: FoodItem[] = [
     hasOffer: false,
     tagType: "popular",
     tagLabel: "Popular near you",
-    image: "/assets/dish-nori-clean.png",
+    image: "/assets/restaurants/nori-noodles-desktop.webp",
+    mobileImage: "/assets/restaurants/nori-noodles-mobile.webp",
     isVeg: true,
     hasEgg: false,
-    description: "Hand-pulled artisanal ramen tossed in savory umami sesame glaze, charred scallions, crisp bell peppers, and roasted nori flakes.",
+    description: "Contemporary Tokyo craft ramen & dim sum bar serving hand-pulled noodles and slow-simmered rich broths.",
     ingredients: ["Fresh hand-pulled noodles", "Toasted sesame oil", "Crisp bok choy", "Roasted nori sheets", "Garlic chili crisp"],
-    options: [
-      { name: "Extra Bok Choy & Veggies", extraPrice: 35 },
-      { name: "Crispy Chili Garlic Crunch", extraPrice: 25 },
-      { name: "Silken Tofu Cubes", extraPrice: 45 },
-    ],
   },
   {
     id: "si-nonnas",
     name: "Si Nonna's",
-    dishTitle: "Neapolitan Wood-Fired Margherita Pizza",
     restaurantId: "si-nonnas",
     restaurantName: "Si Nonna's",
     cuisine: "Pizza",
@@ -459,21 +453,16 @@ const allRestaurants: FoodItem[] = [
     pickupTiming: "20–25 min",
     discountBadge: "20% off",
     hasOffer: true,
-    image: "/assets/food-pizza-clean.png",
+    image: "/assets/restaurants/si-nonnas-desktop.webp",
+    mobileImage: "/assets/restaurants/si-nonnas-mobile.webp",
     isVeg: true,
     hasEgg: false,
-    description: "48-hour fermented sourdough crust baked in a 450°C stone oven, topped with San Marzano tomato coulis, fresh fior di latte, and basil leaves.",
+    description: "Authentic artisanal Neapolitan pizzeria crafting 48-hour fermented sourdough crusts in traditional stone ovens.",
     ingredients: ["48h fermented sourdough", "San Marzano D.O.P. tomatoes", "Fior di latte mozzarella", "Cold-pressed olive oil", "Organic basil"],
-    options: [
-      { name: "Extra Fresh Fior Di Latte", extraPrice: 60 },
-      { name: "Spicy Jalapeno & Red Paprika", extraPrice: 40 },
-      { name: "Truffle Oil Drizzle", extraPrice: 50 },
-    ],
   },
   {
     id: "curry-leaf",
     name: "Curry Leaf & Co.",
-    dishTitle: "Royal Makhani Paneer & Butter Kulcha",
     restaurantId: "curry-leaf",
     restaurantName: "Curry Leaf & Co.",
     cuisine: "Indian",
@@ -485,21 +474,16 @@ const allRestaurants: FoodItem[] = [
     pickupTiming: "10–15 min",
     discountBadge: "40% off",
     hasOffer: true,
-    image: "/assets/food-indian-clean.png",
+    image: "/assets/restaurants/curry-leaf-desktop.webp",
+    mobileImage: "/assets/restaurants/curry-leaf-mobile.webp",
     isVeg: true,
     hasEgg: false,
-    description: "Silky slow-simmered vine-ripened tomato gravy infused with green cardamom, kasuri methi, churned white butter, and tender cottage cheese cubes.",
+    description: "Royal Indian heritage kitchen known for charcoal-simmered malai gravies, slow-cooked dal, and tandoori naans.",
     ingredients: ["Farm fresh malai paneer", "Slow-reduced ripe tomatoes", "Churned white butter", "Organic kasuri methi", "Charred butter kulcha"],
-    options: [
-      { name: "Extra Malai Paneer Cubes", extraPrice: 50 },
-      { name: "Garlic Butter Naan", extraPrice: 45 },
-      { name: "Jeera Basmati Rice", extraPrice: 40 },
-    ],
   },
   {
     id: "smash-patty",
     name: "The Smash House",
-    dishTitle: "Double Truffle Smash Cheeseburger",
     restaurantId: "smash-patty",
     restaurantName: "The Smash House",
     cuisine: "Burgers",
@@ -513,21 +497,16 @@ const allRestaurants: FoodItem[] = [
     hasOffer: true,
     tagType: "popular",
     tagLabel: "Popular near you",
-    image: "/assets/food-burger-clean.png",
+    image: "/assets/restaurants/smash-house-desktop.webp",
+    mobileImage: "/assets/restaurants/smash-house-mobile.webp",
     isVeg: false,
     hasEgg: true,
-    description: "Twin smashed crispy-edge patties layered with molten English cheddar, caramelized shallots, dill pickles, and black truffle smash sauce on toasted brioche.",
+    description: "Urban craft burger joint specializing in crispy lacy-edge smashed patties, molten cheddar, and toasted brioche.",
     ingredients: ["Glazed brioche bun", "Twin smashed patties", "English cheddar", "Caramelized onions", "Truffle secret sauce"],
-    options: [
-      { name: "Extra Melted Cheddar Slice", extraPrice: 30 },
-      { name: "Cajun Seasoned Fries", extraPrice: 65 },
-      { name: "Smoky BBQ Dip", extraPrice: 20 },
-    ],
   },
   {
     id: "green-bowl",
     name: "Green Theory Salads",
-    dishTitle: "Mediterranean Quinoa Crunch Salad Bowl",
     restaurantId: "green-bowl",
     restaurantName: "Green Theory Salads",
     cuisine: "Healthy",
@@ -541,21 +520,16 @@ const allRestaurants: FoodItem[] = [
     hasOffer: false,
     tagType: "popular",
     tagLabel: "Popular near you",
-    image: "/assets/food-healthy-clean.png",
+    image: "/assets/restaurants/green-bowl-desktop.webp",
+    mobileImage: "/assets/restaurants/green-bowl-mobile.webp",
     isVeg: true,
     hasEgg: false,
-    description: "Vibrant garden bowl loaded with baby greens, tri-color organic quinoa, kalamata olives, cucumber crunch, sweet cherry tomatoes, and crumbled Greek feta.",
+    description: "Clean botanic salad bar & wellness kitchen crafting vibrant superfood bowls, organic quinoa, and fresh greens.",
     ingredients: ["Baby spinach & arugula", "Tri-color quinoa", "Crumbled Greek feta", "Kalamata olives", "Lemon herb vinaigrette"],
-    options: [
-      { name: "Extra Crumbled Feta", extraPrice: 40 },
-      { name: "Herb Roasted Chickpeas", extraPrice: 30 },
-      { name: "Avocado Slices", extraPrice: 60 },
-    ],
   },
   {
     id: "dolce-cheesecake",
     name: "Dolce & Crumb Bakery",
-    dishTitle: "New York Glazed Strawberry Cheesecake",
     restaurantId: "dolce-cheesecake",
     restaurantName: "Dolce & Crumb Bakery",
     cuisine: "Dessert",
@@ -567,21 +541,16 @@ const allRestaurants: FoodItem[] = [
     pickupTiming: "10–15 min",
     discountBadge: "15% off",
     hasOffer: true,
-    image: "/assets/food-dessert-clean.png",
+    image: "/assets/restaurants/dolce-crumb-desktop.webp",
+    mobileImage: "/assets/restaurants/dolce-crumb-mobile.webp",
     isVeg: true,
     hasEgg: false,
-    description: "Classic velvety New York baked cheesecake with buttery graham crust, glazed with handcrafted strawberry compote and crowned with a fresh strawberry.",
+    description: "Boutique Parisian patisserie and dessert studio creating velvety New York cheesecakes and warm dark lava cakes.",
     ingredients: ["Philadelphia cream cheese", "Graham crust", "Handmade strawberry glaze", "Madagascar vanilla", "Fresh strawberry"],
-    options: [
-      { name: "Extra Strawberry Glaze", extraPrice: 25 },
-      { name: "Warm Belgian Ganache", extraPrice: 35 },
-      { name: "Vanilla Bean Ice Cream", extraPrice: 45 },
-    ],
   },
   {
     id: "pasta-bar",
     name: "Pastificio & Co.",
-    dishTitle: "Handcrafted Spaghetti Pomodoro & Basil",
     restaurantId: "pasta-bar",
     restaurantName: "Pastificio & Co.",
     cuisine: "Pasta",
@@ -593,21 +562,16 @@ const allRestaurants: FoodItem[] = [
     pickupTiming: "10–15 min",
     discountBadge: "25% off",
     hasOffer: true,
-    image: "/assets/hero-dish-clean.png",
+    image: "/assets/restaurants/pasta-bar-desktop.webp",
+    mobileImage: "/assets/restaurants/pasta-bar-mobile.webp",
     isVeg: true,
     hasEgg: false,
-    description: "Al dente bronze-cut Italian spaghetti smothered in slow-cooked Sicilian cherry tomato sauce, fragrant Genovese basil, garlic slivers, and aged parmigiano.",
+    description: "Artisanal handmade fresh pasta laboratory serving bronze-extruded fettuccine, slow-cooked pomodoro, and truffle alfredo.",
     ingredients: ["Bronze-cut spaghetti", "Sicilian cherry tomatoes", "Aged parmigiano reggiano", "Genovese sweet basil", "Garlic infused extra virgin olive oil"],
-    options: [
-      { name: "Extra Aged Parmigiano Shavings", extraPrice: 40 },
-      { name: "Garlic Focaccia Toast (2 pcs)", extraPrice: 50 },
-      { name: "Truffle Mushroom Glaze", extraPrice: 60 },
-    ],
   },
   {
     id: "behrouz-biryani",
     name: "Royal Biryani House",
-    dishTitle: "Shahi Dum Gosht & Saffron Basmati Biryani",
     restaurantId: "behrouz-biryani",
     restaurantName: "Royal Biryani House",
     cuisine: "Biryani",
@@ -619,21 +583,16 @@ const allRestaurants: FoodItem[] = [
     pickupTiming: "15–20 min",
     discountBadge: "30% off",
     hasOffer: true,
-    image: "/assets/food-biryani-clean.png",
+    image: "/assets/restaurants/behrouz-biryani-desktop.webp",
+    mobileImage: "/assets/restaurants/behrouz-biryani-mobile.webp",
     isVeg: false,
     hasEgg: true,
-    description: "Slow-cooked fragrant aged basmati rice layered with aromatic spices, caramelized onions, saffron milk and rich tender cuts in a sealed handi.",
+    description: "Imperial Mughal royal banquet house slow-cooking fragrant long-grain basmati biryanis with saffron and royal spices.",
     ingredients: ["Aged Daawat basmati rice", "Royal saffron strands", "Caramelized golden onions", "Kewra water", "Clay-pot sealed dum spices"],
-    options: [
-      { name: "Extra Mint Burani Raita", extraPrice: 30 },
-      { name: "Spicy Mirchi Ka Salan", extraPrice: 35 },
-      { name: "Boiled Spiced Egg (2 pcs)", extraPrice: 30 },
-    ],
   },
   {
     id: "cold-bar-beverages",
     name: "The Chilled Drink Bar",
-    dishTitle: "Thums Up Coke (Chilled Can)",
     restaurantId: "cold-bar-beverages",
     restaurantName: "The Chilled Drink Bar",
     cuisine: "Cold Drinks",
@@ -648,10 +607,11 @@ const allRestaurants: FoodItem[] = [
     discountBadge: "Special ₹1 Offer",
     tagType: "popular",
     tagLabel: "₹1 Special Offer",
-    image: "/assets/food-colddrinks-clean.png",
+    image: "/assets/restaurants/cold-bar-beverages-desktop.webp",
+    mobileImage: "/assets/restaurants/cold-bar-beverages-mobile.webp",
     isVeg: true,
     hasEgg: false,
-    description: "Ice-cold fizzy Thums Up Coke served chilled with lemon twist. Special ₹1 real payment verification test drink.",
+    description: "Craft cold beverage & botanical cooler lounge serving fresh fruit smoothies, zesty mojitos, and roasted cold brews.",
     ingredients: ["Carbonated water", "Thums Up Coke syrup", "Mountain ice cubes", "Fresh lemon twist"],
     options: [
       { name: "Extra Chilled Ice", extraPrice: 0 },
@@ -3908,9 +3868,9 @@ export default function HomePage({
                           sizes="72px"
                           loading="lazy"
                           decoding="async"
-                          className="object-contain p-0.5 rounded-[16px] group-hover:scale-105 transition-transform"
+                          className="object-cover rounded-[16px] group-hover:scale-105 transition-transform"
                           onError={(e) => {
-                            (e.currentTarget as HTMLImageElement).src = "/assets/food-healthy-clean.png";
+                            (e.currentTarget as HTMLImageElement).src = "/assets/restaurants/nori-noodles-mobile.webp";
                           }}
                         />
                       )}
@@ -3919,14 +3879,14 @@ export default function HomePage({
                     <div className="flex-1 min-w-0 pr-1">
                       <div className="flex items-center gap-1.5">
                         <h3 className="font-black text-[15px] text-[#0A1068] tracking-tight leading-tight truncate">
-                          {restaurant.dishTitle ? `${restaurant.dishTitle} — ${restaurant.name}` : restaurant.name}
+                          {restaurant.name}
                         </h3>
                       </div>
 
                       <div className="text-[12px] font-bold text-[#595E73] flex items-center gap-1 mt-0.5 flex-wrap">
                         <span>{restaurant.cuisine}</span>
                         <span>•</span>
-                        <span className="text-[#0A1068] font-black">₹{restaurant.price}</span>
+                        <span className="text-[#0A1068] font-black">From ₹{restaurant.price}</span>
                         <span>•</span>
                         <span className="font-extrabold text-[#0A1068] flex items-center gap-0.5">
                           <span>{restaurant.rating}</span>
@@ -3947,21 +3907,14 @@ export default function HomePage({
                       </div>
                     </div>
 
-                    <div className="flex-shrink-0 w-[82px] flex flex-col items-end justify-center pr-1">
+                    <div className="flex-shrink-0 flex flex-col items-end justify-center pr-1 gap-1.5">
+                      <span className="bg-[#0A1068] text-white text-[11px] font-black px-2.5 py-1.5 rounded-xl shadow-xs flex items-center gap-1 group-hover:bg-[#141A88] transition-colors">
+                        <span>Menu</span>
+                        <IconArrowRight className="w-3 h-3 text-[#CCFF00]" />
+                      </span>
                       {restaurant.tagType === "popular" && (
-                        <div className="bg-gradient-to-r from-[#FF5722] to-[#FF8A00] text-white rounded-xl px-2 py-1 shadow-xs shadow-orange-500/20 flex items-center gap-1 w-full justify-center text-center">
-                          <IconFlame className="w-3 h-3 text-yellow-200 flex-shrink-0" />
-                          <div className="flex flex-col leading-[1.05]">
-                            <span className="text-[9.5px] font-black uppercase tracking-wide">Popular</span>
-                            <span className="text-[8.5px] font-bold text-orange-100">near you</span>
-                          </div>
-                        </div>
-                      )}
-
-                      {inCartItem && (
-                        <span className="mt-1 text-[10px] font-black text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 flex items-center gap-1">
-                          <IconCheck className="w-2.5 h-2.5 text-emerald-700" />
-                          <span>In Cart ({inCartItem.quantity})</span>
+                        <span className="text-[9px] font-black uppercase tracking-wider text-orange-600 bg-orange-50 px-1.5 py-0.5 rounded-md border border-orange-200">
+                          Popular
                         </span>
                       )}
                     </div>
@@ -4254,13 +4207,9 @@ export default function HomePage({
                           sizes="(min-width: 1536px) 360px, 300px"
                           loading="lazy"
                           decoding="async"
-                          className={
-                            desktopImg.includes("biryani") || desktopImg.includes("colddrinks")
-                              ? "object-contain p-2 group-hover:scale-105 transition-transform drop-shadow-sm"
-                              : "object-cover group-hover:scale-105 transition-transform"
-                          }
+                          className="object-cover group-hover:scale-105 transition-transform"
                           onError={(e) => {
-                            (e.currentTarget as HTMLImageElement).src = "/assets/food-healthy-clean.png";
+                            (e.currentTarget as HTMLImageElement).src = "/assets/restaurants/nori-noodles-desktop.webp";
                           }}
                         />
                       )}
@@ -4302,32 +4251,25 @@ export default function HomePage({
                     </div>
 
                     <div className="mt-4 flex-1 cursor-pointer" onClick={() => openRestaurantMenu(restaurant)}>
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <h3 className="font-black text-xl text-[#0A1068] tracking-tight group-hover:text-indigo-600 transition-colors">
-                            {restaurant.dishTitle || restaurant.name}
-                          </h3>
-                          {restaurant.dishTitle && (
-                            <span className="text-[11px] font-black uppercase text-indigo-700 tracking-wider">
-                              {restaurant.name}
-                            </span>
-                          )}
-                        </div>
-                        <div className="flex items-center gap-1 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="font-black text-xl text-[#0A1068] tracking-tight group-hover:text-indigo-600 transition-colors truncate">
+                          {restaurant.name}
+                        </h3>
+                        <div className="flex items-center gap-1 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full flex-shrink-0">
                           <IconStar className="w-3.5 h-3.5 text-amber-500" />
                           <span className="font-extrabold text-xs text-amber-900">{restaurant.rating}</span>
                         </div>
                       </div>
 
-                      <p className="text-xs font-semibold text-slate-500 mt-1 line-clamp-1">
-                        {restaurant.description}
+                      <p className="text-xs font-semibold text-slate-500 mt-1 line-clamp-2 min-h-[32px]">
+                        {restaurant.description || `${restaurant.cuisine} Gourmet Kitchen`}
                       </p>
 
                       <div className="mt-3 pt-3 border-t border-purple-50 flex items-center justify-between text-xs font-bold text-slate-600">
-                        <span className="flex items-center gap-1">
-                          <span>{restaurant.cuisine}</span>
+                        <span className="flex items-center gap-1.5">
+                          <span className="bg-purple-100 text-[#0A1068] px-2 py-0.5 rounded-md font-extrabold text-[11px]">{restaurant.cuisine}</span>
                           <span>•</span>
-                          <span className="text-[#0A1068] font-black">₹{restaurant.price}</span>
+                          <span className="text-[#0A1068] font-black">From ₹{restaurant.price}</span>
                         </span>
                         <span className="text-indigo-900 font-extrabold flex items-center gap-1">
                           <IconClock className="w-3.5 h-3.5 text-indigo-700" />
@@ -4336,44 +4278,26 @@ export default function HomePage({
                       </div>
                     </div>
 
-                    <div className="mt-4 flex items-center gap-2">
+                    <div className="mt-4">
                       <button
                         type="button"
                         onClick={() => openRestaurantMenu(restaurant)}
-                        className={`flex-1 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all shadow-sm cursor-pointer flex items-center justify-center gap-1 ${isOrdered
+                        className={`w-full py-2.5 2xl:py-3 rounded-xl font-black text-xs uppercase tracking-wider transition-all shadow-sm cursor-pointer flex items-center justify-center gap-2 ${isOrdered
                           ? "bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-500"
-                          : "bg-[#0A1068] hover:bg-[#141A88] text-white"
+                          : "bg-[#0A1068] hover:bg-[#141A88] text-white active:scale-[0.98]"
                           }`}
                       >
                         {isOrdered ? (
                           <>
-                            <IconCheck className="w-3.5 h-3.5" />
+                            <IconCheck className="w-4 h-4" />
                             <span>Ordered ({inCartItem.quantity}) • View Menu</span>
                           </>
                         ) : (
                           <>
                             <span>View Menu & Order</span>
-                            <IconArrowRight className="w-3.5 h-3.5" />
+                            <IconArrowRight className="w-4 h-4" />
                           </>
                         )}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSelectedFoodItem(restaurant);
-                          setItemQuantity(1);
-                          setSelectedAddons([]);
-                          setSelectedSpice("Medium");
-                          setIsDishDetailOpen(true);
-                        }}
-                        className={`p-2.5 rounded-xl font-black text-xs transition-all shadow-sm hover:scale-105 active:scale-95 cursor-pointer ${isOrdered
-                          ? "bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300"
-                          : "bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068]"
-                          }`}
-                        title={isOrdered ? "Customize item" : "Customize & Add to Cart"}
-                      >
-                        {isOrdered ? `+${inCartItem.quantity} More` : "+ Add"}
                       </button>
                     </div>
                   </div>

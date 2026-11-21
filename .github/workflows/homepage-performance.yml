@@ -1,0 +1,40 @@
+name: Homepage performance comparison
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/homepage-performance]
+    paths:
+      - .github/workflows/homepage-performance.yml
+      - scripts/audit-homepage-performance.cjs
+
+permissions:
+  contents: read
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24.12.0
+      - name: Compare production and pinned preview
+        env:
+          PERF_BASELINE_URL: https://fasoofood.vercel.app/
+          # Application commit 856ceab: pin the build instead of racing a branch alias.
+          PERF_PREVIEW_URL: https://fasoofood-947sd6l3e-loan-readiness.vercel.app/
+        run: |
+          google-chrome --version
+          node scripts/audit-homepage-performance.cjs
+      - name: Retain public-page reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: homepage-lighthouse-comparison
+          path: performance-results/
+          retention-days: 7
+          if-no-files-found: warn

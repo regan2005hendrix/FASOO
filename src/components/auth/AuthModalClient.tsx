@@ -19,9 +19,24 @@ export function AuthModal() {
   const [enablePresence, setEnablePresence] = useState(false);
 
   useEffect(() => {
-    // Defer Realtime presence mount slightly so above-the-fold LCP is unaffected
-    const timer = setTimeout(() => setEnablePresence(true), 1200);
-    return () => clearTimeout(timer);
+    // Presence is telemetry: start it at browser idle after the page has loaded,
+    // rather than interrupting the initial render with a fixed timer.
+    let idleId: number | undefined;
+    let timer: number | undefined;
+    const schedulePresence = () => {
+      if (typeof window.requestIdleCallback === "function") {
+        idleId = window.requestIdleCallback(() => setEnablePresence(true), { timeout: 3000 });
+      } else {
+        timer = window.setTimeout(() => setEnablePresence(true), 0);
+      }
+    };
+    if (document.readyState === "complete") schedulePresence();
+    else window.addEventListener("load", schedulePresence, { once: true });
+    return () => {
+      window.removeEventListener("load", schedulePresence);
+      if (idleId !== undefined) window.cancelIdleCallback(idleId);
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
   }, []);
 
   return (

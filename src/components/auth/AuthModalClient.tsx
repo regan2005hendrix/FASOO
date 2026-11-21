@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
+import { useAuth } from "@/context/AuthContext";
 
 const DynamicAuthModal = dynamic(
   () => import("./AuthModal").then((mod) => mod.AuthModal),
@@ -14,6 +15,7 @@ const DynamicPresenceTracker = dynamic(
 );
 
 export function AuthModal() {
+  const { isAuthModalOpen } = useAuth();
   const [enablePresence, setEnablePresence] = useState(false);
 
   useEffect(() => {
@@ -24,7 +26,7 @@ export function AuthModal() {
 
   return (
     <>
-      <DynamicAuthModal />
+      {isAuthModalOpen ? <DynamicAuthModal /> : null}
       {enablePresence ? <DynamicPresenceTracker /> : null}
     </>
   );

@@ -2,13 +2,37 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
+import { useEffect, useRef, useState } from 'react';
 import type { HomepageVideo } from '@/lib/homepageVideo';
 
 export function HomepageVideoBanner({ banner, isDesktop, heading }: { banner: HomepageVideo | null; isDesktop: boolean; heading?: string }) {
+  const frameRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [nearViewport, setNearViewport] = useState(false);
   const isImage = banner?.mediaType === 'image';
   const imageSrc = isDesktop ? banner?.desktopImageUrl || banner?.mobileImageUrl : banner?.mobileImageUrl || banner?.desktopImageUrl;
   const src = isDesktop ? banner?.desktopVideoUrl || banner?.mobileVideoUrl : banner?.mobileVideoUrl || banner?.desktopVideoUrl;
   const poster = isDesktop ? banner?.desktopPosterUrl || banner?.mobilePosterUrl : banner?.mobilePosterUrl || banner?.desktopPosterUrl;
+
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame || isImage || !src) return;
+    if (!("IntersectionObserver" in window)) {
+      const frameId = requestAnimationFrame(() => setNearViewport(true));
+      return () => cancelAnimationFrame(frameId);
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setNearViewport(true);
+        void videoRef.current?.play().catch(() => {});
+      } else {
+        videoRef.current?.pause();
+      }
+    }, { rootMargin: '200px' });
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, [isImage, src]);
+
   if (!banner || (isImage ? !imageSrc : !src)) return null;
 
   const below = banner.textPlacement === 'below';
@@ -26,10 +50,10 @@ export function HomepageVideoBanner({ banner, isDesktop, heading }: { banner: Ho
   return (
     <section className={isDesktop ? 'mt-6 px-6' : 'mt-4 px-3.5'} aria-label={banner.title}>
       {heading && <h2 className="mb-3 text-xl font-black text-[#0A1068]">{heading}</h2>}
-      <div data-banner-frame className={`relative isolate overflow-hidden rounded-3xl bg-[#0A1068] shadow-sm ${isDesktop ? 'aspect-video' : 'aspect-square'}`}
+      <div ref={frameRef} data-banner-frame className={`relative isolate overflow-hidden rounded-3xl bg-[#0A1068] shadow-sm ${isDesktop ? 'aspect-video' : 'aspect-square'}`}
         style={{borderWidth: banner.borderWidth || 0, borderStyle: 'solid', borderColor: banner.borderColor || '#0A1068'}}>
-        {isImage && imageSrc ? <Image src={imageSrc} alt={banner.title} fill sizes={isDesktop ? '100vw' : '(max-width: 1023px) 100vw, 1080px'} className="object-cover" /> : <video key={src} src={src || undefined} poster={poster || undefined} autoPlay muted loop playsInline preload="metadata"
-          aria-label={banner.title} className="absolute inset-0 h-full w-full object-cover" />}
+        {isImage && imageSrc ? <Image src={imageSrc} alt={banner.title} fill sizes={isDesktop ? '100vw' : '(max-width: 1023px) 100vw, 1080px'} className="object-cover" /> : nearViewport ? <video ref={videoRef} key={src} src={src || undefined} poster={poster || undefined} autoPlay muted loop playsInline preload="none"
+          aria-label={banner.title} className="absolute inset-0 h-full w-full object-cover" /> : null}
         {!below && text}
       </div>
       {below && text}

@@ -2,12 +2,12 @@
 
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { BrandLogo } from "@/components/BrandLogo";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { createClient } from "@/lib/supabase/client";
 import { useFocusTrap } from "@/lib/useFocusTrap";
-import { ReferralModal } from "@/components/referrals/ReferralModal";
 import { BannerCarousel } from "@/components/banner/BannerCarousel";
 import { HomepageVideoBanner } from "@/components/banner/HomepageVideoBanner";
 import type { HomepageVideo } from "@/lib/homepageVideo";
@@ -26,6 +26,8 @@ import {
   matchRestaurantSlug,
   matchDishSlug,
 } from "@/lib/slugs";
+
+const ReferralModal = dynamic(() => import("@/components/referrals/ReferralModal").then((mod) => mod.ReferralModal));
 
 // =============================================================================
 // BESPOKE SVG ICONS (100% EMOJI-FREE DESIGN SYSTEM)
@@ -7129,7 +7131,7 @@ export default function HomePage({
             )}
 
       {/* Referral & Rewards Modal ("Give ₹150, Get ₹150") */}
-      <ReferralModal
+      {isReferralModalOpen && <ReferralModal
         isOpen={isReferralModalOpen}
         onClose={() => setIsReferralModalOpen(false)}
         user={user}
@@ -7140,7 +7142,7 @@ export default function HomePage({
           } catch { }
           openAuthModal("signin", "Sign in to access your unique ₹150 referral link & code");
         }}
-      />
+      />}
 
       {/* Global Toast Notification */}
       {toastMessage && (

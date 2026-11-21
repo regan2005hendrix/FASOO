@@ -11,7 +11,7 @@ const jakarta = Plus_Jakarta_Sans({
   weight: ["400", "600", "700", "800"],
   variable: "--font-jakarta",
   display: "swap",
-  preload: false,
+  preload: true,
 });
 
 export const viewport: Viewport = {

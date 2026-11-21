@@ -1517,8 +1517,8 @@ export default function HomePage({
   const [dynamicRestaurants, setDynamicRestaurants] = useState<FoodItem[]>(() => initialContent?.restaurants?.length ? initialContent.restaurants : allRestaurants);
   const [homeSections, setHomeSections] = useState<HomeSectionConfig[]>(() => initialContent?.sections?.length ? initialContent.sections : DEFAULT_HOME_SECTIONS);
   const [sanityCuratedDishes, setSanityCuratedDishes] = useState<SanityDishItem[]>(() => initialContent?.dishes || []);
-  const [availableCoupons, setAvailableCoupons] = useState<Coupon[]>(DEFAULT_COUPONS_LIST);
-  const [foodPriceOverrides, setFoodPriceOverrides] = useState<Record<string, FoodPriceOverride>>({});
+  const [availableCoupons, setAvailableCoupons] = useState<Coupon[]>(() => initialContent?.coupons?.length ? initialContent.coupons : DEFAULT_COUPONS_LIST);
+  const [foodPriceOverrides, setFoodPriceOverrides] = useState<Record<string, FoodPriceOverride>>(() => initialContent?.prices || {});
 
   // Fetch dynamic promotional banners from Sanity CMS with instant cache hydration
   useEffect(() => {
@@ -1700,6 +1700,7 @@ export default function HomePage({
 
   // Fetch dynamic coupons from Sanity CMS with instant cache hydration
   useEffect(() => {
+    if (initialContent?.coupons) return;
     try {
       const cached = localStorage.getItem("fasoo_cached_coupons");
       if (cached) {
@@ -1731,10 +1732,11 @@ export default function HomePage({
     return () => {
       isSubscribed = false;
     };
-  }, []);
+  }, [initialContent?.coupons]);
 
   // Fetch dynamic food prices & timed discounts from Sanity CMS with instant cache hydration
   useEffect(() => {
+    if (initialContent?.prices) return;
     try {
       const cached = localStorage.getItem("fasoo_cached_food_prices");
       if (cached) {
@@ -1766,7 +1768,7 @@ export default function HomePage({
     return () => {
       isSubscribed = false;
     };
-  }, []);
+  }, [initialContent?.prices]);
 
   // Helper to resolve authoritative dynamic price and timed discount
   const getEffectiveDishPricing = useCallback(

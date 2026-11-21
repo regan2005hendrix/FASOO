@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
+import { preload } from "react-dom";
 import { SanityBannerSlide } from "@/app/api/banners/route";
 
 export interface BannerMediaProps {
@@ -29,7 +30,9 @@ export default function BannerMedia({
     return slide.mobileImageUrl || slide.imageUrl || FALLBACK_IMAGE;
   });
 
-  const imageLoading = priority ? { preload: true } : { loading: "lazy" as const };
+  const imageLoading = priority
+    ? { loading: "eager" as const, fetchPriority: "high" as const }
+    : { loading: "lazy" as const };
   const blendMode = slide.imageBlendMode || "feather";
   const isVideo = slide.mediaType === "video" && !videoFailed;
 
@@ -37,6 +40,14 @@ export default function BannerMedia({
   const videoSrc = isDesktop
     ? slide.videoUrl || slide.mobileVideoUrl
     : slide.mobileVideoUrl || slide.videoUrl;
+
+  if (priority && !(isVideo && videoSrc)) {
+    const sizes = isFullBleed
+      ? isDesktop ? "(max-width: 1280px) 100vw, 1600px" : "100vw"
+      : isDesktop ? "(max-width: 1024px) 50vw, 720px" : "(max-width: 767px) 45vw, 220px";
+    const { props } = getImageProps({ src: imgSrc, alt: slide.title || "Offer", fill: true, sizes });
+    preload(props.src, { as: "image", fetchPriority: "high", imageSrcSet: props.srcSet, imageSizes: props.sizes });
+  }
 
   // ---------------------------------------------------------------------------
   // VIDEO RENDERING

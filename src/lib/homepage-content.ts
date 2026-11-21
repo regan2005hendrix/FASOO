@@ -6,6 +6,9 @@ import { GET as restaurants } from '@/app/api/restaurants/route';
 import { GET as layout } from '@/app/api/layout/route';
 import { GET as dishes } from '@/app/api/dishes/route';
 import { GET as video } from '@/app/api/video-banner/route';
+import { GET as coupons } from '@/app/api/coupons/route';
+import { GET as prices } from '@/app/api/prices/route';
+import { projectId, dataset, apiVersion } from '@/sanity/env';
 import type { HomepageContent } from './homepage-content-types';
 
 // Reuse the public API serializers directly: no loopback HTTP requests, credentials,
@@ -18,7 +21,7 @@ function cachedPublicData<K extends keyof HomepageContent>(
     if (!response.ok) throw new Error(`Public homepage content unavailable: ${key}`);
     const data = await response.json();
     return data[field];
-  }, ['homepage-public-v1', key], { revalidate: 30 });
+  }, ['homepage-public-v2', projectId, dataset, apiVersion, key], { revalidate: 30 });
 }
 
 const loaders = {
@@ -28,6 +31,8 @@ const loaders = {
   sections: cachedPublicData('sections', layout, 'sections'),
   dishes: cachedPublicData('dishes', dishes, 'dishes'),
   video: cachedPublicData('video', video, 'banner'),
+  coupons: cachedPublicData('coupons', coupons, 'coupons'),
+  prices: cachedPublicData('prices', prices, 'overrides'),
 };
 
 export async function getHomepageContent(): Promise<HomepageContent> {

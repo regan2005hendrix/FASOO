@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
+import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from "react";
 import { User, Session } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 
@@ -52,6 +52,13 @@ interface AuthContextType {
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+// Presentational consumers do not need session-loading or modal-form updates.
+// Route guards and authentication forms continue to use the full useAuth context.
+type AccountIdentity = Pick<AuthContextType,
+  "user" | "openAuthModal" | "signOut" | "getUserDisplayName" | "getUserInitials" |
+  "getUserPhone" | "getUserAvatarUrl" | "updateProfilePic">;
+const AccountIdentityContext = createContext<AccountIdentity | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [supabase] = useState(() => createClient());
@@ -535,6 +542,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return null;
   }, [user, profile]);
 
+  const accountIdentity = useMemo(() => ({
+    user, openAuthModal, signOut, getUserDisplayName, getUserInitials,
+    getUserPhone, getUserAvatarUrl, updateProfilePic,
+  }), [user, openAuthModal, signOut, getUserDisplayName, getUserInitials,
+    getUserPhone, getUserAvatarUrl, updateProfilePic]);
+
   return (
     <AuthContext.Provider
       value={{
@@ -563,7 +576,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         getUserAvatarUrl,
       }}
     >
-      {children}
+      <AccountIdentityContext.Provider value={accountIdentity}>
+        {children}
+      </AccountIdentityContext.Provider>
     </AuthContext.Provider>
   );
 }
@@ -573,5 +588,11 @@ export function useAuth(): AuthContextType {
   if (!context) {
     throw new Error("useAuth must be used within an AuthProvider");
   }
+  return context;
+}
+
+export function useAccountIdentity(): AccountIdentity {
+  const context = useContext(AccountIdentityContext);
+  if (!context) throw new Error("useAccountIdentity must be used within an AuthProvider");
   return context;
 }

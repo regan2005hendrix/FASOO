@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
+import React, { useState, useEffect, useMemo, useRef, useCallback, startTransition } from "react";
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import { BrandLogo } from "@/components/BrandLogo";
 import Link from "next/link";
-import { useAuth } from "@/context/AuthContext";
+import { useAccountIdentity } from "@/context/AuthContext";
 import { createClient } from "@/lib/supabase/client";
 import { useFocusTrap } from "@/lib/useFocusTrap";
 import { BannerCarousel } from "@/components/banner/BannerCarousel";
@@ -1453,7 +1453,7 @@ export default function HomePage({
     getUserPhone,
     getUserAvatarUrl,
     updateProfilePic,
-  } = useAuth();
+  } = useAccountIdentity();
   const [mounted, setMounted] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
   const [currentLocation, setCurrentLocation] = useState<LocationItem>(allLocations[0]);
@@ -1717,7 +1717,7 @@ export default function HomePage({
         if (res.ok) {
           const data = await res.json();
           if (isSubscribed && data?.coupons && Array.isArray(data.coupons) && data.coupons.length > 0) {
-            setAvailableCoupons(data.coupons);
+            startTransition(() => setAvailableCoupons(data.coupons));
             try {
               localStorage.setItem("fasoo_cached_coupons", JSON.stringify(data.coupons));
             } catch { }
@@ -1752,7 +1752,7 @@ export default function HomePage({
         if (res.ok) {
           const data = await res.json();
           if (isSubscribed && data?.overrides && typeof data.overrides === "object") {
-            setFoodPriceOverrides(data.overrides);
+            startTransition(() => setFoodPriceOverrides(data.overrides));
             try {
               localStorage.setItem("fasoo_cached_food_prices", JSON.stringify(data.overrides));
             } catch { }

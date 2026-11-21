@@ -110,13 +110,13 @@ export async function GET() {
       let imageUrl = '';
       if (r.image?.asset) {
         try {
-          imageUrl = urlForImage(r.image)?.width(800)?.height(600)?.fit('crop')?.url() || '';
+          imageUrl = urlForImage(r.image)?.width(600)?.height(450)?.fit('crop')?.auto('format')?.quality(80)?.url() || '';
         } catch { }
       }
       let mobileImageUrl = '';
       if (r.mobileImage?.asset) {
         try {
-          mobileImageUrl = urlForImage(r.mobileImage)?.width(500)?.height(500)?.fit('crop')?.url() || '';
+          mobileImageUrl = urlForImage(r.mobileImage)?.width(200)?.height(200)?.fit('crop')?.auto('format')?.quality(80)?.url() || '';
         } catch { }
       }
 

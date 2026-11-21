@@ -127,7 +127,6 @@ export default function BannerMedia({
             src={imgSrc}
             alt={slide.title || "Promotional Banner"}
             fill
-            unoptimized
             priority={priority}
             sizes="100vw"
             className="object-cover object-center"
@@ -145,7 +144,7 @@ export default function BannerMedia({
             src={imgSrc}
             alt={slide.title || "Offer"}
             fill
-            unoptimized
+            priority={priority}
             sizes="(max-width: 767px) 45vw, 220px"
             className="object-contain object-center"
             onError={() => setImgSrc(FALLBACK_IMAGE)}
@@ -165,7 +164,6 @@ export default function BannerMedia({
           src={imgSrc}
           alt={slide.title || "Promotional Banner"}
           fill
-          unoptimized
           priority={priority}
           sizes="(max-width: 1280px) 100vw, 1600px"
           className="object-cover object-center group-hover/card:scale-102 transition-transform duration-500"
@@ -194,7 +192,7 @@ export default function BannerMedia({
             src={imgSrc}
             alt={slide.title || "Offer"}
             fill
-            unoptimized
+            priority={priority}
             sizes="(max-width: 1024px) 50vw, 720px"
             className="object-contain object-center drop-shadow-[0_16px_28px_rgba(0,0,0,0.4)]"
             onError={() => setImgSrc(FALLBACK_IMAGE)}
@@ -211,7 +209,7 @@ export default function BannerMedia({
           src={imgSrc}
           alt={slide.title || "Offer"}
           fill
-          unoptimized
+          priority={priority}
           sizes="(max-width: 1024px) 50vw, 720px"
           className="object-contain object-center mix-blend-screen"
           onError={() => setImgSrc(FALLBACK_IMAGE)}
@@ -227,7 +225,7 @@ export default function BannerMedia({
           src={imgSrc}
           alt={slide.title || "Offer"}
           fill
-          unoptimized
+          priority={priority}
           sizes="(max-width: 1024px) 50vw, 720px"
           className="object-contain object-center mix-blend-multiply"
           onError={() => setImgSrc(FALLBACK_IMAGE)}
@@ -244,7 +242,7 @@ export default function BannerMedia({
             src={imgSrc}
             alt={slide.title || "Offer"}
             fill
-            unoptimized
+            priority={priority}
             sizes="(max-width: 1024px) 50vw, 720px"
             className="object-contain object-center"
             onError={() => setImgSrc(FALLBACK_IMAGE)}
@@ -267,7 +265,7 @@ export default function BannerMedia({
           src={imgSrc}
           alt={slide.title || "Offer"}
           fill
-          unoptimized
+          priority={priority}
           sizes="(max-width: 1024px) 50vw, 720px"
           className="object-contain object-center"
           onError={() => setImgSrc(FALLBACK_IMAGE)}
@@ -283,7 +281,7 @@ export default function BannerMedia({
         src={imgSrc}
         alt={slide.title || "Offer"}
         fill
-        unoptimized
+        priority={priority}
         sizes="(max-width: 1024px) 50vw, 720px"
         className="object-contain object-center"
         onError={() => setImgSrc(FALLBACK_IMAGE)}

@@ -73,9 +73,24 @@ export async function GET() {
       let resolvedImageUrl: string | null = null;
       if (doc.image) {
         try {
-          resolvedImageUrl = urlForImage(doc.image).url();
+          resolvedImageUrl = urlForImage(doc.image).width(800).auto('format').quality(80).url();
         } catch {
           resolvedImageUrl = null;
+        }
+      }
+
+      let resolvedMobileImageUrl: string | null = null;
+      if (doc.mobileImage) {
+        try {
+          resolvedMobileImageUrl = urlForImage(doc.mobileImage).width(450).auto('format').quality(80).url();
+        } catch {
+          resolvedMobileImageUrl = null;
+        }
+      } else if (doc.image) {
+        try {
+          resolvedMobileImageUrl = urlForImage(doc.image).width(450).auto('format').quality(80).url();
+        } catch {
+          resolvedMobileImageUrl = null;
         }
       }
 
@@ -99,7 +114,7 @@ export async function GET() {
         imageBlendMode: doc.imageBlendMode || 'feather',
         mediaType: doc.mediaType === 'video' ? 'video' : 'image',
         imageUrl: resolvedImageUrl,
-        mobileImageUrl: doc.mobileImage ? urlForImage(doc.mobileImage).url() : null,
+        mobileImageUrl: resolvedMobileImageUrl,
         videoUrl: doc.videoFileUrl || doc.videoUrl || null,
         mobileVideoUrl: doc.mobileVideoFileUrl || doc.mobileVideoUrl || null,
         theme: effectiveTheme,

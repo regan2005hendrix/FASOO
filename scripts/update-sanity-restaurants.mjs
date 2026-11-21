@@ -63,26 +63,23 @@ async function uploadAsset(filePath) {
   const stream = fs.createReadStream(filePath);
   const asset = await client.assets.upload('image', stream, {
     filename: path.basename(filePath),
+    contentType: 'image/webp',
   });
   return asset._id;
 }
 
 async function run() {
-  console.log('Uploading new restaurant brand images and updating Sanity restaurants...');
+  console.log('Uploading ultra-optimized WebP restaurant images to Sanity...');
 
   for (const [slug, cfg] of Object.entries(RESTAURANT_CONFIG)) {
-    console.log(`\nUpdating restaurant [${slug}] (Sanity ID: ${cfg.id})...`);
+    console.log(`\nUpdating restaurant [${slug}] with WebP assets...`);
 
-    const desktopImgPath = path.resolve('public', 'assets', 'restaurants', `${cfg.imagePrefix}-desktop.png`);
-    const mobileImgPath = path.resolve('public', 'assets', 'restaurants', `${cfg.imagePrefix}-mobile.png`);
+    const desktopImgPath = path.resolve('public', 'assets', 'restaurants', `${cfg.imagePrefix}-desktop.webp`);
+    const mobileImgPath = path.resolve('public', 'assets', 'restaurants', `${cfg.imagePrefix}-mobile.webp`);
 
-    console.log(`Uploading desktop image: ${desktopImgPath}...`);
     const desktopAssetId = await uploadAsset(desktopImgPath);
-
-    console.log(`Uploading mobile image: ${mobileImgPath}...`);
     const mobileAssetId = await uploadAsset(mobileImgPath);
 
-    console.log(`Patching restaurant ${cfg.id}: removing dishTitle, removing menuItems, updating images & description...`);
     await client
       .patch(cfg.id)
       .set({
@@ -105,10 +102,10 @@ async function run() {
       .unset(['dishTitle', 'menuItems'])
       .commit();
 
-    console.log(`Successfully updated [${slug}]!`);
+    console.log(`Successfully updated [${slug}] with WebP assets!`);
   }
 
-  console.log('\nAll 9 Sanity restaurants successfully updated with new restaurant images and dish linking removed!');
+  console.log('\nAll 9 Sanity restaurants successfully updated with ultra-optimized WebP images!');
 }
 
 run().catch(console.error);

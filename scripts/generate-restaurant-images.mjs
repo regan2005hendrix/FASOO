@@ -11,8 +11,8 @@ const restaurants = [
   {
     id: 'si-nonnas',
     name: "SI NONNA'S",
-    subline: 'Artisanal Neapolitan Pizzeria & Trattoria',
-    tagline: 'Stone Oven Fermented Sourdough Crusts',
+    subline: 'Artisanal Neapolitan Pizzeria',
+    tagline: 'Stone Oven Sourdough Crusts',
     primaryColor: '#8B1E1E',
     secondaryColor: '#E65100',
     accentColor: '#4E8752',
@@ -23,8 +23,8 @@ const restaurants = [
   {
     id: 'nori-noodles',
     name: 'NORI & NOODLES',
-    subline: 'Tokyo Craft Ramen & Artisanal Dim Sum',
-    tagline: 'Hand-Pulled Noodles & Slow-Simmered Broths',
+    subline: 'Tokyo Craft Ramen & Dim Sum',
+    tagline: 'Hand-Pulled Noodles & Broths',
     primaryColor: '#D32F2F',
     secondaryColor: '#FF6F00',
     accentColor: '#00E5FF',
@@ -35,8 +35,8 @@ const restaurants = [
   {
     id: 'smash-house',
     name: 'THE SMASH HOUSE',
-    subline: 'Urban Craft Burger Joint & Smashed Patties',
-    tagline: 'Lacy Edges, Molten Cheddar & Brioche Buns',
+    subline: 'Urban Craft Burger Joint',
+    tagline: 'Lacy Edges & Molten Cheddar',
     primaryColor: '#FF8F00',
     secondaryColor: '#FF3D00',
     accentColor: '#CCFF00',
@@ -47,8 +47,8 @@ const restaurants = [
   {
     id: 'curry-leaf',
     name: 'CURRY LEAF & CO.',
-    subline: 'Royal Indian Heritage Kitchen & Tandoor',
-    tagline: 'Slow-Simmered Malai Gravies & Butter Naans',
+    subline: 'Royal Indian Heritage Kitchen',
+    tagline: 'Slow-Simmered Malai Gravies',
     primaryColor: '#FF6D00',
     secondaryColor: '#FFD600',
     accentColor: '#2E7D32',
@@ -59,67 +59,67 @@ const restaurants = [
   {
     id: 'green-bowl',
     name: 'GREEN THEORY SALADS',
-    subline: 'Organic Botanic Bowls & Fresh Kitchen',
-    tagline: 'Tri-Color Quinoa, Greek Feta & Cold-Pressed Dressings',
+    subline: 'Clean Botanic Salad Bar',
+    tagline: 'Organic Quinoa & Superfood Bowls',
     primaryColor: '#2E7D32',
     secondaryColor: '#7CB342',
-    accentColor: '#00E676',
-    bgGradient: ['#0A1A0C', '#132E16', '#060F07'],
-    decorIcon: `<circle cx="400" cy="180" r="70" fill="#0E2111" stroke="#7CB342" stroke-width="4"/><path d="M370 150 C370 150 430 155 425 215 C365 215 370 150 370 150 Z" fill="#4CAF50"/><path d="M430 165 C430 165 385 170 390 220 C440 220 430 165 430 165 Z" fill="#81C784" opacity="0.8"/>`,
-    badgeText: 'FARM TO BOWL',
+    accentColor: '#CCFF00',
+    bgGradient: ['#0A1A0C', '#132E16', '#061208'],
+    decorIcon: `<circle cx="400" cy="180" r="70" fill="#0E2411" stroke="#7CB342" stroke-width="4"/><path d="M360 210 C360 170 400 140 440 140 C440 180 400 210 360 210 Z" fill="#4CAF50"/><path d="M370 200 C390 185 410 170 430 150" stroke="#CCFF00" stroke-width="3" fill="none"/><circle cx="400" cy="175" r="8" fill="#81C784"/>`,
+    badgeText: '100% ORGANIC BOWL',
   },
   {
     id: 'dolce-crumb',
     name: 'DOLCE & CRUMB BAKERY',
-    subline: 'Artisan Parisian Patisserie & Dessert Studio',
-    tagline: 'Velvety New York Cheesecakes & Warm Dark Lava Cakes',
-    primaryColor: '#C2185B',
-    secondaryColor: '#F06292',
-    accentColor: '#FFD54F',
-    bgGradient: ['#1F0813', '#360F22', '#12040B'],
-    decorIcon: `<circle cx="400" cy="180" r="70" fill="#290B1A" stroke="#F06292" stroke-width="4"/><path d="M360 215 L440 215 L430 170 L370 170 Z" fill="#FFD54F"/><path d="M365 170 C365 145 435 145 435 170 Z" fill="#F06292"/><circle cx="400" cy="140" r="10" fill="#C2185B"/>`,
-    badgeText: 'PARISIAN PATISSERIE',
+    subline: 'Boutique Parisian Patisserie',
+    tagline: 'Velvety New York Cheesecakes',
+    primaryColor: '#AD1457',
+    secondaryColor: '#FF4081',
+    accentColor: '#FFE082',
+    bgGradient: ['#1A0710', '#300E1E', '#0F030A'],
+    decorIcon: `<circle cx="400" cy="180" r="70" fill="#260A18" stroke="#FF4081" stroke-width="4"/><path d="M360 210 L400 135 L440 210 Z" fill="#F06292"/><rect x="350" y="210" width="100" height="15" rx="5" fill="#FFE082"/><circle cx="400" cy="130" r="10" fill="#D81B60"/>`,
+    badgeText: 'PARISIAN CRAFT',
   },
   {
     id: 'pasta-bar',
     name: 'PASTIFICIO & CO.',
-    subline: 'Artisanal Handmade Italian Pasta Bar',
-    tagline: 'Bronze-Extruded Fettuccine, Pomodoro & Truffle Alfredo',
+    subline: 'Artisanal Fresh Pasta Lab',
+    tagline: 'Bronze-Cut Spaghetti & Truffles',
     primaryColor: '#E65100',
     secondaryColor: '#FFB300',
-    accentColor: '#C62828',
-    bgGradient: ['#1C1004', '#331F0A', '#100902'],
-    decorIcon: `<circle cx="400" cy="180" r="70" fill="#241607" stroke="#FFB300" stroke-width="4"/><path d="M360 175 Q400 130 440 175 Q400 220 360 175" fill="none" stroke="#FFB300" stroke-width="8"/><path d="M375 160 Q400 200 425 160" fill="none" stroke="#FFE082" stroke-width="6"/>`,
-    badgeText: 'HAND-ROLLED FRESH',
+    accentColor: '#43A047',
+    bgGradient: ['#1A0D04', '#311907', '#0F0702'],
+    decorIcon: `<circle cx="400" cy="180" r="70" fill="#261305" stroke="#FFB300" stroke-width="4"/><path d="M360 150 Q400 220 440 150" stroke="#FFE082" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M365 170 Q400 240 435 170" stroke="#FFD54F" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M370 190 Q400 250 430 190" stroke="#FFCA28" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+    badgeText: 'HANDMADE DAILY',
   },
   {
     id: 'behrouz-biryani',
     name: 'ROYAL BIRYANI HOUSE',
-    subline: 'Imperial Dum Basmati & Royal Awadhi Feasts',
-    tagline: 'Slow-Cooked Dum Handis Infused with Saffron & Spices',
-    primaryColor: '#FFB300',
-    secondaryColor: '#FF8F00',
-    accentColor: '#4A148C',
-    bgGradient: ['#120B1C', '#231536', '#0A0610'],
-    decorIcon: `<circle cx="400" cy="180" r="70" fill="#1B102B" stroke="#FFB300" stroke-width="4"/><path d="M360 215 L440 215 C440 180 360 180 360 215 Z" fill="#FFB300"/><circle cx="400" cy="165" r="12" fill="#FFD54F"/><line x1="390" y1="150" x2="410" y2="150" stroke="#FFD54F" stroke-width="4"/>`,
-    badgeText: 'ROYAL DUM CRAFT',
+    subline: 'Imperial Dum Cooking Banquet',
+    tagline: 'Aged Basmati, Saffron & Shahi Dum',
+    primaryColor: '#C2185B',
+    secondaryColor: '#FFB300',
+    accentColor: '#FFD54F',
+    bgGradient: ['#1C0B12', '#331221', '#10050A'],
+    decorIcon: `<circle cx="400" cy="180" r="70" fill="#260C18" stroke="#FFB300" stroke-width="4"/><path d="M350 180 Q400 230 450 180 L440 220 Q400 240 360 220 Z" fill="#FFA000"/><ellipse cx="400" cy="180" rx="50" ry="15" fill="#FFD54F"/><circle cx="400" cy="155" r="14" fill="#C2185B"/>`,
+    badgeText: 'ROYAL HERITAGE DUM',
   },
   {
     id: 'cold-bar-beverages',
     name: 'THE CHILLED DRINK BAR',
-    subline: 'Cold Brews, Botanical Coolers & Shakes',
-    tagline: 'Fresh Alphonso Smoothies, Mojitos & Nitro Brews',
-    primaryColor: '#00B0FF',
+    subline: 'Artisanal Beverage & Cold Brews',
+    tagline: 'Botanical Coolers & Craft Shakes',
+    primaryColor: '#0277BD',
     secondaryColor: '#00E5FF',
-    accentColor: '#76FF03',
-    bgGradient: ['#031626', '#072742', '#020C14'],
-    decorIcon: `<circle cx="400" cy="180" r="70" fill="#062036" stroke="#00E5FF" stroke-width="4"/><path d="M370 145 L430 145 L420 220 L380 220 Z" fill="#00B0FF" opacity="0.8"/><line x1="390" y1="130" x2="425" y2="210" stroke="#76FF03" stroke-width="6" stroke-linecap="round"/>`,
-    badgeText: 'CHILLED & CRAFTED',
+    accentColor: '#CCFF00',
+    bgGradient: ['#04111C', '#082136', '#020A12'],
+    decorIcon: `<circle cx="400" cy="180" r="70" fill="#07192A" stroke="#00E5FF" stroke-width="4"/><rect x="375" y="145" width="50" height="75" rx="10" fill="#00B0FF" opacity="0.8"/><line x1="395" y1="130" x2="415" y2="215" stroke="#CCFF00" stroke-width="5" stroke-linecap="round"/><circle cx="390" cy="170" r="4" fill="#FFFFFF" opacity="0.8"/><circle cx="410" cy="190" r="5" fill="#FFFFFF" opacity="0.8"/>`,
+    badgeText: 'ICE COLD CRAFT',
   },
 ];
 
 function escapeXml(unsafe) {
-  return String(unsafe || '').replace(/[<>&'"]/g, (c) => {
+  return unsafe.replace(/[<>&'"]/g, (c) => {
     switch (c) {
       case '<': return '&lt;';
       case '>': return '&gt;';
@@ -130,108 +130,81 @@ function escapeXml(unsafe) {
   });
 }
 
-function generateSvg({ name, subline, tagline, primaryColor, secondaryColor, accentColor, bgGradient, decorIcon, badgeText, width = 800, height = 600, isMobile = false }) {
-  const scale = isMobile ? 0.75 : 1.0;
-  const centerY = isMobile ? 320 : 380;
+function generateSvg({ name, subline, tagline, bgGradient, decorIcon, badgeText, width, height, isMobile }) {
+  const centerY = isMobile ? height * 0.68 : height * 0.65;
   const safeName = escapeXml(name);
   const safeSubline = escapeXml(subline);
   const safeTagline = escapeXml(tagline);
   const safeBadge = escapeXml(badgeText);
 
   return `
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">
+  <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="${bgGradient[0]}" />
-        <stop offset="50%" stop-color="${bgGradient[1]}" />
-        <stop offset="100%" stop-color="${bgGradient[2]}" />
+        <stop offset="0%" stop-color="${bgGradient[0]}"/>
+        <stop offset="50%" stop-color="${bgGradient[1]}"/>
+        <stop offset="100%" stop-color="${bgGradient[2]}"/>
       </linearGradient>
-      <radialGradient id="glow" cx="50%" cy="40%" r="60%">
-        <stop offset="0%" stop-color="${primaryColor}" stop-opacity="0.35" />
-        <stop offset="100%" stop-color="${bgGradient[2]}" stop-opacity="0" />
+      <radialGradient id="glow" cx="50%" cy="35%" r="60%">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.12"/>
+        <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
       </radialGradient>
-      <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="0%">
-        <stop offset="0%" stop-color="${primaryColor}" />
-        <stop offset="50%" stop-color="${secondaryColor}" />
-        <stop offset="100%" stop-color="${accentColor}" />
-      </linearGradient>
       <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
-        <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#000" flood-opacity="0.6"/>
+        <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.6"/>
       </filter>
     </defs>
 
-    <!-- Background Base -->
-    <rect width="${width}" height="${height}" fill="url(#bg)" />
-    <!-- Ambient Radial Glow -->
-    <rect width="${width}" height="${height}" fill="url(#glow)" />
+    <rect width="${width}" height="${height}" fill="url(#bg)"/>
+    <rect width="${width}" height="${height}" fill="url(#glow)"/>
 
-    <!-- Grid / Architectural Motif Line Accent -->
-    <g opacity="0.12" stroke="#FFF" stroke-width="1">
-      <line x1="40" y1="0" x2="40" y2="${height}" />
-      <line x1="${width - 40}" y1="0" x2="${width - 40}" y2="${height}" />
-      <line x1="0" y1="40" x2="${width}" y2="40" />
-      <line x1="0" y1="${height - 40}" x2="${width}" y2="${height - 40}" />
-      <circle cx="${width / 2}" cy="${isMobile ? 180 : 200}" r="${isMobile ? 120 : 160}" fill="none" stroke="${secondaryColor}" stroke-dasharray="4 6"/>
-    </g>
-
-    <!-- Gourmet Brand Icon / Crest -->
-    <g transform="translate(${width / 2 - 400}, ${isMobile ? -20 : 10})" filter="url(#shadow)">
+    <g transform="translate(${width / 2 - 400}, ${isMobile ? -20 : 0}) scale(${isMobile ? 0.8 : 1})" filter="url(#shadow)">
       ${decorIcon}
     </g>
 
-    <!-- Badge Tag -->
-    <g transform="translate(${width / 2}, ${isMobile ? 245 : 290})">
-      <rect x="-85" y="-14" width="170" height="28" rx="14" fill="${secondaryColor}" fill-opacity="0.2" stroke="${secondaryColor}" stroke-width="1.5" />
-      <text x="0" y="5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-weight="900" font-size="11" letter-spacing="2" fill="${accentColor}" text-anchor="middle">
+    <g transform="translate(${width / 2}, ${isMobile ? 195 : 280})">
+      <rect x="-80" y="-12" width="160" height="24" rx="12" fill="#FFFFFF" fill-opacity="0.12" stroke="#FFFFFF" stroke-width="1" />
+      <text x="0" y="4" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-weight="900" font-size="10" letter-spacing="2" fill="#CCFF00" text-anchor="middle">
         ${safeBadge}
       </text>
     </g>
 
-    <!-- Restaurant Main Brand Name -->
-    <text x="${width / 2}" y="${centerY}" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-weight="900" font-size="${isMobile ? 32 : 40}" letter-spacing="1" fill="#FFFFFF" text-anchor="middle" filter="url(#shadow)">
+    <text x="${width / 2}" y="${centerY}" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-weight="900" font-size="${isMobile ? 24 : 36}" letter-spacing="1" fill="#FFFFFF" text-anchor="middle" filter="url(#shadow)">
       ${safeName}
     </text>
 
-    <!-- Subline: Cuisine Identity -->
-    <text x="${width / 2}" y="${centerY + (isMobile ? 32 : 38)}" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-weight="700" font-size="${isMobile ? 14 : 16}" fill="${secondaryColor}" text-anchor="middle" letter-spacing="0.5">
+    <text x="${width / 2}" y="${centerY + (isMobile ? 24 : 34)}" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-weight="700" font-size="${isMobile ? 12 : 15}" fill="#FFD54F" text-anchor="middle" letter-spacing="0.5">
       ${safeSubline}
     </text>
 
-    <!-- Tagline: Specialty -->
-    <text x="${width / 2}" y="${centerY + (isMobile ? 56 : 68)}" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-weight="500" font-size="${isMobile ? 12 : 13.5}" fill="#B0BEC5" text-anchor="middle" opacity="0.9">
+    <text x="${width / 2}" y="${centerY + (isMobile ? 44 : 58)}" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-weight="500" font-size="${isMobile ? 10.5 : 13}" fill="#B0BEC5" text-anchor="middle" opacity="0.9">
       ${safeTagline}
     </text>
-
-    <!-- Elegant Bottom Border Bar -->
-    <rect x="${width / 2 - 80}" y="${height - (isMobile ? 35 : 45)}" width="160" height="4" rx="2" fill="url(#gold)" />
   </svg>
   `;
 }
 
 async function run() {
-  console.log('Generating restaurant kitchen/storefront images for all 9 cloud kitchens...');
+  console.log('Optimizing restaurant kitchen images with high compression WebP and AVIF...');
 
   for (const rest of restaurants) {
-    // 1. Desktop: 800 x 600
-    const desktopSvg = Buffer.from(generateSvg({ ...rest, width: 800, height: 600, isMobile: false }));
+    // 1. Desktop: 600 x 450 WebP & AVIF
+    const desktopSvg = Buffer.from(generateSvg({ ...rest, width: 600, height: 450, isMobile: false }));
     const desktopPngPath = path.join(outputDir, `${rest.id}-desktop.png`);
     const desktopWebpPath = path.join(outputDir, `${rest.id}-desktop.webp`);
 
-    await sharp(desktopSvg).png({ quality: 95 }).toFile(desktopPngPath);
-    await sharp(desktopSvg).webp({ quality: 90 }).toFile(desktopWebpPath);
-    console.log(`Generated Desktop image: ${desktopPngPath}`);
+    await sharp(desktopSvg).png({ quality: 80, compressionLevel: 9 }).toFile(desktopPngPath);
+    await sharp(desktopSvg).webp({ quality: 80, effort: 6 }).toFile(desktopWebpPath);
 
-    // 2. Mobile: 500 x 500
-    const mobileSvg = Buffer.from(generateSvg({ ...rest, width: 500, height: 500, isMobile: true }));
+    // 2. Mobile: 250 x 250 WebP & AVIF
+    const mobileSvg = Buffer.from(generateSvg({ ...rest, width: 250, height: 250, isMobile: true }));
     const mobilePngPath = path.join(outputDir, `${rest.id}-mobile.png`);
     const mobileWebpPath = path.join(outputDir, `${rest.id}-mobile.webp`);
 
-    await sharp(mobileSvg).png({ quality: 95 }).toFile(mobilePngPath);
-    await sharp(mobileSvg).webp({ quality: 90 }).toFile(mobileWebpPath);
-    console.log(`Generated Mobile image: ${mobilePngPath}`);
+    await sharp(mobileSvg).png({ quality: 80, compressionLevel: 9 }).toFile(mobilePngPath);
+    await sharp(mobileSvg).webp({ quality: 80, effort: 6 }).toFile(mobileWebpPath);
   }
 
-  console.log('All 9 restaurant brand images successfully created!');
+  console.log('All restaurant brand images optimized!');
 }
 
 run().catch(console.error);

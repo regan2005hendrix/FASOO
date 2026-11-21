@@ -650,14 +650,14 @@ const heroPromoDish: FoodItem = {
 
 // Category items
 const categories: Category[] = [
-  { id: "cat-pizza", label: "Pizza", image: "/assets/food-pizza-clean.png", count: "", foodItem: allRestaurants[1] },
+  { id: "cat-pizza", label: "Pizza", image: "/assets/food-pizza-clean.webp", count: "", foodItem: allRestaurants[1] },
   { id: "cat-indian", label: "Indian", image: "/assets/category-generated/indian-desktop.webp", mobileImage: "/assets/category-generated/indian-mobile.webp", count: "", foodItem: allRestaurants[2] },
-  { id: "cat-burgers", label: "Burgers", image: "/assets/food-burger-clean.png", count: "", foodItem: allRestaurants[3] },
+  { id: "cat-burgers", label: "Burgers", image: "/assets/food-burger-clean.webp", count: "", foodItem: allRestaurants[3] },
   { id: "cat-healthy", label: "Healthy", image: "/assets/category-generated/healthy-desktop.webp", mobileImage: "/assets/category-generated/healthy-mobile.webp", count: "", foodItem: allRestaurants[4] },
   { id: "cat-dessert", label: "Dessert", image: "/assets/category-generated/dessert-desktop.webp", mobileImage: "/assets/category-generated/dessert-mobile.webp", count: "", foodItem: allRestaurants[5] },
   { id: "cat-pasta", label: "Pasta", image: "/assets/category-generated/pasta-desktop.webp", mobileImage: "/assets/category-generated/pasta-mobile.webp", count: "", foodItem: allRestaurants[6] },
-  { id: "cat-biryani", label: "Biryani", image: "/assets/food-biryani-clean.png", count: "", foodItem: allRestaurants[7] },
-  { id: "cat-cold-drinks", label: "Cold Drinks", image: "/assets/food-colddrinks-clean.png", count: "", foodItem: allRestaurants[8] },
+  { id: "cat-biryani", label: "Biryani", image: "/assets/food-biryani-clean.webp", count: "", foodItem: allRestaurants[7] },
+  { id: "cat-cold-drinks", label: "Cold Drinks", image: "/assets/food-colddrinks-clean.webp", count: "", foodItem: allRestaurants[8] },
 ];
 
 // Restaurant Multi-Dish Menus Dataset (Video Reference Flow)
@@ -3424,7 +3424,11 @@ export default function HomePage({
             {/* Right: Veg Toggle Slider, Favourites, and Cart Shortcut - Single Row Always */}
             <div className="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0">
               {/* Veg Toggle Slider */}
-              <div
+              <button
+                type="button"
+                role="switch"
+                aria-checked={isVegOnly}
+                aria-label="Toggle Pure Veg Only"
                 onClick={() => {
                   setIsVegOnly((v) => {
                     const next = !v;
@@ -3450,7 +3454,7 @@ export default function HomePage({
                 >
                   <div className="w-2 h-2 rounded-full bg-white shadow-xs"></div>
                 </div>
-              </div>
+              </button>
 
               {/* Refer & Earn Button */}
               <button
@@ -4465,6 +4469,7 @@ export default function HomePage({
               <button
                 type="button"
                 onClick={() => setIsFavoritesModalOpen(true)}
+                aria-label="View Favourite Foods"
                 className="w-9 h-9 rounded-full bg-[#CCFF00] flex items-center justify-center text-[#0A1068] shadow-md hover:scale-105 active:scale-95 transition-transform cursor-pointer relative"
                 title="View Favourite Foods"
               >
@@ -4544,7 +4549,11 @@ export default function HomePage({
             </button>
 
             {/* Mobile VEG Slider Switch (Matching Video at 00:00 & Image 3) */}
-            <div
+            <button
+              type="button"
+              role="switch"
+              aria-checked={isVegOnly}
+              aria-label="Toggle Pure Veg Only"
               onClick={() => {
                 setIsVegOnly((prev) => {
                   const next = !prev;
@@ -4570,7 +4579,7 @@ export default function HomePage({
               >
                 <div className="w-2.5 h-2.5 rounded-full bg-white shadow-xs"></div>
               </div>
-            </div>
+            </button>
           </section>
         )}
 
@@ -4888,7 +4897,11 @@ export default function HomePage({
             {/* Right Controls: Veg Switch, Delivery Toggle, Favourites, Track Orders, Cart, Profile */}
             <div className="flex items-center gap-1.5 lg:gap-2 xl:gap-2.5 2xl:gap-3 flex-shrink-0">
               {/* Desktop VEG Slider Switch */}
-              <div
+              <button
+                type="button"
+                role="switch"
+                aria-checked={isVegOnly}
+                aria-label="Toggle Pure Veg Only"
                 onClick={() => {
                   setIsVegOnly((prev) => {
                     const next = !prev;
@@ -4914,7 +4927,7 @@ export default function HomePage({
                 >
                   <div className="w-2.5 xl:w-3 h-2.5 xl:h-3 rounded-full bg-white shadow-xs"></div>
                 </div>
-              </div>
+              </button>
 
               {/* Cart Button */}
               <button

@@ -48,13 +48,13 @@ export async function GET() {
       let imageUrl = '';
       if (d.image?.asset) {
         try {
-          imageUrl = urlForImage(d.image)?.width(800)?.height(600)?.fit('crop')?.url() || '';
+          imageUrl = urlForImage(d.image)?.width(400)?.height(300)?.fit('crop')?.auto('format')?.quality(80)?.url() || '';
         } catch { }
       }
       let mobileImageUrl = '';
       if (d.mobileImage?.asset) {
         try {
-          mobileImageUrl = urlForImage(d.mobileImage)?.width(500)?.height(500)?.fit('crop')?.url() || '';
+          mobileImageUrl = urlForImage(d.mobileImage)?.width(250)?.height(250)?.fit('crop')?.auto('format')?.quality(80)?.url() || '';
         } catch { }
       }
       return {

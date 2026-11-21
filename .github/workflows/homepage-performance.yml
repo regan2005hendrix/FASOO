@@ -25,8 +25,8 @@ jobs:
       - name: Compare production and pinned preview
         env:
           PERF_BASELINE_URL: https://fasoofood.vercel.app/
-          # Application commit b658567: pin the build instead of racing a branch alias.
-          PERF_PREVIEW_URL: https://fasoofood-6f6pxykjy-loan-readiness.vercel.app/
+          # Application commit 643c508: pin the build instead of racing a branch alias.
+          PERF_PREVIEW_URL: https://fasoofood-8r4kegwui-loan-readiness.vercel.app/
         run: |
           google-chrome --version
           node scripts/audit-homepage-performance.cjs

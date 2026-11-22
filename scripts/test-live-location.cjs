@@ -54,6 +54,15 @@ test('stale GPS fixes are ignored',async()=>{
   const geo=sensor(success=>{success(position(35,Date.now()-60000));success(position(40));});
   assert.equal((await client.getPrecisePosition(geo)).accuracy,40);
 });
+test('stationary coarse watches can improve through a bounded fresh re-read',async()=>{
+  const geo=sensor(success=>success(position(5000)));let refreshed=0;
+  geo.getCurrentPosition=(success,error,options)=>{refreshed++;assert.equal(options.enableHighAccuracy,true);assert.equal(options.maximumAge,0);success(position(25))};
+  assert.equal((await client.getPrecisePosition(geo,undefined,2500)).accuracy,25);assert.equal(refreshed,1);assert.deepEqual(geo.cleared,[7]);
+});
+test('cancellation also stops queued fresh re-reads',async()=>{
+  const controller=new AbortController();const geo=sensor(success=>{success(position(5000));controller.abort()});let refreshed=0;
+  geo.getCurrentPosition=()=>{refreshed++};await assert.rejects(client.getPrecisePosition(geo,controller.signal),{name:'AbortError'});assert.equal(refreshed,0);
+});
 test('coarse-only GPS expires instead of guessing an area',async()=>{
   const geo=sensor(success=>success(position(5000)));
   await assert.rejects(client.getPrecisePosition(geo,undefined,10),/precise location/);assert.deepEqual(geo.cleared,[7]);

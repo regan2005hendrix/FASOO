@@ -56,7 +56,7 @@ export default function LoginPage() {
     <Suspense
       fallback={
         <div className="min-h-screen bg-[#ECE4F9] flex items-center justify-center p-6 text-sm font-bold text-[#0A1068]">
-          Loading Sign In...
+          <h1 className="text-xl font-black text-[#0A1068]">Sign In to FASOO</h1>
         </div>
       }
     >

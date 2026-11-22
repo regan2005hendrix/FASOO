@@ -550,7 +550,8 @@ export function DeliveryDashboardClient() {
       <div className="min-h-screen bg-[#ECE4F9] flex items-center justify-center p-6">
         <div className="w-full max-w-md rounded-3xl bg-white p-8 border border-[#0A1068]/10 text-center shadow-sm">
           <div className="w-10 h-10 mx-auto rounded-full border-4 border-[#0A1068]/20 border-t-[#0A1068] animate-spin mb-4" />
-          <p className="font-bold text-[#0A1068] text-sm">Loading FASOO Delivery Portal...</p>
+          <h1 className="font-black text-[#0A1068] text-base mb-1">FASOO Delivery Partner Portal</h1>
+          <p className="font-semibold text-[#0A1068]/70 text-xs">Loading operational dispatch view...</p>
         </div>
       </div>
     );

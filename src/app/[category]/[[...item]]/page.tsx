@@ -37,6 +37,20 @@ interface DynamicSlugPageProps {
 
 export async function generateMetadata({ params }: DynamicSlugPageProps): Promise<Metadata> {
   const { category, item } = await params;
+  const cleanCat = category ? category.toLowerCase().trim() : "";
+
+  // If the first segment is not a category, brand, or dish, return 404 metadata
+  if (!VALID_CATEGORIES.has(cleanCat) && !VALID_RESTAURANTS.has(cleanCat)) {
+    return {
+      title: "Page Not Found | FASOO",
+      description: "The page you are looking for does not exist on FASOO.",
+      robots: {
+        index: false,
+        follow: false,
+      },
+    };
+  }
+
   const brandSlug = item?.[0];
   const dishSlug = item?.[1];
 

@@ -70,7 +70,7 @@ export function useFocusTrap<T extends HTMLElement = HTMLDivElement>({
       }
 
       if (initialFocusRefHolder.current?.current) {
-        initialFocusRefHolder.current.current.focus();
+        initialFocusRefHolder.current.current.focus({ preventScroll: true });
       } else if (containerRef.current) {
         // Prioritize inputs first so user can type immediately
         const inputs = Array.from(
@@ -80,16 +80,16 @@ export function useFocusTrap<T extends HTMLElement = HTMLDivElement>({
         ).filter((el) => el.offsetParent !== null);
 
         if (inputs.length > 0) {
-          inputs[0].focus();
+          inputs[0].focus({ preventScroll: true });
         } else {
           const focusableElements = Array.from(
             containerRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
           ).filter((el) => el.offsetParent !== null);
 
           if (focusableElements.length > 0) {
-            focusableElements[0].focus();
+            focusableElements[0].focus({ preventScroll: true });
           } else {
-            containerRef.current.focus();
+            containerRef.current.focus({ preventScroll: true });
           }
         }
       }

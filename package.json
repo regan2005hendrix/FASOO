@@ -10,7 +10,9 @@
     "test:e2e": "playwright test",
     "test:e2e:testing": "cross-env PLAYWRIGHT_BASE_URL=https://fasoofood-git-testing-loan-readiness.vercel.app playwright test",
     "test:e2e:live": "cross-env PLAYWRIGHT_BASE_URL=https://fasoofood.vercel.app playwright test",
-    "test:report": "playwright show-report"
+    "test:report": "playwright show-report",
+    "test:location": "node --test scripts/test-live-location.cjs",
+    "test:location:browser": "node scripts/verify-live-location.cjs"
   },
   "dependencies": {
     "@sanity/image-url": "^2.1.1",

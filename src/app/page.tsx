@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import Image from "next/image";
+import { detectDeliveryLocation } from "@/lib/location/live-location";
+import { LocationAttribution } from "@/components/LocationAttribution";
 import { BrandLogo } from "@/components/BrandLogo";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
@@ -2336,84 +2338,38 @@ export default function HomePage({
     }
   };
 
-  // Real GPS Geolocation Detection
+  const gpsDetectionRef = useRef<AbortController | null>(null);
+  useEffect(() => () => gpsDetectionRef.current?.abort(), []);
+  useEffect(() => {
+    if (!isLocationModalOpen && !isProfileModalOpen) gpsDetectionRef.current?.abort();
+  }, [isLocationModalOpen, isProfileModalOpen]);
+
   const handleDetectRealLocation = async () => {
+    gpsDetectionRef.current?.abort();
+    const controller = new AbortController();
+    gpsDetectionRef.current = controller;
     setIsDetectingLocation(true);
-    showToast("Requesting your real GPS location...");
-
-    if (typeof window === "undefined" || !navigator.geolocation) {
-      setIsDetectingLocation(false);
-      showToast("Geolocation is not supported by your browser");
-      return;
+    showToast("Finding a fresh, precise location...");
+    try {
+      const data = await detectDeliveryLocation({ signal: controller.signal });
+      if (controller.signal.aborted) return;
+      const detectedLoc: LocationItem = {
+        id: `real-gps-${Date.now()}`, name: data.label, shortName: data.city,
+        city: data.city, pincode: data.pincode, eta: "20–30 min", distance: "1.2 km",
+        lat: data.latitude, lng: data.longitude,
+      };
+      setCurrentLocation(detectedLoc);
+      setEditingAddressData((prev) => ({ ...prev, area_street: data.area, city: data.city, pincode: data.pincode }));
+      showToast(`Location detected: ${data.label}. ${data.pincode ? "Confirm your delivery address before ordering." : "Please enter and confirm your delivery PIN code."}`);
+      setIsLocationModalOpen(false);
+    } catch (error) {
+      if (!controller.signal.aborted) showToast(error instanceof Error ? error.message : "Could not confirm your location. Please select your area manually.");
+    } finally {
+      if (gpsDetectionRef.current === controller) {
+        gpsDetectionRef.current = null;
+        setIsDetectingLocation(false);
+      }
     }
-
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const lat = pos.coords.latitude;
-        const lng = pos.coords.longitude;
-
-        try {
-          const res = await fetch(`/api/geocode/reverse?lat=${lat}&lng=${lng}`);
-          if (res.ok) {
-            const data = await res.json();
-            if (data.success) {
-              const locName = `${data.area}, ${data.city}`;
-              const detectedLoc: LocationItem = {
-                id: `real-gps-${Date.now()}`,
-                name: locName,
-                shortName: data.area,
-                city: data.city,
-                pincode: data.pincode,
-                eta: "20–30 min",
-                distance: "1.2 km",
-                lat,
-                lng,
-              };
-              setCurrentLocation(detectedLoc);
-              setEditingAddressData((prev) => ({
-                ...prev,
-                area_street: data.area || prev.area_street,
-                city: data.city || prev.city,
-                pincode: data.pincode || prev.pincode,
-              }));
-              showToast(`Real GPS detected: ${locName} (${data.pincode})!`);
-              setIsDetectingLocation(false);
-              setIsLocationModalOpen(false);
-              return;
-            }
-          }
-        } catch {
-          // Haversine fallback
-        }
-
-        let closestLoc = allLocations[0];
-        let minDistance = Infinity;
-
-        allLocations.forEach((loc) => {
-          if (loc.lat && loc.lng) {
-            const d = getHaversineDistance(lat, lng, loc.lat, loc.lng);
-            if (d < minDistance) {
-              minDistance = d;
-              closestLoc = loc;
-            }
-          }
-        });
-
-        setCurrentLocation(closestLoc);
-        showToast(`Real GPS location matched: ${closestLoc.name}!`);
-        setIsDetectingLocation(false);
-        setIsLocationModalOpen(false);
-      },
-      (err) => {
-        setIsDetectingLocation(false);
-        if (err.code === 1) {
-          showToast("Location permission denied in browser. Please pick your city below.");
-        } else {
-          showToast("Could not get GPS fix. Please pick your city below.");
-        }
-      },
-      { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 }
-    );
   };
 
   const toggleFavorite = (id: string, name: string) => {
@@ -6364,16 +6320,18 @@ export default function HomePage({
                 </div>
                 <div className="text-left flex-1">
                   <div className="font-black text-xs text-[#0A1068] flex items-center gap-1.5">
-                    <span>{isDetectingLocation ? "Detecting your real GPS position..." : "Fetch My Real GPS Location"}</span>
+                    <span>{isDetectingLocation ? "Detecting your real GPS position..." : "Use My Current Location"}</span>
                   </div>
                   <div className="text-[11px] font-semibold text-slate-700">
-                    {isDetectingLocation ? "Communicating with browser GPS coordinates..." : "Auto-detect exact city & neighborhood"}
+                    {isDetectingLocation ? "Communicating with browser GPS coordinates..." : "Find your city and area; confirm your delivery address"}
                   </div>
                 </div>
                 <span className="text-[10px] font-black uppercase text-indigo-950 bg-white/80 px-2 py-0.5 rounded-md shadow-xs">
                   {isDetectingLocation ? "DETECTING" : "DETECT GPS"}
                 </span>
               </button>
+
+              <LocationAttribution />
 
               {/* Delivery Hubs List */}
               <div>
@@ -6537,6 +6495,8 @@ export default function HomePage({
                               <span>{isDetectingLocation ? "Detecting..." : "Fetch GPS"}</span>
                             </button>
                           </div>
+
+                          <LocationAttribution />
 
                           {/* Address Type Selector */}
                           <div className="grid grid-cols-3 gap-2">

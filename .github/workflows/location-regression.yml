@@ -6,7 +6,11 @@ on:
       - src/app/api/geocode/**
       - src/app/page.tsx
       - src/app/cart/page.tsx
+      - src/components/LocationAttribution.tsx
+      - package.json
+      - package-lock.json
       - scripts/test-live-location.cjs
+      - scripts/verify-live-location.cjs
       - .github/workflows/location-regression.yml
   push:
     branches: [main, codex/fix-live-location]
@@ -15,7 +19,11 @@ on:
       - src/app/api/geocode/**
       - src/app/page.tsx
       - src/app/cart/page.tsx
+      - src/components/LocationAttribution.tsx
+      - package.json
+      - package-lock.json
       - scripts/test-live-location.cjs
+      - scripts/verify-live-location.cjs
       - .github/workflows/location-regression.yml
 permissions:
   contents: read

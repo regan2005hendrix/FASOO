@@ -93,6 +93,17 @@ export default function RootLayout({
     <html lang="en" className={`${jakarta.variable} font-sans`}>
       <head>
         <script
+          async
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-NMGCV5KD"
+        />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());`,
+          }}
+        />
+        <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(rootSchema) }}
         />

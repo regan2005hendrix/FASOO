@@ -22,12 +22,13 @@ export default function BannerMedia({
   className = "",
 }: BannerMediaProps) {
   const [videoFailed, setVideoFailed] = useState(false);
-  const [imgSrc, setImgSrc] = useState<string>(() => {
-    if (isDesktop) {
-      return slide.imageUrl || FALLBACK_IMAGE;
-    }
-    return slide.mobileImageUrl || slide.imageUrl || FALLBACK_IMAGE;
-  });
+  const [imgFailed, setImgFailed] = useState(false);
+
+  const targetSrc = isDesktop
+    ? slide.imageUrl || FALLBACK_IMAGE
+    : slide.mobileImageUrl || slide.imageUrl || FALLBACK_IMAGE;
+
+  const imgSrc = imgFailed ? FALLBACK_IMAGE : targetSrc;
 
   const blendMode = slide.imageBlendMode || "feather";
   const isVideo = slide.mediaType === "video" && !videoFailed;
@@ -130,7 +131,7 @@ export default function BannerMedia({
             priority={priority}
             sizes="100vw"
             className="object-cover object-center"
-            onError={() => setImgSrc(FALLBACK_IMAGE)}
+            onError={() => setImgFailed(true)}
           />
         </div>
       );
@@ -147,7 +148,7 @@ export default function BannerMedia({
             priority={priority}
             sizes="(max-width: 767px) 45vw, 220px"
             className="object-contain object-center"
-            onError={() => setImgSrc(FALLBACK_IMAGE)}
+            onError={() => setImgFailed(true)}
           />
         </div>
       </div>
@@ -167,7 +168,7 @@ export default function BannerMedia({
           priority={priority}
           sizes="(max-width: 1280px) 100vw, 1600px"
           className="object-cover object-center group-hover/card:scale-102 transition-transform duration-500"
-          onError={() => setImgSrc(FALLBACK_IMAGE)}
+          onError={() => setImgFailed(true)}
         />
       </div>
     );
@@ -195,7 +196,7 @@ export default function BannerMedia({
             priority={priority}
             sizes="(max-width: 1024px) 50vw, 720px"
             className="object-contain object-center drop-shadow-[0_16px_28px_rgba(0,0,0,0.4)]"
-            onError={() => setImgSrc(FALLBACK_IMAGE)}
+            onError={() => setImgFailed(true)}
           />
         </div>
       </div>
@@ -212,7 +213,7 @@ export default function BannerMedia({
           priority={priority}
           sizes="(max-width: 1024px) 50vw, 720px"
           className="object-contain object-center mix-blend-screen"
-          onError={() => setImgSrc(FALLBACK_IMAGE)}
+          onError={() => setImgFailed(true)}
         />
       </div>
     );
@@ -228,7 +229,7 @@ export default function BannerMedia({
           priority={priority}
           sizes="(max-width: 1024px) 50vw, 720px"
           className="object-contain object-center mix-blend-multiply"
-          onError={() => setImgSrc(FALLBACK_IMAGE)}
+          onError={() => setImgFailed(true)}
         />
       </div>
     );
@@ -245,7 +246,7 @@ export default function BannerMedia({
             priority={priority}
             sizes="(max-width: 1024px) 50vw, 720px"
             className="object-contain object-center"
-            onError={() => setImgSrc(FALLBACK_IMAGE)}
+            onError={() => setImgFailed(true)}
           />
         </div>
       </div>
@@ -268,7 +269,7 @@ export default function BannerMedia({
           priority={priority}
           sizes="(max-width: 1024px) 50vw, 720px"
           className="object-contain object-center"
-          onError={() => setImgSrc(FALLBACK_IMAGE)}
+          onError={() => setImgFailed(true)}
         />
       </div>
     );
@@ -284,7 +285,7 @@ export default function BannerMedia({
         priority={priority}
         sizes="(max-width: 1024px) 50vw, 720px"
         className="object-contain object-center"
-        onError={() => setImgSrc(FALLBACK_IMAGE)}
+        onError={() => setImgFailed(true)}
       />
     </div>
   );

@@ -7,9 +7,18 @@ import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { createClient } from "@/lib/supabase/client";
 import { useFocusTrap } from "@/lib/useFocusTrap";
-import { ReferralModal } from "@/components/referrals/ReferralModal";
+import dynamic from "next/dynamic";
 import { BannerCarousel } from "@/components/banner/BannerCarousel";
-import { HomepageVideoBanner } from "@/components/banner/HomepageVideoBanner";
+
+const ReferralModal = dynamic(
+  () => import("@/components/referrals/ReferralModal").then((mod) => mod.ReferralModal),
+  { ssr: false }
+);
+
+const HomepageVideoBanner = dynamic(
+  () => import("@/components/banner/HomepageVideoBanner").then((mod) => mod.HomepageVideoBanner),
+  { ssr: false }
+);
 import type { HomepageVideo } from "@/lib/homepageVideo";
 import type { SanityBannerSlide } from "@/app/api/banners/route";
 import type { HomeSectionConfig } from "@/app/api/layout/route";
@@ -1462,11 +1471,16 @@ export default function HomePage({
   // Fetch dynamic promotional banners from Sanity CMS with instant cache hydration
   useEffect(() => {
     const controller = new AbortController();
-    fetch('/api/video-banner', { signal: controller.signal })
-      .then(res => res.ok ? res.json() : null)
-      .then(data => { if (data) setHomepageVideo(data.banner || null); })
-      .catch(() => {});
-    return () => controller.abort();
+    const timer = setTimeout(() => {
+      fetch('/api/video-banner', { signal: controller.signal })
+        .then(res => res.ok ? res.json() : null)
+        .then(data => { if (data) setHomepageVideo(data.banner || null); })
+        .catch(() => {});
+    }, 1500);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, []);
 
   useEffect(() => {
@@ -1639,9 +1653,12 @@ export default function HomePage({
     }
 
     loadLayout();
-    loadCuratedDishes();
+    const dishesTimer = setTimeout(() => {
+      loadCuratedDishes();
+    }, 1600);
     return () => {
       isSubscribed = false;
+      clearTimeout(dishesTimer);
     };
   }, []);
 
@@ -1674,9 +1691,12 @@ export default function HomePage({
         console.warn("Could not load dynamic coupons from Sanity:", err);
       }
     }
-    loadCoupons();
+    const couponsTimer = setTimeout(() => {
+      loadCoupons();
+    }, 1800);
     return () => {
       isSubscribed = false;
+      clearTimeout(couponsTimer);
     };
   }, []);
 
@@ -1709,9 +1729,12 @@ export default function HomePage({
         console.warn("Could not load food prices from Sanity:", err);
       }
     }
-    loadPrices();
+    const pricesTimer = setTimeout(() => {
+      loadPrices();
+    }, 2000);
     return () => {
       isSubscribed = false;
+      clearTimeout(pricesTimer);
     };
   }, []);
 
@@ -2942,7 +2965,7 @@ export default function HomePage({
                       <div className="flex items-center gap-2 mt-1">
                         <span className="text-xs font-black text-[#0A1068]">₹{dish.price}</span>
                         {dish.originalPrice && (
-                          <span className="text-[10px] font-bold text-slate-400 line-through">
+                          <span className="text-[10px] font-bold text-slate-600 line-through">
                             ₹{dish.originalPrice}
                           </span>
                         )}
@@ -3614,7 +3637,7 @@ export default function HomePage({
                         ₹{item.price}
                       </span>
                       {item.originalPrice && (
-                        <span className="text-xs font-bold text-slate-400 line-through">
+                        <span className="text-xs font-bold text-slate-600 line-through">
                           ₹{item.originalPrice}
                         </span>
                       )}
@@ -3917,7 +3940,7 @@ export default function HomePage({
                         <IconArrowRight className="w-3 h-3 text-[#CCFF00]" />
                       </span>
                       {restaurant.tagType === "popular" && (
-                        <span className="text-[9px] font-black uppercase tracking-wider text-orange-600 bg-orange-50 px-1.5 py-0.5 rounded-md border border-orange-200">
+                        <span className="text-[9px] font-black uppercase tracking-wider text-amber-950 bg-amber-100 px-1.5 py-0.5 rounded-md border border-amber-300">
                           Popular
                         </span>
                       )}
@@ -3976,9 +3999,9 @@ export default function HomePage({
                       )}
                     </div>
                     <div className="mt-2">
-                      <h4 className="font-black text-xs text-[#0A1068] line-clamp-1 leading-snug">
+                      <h3 className="font-black text-xs text-[#0A1068] line-clamp-1 leading-snug">
                         {dish.dishTitle || dish.name}
-                      </h4>
+                      </h3>
                       <p className="text-[10px] font-bold text-slate-500 truncate mt-0.5">
                         {dish.restaurantName}
                       </p>
@@ -3987,7 +4010,7 @@ export default function HomePage({
                           <div className="flex items-center gap-1.5">
                             <span className="font-black text-xs text-[#0A1068]">₹{pricing.price}</span>
                             {pricing.originalPrice && pricing.originalPrice > pricing.price && (
-                              <span className="text-[10px] text-slate-400 line-through font-bold">₹{pricing.originalPrice}</span>
+                              <span className="text-[10px] text-slate-600 line-through font-bold">₹{pricing.originalPrice}</span>
                             )}
                           </div>
                           {pricing.remainingText && pricing.remainingText !== "Ongoing Offer" && (
@@ -4363,9 +4386,9 @@ export default function HomePage({
                     </div>
                     <div className="mt-3 flex-1 flex flex-col justify-between">
                       <div>
-                        <h4 className="font-black text-sm 2xl:text-base text-[#0A1068] line-clamp-1 group-hover:text-indigo-600 transition-colors">
+                        <h3 className="font-black text-sm 2xl:text-base text-[#0A1068] line-clamp-1 group-hover:text-indigo-600 transition-colors">
                           {dish.dishTitle || dish.name}
-                        </h4>
+                        </h3>
                         <p className="text-xs font-bold text-slate-500 truncate mt-0.5">
                           {dish.restaurantName}
                         </p>
@@ -4375,7 +4398,7 @@ export default function HomePage({
                           <div className="flex items-center gap-1.5">
                             <span className="font-black text-sm 2xl:text-base text-[#0A1068]">₹{pricing.price}</span>
                             {pricing.originalPrice && pricing.originalPrice > pricing.price && (
-                              <span className="text-xs text-slate-400 line-through font-bold">₹{pricing.originalPrice}</span>
+                              <span className="text-xs text-slate-600 line-through font-bold">₹{pricing.originalPrice}</span>
                             )}
                           </div>
                           {pricing.remainingText && pricing.remainingText !== "Ongoing Offer" && (
@@ -5457,7 +5480,7 @@ export default function HomePage({
                     ₹{selectedFoodItem.price}
                   </div>
                   {selectedFoodItem.originalPrice && (
-                    <div className="text-xs font-bold text-slate-400 line-through">
+                    <div className="text-xs font-bold text-slate-600 line-through">
                       ₹{selectedFoodItem.originalPrice}
                     </div>
                   )}
@@ -5881,7 +5904,7 @@ export default function HomePage({
                                   </span>
                                 )}
                                 <span
-                                  className={`font-extrabold truncate ${isUsed ? "text-slate-400 line-through" : "text-[#0A1068]"
+                                  className={`font-extrabold truncate ${isUsed ? "text-slate-600 line-through" : "text-[#0A1068]"
                                     }`}
                                 >
                                   {coupon.title}

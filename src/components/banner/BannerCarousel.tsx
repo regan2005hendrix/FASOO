@@ -700,12 +700,16 @@ export function BannerCarousel({
                 type="button"
                 onClick={() => scrollToSlide(dotIdx)}
                 aria-label={`Go to slide ${dotIdx + 1}`}
-                className={`transition-all duration-300 rounded-full cursor-pointer ${
-                  activeIndex === dotIdx
-                    ? "w-8 h-2.5 bg-[#0A1068]"
-                    : "w-2.5 h-2.5 bg-[#0A1068]/25 hover:bg-[#0A1068]/50"
-                }`}
-              />
+                className="min-w-[28px] min-h-[28px] p-1 flex items-center justify-center cursor-pointer"
+              >
+                <span
+                  className={`transition-all duration-300 rounded-full ${
+                    activeIndex === dotIdx
+                      ? "w-8 h-2.5 bg-[#0A1068]"
+                      : "w-2.5 h-2.5 bg-[#0A1068]/25 hover:bg-[#0A1068]/50"
+                  }`}
+                />
+              </button>
             ))}
           </div>
         )}
@@ -857,12 +861,16 @@ export function BannerCarousel({
               type="button"
               onClick={() => scrollToSlide(dotIdx)}
               aria-label={`Go to slide ${dotIdx + 1}`}
-              className={`transition-all duration-300 rounded-full cursor-pointer ${
-                activeIndex === dotIdx
-                  ? "w-6 h-1.5 bg-[#0A1068]"
-                  : "w-1.5 h-1.5 bg-[#0A1068]/25"
-              }`}
-            />
+              className="min-w-[28px] min-h-[28px] p-1 flex items-center justify-center cursor-pointer"
+            >
+              <span
+                className={`transition-all duration-300 rounded-full ${
+                  activeIndex === dotIdx
+                    ? "w-6 h-1.5 bg-[#0A1068]"
+                    : "w-1.5 h-1.5 bg-[#0A1068]/25"
+                }`}
+              />
+            </button>
           ))}
         </div>
       )}

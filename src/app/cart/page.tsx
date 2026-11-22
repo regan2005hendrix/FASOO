@@ -1,9 +1,11 @@
 "use client";
 
 import { BrandLogo } from "@/components/BrandLogo";
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { detectDeliveryLocation } from "@/lib/location/live-location";
+import { LocationAttribution } from "@/components/LocationAttribution";
 import { useAuth } from "@/context/AuthContext";
 import { createClient } from "@/lib/supabase/client";
 import PaymentModal from "@/components/PaymentModal";
@@ -254,55 +256,31 @@ export default function CartPage() {
     }
   }, [supabase, user, selectedAddressId]);
 
-  // Real GPS Geolocation Detection for Checkout
-  const handleDetectLiveLocationOnCart = async () => {
-    if (typeof window === "undefined" || !navigator.geolocation) {
-      setAddressSaveError("Geolocation is not supported by your browser. Please enter your address manually.");
-      setIsAddressModalOpen(true);
-      return;
-    }
+  const gpsDetectionRef = useRef<AbortController | null>(null);
+  useEffect(() => () => gpsDetectionRef.current?.abort(), []);
+  useEffect(() => { if (!isAddressModalOpen) gpsDetectionRef.current?.abort(); }, [isAddressModalOpen]);
 
+  const handleDetectLiveLocationOnCart = async () => {
+    gpsDetectionRef.current?.abort();
+    const controller = new AbortController();
+    gpsDetectionRef.current = controller;
     setIsDetectingLocation(true);
     setAddressSaveError(null);
-
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const lat = pos.coords.latitude;
-        const lng = pos.coords.longitude;
-
-        try {
-          const res = await fetch(`/api/geocode/reverse?lat=${lat}&lng=${lng}`);
-          if (res.ok) {
-            const data = await res.json();
-            if (data.success) {
-              setAddressForm((prev) => ({
-                ...prev,
-                area_street: data.area || prev.area_street || "Current Location",
-                city: data.city || prev.city || "Mumbai",
-                pincode: data.pincode || prev.pincode || "400050",
-                latitude: Number(data.latitude) || Number(lat) || 19.0596,
-                longitude: Number(data.longitude) || Number(lng) || 72.8295,
-              }));
-            }
-          }
-        } catch (err) {
-          console.warn("GPS reverse geocode lookup warning:", err);
-        } finally {
-          setIsDetectingLocation(false);
-          setIsAddressModalOpen(true);
-        }
-      },
-      (err) => {
+    try {
+      const data = await detectDeliveryLocation({ signal: controller.signal });
+      if (controller.signal.aborted) return;
+      setAddressForm((prev) => ({ ...prev, area_street: data.area, city: data.city,
+        pincode: data.pincode, latitude: data.latitude, longitude: data.longitude }));
+      if (!data.pincode) setAddressSaveError("City detected. Please enter and confirm your delivery PIN code.");
+    } catch (error) {
+      if (!controller.signal.aborted) setAddressSaveError(error instanceof Error ? error.message : "Could not confirm your location. Please enter your address manually.");
+    } finally {
+      if (gpsDetectionRef.current === controller) {
+        gpsDetectionRef.current = null;
         setIsDetectingLocation(false);
-        setAddressSaveError(
-          err.code === 1
-            ? "Location permission was denied. Please allow location access or type your address manually."
-            : "Could not fetch your GPS location. Please enter your address manually below."
-        );
-        setIsAddressModalOpen(true);
-      },
-      { timeout: 10000, enableHighAccuracy: false, maximumAge: 60000 }
-    );
+        if (!controller.signal.aborted) setIsAddressModalOpen(true);
+      }
+    }
   };
 
   // Save new address and select it for current order
@@ -2476,7 +2454,7 @@ export default function CartPage() {
               <div className="p-3 bg-purple-50 rounded-2xl border border-purple-200 flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <div className="text-xs font-black text-[#0A1068]">Quick Auto-Detect via GPS</div>
-                  <div className="text-[11px] text-slate-500 font-medium truncate">Fills your area, city &amp; pincode instantly</div>
+                  <div className="text-[11px] text-slate-500 font-medium">Find your area, then confirm your address</div>
                 </div>
                 <button
                   type="button"
@@ -2494,6 +2472,8 @@ export default function CartPage() {
                   )}
                 </button>
               </div>
+
+              <LocationAttribution />
 
               {addressSaveError && (
                 <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs font-bold flex items-start gap-2">

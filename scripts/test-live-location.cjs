@@ -59,6 +59,12 @@ test('stationary coarse watches can improve through a bounded fresh re-read',asy
   geo.getCurrentPosition=(success,error,options)=>{refreshed++;assert.equal(options.enableHighAccuracy,true);assert.equal(options.maximumAge,0);success(position(25))};
   assert.equal((await client.getPrecisePosition(geo,undefined,2500)).accuracy,25);assert.equal(refreshed,1);assert.deepEqual(geo.cleared,[7]);
 });
+test('a transient unavailable watch can recover through a fresh reading',async()=>{
+  const geo=sensor((success,error)=>error({code:2}));
+  geo.getCurrentPosition=success=>success(position(30));
+  assert.equal((await client.getPrecisePosition(geo,undefined,2500)).accuracy,30);assert.deepEqual(geo.cleared,[7]);
+});
+
 test('cancellation also stops queued fresh re-reads',async()=>{
   const controller=new AbortController();const geo=sensor(success=>{success(position(5000));controller.abort()});let refreshed=0;
   geo.getCurrentPosition=()=>{refreshed++};await assert.rejects(client.getPrecisePosition(geo,controller.signal),{name:'AbortError'});assert.equal(refreshed,0);

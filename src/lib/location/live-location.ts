@@ -40,7 +40,10 @@ export function getPrecisePosition(
       finished = true; cleanup(); resolve({ latitude, longitude, accuracy, timestamp: position.timestamp });
     };
     try {
-      watchId = geolocation.watchPosition(receive, (error) => fail(new Error(error.code === 1 ? "Location permission was denied. Enable precise location permission or select your area manually." : preciseLocationMessage)),
+      watchId = geolocation.watchPosition(receive, (error) => {
+        if (error.code === 1) fail(new Error("Location permission was denied. Enable precise location permission or select your area manually."));
+        else refreshFix(); // A transient unavailable fix can recover before the overall deadline.
+      },
       { enableHighAccuracy: true, maximumAge: 0, timeout: timeoutMs });
       if (finished) geolocation.clearWatch(watchId);
     } catch { fail(new Error(preciseLocationMessage)); }

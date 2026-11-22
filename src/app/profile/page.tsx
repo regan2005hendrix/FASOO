@@ -8,6 +8,7 @@ import { useAuth } from "@/context/AuthContext";
 import { createClient } from "@/lib/supabase/client";
 import { CustomerTrackingModal } from "@/components/tracking/CustomerTrackingModal";
 import { ReferralModal } from "@/components/referrals/ReferralModal";
+import { InvoiceModal } from "@/components/orders/InvoiceModal";
 
 interface Address {
   id: string;
@@ -183,6 +184,18 @@ function IconAlertTriangle({ className = "w-4 h-4" }: { className?: string }) {
   );
 }
 
+function IconInvoice({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+      <polyline points="14 2 14 8 20 8" />
+      <line x1="16" y1="13" x2="8" y2="13" />
+      <line x1="16" y1="17" x2="8" y2="17" />
+      <polyline points="10 9 9 9 8 9" />
+    </svg>
+  );
+}
+
 export default function UserDashboardPage({
   initialTab = "addresses",
 }: {
@@ -228,6 +241,7 @@ export default function UserDashboardPage({
   const [orders, setOrders] = useState<Order[]>([]);
   const [isLoadingOrders, setIsLoadingOrders] = useState(false);
   const [trackingOrder, setTrackingOrder] = useState<Order | null>(null);
+  const [invoiceOrder, setInvoiceOrder] = useState<Order | null>(null);
 
   // Dynamic club savings computed from completed orders discounts
   const totalClubSavings = useMemo(() => {
@@ -1269,11 +1283,11 @@ export default function UserDashboardPage({
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto">
+                        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                           <button
                             type="button"
                             onClick={() => setTrackingOrder(order)}
-                            className="w-full sm:w-auto justify-center bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs py-2.5 px-3 sm:px-4 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 shadow-sm min-h-[44px]"
+                            className="flex-1 sm:flex-none justify-center bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs py-2.5 px-3 sm:px-4 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 shadow-sm min-h-[44px]"
                           >
                             <span>Track Live Order</span>
                             <IconBike className="w-4 h-4 text-[#CCFF00]" />
@@ -1283,7 +1297,7 @@ export default function UserDashboardPage({
                             type="button"
                             onClick={() => handleRepeatOrder(order)}
                             disabled={repeatingOrderId === order.id}
-                            className="w-full sm:w-auto text-center justify-center bg-slate-100 hover:bg-slate-200 text-[#0A1068] font-black text-xs py-2.5 px-3 sm:px-3.5 rounded-xl transition-all flex items-center gap-1.5 min-h-[44px] cursor-pointer disabled:opacity-50 active:scale-95"
+                            className="flex-1 sm:flex-none text-center justify-center bg-slate-100 hover:bg-slate-200 text-[#0A1068] font-black text-xs py-2.5 px-3 sm:px-3.5 rounded-xl transition-all flex items-center gap-1.5 min-h-[44px] cursor-pointer disabled:opacity-50 active:scale-95"
                           >
                             {repeatingOrderId === order.id ? (
                               <span className="animate-spin text-xs">↻</span>
@@ -1291,6 +1305,16 @@ export default function UserDashboardPage({
                               <IconRepeat className="w-3.5 h-3.5 text-[#0A1068]" />
                             )}
                             <span>Repeat This Order</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => setInvoiceOrder(order)}
+                            className="w-full sm:w-auto text-center justify-center bg-white hover:bg-slate-50 text-[#0A1068] border border-slate-200 font-black text-xs py-2.5 px-3 sm:px-3.5 rounded-xl transition-all flex items-center gap-1.5 min-h-[44px] cursor-pointer active:scale-95 shadow-xs"
+                            title="View & Download Official Tax Invoice"
+                          >
+                            <IconInvoice className="w-3.5 h-3.5 text-[#0A1068]" />
+                            <span>Tax Invoice</span>
                           </button>
                         </div>
                       </div>
@@ -1630,6 +1654,23 @@ export default function UserDashboardPage({
           recipientPhone={getUserPhone() || "9876543210"}
           onClose={() => setTrackingOrder(null)}
           onOrderUpdated={() => void loadOrders()}
+        />
+      )}
+
+      {/* MODAL: OFFICIAL TAX INVOICE */}
+      {invoiceOrder && (
+        <InvoiceModal
+          order={{
+            id: invoiceOrder.id,
+            order_number: invoiceOrder.order_number,
+            created_at: invoiceOrder.created_at,
+            status: invoiceOrder.status,
+            grand_total: invoiceOrder.grand_total,
+            recipient_name: getUserDisplayName(),
+            recipient_phone: getUserPhone() || "9876543210",
+            delivery_address_snapshot: invoiceOrder.delivery_address_snapshot,
+          }}
+          onClose={() => setInvoiceOrder(null)}
         />
       )}
 

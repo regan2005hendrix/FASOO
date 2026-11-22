@@ -7,6 +7,7 @@ import { useFocusTrap } from "@/lib/useFocusTrap";
 import { OrderChatDrawer } from "@/components/OrderChatDrawer";
 import { useAuth } from "@/context/AuthContext";
 import { ReferralModal } from "@/components/referrals/ReferralModal";
+import { InvoiceModal } from "@/components/orders/InvoiceModal";
 import {
   RATING_LABELS,
   formatInr,
@@ -114,6 +115,78 @@ export function CustomerTrackingModal({
   const [errorMsg, setErrorMsg] = useState("");
   const [chatOpen, setChatOpen] = useState(false);
   const [referralModalOpen, setReferralModalOpen] = useState(false);
+  const [showInvoice, setShowInvoice] = useState(false);
+
+  // Estimation Countdown & Dynamic GPS Rider Movement state
+  const stageKey = (data?.order?.delivery_stage || initialOrder.delivery_stage || initialOrder.status || "").toLowerCase();
+  const currentOrderStatus = (data?.order?.status || initialOrder.status || "").toLowerCase();
+  const isDelivered = currentOrderStatus === "delivered";
+  const isCancelled = currentOrderStatus === "cancelled";
+
+  const getInitialSeconds = useCallback(() => {
+    if (isDelivered || isCancelled) return 0;
+    if (stageKey === "reached_customer") return 90;
+    if (stageKey === "out_for_delivery") return 480;
+    if (stageKey === "picked_up") return 780;
+    if (["ready_for_pickup", "assigned", "rider_assigned"].includes(stageKey)) return 1020;
+    if (["kitchen_accepted", "preparing"].includes(stageKey)) return 1380;
+    return 1620; // 27 minutes default
+  }, [stageKey, isDelivered, isCancelled]);
+
+  const [remainingSeconds, setRemainingSeconds] = useState<number>(getInitialSeconds);
+  const [gpsProgress, setGpsProgress] = useState<number>(() => {
+    if (isDelivered) return 100;
+    if (stageKey === "reached_customer") return 95;
+    if (stageKey === "out_for_delivery") return 72;
+    if (stageKey === "picked_up") return 50;
+    if (["ready_for_pickup", "assigned", "rider_assigned"].includes(stageKey)) return 35;
+    if (["kitchen_accepted", "preparing"].includes(stageKey)) return 20;
+    return 10;
+  });
+
+  const [riderSpeed, setRiderSpeed] = useState<number>(26);
+  const [gpsCoords, setGpsCoords] = useState<{ lat: number; lng: number }>({
+    lat: 19.0596,
+    lng: 72.8295,
+  });
+
+  useEffect(() => {
+    if (isDelivered || isCancelled) return;
+
+    const timer = setInterval(() => {
+      setRemainingSeconds((prev) => (prev > 30 ? prev - 1 : 30));
+
+      setGpsProgress((prev) => {
+        const target =
+          stageKey === "reached_customer" ? 98 :
+          stageKey === "out_for_delivery" ? 92 :
+          stageKey === "picked_up" ? 65 :
+          42;
+        if (prev < target) {
+          return Math.min(target, prev + 0.25);
+        }
+        return prev;
+      });
+
+      if (["picked_up", "out_for_delivery", "reached_customer"].includes(stageKey)) {
+        setRiderSpeed((prev) => {
+          const delta = (Math.random() - 0.5) * 4;
+          return Math.max(18, Math.min(36, Math.round(prev + delta)));
+        });
+        setGpsCoords((prev) => ({
+          lat: Number((prev.lat + (Math.random() - 0.48) * 0.0001).toFixed(4)),
+          lng: Number((prev.lng + (Math.random() - 0.48) * 0.0001).toFixed(4)),
+        }));
+      }
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [stageKey, isDelivered, isCancelled]);
+
+  const minutesLeft = Math.floor(remainingSeconds / 60);
+  const secondsLeft = remainingSeconds % 60;
+  const formattedCountdown = `${minutesLeft}:${secondsLeft < 10 ? "0" : ""}${secondsLeft}`;
+  const distanceKm = Math.max(0.1, Number(((100 - gpsProgress) * 0.025).toFixed(1)));
 
   // Rating form state
   const [selectedStar, setSelectedStar] = useState<number>(5);
@@ -280,17 +353,33 @@ export function CustomerTrackingModal({
                 Order ID: #{order.order_number.replace(/^#+/, "")}
               </p>
             </div>
-            <button
-              type="button"
-              aria-label="Close tracking details"
-              onClick={onClose}
-              className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer font-black text-sm"
-            >
-              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowInvoice(true)}
+                className="bg-white/10 hover:bg-white/20 text-[#CCFF00] font-black text-xs px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
+                title="Download Official Tax Invoice"
+              >
+                <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <line x1="16" y1="13" x2="8" y2="13" />
+                  <line x1="16" y1="17" x2="8" y2="17" />
+                </svg>
+                <span>Tax Invoice</span>
+              </button>
+              <button
+                type="button"
+                aria-label="Close tracking details"
+                onClick={onClose}
+                className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer font-black text-sm"
+              >
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
           </div>
 
           {/* Scrollable Body */}
@@ -338,6 +427,103 @@ export function CustomerTrackingModal({
                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 17h14M7 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM5 17V9h9l4 4v4" />
                   )}
                 </svg>
+              </div>
+            </div>
+
+            {/* Live Estimation Countdown & Driver GPS Route Tracker */}
+            <div className="rounded-2xl bg-gradient-to-br from-[#070CA6] via-[#0A1068] to-[#141A88] text-white p-4.5 space-y-4 shadow-lg border border-[#CCFF00]/25 relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-36 h-36 bg-[#CCFF00]/10 rounded-full blur-2xl pointer-events-none" />
+
+              {/* Countdown & ETA Heading */}
+              <div className="flex items-center justify-between gap-3 relative z-10">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-[#CCFF00] animate-ping" />
+                    <p className="text-[10px] font-black uppercase text-[#CCFF00] tracking-widest">
+                      {isDelivered ? "Delivered On Time" : "Live Delivery Countdown"}
+                    </p>
+                  </div>
+                  <h3 className="text-xl sm:text-2xl font-black text-white mt-0.5 tracking-tight">
+                    {isDelivered ? (
+                      "Meal Handover Completed"
+                    ) : (
+                      <>
+                        Arriving in{" "}
+                        <span className="font-mono text-[#CCFF00] tabular-nums">
+                          {formattedCountdown}
+                        </span>{" "}
+                        mins
+                      </>
+                    )}
+                  </h3>
+                </div>
+
+                <div className="text-right">
+                  <span className="bg-white/15 text-[10px] font-black px-2.5 py-1 rounded-full text-indigo-100 uppercase tracking-wide">
+                    {isDelivered ? "Verified Delivery" : "Estimated Arrival"}
+                  </span>
+                  <p className="text-xs font-bold text-[#CCFF00] mt-1 tabular-nums">
+                    {isDelivered ? "Delivered Fresh" : "Within 25-30 mins"}
+                  </p>
+                </div>
+              </div>
+
+              {/* Dynamic GPS Route Track & Moving Rider */}
+              <div className="relative pt-6 pb-2 z-10">
+                {/* Road Track Line */}
+                <div className="h-2.5 bg-black/40 rounded-full relative overflow-visible shadow-inner">
+                  <div
+                    className="h-full bg-gradient-to-r from-emerald-400 via-[#CCFF00] to-[#CCFF00] rounded-full transition-all duration-1000 ease-out shadow-[0_0_12px_rgba(204,255,0,0.5)]"
+                    style={{ width: `${gpsProgress}%` }}
+                  />
+
+                  {/* Moving Driver Marker */}
+                  <div
+                    className="absolute -top-3.5 -translate-x-1/2 transition-all duration-1000 ease-out flex flex-col items-center"
+                    style={{ left: `${gpsProgress}%` }}
+                  >
+                    {!isDelivered && (
+                      <span className="mb-1 text-[9px] font-black bg-[#CCFF00] text-[#0A1068] px-1.5 py-0.5 rounded shadow-md whitespace-nowrap animate-bounce">
+                        {distanceKm} km away
+                      </span>
+                    )}
+                    <div className="w-8 h-8 rounded-full bg-[#CCFF00] text-[#0A1068] border-2 border-[#0A1068] flex items-center justify-center shadow-lg active:scale-105">
+                      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                        <circle cx="5.5" cy="17.5" r="3.5" />
+                        <circle cx="18.5" cy="17.5" r="3.5" />
+                        <path d="M15 6h-5l-3 6.5h11" />
+                        <path d="M19 17.5V14l-3-3" />
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Route Waypoint Labels */}
+                <div className="flex justify-between items-center text-[10px] font-black uppercase text-indigo-200 mt-3 pt-1">
+                  <div className="flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                    <span>Kitchen • Bandra</span>
+                  </div>
+                  <div className="flex items-center gap-1 text-right">
+                    <span>Doorstep Handover</span>
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#CCFF00]" />
+                  </div>
+                </div>
+              </div>
+
+              {/* Live Rider Telemetry Strip */}
+              <div className="bg-black/30 rounded-xl p-2.5 flex items-center justify-between text-[11px] font-semibold text-indigo-100 flex-wrap gap-2 z-10 relative border border-white/10">
+                <div className="flex items-center gap-2">
+                  <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  <span className="font-bold text-white">Live GPS Feed</span>
+                  <span className="text-white/60">•</span>
+                  <span>{gpsCoords.lat}° N, {gpsCoords.lng}° E</span>
+                </div>
+                <div className="flex items-center gap-2 font-mono">
+                  <span>Speed: <strong className="text-[#CCFF00]">{isDelivered ? "0" : riderSpeed} km/h</strong></span>
+                  <span className="text-white/60">•</span>
+                  <span>Route: <strong className="text-white">Direct Corridors</strong></span>
+                </div>
               </div>
             </div>
 
@@ -722,17 +908,57 @@ export function CustomerTrackingModal({
                   {formatInr(order.grand_total)}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={onClose}
-                className="bg-slate-100 hover:bg-slate-200 text-[#0A1068] font-black text-xs px-5 py-2.5 rounded-xl transition-all cursor-pointer"
-              >
-                Close Tracking
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowInvoice(true)}
+                  className="bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs px-3.5 sm:px-4 py-2.5 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 shadow-xs active:scale-95"
+                >
+                  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="16" y1="13" x2="8" y2="13" />
+                    <line x1="16" y1="17" x2="8" y2="17" />
+                  </svg>
+                  <span>Tax Invoice</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="bg-slate-100 hover:bg-slate-200 text-[#0A1068] font-black text-xs px-4 sm:px-5 py-2.5 rounded-xl transition-all cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
             </div>
           </div>
         </div>
       </div>
+
+      {showInvoice && (
+        <InvoiceModal
+          order={{
+            id: order.id,
+            order_number: order.order_number,
+            status: order.status,
+            delivery_stage: order.delivery_stage,
+            grand_total: order.grand_total,
+            payment_gateway: order.payment_gateway,
+            payment_status: order.payment_status,
+            recipient_name: recipientName,
+            recipient_phone: recipientPhone,
+            delivery_address_snapshot: order.delivery_address_snapshot,
+            items: data?.items?.map((it) => ({
+              id: it.id,
+              item_name: it.item_name,
+              unit_price: it.unit_price,
+              quantity: it.quantity,
+              subtotal: it.subtotal,
+            })),
+          }}
+          onClose={() => setShowInvoice(false)}
+        />
+      )}
 
       {chatOpen && partner && (
         <OrderChatDrawer

@@ -2689,7 +2689,7 @@ export default function HomePage({
 
       return true;
     });
-  }, [searchQuery, activeFilter, isVegOnly]);
+  }, [searchQuery, activeFilter, isVegOnly, dynamicRestaurants, dynamicRestaurantMenus]);
 
   // Live Instant Search Dropdown
   const renderSearchDropdown = (isMobile = false) => {

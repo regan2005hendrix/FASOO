@@ -12,6 +12,7 @@ import PaymentModal from "@/components/PaymentModal";
 
 interface CartItemData {
   id: string;
+  dishId?: string;
   name: string;
   restaurantName: string;
   price: number;
@@ -891,6 +892,22 @@ export default function CartPage() {
         setConfirmedOtp(data.order.deliveryOtp);
         setConfirmedPaymentMethod(paymentDetails.paymentMethodName);
         setOrderPlaced(true);
+        if (typeof window !== "undefined" && "vibrate" in navigator) {
+          navigator.vibrate([60, 50, 60]);
+        }
+        try {
+          const stockOverridesRaw = localStorage.getItem("fasoo_stock_overrides");
+          const stockOverrides: Record<string, number> = stockOverridesRaw ? JSON.parse(stockOverridesRaw) : {};
+          cartItems.forEach((ci) => {
+            const key = ci.dishId || ci.id;
+            const currentStock = typeof stockOverrides[key] === "number" ? stockOverrides[key] : 89;
+            stockOverrides[key] = Math.max(0, currentStock - ci.quantity);
+          });
+          localStorage.setItem("fasoo_stock_overrides", JSON.stringify(stockOverrides));
+          window.dispatchEvent(new CustomEvent("fasoo_stock_updated", { detail: stockOverrides }));
+        } catch {
+          // ignore
+        }
         setCartItems([]);
         loadPastCoupons();
         try {
@@ -2198,6 +2215,18 @@ export default function CartPage() {
                           {appliedCoupon}
                         </span>
                         <span>Coupon Savings</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAppliedCoupon(null);
+                            setCustomCouponInput("");
+                            setCustomCouponError(null);
+                          }}
+                          className="text-[11px] font-black text-rose-600 hover:text-rose-700 underline ml-1 cursor-pointer"
+                          aria-label="Remove applied coupon"
+                        >
+                          (Remove)
+                        </button>
                       </span>
                       <span className="font-black text-emerald-700">
                         {appliedCoupon === "FREEDEL"
@@ -2474,6 +2503,52 @@ export default function CartPage() {
               </div>
 
               <LocationAttribution />
+
+              {/* Quick Locality Auto-Completion & Geolocation Pinning */}
+              <div className="space-y-1.5">
+                <label className="block text-[11px] font-black uppercase text-slate-500 tracking-wider">
+                  Quick Locality Auto-Complete (1-Tap Pin)
+                </label>
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    { name: "Bandra West", pincode: "400050", lat: 19.0596, lng: 72.8295 },
+                    { name: "Khar West", pincode: "400052", lat: 19.0700, lng: 72.8340 },
+                    { name: "Santacruz West", pincode: "400054", lat: 19.0800, lng: 72.8400 },
+                    { name: "Juhu", pincode: "400049", lat: 19.1075, lng: 72.8263 },
+                    { name: "Andheri West", pincode: "400053", lat: 19.1363, lng: 72.8277 },
+                    { name: "BKC", pincode: "400051", lat: 19.0657, lng: 72.8687 },
+                  ].map((loc) => (
+                    <button
+                      key={loc.name}
+                      type="button"
+                      onClick={() => {
+                        setAddressForm((prev) => ({
+                          ...prev,
+                          area_street: prev.area_street ? `${prev.area_street}, ${loc.name}` : loc.name,
+                          city: "Mumbai",
+                          pincode: loc.pincode,
+                          latitude: loc.lat,
+                          longitude: loc.lng,
+                        }));
+                      }}
+                      className="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-[#0A1068] hover:text-[#CCFF00] text-[#0A1068] text-[11px] font-extrabold transition-all border border-indigo-100 cursor-pointer"
+                    >
+                      + {loc.name}
+                    </button>
+                  ))}
+                </div>
+                {addressForm.latitude && addressForm.longitude ? (
+                  <div className="mt-1.5 px-3 py-1.5 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between text-[11px] text-emerald-800 font-bold">
+                    <span className="flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                      <span>GPS Pin: {Number(addressForm.latitude).toFixed(4)}° N, {Number(addressForm.longitude).toFixed(4)}° E</span>
+                    </span>
+                    <span className="text-[9.5px] uppercase font-black bg-emerald-200 text-emerald-900 px-1.5 py-0.5 rounded-md">
+                      Pinned
+                    </span>
+                  </div>
+                ) : null}
+              </div>
 
               {addressSaveError && (
                 <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs font-bold flex items-start gap-2">

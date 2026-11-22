@@ -42,7 +42,9 @@ export async function generateMetadata({ params }: DynamicSlugPageProps): Promis
   // If the first segment is not a category, brand, or dish, return 404 metadata
   if (!VALID_CATEGORIES.has(cleanCat) && !VALID_RESTAURANTS.has(cleanCat)) {
     return {
-      title: "Page Not Found | FASOO",
+      title: {
+        absolute: "Page Not Found (404) | FASOO",
+      },
       description: "The page you are looking for does not exist on FASOO.",
       robots: {
         index: false,

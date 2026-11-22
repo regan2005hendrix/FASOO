@@ -120,6 +120,14 @@ export const dishHighlightType = defineType({
       type: 'boolean',
       initialValue: true,
     }),
+    defineField({
+      name: 'stockCount',
+      title: 'Stock Quantity / Portions Available',
+      type: 'number',
+      description: 'Current available portions (e.g. 89). When <= 10, shows urgency alert: "Few left! Hurry order now".',
+      initialValue: 50,
+      validation: (rule) => rule.min(0),
+    }),
   ],
   preview: {
     select: {

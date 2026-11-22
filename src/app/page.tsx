@@ -357,6 +357,7 @@ export interface FoodItem {
   cuisine: string;
   price: number;
   originalPrice?: number;
+  stockCount?: number;
   rating: string;
   ratingCount: string;
   timing: string;
@@ -1469,6 +1470,47 @@ export default function HomePage({
   const [sanityCuratedDishes, setSanityCuratedDishes] = useState<SanityDishItem[]>([]);
   const [availableCoupons, setAvailableCoupons] = useState<Coupon[]>(DEFAULT_COUPONS_LIST);
   const [foodPriceOverrides, setFoodPriceOverrides] = useState<Record<string, FoodPriceOverride>>({});
+  const [stockOverrides, setStockOverrides] = useState<Record<string, number>>({});
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem("fasoo_stock_overrides");
+      if (stored) {
+        setStockOverrides(JSON.parse(stored));
+      }
+    } catch { }
+
+    const handleStockUpdate = (e: Event) => {
+      try {
+        const customEv = e as CustomEvent<Record<string, number>>;
+        if (customEv && customEv.detail) {
+          setStockOverrides(customEv.detail);
+        } else {
+          const stored = localStorage.getItem("fasoo_stock_overrides");
+          if (stored) setStockOverrides(JSON.parse(stored));
+        }
+      } catch { }
+    };
+
+    window.addEventListener("fasoo_stock_updated", handleStockUpdate);
+    window.addEventListener("storage", handleStockUpdate);
+    return () => {
+      window.removeEventListener("fasoo_stock_updated", handleStockUpdate);
+      window.removeEventListener("storage", handleStockUpdate);
+    };
+  }, []);
+
+  const getDishStock = (dish: any): number => {
+    if (!dish) return 50;
+    const key = dish.id || dish.dishId;
+    if (key && typeof stockOverrides[key] === "number") {
+      return stockOverrides[key];
+    }
+    if (typeof dish.stockCount === "number") {
+      return dish.stockCount;
+    }
+    return 89;
+  };
 
   // Fetch dynamic promotional banners from Sanity CMS with instant cache hydration
   useEffect(() => {
@@ -1477,7 +1519,7 @@ export default function HomePage({
       fetch('/api/video-banner', { signal: controller.signal })
         .then(res => res.ok ? res.json() : null)
         .then(data => { if (data) setHomepageVideo(data.banner || null); })
-        .catch(() => {});
+        .catch(() => { });
     }, 1500);
     return () => {
       clearTimeout(timer);
@@ -2388,6 +2430,11 @@ export default function HomePage({
     addons: string[] = [],
     spice: "Mild" | "Medium" | "Fire" = "Medium"
   ) => {
+    // Mid haptic vibration on product add
+    if (typeof window !== "undefined" && "vibrate" in navigator) {
+      try { navigator.vibrate(40); } catch { }
+    }
+
     const selectedAddonsSorted = [...addons].sort();
     const addonsExtraPrice = (item.options || [])
       .filter((opt) => selectedAddonsSorted.includes(opt.name))
@@ -2432,6 +2479,9 @@ export default function HomePage({
   };
 
   const updateCartQty = (id: string, delta: number) => {
+    if (delta > 0 && typeof window !== "undefined" && "vibrate" in navigator) {
+      try { navigator.vibrate(40); } catch { }
+    }
     setCart((prev) => {
       const itemToUpdate = prev.find((item) => item.id === id);
       if (itemToUpdate && delta > 0 && itemToUpdate.quantity >= 10) {
@@ -3561,6 +3611,8 @@ export default function HomePage({
               const matchingCartItems = cart.filter((c) => c.dishId === item.id || c.id === item.id);
               const totalItemQty = matchingCartItems.reduce((sum, c) => sum + c.quantity, 0);
               const isItemInCart = totalItemQty > 0;
+              const itemStock = getDishStock(item);
+              const isOutOfStock = itemStock <= 0;
 
               return (
                 <div
@@ -3603,11 +3655,27 @@ export default function HomePage({
                       {item.description}
                     </p>
 
-                    {item.options && item.options.length > 0 && (
-                      <span className="inline-block mt-2 text-[10px] font-extrabold text-indigo-700 uppercase tracking-wider bg-indigo-50 px-2 py-0.5 rounded-md">
-                        Customisable
-                      </span>
-                    )}
+                    <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                      {item.options && item.options.length > 0 && (
+                        <span className="text-[10px] font-extrabold text-indigo-700 uppercase tracking-wider bg-indigo-50 px-2 py-0.5 rounded-md">
+                          Customisable
+                        </span>
+                      )}
+                      {isOutOfStock ? (
+                        <span className="text-[10px] font-black text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-md uppercase">
+                          Sold Out
+                        </span>
+                      ) : itemStock <= 10 ? (
+                        <span className="inline-flex items-center gap-1 text-[10px] font-black text-amber-800 bg-amber-50 border border-amber-300 px-2 py-0.5 rounded-md animate-pulse">
+                          <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                          <span>Few left! Hurry order now ({itemStock})</span>
+                        </span>
+                      ) : (
+                        <span className="text-[10px] font-bold text-slate-500">
+                          {itemStock} in stock
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   <div className="flex flex-col items-center flex-shrink-0">
@@ -3650,6 +3718,14 @@ export default function HomePage({
                           +
                         </button>
                       </div>
+                    ) : isOutOfStock ? (
+                      <button
+                        type="button"
+                        disabled
+                        className="mt-2 py-1.5 px-3 bg-slate-100 text-slate-400 border border-slate-200 rounded-xl text-xs font-black cursor-not-allowed"
+                      >
+                        Sold Out
+                      </button>
                     ) : (
                       <button
                         type="button"
@@ -3674,24 +3750,24 @@ export default function HomePage({
           </div>
         </main>
 
-        {/* Floating Bottom Cart Bar (Reference video at 00:16!) */}
+        {/* Floating Bottom Cart Bar */}
         {totalCartCount > 0 && (
           <div className="fixed bottom-5 inset-x-4 max-w-lg mx-auto z-40 bg-[#0A1068] text-white p-3.5 rounded-2xl shadow-2xl flex items-center justify-between border-2 border-[#CCFF00] animate-slide-up">
-            <div className="flex items-center gap-2.5">
-              <span className="bg-[#CCFF00] text-[#0A1068] text-xs font-black px-2.5 py-1 rounded-full shadow-xs">
-                {totalCartCount} {totalCartCount === 1 ? "item" : "items"} added
+            <div className="flex items-center gap-2 font-black text-sm text-white">
+              <span className="bg-[#CCFF00] text-[#0A1068] text-xs font-black px-2.5 py-0.5 rounded-full shadow-xs">
+                {totalCartCount}
               </span>
-              <span className="font-black text-sm">
-                ₹{grandTotal.toLocaleString("en-IN")}
+              <span>
+                {totalCartCount} {totalCartCount === 1 ? "Item" : "Items"} · ₹{grandTotal.toLocaleString("en-IN")}
               </span>
             </div>
 
             <Link
               href="/cart"
-              className="bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] font-black text-xs py-2 px-5 rounded-xl shadow-md flex items-center gap-1.5 transition-transform hover:scale-105 active:scale-95 cursor-pointer"
+              className="bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] font-black text-xs py-2 px-4 rounded-xl shadow-md flex items-center gap-1.5 transition-transform hover:scale-105 active:scale-95 cursor-pointer"
             >
-              <span>Continue</span>
-              <IconArrowRight className="w-3.5 h-3.5 text-[#0A1068]" />
+              <span>View Cart</span>
+              <span className="text-sm font-black">→</span>
             </Link>
           </div>
         )}
@@ -3923,6 +3999,8 @@ export default function HomePage({
             <div className="flex items-center gap-3 overflow-x-auto no-scrollbar scroll-smooth pb-2 pt-1 touch-pan-x">
               {visibleDishes.map((dish: any) => {
                 const pricing = getEffectiveDishPricing(dish);
+                const dishStock = getDishStock(dish);
+                const isOutOfStock = dishStock <= 0;
                 return (
                   <div
                     key={dish.id}
@@ -3949,7 +4027,7 @@ export default function HomePage({
                         />
                       )}
                       {(pricing.badgeText || dish.badgeText) && (
-                        <span className="absolute top-1.5 left-1.5 bg-[#0A1068] text-[#CCFF00] font-black text-[9px] px-2 py-0.5 rounded-full uppercase tracking-wider shadow-xs">
+                        <span className="absolute top-1.5 left-1.5 bg-[#0A1068] text-[#CCFF00] font-black text-[9px] px-2 py-0.5 rounded-full uppercase tracking-wider shadow-xs max-w-[85%] truncate">
                           {pricing.badgeText || dish.badgeText}
                         </span>
                       )}
@@ -3961,6 +4039,20 @@ export default function HomePage({
                       <p className="text-[10px] font-bold text-slate-500 truncate mt-0.5">
                         {dish.restaurantName}
                       </p>
+                      {isOutOfStock ? (
+                        <span className="text-[8.5px] font-black text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded-md mt-0.5 inline-block uppercase">
+                          Sold Out
+                        </span>
+                      ) : dishStock <= 10 ? (
+                        <span className="inline-flex items-center gap-1 text-[8.5px] font-black text-amber-800 bg-amber-50 border border-amber-300 px-1.5 py-0.5 rounded-md mt-0.5 animate-pulse">
+                          <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                          <span>Few left! Hurry ({dishStock})</span>
+                        </span>
+                      ) : (
+                        <span className="text-[8.5px] font-bold text-slate-400 mt-0.5 inline-block">
+                          {dishStock} available
+                        </span>
+                      )}
                       <div className="flex items-center justify-between mt-2 pt-1 border-t border-purple-50">
                         <div className="flex flex-col">
                           <div className="flex items-center gap-1.5">
@@ -3975,9 +4067,23 @@ export default function HomePage({
                             </span>
                           )}
                         </div>
-                        <button className="bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] font-black text-[11px] px-3 py-1 rounded-lg">
-                          + Add
-                        </button>
+                        {isOutOfStock ? (
+                          <button disabled className="bg-slate-100 text-slate-400 font-bold text-[10px] px-2.5 py-1 rounded-lg cursor-not-allowed">
+                            Sold Out
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              addToCart(dish);
+                              showToast(`Added ${dish.dishTitle || dish.name} to cart!`);
+                            }}
+                            className="bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] font-black text-[11px] px-3 py-1 rounded-lg cursor-pointer active:scale-95 transition-transform"
+                          >
+                            + Add
+                          </button>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -4132,12 +4238,12 @@ export default function HomePage({
                     key={chip}
                     type="button"
                     onClick={() => {
-                    const next = activeFilter === chip ? "All" : chip;
-                    setActiveFilter(next);
-                    if (typeof window !== "undefined" && next === "All") {
-                      window.history.pushState(null, "", "/");
-                    }
-                  }}
+                      const next = activeFilter === chip ? "All" : chip;
+                      setActiveFilter(next);
+                      if (typeof window !== "undefined" && next === "All") {
+                        window.history.pushState(null, "", "/");
+                      }
+                    }}
                     className={`py-1.5 2xl:py-2 px-3.5 2xl:px-4 rounded-full font-black text-xs 2xl:text-sm transition-all shadow-xs cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${activeFilter === chip
                       ? "bg-[#0A1068] text-white shadow-md scale-102"
                       : "bg-white text-[#0A1068] border border-purple-200 hover:border-purple-300"
@@ -4309,6 +4415,8 @@ export default function HomePage({
             <div className="w-full grid grid-cols-2 md:grid-cols-4 gap-4 2xl:gap-6">
               {visibleDishes.map((dish: any) => {
                 const pricing = getEffectiveDishPricing(dish);
+                const dishStock = getDishStock(dish);
+                const isOutOfStock = dishStock <= 0;
                 return (
                   <div
                     key={dish.id}
@@ -4348,6 +4456,20 @@ export default function HomePage({
                         <p className="text-xs font-bold text-slate-500 truncate mt-0.5">
                           {dish.restaurantName}
                         </p>
+                        {isOutOfStock ? (
+                          <span className="text-[10px] font-black text-rose-700 bg-rose-50 px-2 py-0.5 rounded-md mt-1 inline-block uppercase">
+                            Sold Out
+                          </span>
+                        ) : dishStock <= 10 ? (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-black text-amber-800 bg-amber-50 border border-amber-300 px-2 py-0.5 rounded-md mt-1 animate-pulse">
+                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                            <span>Few left! Hurry ({dishStock})</span>
+                          </span>
+                        ) : (
+                          <span className="text-[10px] font-bold text-slate-400 mt-1 inline-block">
+                            {dishStock} available
+                          </span>
+                        )}
                       </div>
                       <div className="flex items-center justify-between mt-3 pt-2 border-t border-purple-100/60">
                         <div className="flex flex-col">
@@ -4363,9 +4485,23 @@ export default function HomePage({
                             </span>
                           )}
                         </div>
-                        <button className="bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] font-black text-xs px-3.5 py-1.5 rounded-xl shadow-xs transition-transform active:scale-95">
-                          + Add to Order
-                        </button>
+                        {isOutOfStock ? (
+                          <button disabled className="bg-slate-100 text-slate-400 font-bold text-xs px-3.5 py-1.5 rounded-xl cursor-not-allowed">
+                            Sold Out
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              addToCart(dish);
+                              showToast(`Added ${dish.dishTitle || dish.name} to order!`);
+                            }}
+                            className="bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] font-black text-xs px-3.5 py-1.5 rounded-xl shadow-xs transition-transform active:scale-95 cursor-pointer"
+                          >
+                            + Add to Order
+                          </button>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -4639,29 +4775,26 @@ export default function HomePage({
           </div>
         </footer>
 
-        {/* Floating Cart Button */}
-        {cart.length > 0 && (
-          <div className="fixed bottom-18 inset-x-0 max-w-[430px] mx-auto px-4 z-30">
+        {/* Sticky Cart Floating Bar on Mobile Storefront */}
+        {totalCartCount > 0 && (
+          <div className="fixed bottom-18 inset-x-0 max-w-[430px] mx-auto px-4 z-30 animate-slide-up">
             <button
               type="button"
               onClick={() => setIsCartModalOpen(true)}
-              className="w-full bg-[#0A1068] hover:bg-[#060B68] text-white p-3 rounded-2xl shadow-2xl flex items-center justify-between border-2 border-[#CCFF00] cursor-pointer hover:scale-[1.02] active:scale-[0.98] transition-all"
+              className="w-full bg-[#0A1068] hover:bg-[#060B68] text-white py-3 px-4 rounded-2xl shadow-2xl flex items-center justify-between border-2 border-[#CCFF00] cursor-pointer hover:scale-[1.02] active:scale-[0.98] transition-all"
             >
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-[#CCFF00] text-[#0A1068] font-black text-xs flex items-center justify-center">
-                  <IconCart className="w-4 h-4" />
-                </div>
-                <div className="text-left">
-                  <div className="text-[11px] font-bold text-indigo-200 uppercase leading-none">Your Cart</div>
-                  <div className="text-sm font-black text-[#CCFF00]">
-                    ₹{grandTotal} {discountAmount > 0 && <span className="text-[10px] text-white/70 line-through">₹{cartSubtotal}</span>}
-                  </div>
-                </div>
+              <div className="flex items-center gap-2 font-black text-sm text-white">
+                <span className="w-6 h-6 rounded-lg bg-[#CCFF00] text-[#0A1068] flex items-center justify-center text-xs font-black shadow-xs">
+                  {totalCartCount}
+                </span>
+                <span>
+                  {totalCartCount} {totalCartCount === 1 ? "Item" : "Items"} · ₹{grandTotal.toLocaleString("en-IN")}
+                </span>
               </div>
 
               <div className="flex items-center gap-1.5 bg-[#CCFF00] text-[#0A1068] font-black text-xs py-1.5 px-3.5 rounded-xl shadow-sm">
-                <span>VIEW CART</span>
-                <IconArrowRight className="w-3.5 h-3.5" />
+                <span>View Cart</span>
+                <span className="text-sm font-black">→</span>
               </div>
             </button>
           </div>
@@ -5448,6 +5581,41 @@ export default function HomePage({
                 {selectedFoodItem.description}
               </p>
 
+              {/* Kitchen Stock & Real-time Availability Alert */}
+              {(() => {
+                const detailStock = getDishStock(selectedFoodItem);
+                const isDetailOutOfStock = detailStock <= 0;
+                if (isDetailOutOfStock) {
+                  return (
+                    <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-xs font-black flex items-center justify-between">
+                      <span>Currently Sold Out</span>
+                      <span className="text-[10px] uppercase bg-rose-200 text-rose-900 px-2 py-0.5 rounded-md">Restocking Soon</span>
+                    </div>
+                  );
+                }
+                if (detailStock <= 10) {
+                  return (
+                    <div className="p-3 bg-amber-50 border border-amber-300 rounded-xl text-amber-900 text-xs font-black flex items-center justify-between animate-pulse">
+                      <span className="flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-amber-500" />
+                        <span>Few left! Hurry order now</span>
+                      </span>
+                      <span className="text-[10px] font-extrabold bg-amber-200 text-amber-900 px-2 py-0.5 rounded-md">
+                        Only {detailStock} left
+                      </span>
+                    </div>
+                  );
+                }
+                return (
+                  <div className="p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-600 text-xs font-bold flex items-center justify-between">
+                    <span>Kitchen Availability</span>
+                    <span className="text-[10px] font-black text-[#0A1068] bg-white border border-slate-200 px-2 py-0.5 rounded-md">
+                      {detailStock} in stock
+                    </span>
+                  </div>
+                );
+              })()}
+
               {/* Fresh Ingredients */}
               {selectedFoodItem.ingredients && selectedFoodItem.ingredients.length > 0 && (
                 <div>
@@ -5560,8 +5728,8 @@ export default function HomePage({
                     });
                   }}
                   className={`w-8 h-8 rounded-xl flex items-center justify-center font-black text-base transition-all ${itemQuantity >= 10
-                      ? "text-slate-300 bg-slate-200 cursor-not-allowed"
-                      : "text-[#0A1068] hover:bg-white cursor-pointer active:scale-95"
+                    ? "text-slate-300 bg-slate-200 cursor-not-allowed"
+                    : "text-[#0A1068] hover:bg-white cursor-pointer active:scale-95"
                     }`}
                   title={itemQuantity >= 10 ? "Maximum limit 10 units" : "Increase quantity"}
                 >
@@ -5569,25 +5737,35 @@ export default function HomePage({
                 </button>
               </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  addToCart(selectedFoodItem, itemQuantity, selectedAddons, selectedSpice);
-                  closeDishDrawer();
-                }}
-                className="flex-1 bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-sm py-3.5 px-6 rounded-2xl shadow-xl flex items-center justify-between transition-all cursor-pointer active:scale-98"
-              >
-                <span>Add to Cart</span>
-                <span className="text-white font-extrabold">
-                  ₹{(() => {
-                    const basePrice = selectedFoodItem.price * itemQuantity;
-                    const addonsPrice = (selectedFoodItem.options || [])
-                      .filter((opt) => selectedAddons.includes(opt.name))
-                      .reduce((sum, opt) => sum + opt.extraPrice * itemQuantity, 0);
-                    return basePrice + addonsPrice;
-                  })()}
-                </span>
-              </button>
+              {getDishStock(selectedFoodItem) <= 0 ? (
+                <button
+                  type="button"
+                  disabled
+                  className="flex-1 bg-slate-200 text-slate-400 font-black text-sm py-3.5 px-6 rounded-2xl cursor-not-allowed"
+                >
+                  Sold Out • Currently Unavailable
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    addToCart(selectedFoodItem, itemQuantity, selectedAddons, selectedSpice);
+                    closeDishDrawer();
+                  }}
+                  className="flex-1 bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-sm py-3.5 px-6 rounded-2xl shadow-xl flex items-center justify-between transition-all cursor-pointer active:scale-98"
+                >
+                  <span>Add to Cart</span>
+                  <span className="text-white font-extrabold">
+                    ₹{(() => {
+                      const basePrice = selectedFoodItem.price * itemQuantity;
+                      const addonsPrice = (selectedFoodItem.options || [])
+                        .filter((opt) => selectedAddons.includes(opt.name))
+                        .reduce((sum, opt) => sum + opt.extraPrice * itemQuantity, 0);
+                      return basePrice + addonsPrice;
+                    })()}
+                  </span>
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -5743,8 +5921,8 @@ export default function HomePage({
                             disabled={item.quantity >= 10}
                             onClick={() => updateCartQty(item.id, 1)}
                             className={`w-6 h-6 rounded-lg flex items-center justify-center font-black text-xs transition-all ${item.quantity >= 10
-                                ? "text-slate-300 cursor-not-allowed bg-slate-100"
-                                : "text-[#0A1068] hover:bg-slate-100 cursor-pointer"
+                              ? "text-slate-300 cursor-not-allowed bg-slate-100"
+                              : "text-[#0A1068] hover:bg-slate-100 cursor-pointer"
                               }`}
                             title={item.quantity >= 10 ? "Maximum limit 10 units" : "Increase quantity"}
                           >
@@ -5838,18 +6016,18 @@ export default function HomePage({
                           <div
                             key={coupon.code}
                             className={`p-2.5 rounded-2xl border text-xs flex items-center justify-between transition-all ${isUsed
-                                ? "bg-slate-50 border-slate-200 opacity-60"
-                                : isCurrentlyApplied
-                                  ? "bg-emerald-50 border-emerald-400"
-                                  : "bg-white border-slate-200 hover:border-purple-300"
+                              ? "bg-slate-50 border-slate-200 opacity-60"
+                              : isCurrentlyApplied
+                                ? "bg-emerald-50 border-emerald-400"
+                                : "bg-white border-slate-200 hover:border-purple-300"
                               }`}
                           >
                             <div className="flex-1 min-w-0 pr-2">
                               <div className="flex items-center gap-1.5">
                                 <span
                                   className={`font-black text-[10px] px-2 py-0.5 rounded-md ${isUsed
-                                      ? "bg-slate-200 text-slate-500 line-through"
-                                      : "bg-[#CCFF00] text-[#0A1068]"
+                                    ? "bg-slate-200 text-slate-500 line-through"
+                                    : "bg-[#CCFF00] text-[#0A1068]"
                                     }`}
                                 >
                                   {coupon.code}
@@ -5893,8 +6071,8 @@ export default function HomePage({
                                 type="button"
                                 onClick={() => handleApplyCoupon(coupon)}
                                 className={`font-black text-[11px] px-3 py-1 rounded-xl cursor-pointer transition-all flex-shrink-0 ${isEligible
-                                    ? "bg-[#0A1068] text-[#CCFF00] hover:scale-105 active:scale-95"
-                                    : "bg-slate-100 text-slate-400 hover:bg-slate-200"
+                                  ? "bg-[#0A1068] text-[#CCFF00] hover:scale-105 active:scale-95"
+                                  : "bg-slate-100 text-slate-400 hover:bg-slate-200"
                                   }`}
                               >
                                 {isEligible ? "APPLY" : `Add ₹${coupon.minOrder - cartSubtotal}`}
@@ -6456,597 +6634,630 @@ export default function HomePage({
             </div>
 
             <div className="p-6 space-y-4">
-                  {user ? (
-                    isAddressEditActive ? (
-                      /* ======================================================== */
-                      /* SUB-VIEW: PRECISE ADDRESS EDITOR                         */
-                      /* ======================================================== */
-                      <div className="space-y-3.5 animate-scale-up">
-                        <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                          <button
-                            type="button"
-                            onClick={() => setIsAddressEditActive(false)}
-                            className="text-xs font-black text-[#0A1068] flex items-center gap-1.5 hover:underline cursor-pointer"
-                          >
-                            <span>←</span>
-                            <span>Back</span>
-                          </button>
-                          <h4 className="text-xs font-black uppercase text-[#0A1068] tracking-wider">
-                            {editingAddressData.id ? "Edit Address Details" : "Add Address Details"}
-                          </h4>
+              {user ? (
+                isAddressEditActive ? (
+                  /* ======================================================== */
+                  /* SUB-VIEW: PRECISE ADDRESS EDITOR                         */
+                  /* ======================================================== */
+                  <div className="space-y-3.5 animate-scale-up">
+                    <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                      <button
+                        type="button"
+                        onClick={() => setIsAddressEditActive(false)}
+                        className="text-xs font-black text-[#0A1068] flex items-center gap-1.5 hover:underline cursor-pointer"
+                      >
+                        <span>←</span>
+                        <span>Back</span>
+                      </button>
+                      <h4 className="text-xs font-black uppercase text-[#0A1068] tracking-wider">
+                        {editingAddressData.id ? "Edit Address Details" : "Add Address Details"}
+                      </h4>
+                    </div>
+
+                    <form onSubmit={handleSaveAddressModal} className="space-y-3">
+                      {/* 1-Tap GPS Auto-Detect */}
+                      <div className="p-2.5 bg-purple-50/80 rounded-xl border border-purple-200 flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <span className="text-[11px] font-black text-[#0A1068] block">Auto-Detect via GPS</span>
+                          <span className="text-[10px] text-slate-500 font-semibold block truncate">Pre-fills street, city &amp; pincode</span>
                         </div>
-
-                        <form onSubmit={handleSaveAddressModal} className="space-y-3">
-                          {/* 1-Tap GPS Auto-Detect */}
-                          <div className="p-2.5 bg-purple-50/80 rounded-xl border border-purple-200 flex items-center justify-between gap-2">
-                            <div className="min-w-0">
-                              <span className="text-[11px] font-black text-[#0A1068] block">Auto-Detect via GPS</span>
-                              <span className="text-[10px] text-slate-500 font-semibold block truncate">Pre-fills street, city &amp; pincode</span>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={async () => {
-                                await handleDetectRealLocation();
-                              }}
-                              disabled={isDetectingLocation}
-                              className="bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-[11px] px-3 py-1.5 rounded-lg cursor-pointer flex items-center gap-1.5 transition-all flex-shrink-0 disabled:opacity-60"
-                            >
-                              <IconPin className="w-3.5 h-3.5 text-[#CCFF00]" />
-                              <span>{isDetectingLocation ? "Detecting..." : "Fetch GPS"}</span>
-                            </button>
-                          </div>
-
-                          <LocationAttribution />
-
-                          {/* Address Type Selector */}
-                          <div className="grid grid-cols-3 gap-2">
-                            {(["home", "work", "other"] as const).map((t) => (
-                              <button
-                                key={t}
-                                type="button"
-                                onClick={() => setEditingAddressData({ ...editingAddressData, type: t })}
-                                className={`py-2 px-2.5 rounded-xl border text-xs font-black capitalize flex items-center justify-center gap-1.5 cursor-pointer transition-all ${editingAddressData.type === t
-                                    ? "bg-[#0A1068] text-[#CCFF00] border-[#0A1068]"
-                                    : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
-                                  }`}
-                              >
-                                {t === "home" ? (
-                                  <IconHome className="w-3.5 h-3.5" />
-                                ) : t === "work" ? (
-                                  <IconBriefcase className="w-3.5 h-3.5" />
-                                ) : (
-                                  <IconPin className="w-3.5 h-3.5" />
-                                )}
-                                <span>{t}</span>
-                              </button>
-                            ))}
-                          </div>
-
-                          {/* Flat / Building */}
-                          <div>
-                            <label className="block text-[11px] font-black uppercase text-slate-500 mb-1">
-                              Flat / House No. / Building
-                            </label>
-                            <input
-                              type="text"
-                              required
-                              value={editingAddressData.flat_building}
-                              onChange={(e) => setEditingAddressData({ ...editingAddressData, flat_building: e.target.value })}
-                              placeholder="e.g. 402, Highrise Tower"
-                              className="w-full bg-slate-50 text-xs font-bold text-[#0A1068] p-2.5 rounded-xl border border-slate-200 outline-none focus:border-[#0A1068] focus:bg-white"
-                            />
-                          </div>
-
-                          {/* Area / Street */}
-                          <div>
-                            <label className="block text-[11px] font-black uppercase text-slate-500 mb-1">
-                              Area / Street / Sector
-                            </label>
-                            <input
-                              type="text"
-                              required
-                              value={editingAddressData.area_street}
-                              onChange={(e) => setEditingAddressData({ ...editingAddressData, area_street: e.target.value })}
-                              placeholder="e.g. Hill Road, Bandra West"
-                              className="w-full bg-slate-50 text-xs font-bold text-[#0A1068] p-2.5 rounded-xl border border-slate-200 outline-none focus:border-[#0A1068] focus:bg-white"
-                            />
-                          </div>
-
-                          {/* Landmark */}
-                          <div>
-                            <label className="block text-[11px] font-black uppercase text-slate-500 mb-1">
-                              Landmark (Optional)
-                            </label>
-                            <input
-                              type="text"
-                              value={editingAddressData.landmark}
-                              onChange={(e) => setEditingAddressData({ ...editingAddressData, landmark: e.target.value })}
-                              placeholder="e.g. Near St. Andrews Church"
-                              className="w-full bg-slate-50 text-xs font-bold text-[#0A1068] p-2.5 rounded-xl border border-slate-200 outline-none focus:border-[#0A1068] focus:bg-white"
-                            />
-                          </div>
-
-                          {/* City & Pincode */}
-                          <div className="grid grid-cols-2 gap-2">
-                            <div>
-                              <label className="block text-[11px] font-black uppercase text-slate-500 mb-1">
-                                City
-                              </label>
-                              <input
-                                type="text"
-                                required
-                                value={editingAddressData.city}
-                                onChange={(e) => setEditingAddressData({ ...editingAddressData, city: e.target.value })}
-                                className="w-full bg-slate-50 text-xs font-bold text-[#0A1068] p-2.5 rounded-xl border border-slate-200 outline-none focus:border-[#0A1068] focus:bg-white"
-                              />
-                            </div>
-                            <div>
-                              <label className="block text-[11px] font-black uppercase text-slate-500 mb-1">
-                                Pincode
-                              </label>
-                              <input
-                                type="text"
-                                required
-                                value={editingAddressData.pincode}
-                                onChange={(e) => setEditingAddressData({ ...editingAddressData, pincode: e.target.value })}
-                                className="w-full bg-slate-50 text-xs font-bold text-[#0A1068] p-2.5 rounded-xl border border-slate-200 outline-none focus:border-[#0A1068] focus:bg-white"
-                              />
-                            </div>
-                          </div>
-
-                          {/* Submit */}
-                          <div className="pt-1 flex gap-2">
-                            <button
-                              type="button"
-                              onClick={() => setIsAddressEditActive(false)}
-                              className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs transition-all cursor-pointer"
-                            >
-                              Cancel
-                            </button>
-                            <button
-                              type="submit"
-                              disabled={isSavingAddress}
-                              className="flex-1 py-2.5 rounded-xl bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-md disabled:opacity-50"
-                            >
-                              {isSavingAddress ? (
-                                <div className="w-4 h-4 border-2 border-[#CCFF00] border-t-transparent rounded-full animate-spin" />
-                              ) : (
-                                <>
-                                  <span>Save Address</span>
-                                  <IconCheck className="w-3.5 h-3.5 text-[#CCFF00]" />
-                                </>
-                              )}
-                            </button>
-                          </div>
-                        </form>
-                      </div>
-                    ) : (
-                      <>
-                        <div>
-                          <div className="flex items-center justify-between mb-2">
-                            <h4 className="text-xs font-black uppercase text-slate-400 tracking-wider">
-                              Saved Addresses
-                            </h4>
-                            <button
-                              type="button"
-                              onClick={() => handleStartEditAddress()}
-                              className="text-[11px] font-black text-indigo-700 hover:text-[#0A1068] flex items-center gap-1 cursor-pointer transition-colors"
-                            >
-                              <span>+ Add Address</span>
-                            </button>
-                          </div>
-
-                          <div className="space-y-2">
-                            {userSavedAddresses.length > 0 ? (
-                              userSavedAddresses.map((addr) => (
-                                <div
-                                  key={addr.id}
-                                  className="p-3 rounded-2xl border border-purple-100 bg-[#FAF7FD] flex items-center justify-between gap-2"
-                                >
-                                  <div className="flex items-center gap-3 min-w-0">
-                                    {addr.type === "work" ? (
-                                      <IconBriefcase className="w-5 h-5 text-[#0A1068] flex-shrink-0" />
-                                    ) : addr.type === "other" ? (
-                                      <IconPin className="w-5 h-5 text-[#0A1068] flex-shrink-0" />
-                                    ) : (
-                                      <IconHome className="w-5 h-5 text-[#0A1068] flex-shrink-0" />
-                                    )}
-                                    <div className="min-w-0">
-                                      <div className="flex items-center gap-1.5">
-                                        <span className="font-black text-xs text-[#0A1068] capitalize">{addr.type}</span>
-                                        {addr.is_default && (
-                                          <span className="text-[9px] font-black bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">
-                                            DEFAULT
-                                          </span>
-                                        )}
-                                      </div>
-                                      <div className="text-[11px] font-semibold text-slate-500 truncate">
-                                        {addr.flat_building ? `${addr.flat_building}, ` : ""}{addr.area_street}, {addr.city}
-                                      </div>
-                                    </div>
-                                  </div>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleStartEditAddress(addr)}
-                                    className="flex-shrink-0 py-1.5 px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[#0A1068] font-black text-xs flex items-center gap-1 cursor-pointer transition-all shadow-xs hover:border-[#0A1068]"
-                                    title="Edit address precisely"
-                                  >
-                                    <IconEdit className="w-3.5 h-3.5" />
-                                    <span>Edit</span>
-                                  </button>
-                                </div>
-                              ))
-                            ) : (
-                              <div className="p-3 rounded-2xl border border-purple-100 bg-[#FAF7FD] flex items-center justify-between gap-2">
-                                <div className="flex items-center gap-3 min-w-0">
-                                  <IconHome className="w-5 h-5 text-[#0A1068] flex-shrink-0" />
-                                  <div className="min-w-0">
-                                    <div className="flex items-center gap-1.5">
-                                      <span className="font-black text-xs text-[#0A1068]">Delivery Location</span>
-                                      <span className="text-[9px] font-black bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">
-                                        CURRENT
-                                      </span>
-                                    </div>
-                                    <div className="text-[11px] font-semibold text-slate-500 truncate">
-                                      {currentLocation.name}
-                                    </div>
-                                  </div>
-                                </div>
-                                <button
-                                  type="button"
-                                  onClick={() => handleStartEditAddress()}
-                                  className="flex-shrink-0 py-1.5 px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[#0A1068] font-black text-xs flex items-center gap-1 cursor-pointer transition-all shadow-xs hover:border-[#0A1068]"
-                                  title="Edit address precisely"
-                                >
-                                  <IconEdit className="w-3.5 h-3.5" />
-                                  <span>Edit</span>
-                                </button>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-
-                        {/* Viral Referrals & Rewards Card */}
-                        <div className="rounded-2xl p-4 bg-gradient-to-br from-[#070CA6] via-[#0A1068] to-[#141A88] text-white space-y-2.5 border border-[#CCFF00]/30 shadow-md relative overflow-hidden">
-                          <div className="flex items-center justify-between">
-                            <span className="px-2.5 py-0.5 rounded-full bg-[#CCFF00] text-[#0A1068] text-[10px] font-black uppercase tracking-wider inline-flex items-center gap-1">
-                              <IconGift className="w-3 h-3 text-[#0A1068]" />
-                              <span>Give ₹150, Get ₹150</span>
-                            </span>
-                            <span className="text-[11px] font-bold text-[#CCFF00]">
-                              Viral Rewards
-                            </span>
-                          </div>
-                          <div>
-                            <h4 className="text-sm font-black text-white">
-                              Invite Friends &amp; Eat for Free
-                            </h4>
-                            <p className="text-xs text-white/80 mt-0.5 leading-relaxed">
-                              Friends get <span className="text-[#CCFF00] font-black">₹150 OFF</span> above ₹450, and you earn <span className="text-[#CCFF00] font-black">₹150</span> when they order!
-                            </p>
-                          </div>
-                          <div className="flex items-center gap-2 pt-1">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setIsProfileModalOpen(false);
-                                setIsReferralModalOpen(true);
-                              }}
-                              className="flex-1 py-2.5 px-3 rounded-xl bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] font-black text-xs flex items-center justify-center gap-1.5 transition-all shadow-xs cursor-pointer"
-                            >
-                              <IconGift className="w-3.5 h-3.5 text-[#0A1068]" />
-                              <span>View My Referral Code</span>
-                            </button>
-                            <Link
-                              href="/profile?tab=rewards"
-                              onClick={() => setIsProfileModalOpen(false)}
-                              className="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs flex items-center justify-center border border-white/20 transition-all cursor-pointer"
-                            >
-                              <span>Rewards Hub →</span>
-                            </Link>
-                          </div>
-                        </div>
-
-                        <div className="pt-2 border-t border-slate-100 space-y-2">
-                          <button
-                            type="button"
-                            onClick={() => showToast("Fasoo Gold gives you 10% cashbacks & free delivery!")}
-                            className="w-full p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 font-black text-xs flex items-center justify-between cursor-pointer"
-                          >
-                            <span className="flex items-center gap-2">
-                              <IconCrown className="w-4 h-4 text-amber-600" />
-                              <span>Fasoo Gold Membership</span>
-                            </span>
-                            <span className="text-amber-800 flex items-center gap-1">
-                              <span>Active</span>
-                              <IconArrowRight className="w-3 h-3" />
-                            </span>
-                          </button>
-                        </div>
-
-                        <Link
-                          href="/orders"
-                          onClick={() => setIsProfileModalOpen(false)}
-                          className="w-full py-3 rounded-xl bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs transition-all cursor-pointer flex items-center justify-center gap-2 shadow-md"
-                        >
-                          <IconBike className="w-4 h-4 text-[#CCFF00]" />
-                          <span>Track Orders &amp; Past Receipts</span>
-                          <IconArrowRight className="w-3.5 h-3.5" />
-                        </Link>
-
-                        <Link
-                          href="/profile"
-                          onClick={() => setIsProfileModalOpen(false)}
-                          className="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0A1068] font-black text-xs transition-all cursor-pointer flex items-center justify-center gap-2"
-                        >
-                          <span>Manage Delivery Addresses</span>
-                          <IconArrowRight className="w-3.5 h-3.5" />
-                        </Link>
-
                         <button
                           type="button"
                           onClick={async () => {
-                            await signOut();
-                            setIsProfileModalOpen(false);
-                            showToast("Signed out successfully. See you again soon!");
+                            await handleDetectRealLocation();
                           }}
-                          className="w-full py-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-black text-xs transition-all cursor-pointer flex items-center justify-center gap-2"
+                          disabled={isDetectingLocation}
+                          className="bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-[11px] px-3 py-1.5 rounded-lg cursor-pointer flex items-center gap-1.5 transition-all flex-shrink-0 disabled:opacity-60"
                         >
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="w-4 h-4">
-                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                            <polyline points="16 17 21 12 16 7" />
-                            <line x1="21" y1="12" x2="9" y2="12" />
-                          </svg>
-                          <span>Sign Out of FASOO</span>
+                          <IconPin className="w-3.5 h-3.5 text-[#CCFF00]" />
+                          <span>{isDetectingLocation ? "Detecting..." : "Fetch GPS"}</span>
                         </button>
-                      </>
-                    )
-                  ) : (
-                    <div className="py-4 text-center space-y-4">
-                      <p className="text-xs text-slate-500 font-semibold leading-relaxed">
-                        Sign in to your account to track orders in real-time, view past orders, and manage saved delivery addresses.
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsProfileModalOpen(false);
-                          openAuthModal("signin");
-                        }}
-                        className="w-full py-3.5 rounded-2xl bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs shadow-lg transition-all cursor-pointer active:scale-98"
-                      >
-                        Sign In or Create Account
-                      </button>
-                    </div>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => setIsProfileModalOpen(false)}
-                    className="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs transition-all cursor-pointer"
-                  >
-                    Close Account Panel
-                  </button>
-                </div>
-
-              </div>
-            </div>
-      )}
-
-            {/* =======================================================================
-          MODAL: AVATAR PICKER MODAL (From Account Panel)
-         ======================================================================= */}
-            {isAvatarModalOpen && (
-              <div
-                className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in"
-                onClick={(e) => {
-                  if (e.target === e.currentTarget) setIsAvatarModalOpen(false);
-                }}
-              >
-                <div
-                  ref={avatarDialogRef}
-                  role="dialog"
-                  aria-modal="true"
-                  aria-labelledby="avatar-modal-title"
-                  tabIndex={-1}
-                  className="bg-white rounded-[32px] w-full max-w-md overflow-hidden shadow-2xl border border-purple-100 animate-scale-up text-[#0A1068] focus:outline-none"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <div className="p-5 bg-gradient-to-r from-[#070CA6] to-[#0A1068] text-white flex items-center justify-between">
-                    <div>
-                      <h2 id="avatar-modal-title" className="text-base font-black text-white">Choose Profile Picture</h2>
-                      <p className="text-xs text-indigo-200 font-semibold">Select a culinary avatar or upload your photo</p>
-                    </div>
-                    <button
-                      type="button"
-                      aria-label="Close avatar picker"
-                      onClick={() => setIsAvatarModalOpen(false)}
-                      className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer"
-                    >
-                      <IconClose className="w-4 h-4 text-white" />
-                    </button>
-                  </div>
-
-                  <div className="p-6 space-y-4">
-                    {avatarError && (
-                      <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs font-bold text-rose-700">
-                        {avatarError}
                       </div>
-                    )}
 
-                    {/* Curated Gourmet Avatars */}
-                    <div>
-                      <label className="block text-xs font-black uppercase text-slate-500 mb-2">
-                        Select Culinary Avatar
-                      </label>
-                      <div className="grid grid-cols-3 gap-2.5">
-                        {GOURMET_AVATARS.map((av) => (
+                      <LocationAttribution />
+
+                      {/* Quick Locality Auto-Completion & Pinning */}
+                      <div className="space-y-1">
+                        <label className="block text-[10px] font-black uppercase text-slate-400 tracking-wider">
+                          Quick Locality (1-Tap Pin)
+                        </label>
+                        <div className="flex flex-wrap gap-1.5">
+                          {[
+                            { name: "Bandra West", pincode: "400050" },
+                            { name: "Khar West", pincode: "400052" },
+                            { name: "Santacruz West", pincode: "400054" },
+                            { name: "Juhu", pincode: "400049" },
+                            { name: "Andheri West", pincode: "400053" },
+                            { name: "BKC", pincode: "400051" },
+                          ].map((loc) => (
+                            <button
+                              key={loc.name}
+                              type="button"
+                              onClick={() => {
+                                setEditingAddressData((prev) => ({
+                                  ...prev,
+                                  area_street: prev.area_street ? `${prev.area_street}, ${loc.name}` : loc.name,
+                                  city: "Mumbai",
+                                  pincode: loc.pincode,
+                                }));
+                              }}
+                              className="px-2 py-0.5 rounded-lg bg-indigo-50 hover:bg-[#0A1068] hover:text-[#CCFF00] text-[#0A1068] text-[10px] font-extrabold transition-all border border-indigo-100 cursor-pointer"
+                            >
+                              + {loc.name}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Address Type Selector */}
+                      <div className="grid grid-cols-3 gap-2">
+                        {(["home", "work", "other"] as const).map((t) => (
                           <button
-                            key={av.id}
+                            key={t}
                             type="button"
-                            disabled={isSavingAvatar}
-                            onClick={() => handleSelectAvatar(av.url)}
-                            className="p-3 rounded-2xl border border-slate-200 hover:border-[#0A1068] hover:bg-purple-50/50 flex flex-col items-center gap-1.5 transition-all cursor-pointer group active:scale-95"
+                            onClick={() => setEditingAddressData({ ...editingAddressData, type: t })}
+                            className={`py-2 px-2.5 rounded-xl border text-xs font-black capitalize flex items-center justify-center gap-1.5 cursor-pointer transition-all ${editingAddressData.type === t
+                              ? "bg-[#0A1068] text-[#CCFF00] border-[#0A1068]"
+                              : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+                              }`}
                           >
-                            <div className="w-12 h-12 rounded-xl overflow-hidden bg-slate-100 flex items-center justify-center text-2xl group-hover:scale-105 transition-transform">
-                              <img src={av.url} alt={av.label} className="w-full h-full object-cover" />
-                            </div>
-                            <span className="text-[11px] font-black text-slate-700 text-center leading-tight">
-                              {av.label}
-                            </span>
+                            {t === "home" ? (
+                              <IconHome className="w-3.5 h-3.5" />
+                            ) : t === "work" ? (
+                              <IconBriefcase className="w-3.5 h-3.5" />
+                            ) : (
+                              <IconPin className="w-3.5 h-3.5" />
+                            )}
+                            <span>{t}</span>
                           </button>
                         ))}
                       </div>
-                    </div>
 
-                    {/* Upload Own Picture */}
-                    <div className="pt-2 border-t border-slate-100">
-                      <label className="block text-xs font-black uppercase text-slate-500 mb-2">
-                        Or Upload From Device (Max 5MB)
-                      </label>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        disabled={isSavingAvatar}
-                        onChange={handleFileUpload}
-                        className="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-[#0A1068] file:text-[#CCFF00] hover:file:bg-[#141A88] file:cursor-pointer cursor-pointer disabled:opacity-50"
-                      />
-                      {isSavingAvatar && (
-                        <div className="mt-2.5 p-2 bg-[#0A1068]/5 border border-[#0A1068]/15 rounded-xl flex items-center gap-2 text-xs font-black text-[#0A1068] animate-pulse">
-                          <svg className="animate-spin h-3.5 w-3.5 text-[#0A1068]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                          </svg>
-                          <span>Uploading image...</span>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Custom Image URL */}
-                    <div className="pt-2 border-t border-slate-100">
-                      <label className="block text-xs font-black uppercase text-slate-500 mb-1.5">
-                        Or Enter Image URL
-                      </label>
-                      <div className="flex items-center gap-2">
+                      {/* Flat / Building */}
+                      <div>
+                        <label className="block text-[11px] font-black uppercase text-slate-500 mb-1">
+                          Flat / House No. / Building
+                        </label>
                         <input
-                          type="url"
-                          value={customAvatarUrl}
-                          onChange={(e) => setCustomAvatarUrl(e.target.value)}
-                          placeholder="https://example.com/avatar.jpg"
-                          className="flex-1 bg-slate-50 text-xs font-semibold p-2.5 rounded-xl border border-slate-200 outline-none focus:border-[#0A1068]"
+                          type="text"
+                          required
+                          value={editingAddressData.flat_building}
+                          onChange={(e) => setEditingAddressData({ ...editingAddressData, flat_building: e.target.value })}
+                          placeholder="e.g. 402, Highrise Tower"
+                          className="w-full bg-slate-50 text-xs font-bold text-[#0A1068] p-2.5 rounded-xl border border-slate-200 outline-none focus:border-[#0A1068] focus:bg-white"
                         />
-                        <button
-                          type="button"
-                          disabled={!customAvatarUrl.trim() || isSavingAvatar}
-                          onClick={() => handleSelectAvatar(customAvatarUrl.trim())}
-                          className="bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs py-2.5 px-4 rounded-xl cursor-pointer disabled:opacity-50"
-                        >
-                          Apply
-                        </button>
                       </div>
-                    </div>
 
-                    {/* Reset Avatar Option */}
-                    {getUserAvatarUrl() && (
-                      <div className="pt-2 border-t border-slate-100 text-center">
-                        <button
-                          type="button"
-                          disabled={isSavingAvatar}
-                          onClick={() => handleSelectAvatar("")}
-                          className="text-xs font-bold text-rose-600 hover:text-rose-700 hover:underline cursor-pointer"
-                        >
-                          Remove profile picture (use initials)
-                        </button>
+                      {/* Area / Street */}
+                      <div>
+                        <label className="block text-[11px] font-black uppercase text-slate-500 mb-1">
+                          Area / Street / Sector
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={editingAddressData.area_street}
+                          onChange={(e) => setEditingAddressData({ ...editingAddressData, area_street: e.target.value })}
+                          placeholder="e.g. Hill Road, Bandra West"
+                          className="w-full bg-slate-50 text-xs font-bold text-[#0A1068] p-2.5 rounded-xl border border-slate-200 outline-none focus:border-[#0A1068] focus:bg-white"
+                        />
                       </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            )}
 
-            {/* =======================================================================
-          MODAL 5: SEE ALL RESTAURANTS MODAL
-         ======================================================================= */}
-            {isSeeAllModalOpen && (
-              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs animate-fade-in p-4">
-                <div className="bg-white rounded-[32px] w-full max-w-2xl overflow-hidden shadow-2xl animate-scale-up flex flex-col max-h-[85vh]">
+                      {/* Landmark */}
+                      <div>
+                        <label className="block text-[11px] font-black uppercase text-slate-500 mb-1">
+                          Landmark (Optional)
+                        </label>
+                        <input
+                          type="text"
+                          value={editingAddressData.landmark}
+                          onChange={(e) => setEditingAddressData({ ...editingAddressData, landmark: e.target.value })}
+                          placeholder="e.g. Near St. Andrews Church"
+                          className="w-full bg-slate-50 text-xs font-bold text-[#0A1068] p-2.5 rounded-xl border border-slate-200 outline-none focus:border-[#0A1068] focus:bg-white"
+                        />
+                      </div>
 
-                  <div className="p-5 bg-gradient-to-r from-[#070CA6] to-[#0A1068] text-white flex items-center justify-between">
-                    <div>
-                      <h3 className="text-xl font-black">All Partner Kitchens & Restaurants</h3>
-                      <p className="text-xs text-indigo-200">
-                        Showing all {allRestaurants.length} gourmet kitchens serving {currentLocation.shortName}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setIsSeeAllModalOpen(false)}
-                      className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer"
-                    >
-                      <IconClose className="w-4 h-4" />
-                    </button>
-                  </div>
-
-                  <div className="p-6 overflow-y-auto no-scrollbar space-y-3">
-                    {allRestaurants.map((res) => (
-                      <div
-                        key={res.id}
-                        onClick={() => {
-                          handleSelectDishWithHorizontalScroll(res, false);
-                          setIsSeeAllModalOpen(false);
-                        }}
-                        className="p-3.5 rounded-2xl border border-purple-100 hover:border-purple-300 bg-white flex items-center justify-between gap-4 cursor-pointer hover:shadow-md transition-all group"
-                      >
-                        <div className="w-14 h-14 relative rounded-xl bg-[#F7F3FD] p-1 border border-purple-100 flex-shrink-0">
-                          <Image
-                            src={res.image}
-                            alt={res.name}
-                            fill
-                            sizes="56px"
-                            className="object-contain"
-                            onError={(e) => {
-                              (e.currentTarget as HTMLImageElement).src = "/assets/food-healthy-clean.png";
-                            }}
+                      {/* City & Pincode */}
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <label className="block text-[11px] font-black uppercase text-slate-500 mb-1">
+                            City
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={editingAddressData.city}
+                            onChange={(e) => setEditingAddressData({ ...editingAddressData, city: e.target.value })}
+                            className="w-full bg-slate-50 text-xs font-bold text-[#0A1068] p-2.5 rounded-xl border border-slate-200 outline-none focus:border-[#0A1068] focus:bg-white"
                           />
                         </div>
-
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center justify-between">
-                            <h4 className="font-black text-sm text-[#0A1068] group-hover:text-indigo-600 transition-colors">
-                              {res.name}
-                            </h4>
-                            <span className="text-amber-500 font-bold text-xs flex items-center gap-0.5">
-                              <IconStar className="w-3 h-3 text-amber-500" />
-                              <span>{res.rating}</span>
-                            </span>
-                          </div>
-                          <p className="text-xs font-semibold text-slate-500 line-clamp-1 mt-0.5">
-                            {res.description}
-                          </p>
-                          <div className="text-[11px] font-bold text-slate-400 mt-1 flex items-center gap-3">
-                            <span>{res.cuisine}</span>
-                            <span>•</span>
-                            <span className="flex items-center gap-1">
-                              <IconClock className="w-3 h-3 text-slate-400" />
-                              <span>{orderType === "Pickup" ? res.pickupTiming : res.timing}</span>
-                            </span>
-                            <span>•</span>
-                            <span className="text-[#0A1068] font-black">₹{res.price}</span>
-                          </div>
+                        <div>
+                          <label className="block text-[11px] font-black uppercase text-slate-500 mb-1">
+                            Pincode
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={editingAddressData.pincode}
+                            onChange={(e) => setEditingAddressData({ ...editingAddressData, pincode: e.target.value })}
+                            className="w-full bg-slate-50 text-xs font-bold text-[#0A1068] p-2.5 rounded-xl border border-slate-200 outline-none focus:border-[#0A1068] focus:bg-white"
+                          />
                         </div>
+                      </div>
 
+                      {/* Submit */}
+                      <div className="pt-1 flex gap-2">
                         <button
                           type="button"
-                          className="bg-[#0A1068] text-[#CCFF00] font-black text-xs px-3.5 py-1.5 rounded-xl group-hover:scale-105 transition-all flex-shrink-0"
+                          onClick={() => setIsAddressEditActive(false)}
+                          className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs transition-all cursor-pointer"
                         >
-                          View
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          disabled={isSavingAddress}
+                          className="flex-1 py-2.5 rounded-xl bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-md disabled:opacity-50"
+                        >
+                          {isSavingAddress ? (
+                            <div className="w-4 h-4 border-2 border-[#CCFF00] border-t-transparent rounded-full animate-spin" />
+                          ) : (
+                            <>
+                              <span>Save Address</span>
+                              <IconCheck className="w-3.5 h-3.5 text-[#CCFF00]" />
+                            </>
+                          )}
                         </button>
                       </div>
-                    ))}
+                    </form>
                   </div>
+                ) : (
+                  <>
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <h4 className="text-xs font-black uppercase text-slate-400 tracking-wider">
+                          Saved Addresses
+                        </h4>
+                        <button
+                          type="button"
+                          onClick={() => handleStartEditAddress()}
+                          className="text-[11px] font-black text-indigo-700 hover:text-[#0A1068] flex items-center gap-1 cursor-pointer transition-colors"
+                        >
+                          <span>+ Add Address</span>
+                        </button>
+                      </div>
 
+                      <div className="space-y-2">
+                        {userSavedAddresses.length > 0 ? (
+                          userSavedAddresses.map((addr) => (
+                            <div
+                              key={addr.id}
+                              className="p-3 rounded-2xl border border-purple-100 bg-[#FAF7FD] flex items-center justify-between gap-2"
+                            >
+                              <div className="flex items-center gap-3 min-w-0">
+                                {addr.type === "work" ? (
+                                  <IconBriefcase className="w-5 h-5 text-[#0A1068] flex-shrink-0" />
+                                ) : addr.type === "other" ? (
+                                  <IconPin className="w-5 h-5 text-[#0A1068] flex-shrink-0" />
+                                ) : (
+                                  <IconHome className="w-5 h-5 text-[#0A1068] flex-shrink-0" />
+                                )}
+                                <div className="min-w-0">
+                                  <div className="flex items-center gap-1.5">
+                                    <span className="font-black text-xs text-[#0A1068] capitalize">{addr.type}</span>
+                                    {addr.is_default && (
+                                      <span className="text-[9px] font-black bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">
+                                        DEFAULT
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="text-[11px] font-semibold text-slate-500 truncate">
+                                    {addr.flat_building ? `${addr.flat_building}, ` : ""}{addr.area_street}, {addr.city}
+                                  </div>
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => handleStartEditAddress(addr)}
+                                className="flex-shrink-0 py-1.5 px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[#0A1068] font-black text-xs flex items-center gap-1 cursor-pointer transition-all shadow-xs hover:border-[#0A1068]"
+                                title="Edit address precisely"
+                              >
+                                <IconEdit className="w-3.5 h-3.5" />
+                                <span>Edit</span>
+                              </button>
+                            </div>
+                          ))
+                        ) : (
+                          <div className="p-3 rounded-2xl border border-purple-100 bg-[#FAF7FD] flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-3 min-w-0">
+                              <IconHome className="w-5 h-5 text-[#0A1068] flex-shrink-0" />
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-1.5">
+                                  <span className="font-black text-xs text-[#0A1068]">Delivery Location</span>
+                                  <span className="text-[9px] font-black bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">
+                                    CURRENT
+                                  </span>
+                                </div>
+                                <div className="text-[11px] font-semibold text-slate-500 truncate">
+                                  {currentLocation.name}
+                                </div>
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => handleStartEditAddress()}
+                              className="flex-shrink-0 py-1.5 px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[#0A1068] font-black text-xs flex items-center gap-1 cursor-pointer transition-all shadow-xs hover:border-[#0A1068]"
+                              title="Edit address precisely"
+                            >
+                              <IconEdit className="w-3.5 h-3.5" />
+                              <span>Edit</span>
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Viral Referrals & Rewards Card */}
+                    <div className="rounded-2xl p-4 bg-gradient-to-br from-[#070CA6] via-[#0A1068] to-[#141A88] text-white space-y-2.5 border border-[#CCFF00]/30 shadow-md relative overflow-hidden">
+                      <div className="flex items-center justify-between">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#CCFF00] text-[#0A1068] text-[10px] font-black uppercase tracking-wider inline-flex items-center gap-1">
+                          <IconGift className="w-3 h-3 text-[#0A1068]" />
+                          <span>Give ₹150, Get ₹150</span>
+                        </span>
+                        <span className="text-[11px] font-bold text-[#CCFF00]">
+                          Viral Rewards
+                        </span>
+                      </div>
+                      <div>
+                        <h4 className="text-sm font-black text-white">
+                          Invite Friends &amp; Eat for Free
+                        </h4>
+                        <p className="text-xs text-white/80 mt-0.5 leading-relaxed">
+                          Friends get <span className="text-[#CCFF00] font-black">₹150 OFF</span> above ₹450, and you earn <span className="text-[#CCFF00] font-black">₹150</span> when they order!
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsProfileModalOpen(false);
+                            setIsReferralModalOpen(true);
+                          }}
+                          className="flex-1 py-2.5 px-3 rounded-xl bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] font-black text-xs flex items-center justify-center gap-1.5 transition-all shadow-xs cursor-pointer"
+                        >
+                          <IconGift className="w-3.5 h-3.5 text-[#0A1068]" />
+                          <span>View My Referral Code</span>
+                        </button>
+                        <Link
+                          href="/profile?tab=rewards"
+                          onClick={() => setIsProfileModalOpen(false)}
+                          className="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs flex items-center justify-center border border-white/20 transition-all cursor-pointer"
+                        >
+                          <span>Rewards Hub →</span>
+                        </Link>
+                      </div>
+                    </div>
+
+                    <div className="pt-2 border-t border-slate-100 space-y-2">
+                      <button
+                        type="button"
+                        onClick={() => showToast("Fasoo Gold gives you 10% cashbacks & free delivery!")}
+                        className="w-full p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 font-black text-xs flex items-center justify-between cursor-pointer"
+                      >
+                        <span className="flex items-center gap-2">
+                          <IconCrown className="w-4 h-4 text-amber-600" />
+                          <span>Fasoo Gold Membership</span>
+                        </span>
+                        <span className="text-amber-800 flex items-center gap-1">
+                          <span>Active</span>
+                          <IconArrowRight className="w-3 h-3" />
+                        </span>
+                      </button>
+                    </div>
+
+                    <Link
+                      href="/orders"
+                      onClick={() => setIsProfileModalOpen(false)}
+                      className="w-full py-3 rounded-xl bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs transition-all cursor-pointer flex items-center justify-center gap-2 shadow-md"
+                    >
+                      <IconBike className="w-4 h-4 text-[#CCFF00]" />
+                      <span>Track Orders &amp; Past Receipts</span>
+                      <IconArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+
+                    <Link
+                      href="/profile"
+                      onClick={() => setIsProfileModalOpen(false)}
+                      className="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0A1068] font-black text-xs transition-all cursor-pointer flex items-center justify-center gap-2"
+                    >
+                      <span>Manage Delivery Addresses</span>
+                      <IconArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await signOut();
+                        setIsProfileModalOpen(false);
+                        showToast("Signed out successfully. See you again soon!");
+                      }}
+                      className="w-full py-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-black text-xs transition-all cursor-pointer flex items-center justify-center gap-2"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="w-4 h-4">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                        <polyline points="16 17 21 12 16 7" />
+                        <line x1="21" y1="12" x2="9" y2="12" />
+                      </svg>
+                      <span>Sign Out of FASOO</span>
+                    </button>
+                  </>
+                )
+              ) : (
+                <div className="py-4 text-center space-y-4">
+                  <p className="text-xs text-slate-500 font-semibold leading-relaxed">
+                    Sign in to your account to track orders in real-time, view past orders, and manage saved delivery addresses.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsProfileModalOpen(false);
+                      openAuthModal("signin");
+                    }}
+                    className="w-full py-3.5 rounded-2xl bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs shadow-lg transition-all cursor-pointer active:scale-98"
+                  >
+                    Sign In or Create Account
+                  </button>
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setIsProfileModalOpen(false)}
+                className="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs transition-all cursor-pointer"
+              >
+                Close Account Panel
+              </button>
+            </div>
+
+          </div>
+        </div>
+      )}
+
+      {/* =======================================================================
+          MODAL: AVATAR PICKER MODAL (From Account Panel)
+         ======================================================================= */}
+      {isAvatarModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsAvatarModalOpen(false);
+          }}
+        >
+          <div
+            ref={avatarDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="avatar-modal-title"
+            tabIndex={-1}
+            className="bg-white rounded-[32px] w-full max-w-md overflow-hidden shadow-2xl border border-purple-100 animate-scale-up text-[#0A1068] focus:outline-none"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="p-5 bg-gradient-to-r from-[#070CA6] to-[#0A1068] text-white flex items-center justify-between">
+              <div>
+                <h2 id="avatar-modal-title" className="text-base font-black text-white">Choose Profile Picture</h2>
+                <p className="text-xs text-indigo-200 font-semibold">Select a culinary avatar or upload your photo</p>
+              </div>
+              <button
+                type="button"
+                aria-label="Close avatar picker"
+                onClick={() => setIsAvatarModalOpen(false)}
+                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer"
+              >
+                <IconClose className="w-4 h-4 text-white" />
+              </button>
+            </div>
+
+            <div className="p-6 space-y-4">
+              {avatarError && (
+                <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs font-bold text-rose-700">
+                  {avatarError}
+                </div>
+              )}
+
+              {/* Curated Gourmet Avatars */}
+              <div>
+                <label className="block text-xs font-black uppercase text-slate-500 mb-2">
+                  Select Culinary Avatar
+                </label>
+                <div className="grid grid-cols-3 gap-2.5">
+                  {GOURMET_AVATARS.map((av) => (
+                    <button
+                      key={av.id}
+                      type="button"
+                      disabled={isSavingAvatar}
+                      onClick={() => handleSelectAvatar(av.url)}
+                      className="p-3 rounded-2xl border border-slate-200 hover:border-[#0A1068] hover:bg-purple-50/50 flex flex-col items-center gap-1.5 transition-all cursor-pointer group active:scale-95"
+                    >
+                      <div className="w-12 h-12 rounded-xl overflow-hidden bg-slate-100 flex items-center justify-center text-2xl group-hover:scale-105 transition-transform">
+                        <img src={av.url} alt={av.label} className="w-full h-full object-cover" />
+                      </div>
+                      <span className="text-[11px] font-black text-slate-700 text-center leading-tight">
+                        {av.label}
+                      </span>
+                    </button>
+                  ))}
                 </div>
               </div>
-            )}
+
+              {/* Upload Own Picture */}
+              <div className="pt-2 border-t border-slate-100">
+                <label className="block text-xs font-black uppercase text-slate-500 mb-2">
+                  Or Upload From Device (Max 5MB)
+                </label>
+                <input
+                  type="file"
+                  accept="image/*"
+                  disabled={isSavingAvatar}
+                  onChange={handleFileUpload}
+                  className="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-[#0A1068] file:text-[#CCFF00] hover:file:bg-[#141A88] file:cursor-pointer cursor-pointer disabled:opacity-50"
+                />
+                {isSavingAvatar && (
+                  <div className="mt-2.5 p-2 bg-[#0A1068]/5 border border-[#0A1068]/15 rounded-xl flex items-center gap-2 text-xs font-black text-[#0A1068] animate-pulse">
+                    <svg className="animate-spin h-3.5 w-3.5 text-[#0A1068]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <span>Uploading image...</span>
+                  </div>
+                )}
+              </div>
+
+              {/* Custom Image URL */}
+              <div className="pt-2 border-t border-slate-100">
+                <label className="block text-xs font-black uppercase text-slate-500 mb-1.5">
+                  Or Enter Image URL
+                </label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="url"
+                    value={customAvatarUrl}
+                    onChange={(e) => setCustomAvatarUrl(e.target.value)}
+                    placeholder="https://example.com/avatar.jpg"
+                    className="flex-1 bg-slate-50 text-xs font-semibold p-2.5 rounded-xl border border-slate-200 outline-none focus:border-[#0A1068]"
+                  />
+                  <button
+                    type="button"
+                    disabled={!customAvatarUrl.trim() || isSavingAvatar}
+                    onClick={() => handleSelectAvatar(customAvatarUrl.trim())}
+                    className="bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs py-2.5 px-4 rounded-xl cursor-pointer disabled:opacity-50"
+                  >
+                    Apply
+                  </button>
+                </div>
+              </div>
+
+              {/* Reset Avatar Option */}
+              {getUserAvatarUrl() && (
+                <div className="pt-2 border-t border-slate-100 text-center">
+                  <button
+                    type="button"
+                    disabled={isSavingAvatar}
+                    onClick={() => handleSelectAvatar("")}
+                    className="text-xs font-bold text-rose-600 hover:text-rose-700 hover:underline cursor-pointer"
+                  >
+                    Remove profile picture (use initials)
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* =======================================================================
+          MODAL 5: SEE ALL RESTAURANTS MODAL
+         ======================================================================= */}
+      {isSeeAllModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs animate-fade-in p-4">
+          <div className="bg-white rounded-[32px] w-full max-w-2xl overflow-hidden shadow-2xl animate-scale-up flex flex-col max-h-[85vh]">
+
+            <div className="p-5 bg-gradient-to-r from-[#070CA6] to-[#0A1068] text-white flex items-center justify-between">
+              <div>
+                <h3 className="text-xl font-black">All Partner Kitchens & Restaurants</h3>
+                <p className="text-xs text-indigo-200">
+                  Showing all {allRestaurants.length} gourmet kitchens serving {currentLocation.shortName}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsSeeAllModalOpen(false)}
+                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer"
+              >
+                <IconClose className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-6 overflow-y-auto no-scrollbar space-y-3">
+              {allRestaurants.map((res) => (
+                <div
+                  key={res.id}
+                  onClick={() => {
+                    handleSelectDishWithHorizontalScroll(res, false);
+                    setIsSeeAllModalOpen(false);
+                  }}
+                  className="p-3.5 rounded-2xl border border-purple-100 hover:border-purple-300 bg-white flex items-center justify-between gap-4 cursor-pointer hover:shadow-md transition-all group"
+                >
+                  <div className="w-14 h-14 relative rounded-xl bg-[#F7F3FD] p-1 border border-purple-100 flex-shrink-0">
+                    <Image
+                      src={res.image}
+                      alt={res.name}
+                      fill
+                      sizes="56px"
+                      className="object-contain"
+                      onError={(e) => {
+                        (e.currentTarget as HTMLImageElement).src = "/assets/food-healthy-clean.png";
+                      }}
+                    />
+                  </div>
+
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between">
+                      <h4 className="font-black text-sm text-[#0A1068] group-hover:text-indigo-600 transition-colors">
+                        {res.name}
+                      </h4>
+                      <span className="text-amber-500 font-bold text-xs flex items-center gap-0.5">
+                        <IconStar className="w-3 h-3 text-amber-500" />
+                        <span>{res.rating}</span>
+                      </span>
+                    </div>
+                    <p className="text-xs font-semibold text-slate-500 line-clamp-1 mt-0.5">
+                      {res.description}
+                    </p>
+                    <div className="text-[11px] font-bold text-slate-400 mt-1 flex items-center gap-3">
+                      <span>{res.cuisine}</span>
+                      <span>•</span>
+                      <span className="flex items-center gap-1">
+                        <IconClock className="w-3 h-3 text-slate-400" />
+                        <span>{orderType === "Pickup" ? res.pickupTiming : res.timing}</span>
+                      </span>
+                      <span>•</span>
+                      <span className="text-[#0A1068] font-black">₹{res.price}</span>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="bg-[#0A1068] text-[#CCFF00] font-black text-xs px-3.5 py-1.5 rounded-xl group-hover:scale-105 transition-all flex-shrink-0"
+                  >
+                    View
+                  </button>
+                </div>
+              ))}
+            </div>
+
+          </div>
+        </div>
+      )}
 
       {/* Referral & Rewards Modal ("Give ₹150, Get ₹150") */}
       <ReferralModal

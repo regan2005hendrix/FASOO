@@ -11,6 +11,7 @@ export interface SanityDishItem {
   restaurantName: string;
   price: number;
   originalPrice?: number;
+  stockCount?: number;
   isVeg: boolean;
   badgeText: string;
   description: string;
@@ -28,6 +29,7 @@ export async function GET() {
       restaurantName,
       price,
       originalPrice,
+      stockCount,
       isVeg,
       badgeText,
       description,
@@ -63,6 +65,7 @@ export async function GET() {
         restaurantName: d.restaurantName || '',
         price: typeof d.price === 'number' ? d.price : 250,
         originalPrice: d.originalPrice,
+        stockCount: typeof d.stockCount === 'number' ? d.stockCount : 89,
         isVeg: d.isVeg !== false,
         badgeText: d.badgeText || '',
         description: d.description || '',

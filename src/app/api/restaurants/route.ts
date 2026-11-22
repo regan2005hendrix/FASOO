@@ -14,6 +14,7 @@ export interface SanityRestaurantDish {
   cuisine?: string;
   price: number;
   originalPrice?: number;
+  stockCount?: number;
   rating?: string;
   ratingCount?: string;
   timing?: string;
@@ -84,6 +85,7 @@ export async function GET() {
         category,
         price,
         originalPrice,
+        stockCount,
         isDiscountActive,
         discountStartsAt,
         discountEndsAt,
@@ -148,6 +150,7 @@ export async function GET() {
                 cuisine: item.category || r.cuisine || 'Gourmet',
                 price: typeof item.price === 'number' ? item.price : 0,
                 originalPrice: typeof item.originalPrice === 'number' ? item.originalPrice : undefined,
+                stockCount: typeof item.stockCount === 'number' ? item.stockCount : 89,
                 discountBadge: item.badgeText || undefined,
                 isVeg: Boolean(item.isVeg),
                 hasEgg: Boolean(item.hasEgg),

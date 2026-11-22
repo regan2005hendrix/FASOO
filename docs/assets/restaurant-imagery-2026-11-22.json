@@ -1,0 +1,214 @@
+{
+  "generatedAt": "2026-11-22",
+  "maxBytesExclusive": 200000,
+  "description": "Generated architectural concepts, not documentary photographs of existing restaurant premises.",
+  "restaurants": [
+    {
+      "slug": "nori-noodles",
+      "method": "built-in image generation",
+      "prompt": "Use case: photorealistic-natural. Asset: restaurant discovery card for FASOO, Nori & Noodles, an Asian ramen and dim sum bar. Create one extraordinary but physically buildable restaurant interior photograph, landscape 4:3 composition, main architectural feature centered so a square mobile crop works. A compact split-level Tokyo-inspired ramen bar wrapped in sinuous dark cedar slats, circular burnt-orange ceramic noodle counter, sculptural suspended rice-paper lanterns of varied sizes, deep indigo glazed tiles, brushed stainless open kitchen, rain-lit street window, a small occupied table far in background with unobtrusive natural patrons. Architectural magazine documentary photography, 28mm tilt-shift lens at eye level, straight verticals, realistic mixed warm pendant and cool daylight, subtle film grain, imperfect handmade ceramic and wood surfaces, restrained contrast, believable reflections, tactile lived-in detail. Spectacular distinctive architecture rather than ordinary cafe. No readable text, no branding, no watermarks, no floating architecture, no CGI gloss, no oversaturated orange-teal, no excessive plants, no distorted furniture. Full bleed image, no frame, no collage.",
+      "files": [
+        {
+          "variant": "desktop",
+          "path": "/assets/restaurants/architecture-v2/nori-noodles-desktop.webp",
+          "width": 1200,
+          "height": 900,
+          "bytes": 195390,
+          "quality": 81
+        },
+        {
+          "variant": "mobile",
+          "path": "/assets/restaurants/architecture-v2/nori-noodles-mobile.webp",
+          "width": 600,
+          "height": 600,
+          "bytes": 84678,
+          "quality": 84
+        }
+      ]
+    },
+    {
+      "slug": "si-nonnas",
+      "method": "built-in image generation",
+      "prompt": "Use case: photorealistic-natural. Create ONE full-bleed landscape 4:3 editorial architectural photograph for a FASOO restaurant card, main feature centrally framed for square mobile crop. Eye-level 28mm tilt-shift, straight verticals, physically believable construction and furniture, realistic irregular handmade textures, gentle film grain and natural exposure; the atmosphere of a photographed real restaurant rather than a glossy render. Distinctive daring but buildable design. No text, no logos, no watermark, no frame, no collage, no excessive staged perfection, no distorted furniture, no impossible reflections. Subject: Si Nonna's Neapolitan pizzeria. A spectacular vaulted terracotta brick dining room with a massive sculptural mosaic wood-fired pizza oven in the center rear, irregular creamy limewash arches, forest-green leather horseshoe booths, little worn marble tables, bentwood chairs, fluted amber glass pendants, flour-dusted working pizza bench and stacks of plates. Warm late-afternoon Mediterranean sunlight across a brick floor, understated contemporary Italian hospitality; a cook in white far back and two small groups of diners softly out of focus. No grand palace, no sterile showroom. Frame the beautiful oven and arch as memorable central focal point.",
+      "files": [
+        {
+          "variant": "desktop",
+          "path": "/assets/restaurants/architecture-v2/si-nonnas-desktop.webp",
+          "width": 1200,
+          "height": 900,
+          "bytes": 187136,
+          "quality": 78
+        },
+        {
+          "variant": "mobile",
+          "path": "/assets/restaurants/architecture-v2/si-nonnas-mobile.webp",
+          "width": 600,
+          "height": 600,
+          "bytes": 96008,
+          "quality": 84
+        }
+      ]
+    },
+    {
+      "slug": "curry-leaf",
+      "method": "built-in image generation",
+      "prompt": "Use case: photorealistic-natural. Create ONE full-bleed landscape 4:3 editorial architectural photograph for a FASOO restaurant card, main feature centrally framed for square mobile crop. Eye-level 28mm tilt-shift, straight verticals, physically believable construction and furniture, realistic irregular handmade textures, gentle film grain and natural exposure; the atmosphere of a photographed real restaurant rather than a glossy render. Distinctive daring but buildable design. No text, no logos, no watermark, no frame, no collage, no excessive staged perfection, no distorted furniture, no impossible reflections. Subject: Curry Leaf & Co., a contemporary Indian heritage kitchen. A breathtaking intimate courtyard restaurant inside a restored Indian townhouse: deep oxblood-red scalloped arches around a sunken dining court, carved dark teak colonnade, one mature frangipani tree rising through an open skylight, green marble tabletop accents, burnished brass pendant lights, cane chairs and small practical tables on worn patterned stone flooring. Central framing down the courtyard to a warmly lit kitchen. Honest plaster patina, monsoon-soft overcast daylight with warm pools of lamp light, subtle elegance, practical contemporary Indian design magazine photography. Sparse believable diners in background, no ornate fantasy palace, no excessive gold.",
+      "files": [
+        {
+          "variant": "desktop",
+          "path": "/assets/restaurants/architecture-v2/curry-leaf-desktop.webp",
+          "width": 1200,
+          "height": 900,
+          "bytes": 185592,
+          "quality": 78
+        },
+        {
+          "variant": "mobile",
+          "path": "/assets/restaurants/architecture-v2/curry-leaf-mobile.webp",
+          "width": 600,
+          "height": 600,
+          "bytes": 100272,
+          "quality": 84
+        }
+      ]
+    },
+    {
+      "slug": "smash-house",
+      "method": "built-in image generation",
+      "prompt": "Use case: photorealistic-natural. ONE full-bleed landscape 4:3 real-looking restaurant architectural photograph for a FASOO discovery card, centered composition that also crops beautifully square. Physically buildable extraordinary contemporary design, editorial travel magazine photography, eye-level 28mm tilt-shift with straight verticals, honest imperfect materials and realistic lighting, restrained color grading, fine film grain. No readable text, no logos, no watermark, no collage, no fantasy construction, no computer-render shine, no malformed furniture. The Smash House, a striking urban burger restaurant in an industrial warehouse. A curving horseshoe diner counter clad in brushed stainless steel and small red tiles, dramatic chrome ribbed ceiling following the counter curve, sculptural cherry-red pendant discs, burgundy leather swivel stools, polished concrete floor and exposed aged brick. An actual busy flat-top kitchen visible behind counter, a single tray with burger and fries in foreground, a couple of casual diners far behind. Late afternoon daylight through sawtooth warehouse skylights, warm lamps, realistic soft metal reflections, slightly worn stainless and stool leather. Strong unique architectural central composition, not a branded fast-food chain.",
+      "files": [
+        {
+          "variant": "desktop",
+          "path": "/assets/restaurants/architecture-v2/smash-house-desktop.webp",
+          "width": 1200,
+          "height": 900,
+          "bytes": 188030,
+          "quality": 78
+        },
+        {
+          "variant": "mobile",
+          "path": "/assets/restaurants/architecture-v2/smash-house-mobile.webp",
+          "width": 600,
+          "height": 600,
+          "bytes": 91360,
+          "quality": 84
+        }
+      ]
+    },
+    {
+      "slug": "green-bowl",
+      "method": "built-in image generation",
+      "prompt": "Use case: photorealistic-natural. ONE full-bleed landscape 4:3 real-looking restaurant architectural photograph for a FASOO discovery card, centered composition that also crops beautifully square. Physically buildable extraordinary contemporary design, editorial travel magazine photography, eye-level 28mm tilt-shift with straight verticals, honest imperfect materials and realistic lighting, restrained color grading, fine film grain. No readable text, no logos, no watermark, no collage, no fantasy construction, no computer-render shine, no malformed furniture. Green Theory Salads, an exceptional botanical wellness restaurant inside a converted glass conservatory. A curving pale-green terrazzo salad counter, tall ribbed glass partitions, a graceful branching timber lattice ceiling supporting real glass skylights, travertine tables, simple woven chairs, ONE large olive tree as focal point integrated into a central planter bench. Real fresh produce visible in a practical refrigerated display, subtle herb planters, clean yet lived-in materials. Beautiful soft morning daylight and restrained fresh sage greens, warm stone and natural timber, no jungle or excessive hanging plants. A quietly occupied table in the background. Refined, daring, airy architecture photographed honestly.",
+      "files": [
+        {
+          "variant": "desktop",
+          "path": "/assets/restaurants/architecture-v2/green-bowl-desktop.webp",
+          "width": 1200,
+          "height": 900,
+          "bytes": 199948,
+          "quality": 69
+        },
+        {
+          "variant": "mobile",
+          "path": "/assets/restaurants/architecture-v2/green-bowl-mobile.webp",
+          "width": 600,
+          "height": 600,
+          "bytes": 113174,
+          "quality": 84
+        }
+      ]
+    },
+    {
+      "slug": "dolce-crumb",
+      "method": "built-in image generation",
+      "prompt": "Use case: photorealistic-natural. ONE full-bleed 4:3 landscape architectural photograph for a FASOO restaurant discovery card, with main design feature centered for a square thumbnail. Photograph an extraordinary physically plausible real interior, eye-level 28mm tilt-shift, straight verticals, natural variation and wear in surfaces, subtle film grain, measured realistic exposure, no CGI gloss. No readable lettering, logos, watermark, collage, frame, fantasy shapes or malformed furniture. Dolce & Crumb Bakery, a remarkable contemporary Parisian-inspired patisserie. A long undulating display counter with a carved ivory travertine base and genuine clear glass holding a modest selection of individual pastries, sculptural pleated butter-yellow ceiling canopy made of curved plaster, deep burgundy marble niches, soft lilac velvet banquettes, bentwood chairs, warm polished brass details. Central view toward a round pastry preparation window, soft diffused daylight through tall arched street-facing windows, warm cream and plum palette, lived-in artisanal surfaces and a few loose crumbs on a far workbench. Sophisticated playful bakery architecture, appetizing natural elegance, absolutely no pink cartoon candy-shop look.",
+      "files": [
+        {
+          "variant": "desktop",
+          "path": "/assets/restaurants/architecture-v2/dolce-crumb-desktop.webp",
+          "width": 1200,
+          "height": 900,
+          "bytes": 185016,
+          "quality": 81
+        },
+        {
+          "variant": "mobile",
+          "path": "/assets/restaurants/architecture-v2/dolce-crumb-mobile.webp",
+          "width": 600,
+          "height": 600,
+          "bytes": 76884,
+          "quality": 84
+        }
+      ]
+    },
+    {
+      "slug": "pasta-bar",
+      "method": "built-in image generation",
+      "prompt": "Use case: photorealistic-natural. ONE full-bleed 4:3 landscape architectural photograph for a FASOO restaurant discovery card, with main design feature centered for a square thumbnail. Photograph an extraordinary physically plausible real interior, eye-level 28mm tilt-shift, straight verticals, natural variation and wear in surfaces, subtle film grain, measured realistic exposure, no CGI gloss. No readable lettering, logos, watermark, collage, frame, fantasy shapes or malformed furniture. Pastificio & Co., a bold artisanal fresh-pasta restaurant and workshop. A stunning small dining room with an oversized sculptural cobalt-blue tiled arch framing the open pasta kitchen, long butter-yellow stone communal table in foreground, terracotta fluted walls, bent tubular chrome chairs with olive upholstery, orderly racks of fresh hand-made pasta in the far kitchen, a staff member rolling pasta behind a glass partition. High side windows cast gentle late-afternoon light, intimate pools from small paper lanterns. Contemporary Italian design with real tactile clay, timber and brushed metal, tasteful but unexpected blue-yellow contrast, editorial documentary architecture photograph, no staged food mountain or giant fake pasta sculpture.",
+      "files": [
+        {
+          "variant": "desktop",
+          "path": "/assets/restaurants/architecture-v2/pasta-bar-desktop.webp",
+          "width": 1200,
+          "height": 900,
+          "bytes": 177404,
+          "quality": 84
+        },
+        {
+          "variant": "mobile",
+          "path": "/assets/restaurants/architecture-v2/pasta-bar-mobile.webp",
+          "width": 600,
+          "height": 600,
+          "bytes": 67148,
+          "quality": 84
+        }
+      ]
+    },
+    {
+      "slug": "behrouz-biryani",
+      "method": "built-in image generation",
+      "prompt": "Use case: photorealistic-natural. ONE full-bleed landscape 4:3 editorial restaurant interior photograph for a FASOO card, central focal point retained in square mobile crop. Spectacular but physically buildable design captured like a real travel magazine shoot. Eye-level 28mm tilt-shift, straight architectural lines, believable textures with imperfections and natural patina, realistic balanced lighting, gentle grain. No readable text, branding, watermarks, collage, border, science fiction, AI gloss, impossible reflections or malformed furniture. Royal Biryani House: an intimate contemporary Mughal-inspired biryani dining room, dramatic deep peacock-blue arched alcoves, hand-cut warm sandstone screens, a circular central banquette upholstered in dark emerald velvet, beautiful pierced brass pendants hanging at practical heights, rose-toned stone floor and a dark wood open kitchen with copper handi pots at rear. A luminous frosted skylight above the banquette gives soft natural light through delicate geometric shadow, restrained brass accents rather than excessive gold. A few real earthenware serving pots on a set table, two diners in a distant alcove, extraordinary understated Indian heritage architecture, fine photographic detail rather than a fantasy palace.",
+      "files": [
+        {
+          "variant": "desktop",
+          "path": "/assets/restaurants/architecture-v2/behrouz-biryani-desktop.webp",
+          "width": 1200,
+          "height": 900,
+          "bytes": 181254,
+          "quality": 78
+        },
+        {
+          "variant": "mobile",
+          "path": "/assets/restaurants/architecture-v2/behrouz-biryani-mobile.webp",
+          "width": 600,
+          "height": 600,
+          "bytes": 88518,
+          "quality": 84
+        }
+      ]
+    },
+    {
+      "slug": "cold-bar-beverages",
+      "method": "built-in image generation",
+      "prompt": "Use case: photorealistic-natural. ONE full-bleed landscape 4:3 editorial restaurant interior photograph for a FASOO card, central focal point retained in square mobile crop. Spectacular but physically buildable design captured like a real travel magazine shoot. Eye-level 28mm tilt-shift, straight architectural lines, believable textures with imperfections and natural patina, realistic balanced lighting, gentle grain. No readable text, branding, watermarks, collage, border, science fiction, AI gloss, impossible reflections or malformed furniture. The Chilled Drink Bar, a surprising futuristic-retro botanical cooler and cold brew cafe. A circular emerald-green ribbed glass beverage bar around a central brushed-steel cold brew tower, warm caramel cork walls, pale icy-blue terrazzo floor, bold translucent amber disc pendants and a sculptural softly curving brushed aluminum ceiling. Small stainless cafe tables and curved blue upholstered stools, an honest refrigerated display with cut citrus and a few bottled juices, dappled daylight through a street window with subtle rain, low realistic reflections, physically plausible innovative small hospitality design. Unexpected but restrained green-blue-amber palette, naturally lived-in with a barista in the distant background. No alcohol branding, no giant glowing neon signs, no oversaturated cyberpunk.",
+      "files": [
+        {
+          "variant": "desktop",
+          "path": "/assets/restaurants/architecture-v2/cold-bar-beverages-desktop.webp",
+          "width": 1200,
+          "height": 900,
+          "bytes": 199694,
+          "quality": 75
+        },
+        {
+          "variant": "mobile",
+          "path": "/assets/restaurants/architecture-v2/cold-bar-beverages-mobile.webp",
+          "width": 600,
+          "height": 600,
+          "bytes": 99900,
+          "quality": 84
+        }
+      ]
+    }
+  ]
+}

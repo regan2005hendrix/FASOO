@@ -443,8 +443,8 @@ const allRestaurants: FoodItem[] = [
     hasOffer: false,
     tagType: "popular",
     tagLabel: "Popular near you",
-    image: "/assets/restaurants/nori-noodles-desktop.webp",
-    mobileImage: "/assets/restaurants/nori-noodles-mobile.webp",
+    image: "/assets/restaurants/architecture-v2/nori-noodles-desktop.webp",
+    mobileImage: "/assets/restaurants/architecture-v2/nori-noodles-mobile.webp",
     isVeg: true,
     hasEgg: false,
     description: "Contemporary Tokyo craft ramen & dim sum bar serving hand-pulled noodles and slow-simmered rich broths.",
@@ -464,8 +464,8 @@ const allRestaurants: FoodItem[] = [
     pickupTiming: "20–25 min",
     discountBadge: "20% off",
     hasOffer: true,
-    image: "/assets/restaurants/si-nonnas-desktop.webp",
-    mobileImage: "/assets/restaurants/si-nonnas-mobile.webp",
+    image: "/assets/restaurants/architecture-v2/si-nonnas-desktop.webp",
+    mobileImage: "/assets/restaurants/architecture-v2/si-nonnas-mobile.webp",
     isVeg: true,
     hasEgg: false,
     description: "Authentic artisanal Neapolitan pizzeria crafting 48-hour fermented sourdough crusts in traditional stone ovens.",
@@ -485,8 +485,8 @@ const allRestaurants: FoodItem[] = [
     pickupTiming: "10–15 min",
     discountBadge: "40% off",
     hasOffer: true,
-    image: "/assets/restaurants/curry-leaf-desktop.webp",
-    mobileImage: "/assets/restaurants/curry-leaf-mobile.webp",
+    image: "/assets/restaurants/architecture-v2/curry-leaf-desktop.webp",
+    mobileImage: "/assets/restaurants/architecture-v2/curry-leaf-mobile.webp",
     isVeg: true,
     hasEgg: false,
     description: "Royal Indian heritage kitchen known for charcoal-simmered malai gravies, slow-cooked dal, and tandoori naans.",
@@ -508,8 +508,8 @@ const allRestaurants: FoodItem[] = [
     hasOffer: true,
     tagType: "popular",
     tagLabel: "Popular near you",
-    image: "/assets/restaurants/smash-house-desktop.webp",
-    mobileImage: "/assets/restaurants/smash-house-mobile.webp",
+    image: "/assets/restaurants/architecture-v2/smash-house-desktop.webp",
+    mobileImage: "/assets/restaurants/architecture-v2/smash-house-mobile.webp",
     isVeg: false,
     hasEgg: true,
     description: "Urban craft burger joint specializing in crispy lacy-edge smashed patties, molten cheddar, and toasted brioche.",
@@ -531,8 +531,8 @@ const allRestaurants: FoodItem[] = [
     hasOffer: false,
     tagType: "popular",
     tagLabel: "Popular near you",
-    image: "/assets/restaurants/green-bowl-desktop.webp",
-    mobileImage: "/assets/restaurants/green-bowl-mobile.webp",
+    image: "/assets/restaurants/architecture-v2/green-bowl-desktop.webp",
+    mobileImage: "/assets/restaurants/architecture-v2/green-bowl-mobile.webp",
     isVeg: true,
     hasEgg: false,
     description: "Clean botanic salad bar & wellness kitchen crafting vibrant superfood bowls, organic quinoa, and fresh greens.",
@@ -552,8 +552,8 @@ const allRestaurants: FoodItem[] = [
     pickupTiming: "10–15 min",
     discountBadge: "15% off",
     hasOffer: true,
-    image: "/assets/restaurants/dolce-crumb-desktop.webp",
-    mobileImage: "/assets/restaurants/dolce-crumb-mobile.webp",
+    image: "/assets/restaurants/architecture-v2/dolce-crumb-desktop.webp",
+    mobileImage: "/assets/restaurants/architecture-v2/dolce-crumb-mobile.webp",
     isVeg: true,
     hasEgg: false,
     description: "Boutique Parisian patisserie and dessert studio creating velvety New York cheesecakes and warm dark lava cakes.",
@@ -573,8 +573,8 @@ const allRestaurants: FoodItem[] = [
     pickupTiming: "10–15 min",
     discountBadge: "25% off",
     hasOffer: true,
-    image: "/assets/restaurants/pasta-bar-desktop.webp",
-    mobileImage: "/assets/restaurants/pasta-bar-mobile.webp",
+    image: "/assets/restaurants/architecture-v2/pasta-bar-desktop.webp",
+    mobileImage: "/assets/restaurants/architecture-v2/pasta-bar-mobile.webp",
     isVeg: true,
     hasEgg: false,
     description: "Artisanal handmade fresh pasta laboratory serving bronze-extruded fettuccine, slow-cooked pomodoro, and truffle alfredo.",
@@ -594,8 +594,8 @@ const allRestaurants: FoodItem[] = [
     pickupTiming: "15–20 min",
     discountBadge: "30% off",
     hasOffer: true,
-    image: "/assets/restaurants/behrouz-biryani-desktop.webp",
-    mobileImage: "/assets/restaurants/behrouz-biryani-mobile.webp",
+    image: "/assets/restaurants/architecture-v2/behrouz-biryani-desktop.webp",
+    mobileImage: "/assets/restaurants/architecture-v2/behrouz-biryani-mobile.webp",
     isVeg: false,
     hasEgg: true,
     description: "Imperial Mughal royal banquet house slow-cooking fragrant long-grain basmati biryanis with saffron and royal spices.",
@@ -618,8 +618,8 @@ const allRestaurants: FoodItem[] = [
     discountBadge: "Special ₹1 Offer",
     tagType: "popular",
     tagLabel: "₹1 Special Offer",
-    image: "/assets/restaurants/cold-bar-beverages-desktop.webp",
-    mobileImage: "/assets/restaurants/cold-bar-beverages-mobile.webp",
+    image: "/assets/restaurants/architecture-v2/cold-bar-beverages-desktop.webp",
+    mobileImage: "/assets/restaurants/architecture-v2/cold-bar-beverages-mobile.webp",
     isVeg: true,
     hasEgg: false,
     description: "Craft cold beverage & botanical cooler lounge serving fresh fruit smoothies, zesty mojitos, and roasted cold brews.",
@@ -3853,7 +3853,7 @@ export default function HomePage({
                           decoding="async"
                           className="object-cover rounded-[16px] group-hover:scale-105 transition-transform"
                           onError={(e) => {
-                            (e.currentTarget as HTMLImageElement).src = "/assets/restaurants/nori-noodles-mobile.webp";
+                            (e.currentTarget as HTMLImageElement).src = "/assets/restaurants/architecture-v2/nori-noodles-mobile.webp";
                           }}
                         />
                       )}
@@ -4192,7 +4192,7 @@ export default function HomePage({
                           decoding="async"
                           className="object-cover group-hover:scale-105 transition-transform"
                           onError={(e) => {
-                            (e.currentTarget as HTMLImageElement).src = "/assets/restaurants/nori-noodles-desktop.webp";
+                            (e.currentTarget as HTMLImageElement).src = "/assets/restaurants/architecture-v2/nori-noodles-desktop.webp";
                           }}
                         />
                       )}

@@ -1,0 +1,468 @@
+{
+  "projectId": "u8dyl1k7",
+  "dataset": "production",
+  "published": true,
+  "restaurants": [
+    {
+      "id": "M4zPhwZu6zSjnnPLuo25m4",
+      "slug": "nori-noodles",
+      "name": "Nori & Noodles",
+      "previous": {
+        "image": {
+          "_type": "image",
+          "asset": {
+            "_ref": "image-c195a8fad972683f422bac15d7887de7f892f19f-600x450-webp",
+            "_type": "reference"
+          }
+        },
+        "mobileImage": {
+          "_type": "image",
+          "asset": {
+            "_ref": "image-502031f0609fe745387894399ccde9b0f4b81aa7-250x250-webp",
+            "_type": "reference"
+          }
+        }
+      },
+      "replacement": {
+        "image": {
+          "_type": "image",
+          "asset": {
+            "_type": "reference",
+            "_ref": "image-111818beccaa96cb0ee4dc7034cefa0ab9059f92-1200x900-webp"
+          }
+        },
+        "mobileImage": {
+          "_type": "image",
+          "asset": {
+            "_type": "reference",
+            "_ref": "image-34d0c9eb18e89503efaf59c81a07594931ce2ef2-600x600-webp"
+          }
+        }
+      }
+    },
+    {
+      "id": "M4zPhwZu6zSjnnPLuo2NKU",
+      "slug": "smash-patty",
+      "name": "The Smash House",
+      "previous": {
+        "image": {
+          "_type": "image",
+          "asset": {
+            "_ref": "image-5f6373bb33a3bda863f0f704e962118a08a546be-600x450-webp",
+            "_type": "reference"
+          }
+        },
+        "mobileImage": {
+          "_type": "image",
+          "asset": {
+            "_ref": "image-c410c8c67fde8cfa0135710760854760183f40e6-250x250-webp",
+            "_type": "reference"
+          }
+        }
+      },
+      "replacement": {
+        "image": {
+          "_type": "image",
+          "asset": {
+            "_type": "reference",
+            "_ref": "image-147afb52fe10891fa2e69f3b8291aa0faf0ab80a-1200x900-webp"
+          }
+        },
+        "mobileImage": {
+          "_type": "image",
+          "asset": {
+            "_type": "reference",
+            "_ref": "image-0dab7fc573e137a52f9a7c481d657d79361d9504-600x600-webp"
+          }
+        }
+      }
+    },
+    {
+      "id": "M4zPhwZu6zSjnnPLuo2QDG",
+      "slug": "green-bowl",
+      "name": "Green Theory Salads",
+      "previous": {
+        "image": {
+          "_type": "image",
+          "asset": {
+            "_ref": "image-878cbd3a1bbb2db75961b55add305d074438f273-600x450-webp",
+            "_type": "reference"
+          }
+        },
+        "mobileImage": {
+          "_type": "image",
+          "asset": {
+            "_ref": "image-e6244aaa4a573c12455aecc9a651b23b96ea78dd-250x250-webp",
+            "_type": "reference"
+          }
+        }
+      },
+      "replacement": {
+        "image": {
+          "_type": "image",
+          "asset": {
+            "_type": "reference",
+            "_ref": "image-aa0e9bee59c70036ca9b014f25da75c9535ad4d7-1200x900-webp"
+          }
+        },
+        "mobileImage": {
+          "_type": "image",
+          "asset": {
+            "_type": "reference",
+            "_ref": "image-0d27ea56a76f77d3c977bca45b2c0d966f0ac88a-600x600-webp"
+          }
+        }
+      }
+    },
+    {
+      "id": "M4zPhwZu6zSjnnPLuo2Tm6",
+      "slug": "pasta-bar",
+      "name": "Pastificio & Co.",
+      "previous": {
+        "image": {
+          "_type": "image",
+          "asset": {
+            "_ref": "image-3577c27c14122233ae49589023aa90f42f98e506-600x450-webp",
+            "_type": "reference"
+          }
+        },
+        "mobileImage": {
+          "_type": "image",
+          "asset": {
+            "_ref": "image-7ef1834e8d72860593611974163974a65e1acb24-250x250-webp",
+            "_type": "reference"
+          }
+        }
+      },
+      "replacement": {
+        "image": {
+          "_type": "image",
+          "asset": {
+            "_type": "reference",
+            "_ref": "image-597e6c1943cd45f14361dbeb1348bfaca2db6f7c-1200x900-webp"
+          }
+        },
+        "mobileImage": {
+          "_type": "image",
+          "asset": {
+            "_type": "reference",
+            "_ref": "image-b5c3cabbb311321d454caeb9d2d8a615070827b1-600x600-webp"
+          }
+        }
+      }
+    },
+    {
+      "id": "M4zPhwZu6zSjnnPLuo2XAQ",
+      "slug": "behrouz-biryani",
+      "name": "Royal Biryani House",
+      "previous": {
+        "image": {
+          "_type": "image",
+          "asset": {
+            "_ref": "image-7f1136717c34e42c4e70b0f5b0be644c62db130b-600x450-webp",
+            "_type": "reference"
+          }
+        },
+        "mobileImage": {
+          "_type": "image",
+          "asset": {
+            "_ref": "image-c4e81e462c36f3845b706c0916c492ad4e3937a3-250x250-webp",
+            "_type": "reference"
+          }
+        }
+      },
+      "replacement": {
+        "image": {
+          "_type": "image",
+          "asset": {
+            "_type": "reference",
+            "_ref": "image-5614e4be7263dbda6f6ddc985468d04994c49d70-1200x900-webp"
+          }
+        },
+        "mobileImage": {
+          "_type": "image",
+          "asset": {
+            "_type": "reference",
+            "_ref": "image-0664c3e708fc867458aee4bc985a69ca7d712802-600x600-webp"
+          }
+        }
+      }
+    },
+    {
+      "id": "R3OZq2WDc6idwD1MMBHGrp",
+      "slug": "si-nonnas",
+      "name": "Si Nonna's",
+      "previous": {
+        "image": {
+          "_type": "image",
+          "asset": {
+            "_ref": "image-567de497c7b479d9bf549ee6dee1108cd477cf11-600x450-webp",
+            "_type": "reference"
+          }
+        },
+        "mobileImage": {
+          "_type": "image",
+          "asset": {
+            "_ref": "image-1809f8e729680a0a400c84af3a1970f686225c92-250x250-webp",
+            "_type": "reference"
+          }
+        }
+      },
+      "replacement": {
+        "image": {
+          "_type": "image",
+          "asset": {
+            "_type": "reference",
+            "_ref": "image-8410d5ae1aa2ee8a8fa0c87038d9423582554325-1200x900-webp"
+          }
+        },
+        "mobileImage": {
+          "_type": "image",
+          "asset": {
+            "_type": "reference",
+            "_ref": "image-6b7632426a35533932368211cca4e2dd2f8345f8-600x600-webp"
+          }
+        }
+      }
+    },
+    {
+      "id": "R3OZq2WDc6idwD1MMBHUVx",
+      "slug": "cold-bar-beverages",
+      "name": "The Chilled Drink Bar",
+      "previous": {
+        "image": {
+          "_type": "image",
+          "asset": {
+            "_ref": "image-57c38596b6578f730627add622be68643e8f3246-600x450-webp",
+            "_type": "reference"
+          }
+        },
+        "mobileImage": {
+          "_type": "image",
+          "asset": {
+            "_ref": "image-dc6351d269531984fcf55611e76231a2506003f8-250x250-webp",
+            "_type": "reference"
+          }
+        }
+      },
+      "replacement": {
+        "image": {
+          "_type": "image",
+          "asset": {
+            "_type": "reference",
+            "_ref": "image-84ade577d3a25942b3332542c03b6cea33ca1097-1200x900-webp"
+          }
+        },
+        "mobileImage": {
+          "_type": "image",
+          "asset": {
+            "_type": "reference",
+            "_ref": "image-5186cb846002847db202ddd7c7a94391013a5985-600x600-webp"
+          }
+        }
+      }
+    },
+    {
+      "id": "ohUOyB93Df4YPAxi7kewH6",
+      "slug": "curry-leaf",
+      "name": "Curry Leaf & Co.",
+      "previous": {
+        "image": {
+          "_type": "image",
+          "asset": {
+            "_ref": "image-ba67e3a898a9ce2edbd88b14e9d9337cfb067cb0-600x450-webp",
+            "_type": "reference"
+          }
+        },
+        "mobileImage": {
+          "_type": "image",
+          "asset": {
+            "_ref": "image-5c733ab2589bb75882f27b798be17416da045981-250x250-webp",
+            "_type": "reference"
+          }
+        }
+      },
+      "replacement": {
+        "image": {
+          "_type": "image",
+          "asset": {
+            "_type": "reference",
+            "_ref": "image-6981785dd871b848133ad10adfa7013c3ade50e3-1200x900-webp"
+          }
+        },
+        "mobileImage": {
+          "_type": "image",
+          "asset": {
+            "_type": "reference",
+            "_ref": "image-c06ed60e9ba317b6399b4c142a7f89e62d7a1214-600x600-webp"
+          }
+        }
+      }
+    },
+    {
+      "id": "ohUOyB93Df4YPAxi7key7v",
+      "slug": "dolce-cheesecake",
+      "name": "Dolce & Crumb Bakery",
+      "previous": {
+        "image": {
+          "_type": "image",
+          "asset": {
+            "_ref": "image-b622216335c5a50df91cb0d8e2dc2564be40e640-600x450-webp",
+            "_type": "reference"
+          }
+        },
+        "mobileImage": {
+          "_type": "image",
+          "asset": {
+            "_ref": "image-c54ca49dcc80ba6af246dd30273ebd96ea43ea35-250x250-webp",
+            "_type": "reference"
+          }
+        }
+      },
+      "replacement": {
+        "image": {
+          "_type": "image",
+          "asset": {
+            "_type": "reference",
+            "_ref": "image-56fead47a79311de1346e1849901b8a5a7f1c2c9-1200x900-webp"
+          }
+        },
+        "mobileImage": {
+          "_type": "image",
+          "asset": {
+            "_type": "reference",
+            "_ref": "image-a0976849b3d5564669c8a2491f98c6eb4d3734a7-600x600-webp"
+          }
+        }
+      }
+    }
+  ],
+  "assets": [
+    {
+      "slug": "nori-noodles",
+      "variant": "mobile",
+      "assetId": "image-34d0c9eb18e89503efaf59c81a07594931ce2ef2-600x600-webp",
+      "url": "https://cdn.sanity.io/images/u8dyl1k7/production/34d0c9eb18e89503efaf59c81a07594931ce2ef2-600x600.webp",
+      "bytes": 84678
+    },
+    {
+      "slug": "nori-noodles",
+      "variant": "desktop",
+      "assetId": "image-111818beccaa96cb0ee4dc7034cefa0ab9059f92-1200x900-webp",
+      "url": "https://cdn.sanity.io/images/u8dyl1k7/production/111818beccaa96cb0ee4dc7034cefa0ab9059f92-1200x900.webp",
+      "bytes": 195390
+    },
+    {
+      "slug": "si-nonnas",
+      "variant": "desktop",
+      "assetId": "image-8410d5ae1aa2ee8a8fa0c87038d9423582554325-1200x900-webp",
+      "url": "https://cdn.sanity.io/images/u8dyl1k7/production/8410d5ae1aa2ee8a8fa0c87038d9423582554325-1200x900.webp",
+      "bytes": 187136
+    },
+    {
+      "slug": "si-nonnas",
+      "variant": "mobile",
+      "assetId": "image-6b7632426a35533932368211cca4e2dd2f8345f8-600x600-webp",
+      "url": "https://cdn.sanity.io/images/u8dyl1k7/production/6b7632426a35533932368211cca4e2dd2f8345f8-600x600.webp",
+      "bytes": 96008
+    },
+    {
+      "slug": "curry-leaf",
+      "variant": "desktop",
+      "assetId": "image-6981785dd871b848133ad10adfa7013c3ade50e3-1200x900-webp",
+      "url": "https://cdn.sanity.io/images/u8dyl1k7/production/6981785dd871b848133ad10adfa7013c3ade50e3-1200x900.webp",
+      "bytes": 185592
+    },
+    {
+      "slug": "curry-leaf",
+      "variant": "mobile",
+      "assetId": "image-c06ed60e9ba317b6399b4c142a7f89e62d7a1214-600x600-webp",
+      "url": "https://cdn.sanity.io/images/u8dyl1k7/production/c06ed60e9ba317b6399b4c142a7f89e62d7a1214-600x600.webp",
+      "bytes": 100272
+    },
+    {
+      "slug": "smash-house",
+      "variant": "desktop",
+      "assetId": "image-147afb52fe10891fa2e69f3b8291aa0faf0ab80a-1200x900-webp",
+      "url": "https://cdn.sanity.io/images/u8dyl1k7/production/147afb52fe10891fa2e69f3b8291aa0faf0ab80a-1200x900.webp",
+      "bytes": 188030
+    },
+    {
+      "slug": "smash-house",
+      "variant": "mobile",
+      "assetId": "image-0dab7fc573e137a52f9a7c481d657d79361d9504-600x600-webp",
+      "url": "https://cdn.sanity.io/images/u8dyl1k7/production/0dab7fc573e137a52f9a7c481d657d79361d9504-600x600.webp",
+      "bytes": 91360
+    },
+    {
+      "slug": "green-bowl",
+      "variant": "desktop",
+      "assetId": "image-aa0e9bee59c70036ca9b014f25da75c9535ad4d7-1200x900-webp",
+      "url": "https://cdn.sanity.io/images/u8dyl1k7/production/aa0e9bee59c70036ca9b014f25da75c9535ad4d7-1200x900.webp",
+      "bytes": 199948
+    },
+    {
+      "slug": "dolce-crumb",
+      "variant": "mobile",
+      "assetId": "image-a0976849b3d5564669c8a2491f98c6eb4d3734a7-600x600-webp",
+      "url": "https://cdn.sanity.io/images/u8dyl1k7/production/a0976849b3d5564669c8a2491f98c6eb4d3734a7-600x600.webp",
+      "bytes": 76884
+    },
+    {
+      "slug": "green-bowl",
+      "variant": "mobile",
+      "assetId": "image-0d27ea56a76f77d3c977bca45b2c0d966f0ac88a-600x600-webp",
+      "url": "https://cdn.sanity.io/images/u8dyl1k7/production/0d27ea56a76f77d3c977bca45b2c0d966f0ac88a-600x600.webp",
+      "bytes": 113174
+    },
+    {
+      "slug": "dolce-crumb",
+      "variant": "desktop",
+      "assetId": "image-56fead47a79311de1346e1849901b8a5a7f1c2c9-1200x900-webp",
+      "url": "https://cdn.sanity.io/images/u8dyl1k7/production/56fead47a79311de1346e1849901b8a5a7f1c2c9-1200x900.webp",
+      "bytes": 185016
+    },
+    {
+      "slug": "pasta-bar",
+      "variant": "mobile",
+      "assetId": "image-b5c3cabbb311321d454caeb9d2d8a615070827b1-600x600-webp",
+      "url": "https://cdn.sanity.io/images/u8dyl1k7/production/b5c3cabbb311321d454caeb9d2d8a615070827b1-600x600.webp",
+      "bytes": 67148
+    },
+    {
+      "slug": "pasta-bar",
+      "variant": "desktop",
+      "assetId": "image-597e6c1943cd45f14361dbeb1348bfaca2db6f7c-1200x900-webp",
+      "url": "https://cdn.sanity.io/images/u8dyl1k7/production/597e6c1943cd45f14361dbeb1348bfaca2db6f7c-1200x900.webp",
+      "bytes": 177404
+    },
+    {
+      "slug": "behrouz-biryani",
+      "variant": "desktop",
+      "assetId": "image-5614e4be7263dbda6f6ddc985468d04994c49d70-1200x900-webp",
+      "url": "https://cdn.sanity.io/images/u8dyl1k7/production/5614e4be7263dbda6f6ddc985468d04994c49d70-1200x900.webp",
+      "bytes": 181254
+    },
+    {
+      "slug": "behrouz-biryani",
+      "variant": "mobile",
+      "assetId": "image-0664c3e708fc867458aee4bc985a69ca7d712802-600x600-webp",
+      "url": "https://cdn.sanity.io/images/u8dyl1k7/production/0664c3e708fc867458aee4bc985a69ca7d712802-600x600.webp",
+      "bytes": 88518
+    },
+    {
+      "slug": "cold-bar-beverages",
+      "variant": "mobile",
+      "assetId": "image-5186cb846002847db202ddd7c7a94391013a5985-600x600-webp",
+      "url": "https://cdn.sanity.io/images/u8dyl1k7/production/5186cb846002847db202ddd7c7a94391013a5985-600x600.webp",
+      "bytes": 99900
+    },
+    {
+      "slug": "cold-bar-beverages",
+      "variant": "desktop",
+      "assetId": "image-84ade577d3a25942b3332542c03b6cea33ca1097-1200x900-webp",
+      "url": "https://cdn.sanity.io/images/u8dyl1k7/production/84ade577d3a25942b3332542c03b6cea33ca1097-1200x900.webp",
+      "bytes": 199694
+    }
+  ]
+}

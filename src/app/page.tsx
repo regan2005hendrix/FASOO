@@ -379,6 +379,43 @@ export interface FoodItem {
   menuItems?: FoodItem[];
 }
 
+const dishSpecificImageById: Record<string, string> = {
+  "smash-house-1": "/assets/dish-peri-peri-fries.webp",
+  "cold-bar-thumbs-up": "/assets/dish-chilled-cola.webp",
+  "foodItem-cold-bar-thumbs-up": "/assets/dish-chilled-cola.webp",
+};
+
+const dishSpecificImageByTitle: Record<string, string> = {
+  "peri-peri-loaded-saucy-fries": "/assets/dish-peri-peri-fries.webp",
+  "saucy-fries": "/assets/dish-peri-peri-fries.webp",
+  "thums-up-coke": "/assets/dish-chilled-cola.webp",
+  "thums-up-coke-chilled": "/assets/dish-chilled-cola.webp",
+};
+
+function getDishImageSource(
+  dish: {
+    id?: string;
+    dishId?: string;
+    dishTitle?: string;
+    name?: string;
+    mobileImageUrl?: string;
+    mobileImage?: string;
+    imageUrl?: string;
+    image?: string;
+  },
+  mobile = false,
+) {
+  const idImage = (dish.id && dishSpecificImageById[dish.id]) || (dish.dishId && dishSpecificImageById[dish.dishId]);
+  const title = (dish.dishTitle || dish.name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  const titleImage = dishSpecificImageByTitle[title.replace(/-+$/g, "")];
+
+  // Known dish photos take priority over restaurant-level Sanity images. This
+  // keeps product identity correct even when the CMS record reuses a cover photo.
+  if (idImage || titleImage) return idImage || titleImage;
+
+  return (mobile && (dish.mobileImageUrl || dish.mobileImage)) || dish.imageUrl || dish.image || "/assets/food-pizza-clean.png";
+}
+
 export interface Category {
   id: string;
   label: string;
@@ -826,7 +863,7 @@ const restaurantMenus: Record<string, FoodItem[]> = {
       ratingCount: "4K+",
       timing: "15–20 min",
       deliveryFee: "₹0 delivery",
-      image: "/assets/food-burger-clean.png",
+      image: "/assets/dish-peri-peri-fries.webp",
       isVeg: true,
       description: "Crispy French Fries, Loads of Cheese, Yum! Qty: 154 gms Sugar: 3 gms Sodium: 555 mg.",
       ingredients: ["Crispy potato fries", "Molten cheese sauce", "Peri peri spice blend", "Spring onion"],
@@ -1172,7 +1209,7 @@ const restaurantMenus: Record<string, FoodItem[]> = {
       ratingCount: "2.4K+",
       timing: "10–15 min",
       deliveryFee: "₹0 delivery",
-      image: "/assets/food-colddrinks-clean.png",
+      image: "/assets/dish-chilled-cola.webp",
       isVeg: true,
       hasEgg: false,
       description: "Crisp, bold, ice-cold fizzy Thums Up Coke. Specially priced at ₹1 for real payment verification and live order testing.",
@@ -2597,8 +2634,8 @@ export default function HomePage({
           deliveryFee: dish.deliveryFee || rest.deliveryFee || '₹0 delivery',
           discountBadge: dish.discountBadge,
           hasOffer: Boolean(dish.originalPrice && dish.originalPrice > dish.price),
-          image: dish.image || rest.image || '/assets/dish-nori-clean.png',
-          mobileImage: dish.mobileImage || dish.image || rest.mobileImage || rest.image || '/assets/dish-nori-clean.png',
+          image: getDishImageSource({ ...dish, image: dish.image || rest.image || '/assets/dish-nori-clean.png' }),
+          mobileImage: getDishImageSource({ ...dish, mobileImage: dish.mobileImage || dish.image || rest.mobileImage || rest.image || '/assets/dish-nori-clean.png' }, true),
           videoUrl: dish.videoUrl || rest.videoUrl,
           isVeg: Boolean(dish.isVeg),
           hasEgg: Boolean(dish.hasEgg),
@@ -2786,7 +2823,7 @@ export default function HomePage({
                 >
                   <div className="flex items-center gap-2.5 min-w-0 pr-2">
                     <div className="w-11 h-11 relative rounded-xl bg-purple-50 flex-shrink-0 overflow-hidden p-0.5 border border-purple-100/60">
-                      <Image src={dish.image} alt={dish.name} fill sizes="44px" className="object-contain" />
+                      <Image src={getDishImageSource(dish)} alt={dish.name} fill sizes="44px" className="object-contain" />
                     </div>
                     <div className="min-w-0">
                       <div className="font-black text-xs text-[#0A1068] truncate group-hover:text-indigo-600">
@@ -2946,7 +2983,7 @@ export default function HomePage({
                   >
                     <div className="w-16 h-16 relative rounded-xl bg-purple-50 flex-shrink-0 overflow-hidden p-1 border border-purple-100/60">
                       <Image
-                        src={dish.image}
+                        src={getDishImageSource(dish)}
                         alt={dish.name}
                         fill
                         sizes="64px"
@@ -3681,7 +3718,7 @@ export default function HomePage({
                   <div className="flex flex-col items-center flex-shrink-0">
                     <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-gradient-to-br from-[#F7F3FD] to-[#EDE7F6] overflow-hidden p-1 border border-purple-100/70 shadow-xs flex items-center justify-center">
                       <Image
-                        src={item.image}
+                        src={getDishImageSource(item)}
                         alt={item.name}
                         fill
                         sizes="112px"
@@ -4019,7 +4056,7 @@ export default function HomePage({
                         />
                       ) : (
                         <Image
-                          src={dish.mobileImageUrl || dish.imageUrl || dish.image || "/assets/food-pizza-clean.png"}
+                          src={getDishImageSource(dish, true)}
                           alt={dish.dishTitle || dish.name}
                           fill
                           sizes="190px"
@@ -4435,7 +4472,7 @@ export default function HomePage({
                         />
                       ) : (
                         <Image
-                          src={dish.imageUrl || dish.image || "/assets/food-pizza-clean.png"}
+                          src={getDishImageSource(dish)}
                           alt={dish.dishTitle || dish.name}
                           fill
                           sizes="(min-width: 1536px) 300px, 240px"
@@ -5872,7 +5909,7 @@ export default function HomePage({
                       >
                         <div className="w-12 h-12 relative rounded-xl bg-white p-1 border border-purple-100 flex-shrink-0">
                           <Image
-                            src={item.image}
+                            src={getDishImageSource(item)}
                             alt={item.name}
                             fill
                             sizes="48px"

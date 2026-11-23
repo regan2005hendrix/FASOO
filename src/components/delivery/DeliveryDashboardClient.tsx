@@ -45,6 +45,9 @@ interface AvailableOrder {
   customerName: string;
   addressText: string;
   items: Array<{ item_name: string; quantity: number; subtotal: number }>;
+  waitTimeMinutes?: number;
+  urgencyTier?: "CRITICAL" | "HIGH" | "NORMAL";
+  queuePosition?: number;
 }
 
 interface PartnerRecord {
@@ -223,6 +226,43 @@ export function DeliveryDashboardClient() {
   const [codSubmitting, setCodSubmitting] = useState(false);
   const [chatOrder, setChatOrder] = useState<AssignedOrder | null>(null);
   const [historyQuery, setHistoryQuery] = useState("");
+  const [availableFilter, setAvailableFilter] = useState<"all" | "critical" | "ready" | "cod">("all");
+  const [nowTimestamp, setNowTimestamp] = useState<number>(() => Date.now());
+
+  // Background timer to tick elapsed wait-times every 10s without network overhead
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setNowTimestamp(Date.now());
+    }, 10000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const filteredAvailableOrders = useMemo(() => {
+    return availableOrders.filter((ord) => {
+      if (availableFilter === "critical") {
+        const wait = ord.waitTimeMinutes ?? Math.floor((nowTimestamp - new Date(ord.created_at).getTime()) / 60000);
+        return wait >= 12 || ord.urgencyTier === "CRITICAL";
+      }
+      if (availableFilter === "ready") {
+        return ord.status === "ready_for_pickup";
+      }
+      if (availableFilter === "cod") {
+        return ord.payment_gateway === "cash_on_delivery";
+      }
+      return true;
+    });
+  }, [availableOrders, availableFilter, nowTimestamp]);
+
+  const criticalAvailableCount = useMemo(() => {
+    return availableOrders.filter((ord) => {
+      const wait = ord.waitTimeMinutes ?? Math.floor((nowTimestamp - new Date(ord.created_at).getTime()) / 60000);
+      return wait >= 12 || ord.urgencyTier === "CRITICAL";
+    }).length;
+  }, [availableOrders, nowTimestamp]);
+
+  const readyAvailableCount = useMemo(() => {
+    return availableOrders.filter((ord) => ord.status === "ready_for_pickup").length;
+  }, [availableOrders]);
 
   useEffect(() => {
     if (!dutyNotice) return;
@@ -924,15 +964,20 @@ export function DeliveryDashboardClient() {
               )}
             </section>
 
-            {/* Open Food Orders Pool (Self-Selection) */}
+            {/* Open Food Orders Pool (Self-Selection with FIFO Queue) */}
             <section className="rounded-3xl bg-white border border-[#0A1068]/10 p-5 shadow-xs space-y-4">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div>
-                  <h2 className="text-lg font-black text-[#0A1068]">
-                    Open Food Orders Ready to Pick ({availableOrders.length})
-                  </h2>
-                  <p className="text-xs text-[#0A1068]/65">
-                    Choose an unassigned order to deliver. First partner to claim locks it immediately across all devices.
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h2 className="text-lg font-black text-[#0A1068]">
+                      Open Food Orders Pool ({availableOrders.length})
+                    </h2>
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#0A1068] text-[#CCFF00] text-[10px] font-black uppercase tracking-wider">
+                      FIFO Queue Active
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#0A1068]/65 mt-0.5">
+                    Orders are prioritized by wait-time (oldest orders first). First partner to claim locks it immediately.
                   </p>
                 </div>
                 <button
@@ -940,9 +985,18 @@ export function DeliveryDashboardClient() {
                   onClick={() => setSection("available")}
                   className="min-h-[36px] px-3.5 rounded-xl bg-[#CCFF00] text-[#0A1068] text-xs font-extrabold hover:bg-[#b8e600] transition-colors cursor-pointer shrink-0"
                 >
-                  View Pool
+                  View Full Pool
                 </button>
               </div>
+
+              {criticalAvailableCount > 0 && (
+                <div className="rounded-xl bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs font-bold text-red-800 flex items-center justify-between gap-2">
+                  <span>{criticalAvailableCount} order(s) waiting over 12 mins. Expedite these first.</span>
+                  <span className="text-[10px] uppercase bg-red-200 text-red-900 px-2 py-0.5 rounded font-black shrink-0">
+                    High Priority
+                  </span>
+                </div>
+              )}
 
               {availableOrders.length === 0 ? (
                 <div className="rounded-2xl bg-[#ECE4F9]/40 p-5 text-center text-xs text-[#0A1068]/65 font-semibold">
@@ -957,6 +1011,7 @@ export function DeliveryDashboardClient() {
                       isAccountActive={partner.account_status === "active"}
                       isOnline={partner.is_online}
                       isClaiming={claimingOrderId === ord.id}
+                      nowTimestamp={nowTimestamp}
                       onClaim={handleClaimOrder}
                     />
                   ))}
@@ -966,39 +1021,109 @@ export function DeliveryDashboardClient() {
           </div>
         )}
 
-        {/* AVAILABLE OPEN ORDERS */}
+        {/* AVAILABLE OPEN ORDERS WITH BIFURCATION FILTERS */}
         {section === "available" && (
           <section className="space-y-4">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
               <div>
-                <h2 className="text-xl font-black text-[#0A1068]">
-                  Available Open Orders ({availableOrders.length})
-                </h2>
-                <p className="text-xs text-[#0A1068]/65">
-                  Tap Select &amp; Deliver Order to claim it for your route. Already claimed orders lock within a second.
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h2 className="text-xl font-black text-[#0A1068]">
+                    Available Open Orders ({availableOrders.length})
+                  </h2>
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#0A1068] text-[#CCFF00] text-[10px] font-black uppercase tracking-wider">
+                    Strict FIFO Dispatch
+                  </span>
+                </div>
+                <p className="text-xs text-[#0A1068]/65 mt-0.5">
+                  Showing oldest pending orders first. Claim an order to lock it for your route.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => void fetchDashboardData()}
-                className="min-h-[38px] px-4 rounded-xl bg-white border border-[#0A1068]/15 text-[#0A1068] text-xs font-extrabold cursor-pointer"
+                className="min-h-[38px] px-4 rounded-xl bg-white border border-[#0A1068]/15 text-[#0A1068] text-xs font-extrabold cursor-pointer hover:bg-slate-50 transition-colors"
               >
-                Refresh
+                Refresh Queue
               </button>
             </div>
-            {availableOrders.length === 0 ? (
+
+            {/* Bifurcation Filter Tabs */}
+            <div className="flex items-center gap-2 overflow-x-auto pb-1">
+              <button
+                type="button"
+                onClick={() => setAvailableFilter("all")}
+                className={`min-h-[34px] px-3.5 rounded-xl text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
+                  availableFilter === "all"
+                    ? "bg-[#0A1068] text-[#CCFF00] shadow-xs"
+                    : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                All Orders ({availableOrders.length})
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setAvailableFilter("critical")}
+                className={`min-h-[34px] px-3.5 rounded-xl text-xs font-black transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
+                  availableFilter === "critical"
+                    ? "bg-red-700 text-white shadow-xs"
+                    : "bg-white border border-red-200 text-red-700 hover:bg-red-50"
+                }`}
+              >
+                <span>Critical Wait (&gt;12m)</span>
+                {criticalAvailableCount > 0 && (
+                  <span className="px-1.5 py-0.2 rounded-full bg-red-100 text-red-900 text-[10px]">
+                    {criticalAvailableCount}
+                  </span>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setAvailableFilter("ready")}
+                className={`min-h-[34px] px-3.5 rounded-xl text-xs font-black transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
+                  availableFilter === "ready"
+                    ? "bg-emerald-700 text-white shadow-xs"
+                    : "bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-50"
+                }`}
+              >
+                <span>Kitchen Ready</span>
+                {readyAvailableCount > 0 && (
+                  <span className="px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-900 text-[10px]">
+                    {readyAvailableCount}
+                  </span>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setAvailableFilter("cod")}
+                className={`min-h-[34px] px-3.5 rounded-xl text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
+                  availableFilter === "cod"
+                    ? "bg-[#0A1068] text-[#CCFF00] shadow-xs"
+                    : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                Cash on Delivery
+              </button>
+            </div>
+
+            {filteredAvailableOrders.length === 0 ? (
               <div className="rounded-3xl bg-white p-10 border border-[#0A1068]/10 text-center text-sm font-semibold text-[#0A1068]/65">
-                All incoming orders are currently claimed. Stay Online to catch the next order.
+                {availableOrders.length === 0
+                  ? "All incoming orders are currently claimed. Stay Online to catch the next order."
+                  : "No orders match the selected queue filter."}
               </div>
             ) : (
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                {availableOrders.map((ord) => (
+                {filteredAvailableOrders.map((ord) => (
                   <AvailableOrderCard
                     key={ord.id}
                     order={ord}
                     isAccountActive={partner.account_status === "active"}
                     isOnline={partner.is_online}
                     isClaiming={claimingOrderId === ord.id}
+                    nowTimestamp={nowTimestamp}
                     onClaim={handleClaimOrder}
                   />
                 ))}
@@ -1482,31 +1607,76 @@ function AvailableOrderCard({
   isAccountActive,
   isOnline,
   isClaiming,
+  nowTimestamp,
   onClaim,
 }: {
   order: AvailableOrder;
   isAccountActive: boolean;
   isOnline: boolean;
   isClaiming: boolean;
+  nowTimestamp?: number;
   onClaim: (order: AvailableOrder) => void;
 }) {
+  const elapsedMinutes = Math.max(
+    0,
+    Math.floor(((nowTimestamp || Date.now()) - new Date(order.created_at).getTime()) / 60000)
+  );
+
+  const isCritical = order.urgencyTier === "CRITICAL" || elapsedMinutes >= 12;
+  const isHigh = order.urgencyTier === "HIGH" || (elapsedMinutes >= 6 && elapsedMinutes < 12);
+  const isReady = order.status === "ready_for_pickup";
+
   return (
-    <div className="rounded-2xl bg-[#ECE4F9]/30 border border-[#0A1068]/15 p-4 sm:p-5 space-y-3 shadow-xs">
+    <div
+      className={`rounded-2xl border p-4 sm:p-5 space-y-3 shadow-xs transition-all ${
+        isCritical
+          ? "bg-red-50/50 border-red-200 ring-1 ring-red-300/40"
+          : isReady
+          ? "bg-emerald-50/40 border-emerald-200"
+          : "bg-[#ECE4F9]/30 border-[#0A1068]/15"
+      }`}
+    >
       <div className="flex items-start justify-between gap-2">
-        <div>
-          <div className="flex items-center gap-2 flex-wrap">
+        <div className="space-y-1">
+          <div className="flex items-center gap-1.5 flex-wrap">
             <span className="font-black text-base text-[#0A1068]">
               #{order.order_number.replace(/^#+/, "")}
             </span>
-            <span className="px-2.5 py-0.5 rounded-full bg-[#CCFF00] text-[#0A1068] text-[10px] font-black uppercase">
-              Open To Claim
+
+            {/* FIFO Queue Priority Badge */}
+            <span className="px-2 py-0.5 rounded-full bg-[#0A1068] text-[#CCFF00] text-[10px] font-black uppercase tracking-wider">
+              FIFO #{order.queuePosition || 1}
             </span>
+
+            {/* SLA Wait-Time Urgency Badge */}
+            {isCritical ? (
+              <span className="px-2.5 py-0.5 rounded-full bg-red-100 border border-red-300 text-red-800 text-[10px] font-black uppercase inline-flex items-center gap-1 animate-pulse">
+                <span className="w-1.5 h-1.5 rounded-full bg-red-600" />
+                Waiting {elapsedMinutes}m • Critical Pick
+              </span>
+            ) : isHigh ? (
+              <span className="px-2.5 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-800 text-[10px] font-black uppercase inline-flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                Waiting {elapsedMinutes}m • Priority
+              </span>
+            ) : (
+              <span className="px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-[10px] font-bold">
+                Waiting {elapsedMinutes}m
+              </span>
+            )}
+
+            {isReady && (
+              <span className="px-2 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-800 text-[10px] font-black uppercase">
+                Kitchen Ready
+              </span>
+            )}
+
             <span className="px-2 py-0.5 rounded-full bg-white text-[#0A1068] border border-[#0A1068]/15 text-[10px] font-extrabold">
               {order.payment_gateway === "cash_on_delivery" ? "COD" : "Prepaid"} •{" "}
               {formatInr(order.grand_total)}
             </span>
           </div>
-          <p className="text-xs font-bold text-[#0A1068] mt-1.5">{order.customerName}</p>
+          <p className="text-xs font-bold text-[#0A1068] mt-1">{order.customerName}</p>
           <p className="text-xs text-[#0A1068]/70 leading-snug mt-0.5">{order.addressText}</p>
         </div>
         <span className="text-[11px] font-semibold text-[#0A1068]/55 whitespace-nowrap">
@@ -1531,12 +1701,18 @@ function AvailableOrderCard({
         type="button"
         disabled={!isAccountActive || isClaiming}
         onClick={() => onClaim(order)}
-        className="w-full min-h-[44px] px-4 rounded-xl bg-[#0A1068] text-[#CCFF00] text-xs font-black hover:bg-[#0d1582] transition-colors disabled:opacity-45 cursor-pointer"
+        className={`w-full min-h-[44px] px-4 rounded-xl text-xs font-black transition-colors disabled:opacity-45 cursor-pointer flex items-center justify-center gap-1.5 ${
+          isCritical
+            ? "bg-red-700 hover:bg-red-800 text-white shadow-sm"
+            : "bg-[#0A1068] hover:bg-[#0d1582] text-[#CCFF00]"
+        }`}
       >
         {isClaiming
           ? "Claiming Order..."
           : !isOnline
           ? "Switch Online to Select Order"
+          : isCritical
+          ? "Expedite Critical Order →"
           : "Select & Deliver Order"}
       </button>
     </div>

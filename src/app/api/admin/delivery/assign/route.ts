@@ -5,6 +5,7 @@ import {
   insertOrderTrackingEvent,
   isValidUuid,
 } from "@/lib/deliveryAuth";
+import { evictOrderFromQueueCache } from "@/lib/deliveryQueueCache";
 
 export async function POST(req: Request) {
   try {
@@ -110,6 +111,9 @@ export async function POST(req: Request) {
         newPartnerId: partner.id,
       },
     });
+
+    // Evict assigned order from in-memory delivery queue cache
+    evictOrderFromQueueCache(order.id);
 
     return NextResponse.json({ success: true, order: updatedOrder });
   } catch (err: unknown) {

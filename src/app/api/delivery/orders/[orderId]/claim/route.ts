@@ -6,6 +6,7 @@ import {
   isValidUuid,
 } from "@/lib/deliveryAuth";
 import { OUT_OF_DUTY_MESSAGE } from "@/lib/deliveryWorkflow";
+import { evictOrderFromQueueCache } from "@/lib/deliveryQueueCache";
 
 export async function POST(
   _req: Request,
@@ -152,6 +153,9 @@ export async function POST(
         partnerCode: ctx.partner.partner_code,
       },
     });
+
+    // Immediately evict claimed order from the in-memory queue cache
+    evictOrderFromQueueCache(claimedOrder.id);
 
     return NextResponse.json({ success: true, order: claimedOrder });
   } catch (err: unknown) {

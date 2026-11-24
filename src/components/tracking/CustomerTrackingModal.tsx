@@ -269,28 +269,28 @@ export function CustomerTrackingModal({
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
-          <div className="p-4 sm:p-5 bg-gradient-to-r from-[#070CA6] via-[#0A1068] to-[#141A88] text-white flex items-center justify-between shrink-0 shadow-md gap-3">
+          <div className="p-3.5 sm:p-5 bg-gradient-to-r from-[#070CA6] via-[#0A1068] to-[#141A88] text-white flex items-center justify-between shrink-0 shadow-md gap-2 sm:gap-3">
             <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
+              <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                 <h2
                   id="tracking-modal-title"
                   className="font-black text-xs sm:text-sm uppercase tracking-wider text-[#CCFF00] whitespace-nowrap"
                 >
                   Live Order Tracking
                 </h2>
-                <span className="bg-white/20 text-[9px] sm:text-[10px] font-black px-2 py-0.5 rounded-full uppercase whitespace-nowrap">
+                <span className="bg-white/20 text-[9px] sm:text-[10px] font-black px-1.5 sm:px-2 py-0.5 rounded-full uppercase whitespace-nowrap">
                   {(order.delivery_stage || order.status).replace(/_/g, " ")}
                 </span>
               </div>
-              <p className="text-xs text-indigo-200 font-mono font-bold mt-0.5 whitespace-nowrap truncate">
+              <p className="text-[11px] sm:text-xs text-indigo-200 font-mono font-bold mt-0.5 whitespace-nowrap">
                 Order ID: #{order.order_number.replace(/^#+/, "")}
               </p>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => setShowInvoice(true)}
-                className="bg-white/10 hover:bg-white/20 text-[#CCFF00] font-black text-xs px-2.5 sm:px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer shadow-xs whitespace-nowrap"
+                className="bg-white/10 hover:bg-white/20 text-[#CCFF00] font-black text-[11px] sm:text-xs px-2 sm:px-3 py-1.5 rounded-xl transition-all flex items-center gap-1 sm:gap-1.5 cursor-pointer shadow-xs whitespace-nowrap"
                 title="Download Official Tax Invoice"
               >
                 <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">

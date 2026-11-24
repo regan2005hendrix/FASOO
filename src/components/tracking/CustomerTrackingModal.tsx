@@ -117,76 +117,9 @@ export function CustomerTrackingModal({
   const [referralModalOpen, setReferralModalOpen] = useState(false);
   const [showInvoice, setShowInvoice] = useState(false);
 
-  // Estimation Countdown & Dynamic GPS Rider Movement state
-  const stageKey = (data?.order?.delivery_stage || initialOrder.delivery_stage || initialOrder.status || "").toLowerCase();
+  // Delivery status state
   const currentOrderStatus = (data?.order?.status || initialOrder.status || "").toLowerCase();
   const isDelivered = currentOrderStatus === "delivered";
-  const isCancelled = currentOrderStatus === "cancelled";
-
-  const getInitialSeconds = useCallback(() => {
-    if (isDelivered || isCancelled) return 0;
-    if (stageKey === "reached_customer") return 90;
-    if (stageKey === "out_for_delivery") return 480;
-    if (stageKey === "picked_up") return 780;
-    if (["ready_for_pickup", "assigned", "rider_assigned"].includes(stageKey)) return 1020;
-    if (["kitchen_accepted", "preparing"].includes(stageKey)) return 1380;
-    return 1620; // 27 minutes default
-  }, [stageKey, isDelivered, isCancelled]);
-
-  const [remainingSeconds, setRemainingSeconds] = useState<number>(getInitialSeconds);
-  const [gpsProgress, setGpsProgress] = useState<number>(() => {
-    if (isDelivered) return 100;
-    if (stageKey === "reached_customer") return 95;
-    if (stageKey === "out_for_delivery") return 72;
-    if (stageKey === "picked_up") return 50;
-    if (["ready_for_pickup", "assigned", "rider_assigned"].includes(stageKey)) return 35;
-    if (["kitchen_accepted", "preparing"].includes(stageKey)) return 20;
-    return 10;
-  });
-
-  const [riderSpeed, setRiderSpeed] = useState<number>(26);
-  const [gpsCoords, setGpsCoords] = useState<{ lat: number; lng: number }>({
-    lat: 19.0596,
-    lng: 72.8295,
-  });
-
-  useEffect(() => {
-    if (isDelivered || isCancelled) return;
-
-    const timer = setInterval(() => {
-      setRemainingSeconds((prev) => (prev > 30 ? prev - 1 : 30));
-
-      setGpsProgress((prev) => {
-        const target =
-          stageKey === "reached_customer" ? 98 :
-          stageKey === "out_for_delivery" ? 92 :
-          stageKey === "picked_up" ? 65 :
-          42;
-        if (prev < target) {
-          return Math.min(target, prev + 0.25);
-        }
-        return prev;
-      });
-
-      if (["picked_up", "out_for_delivery", "reached_customer"].includes(stageKey)) {
-        setRiderSpeed((prev) => {
-          const delta = (Math.random() - 0.5) * 4;
-          return Math.max(18, Math.min(36, Math.round(prev + delta)));
-        });
-        setGpsCoords((prev) => ({
-          lat: Number((prev.lat + (Math.random() - 0.48) * 0.0001).toFixed(4)),
-          lng: Number((prev.lng + (Math.random() - 0.48) * 0.0001).toFixed(4)),
-        }));
-      }
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, [stageKey, isDelivered, isCancelled]);
-
-  const minutesLeft = Math.floor(remainingSeconds / 60);
-  const secondsLeft = remainingSeconds % 60;
-  const formattedCountdown = `${minutesLeft}:${secondsLeft < 10 ? "0" : ""}${secondsLeft}`;
-  const distanceKm = Math.max(0.1, Number(((100 - gpsProgress) * 0.025).toFixed(1)));
 
   // Rating form state
   const [selectedStar, setSelectedStar] = useState<number>(5);
@@ -430,100 +363,34 @@ export function CustomerTrackingModal({
               </div>
             </div>
 
-            {/* Live Estimation Countdown & Driver GPS Route Tracker */}
-            <div className="rounded-2xl bg-gradient-to-br from-[#070CA6] via-[#0A1068] to-[#141A88] text-white p-4.5 space-y-4 shadow-lg border border-[#CCFF00]/25 relative overflow-hidden">
+            {/* Estimated Arrival Banner */}
+            <div className="rounded-2xl bg-gradient-to-br from-[#070CA6] via-[#0A1068] to-[#141A88] text-white p-4 sm:p-4.5 shadow-lg border border-[#CCFF00]/25 relative overflow-hidden flex items-center justify-between gap-3">
               <div className="absolute top-0 right-0 w-36 h-36 bg-[#CCFF00]/10 rounded-full blur-2xl pointer-events-none" />
 
-              {/* Countdown & ETA Heading */}
-              <div className="flex items-center justify-between gap-3 relative z-10">
+              <div className="flex items-center gap-3 relative z-10">
+                <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-[#CCFF00] shrink-0 border border-white/10">
+                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                  </svg>
+                </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-[#CCFF00] animate-ping" />
+                    <span className="w-2 h-2 rounded-full bg-[#CCFF00]" />
                     <p className="text-[10px] font-black uppercase text-[#CCFF00] tracking-widest">
-                      {isDelivered ? "Delivered On Time" : "Live Delivery Countdown"}
+                      {isDelivered ? "Delivery Status" : "Estimated Arrival"}
                     </p>
                   </div>
-                  <h3 className="text-xl sm:text-2xl font-black text-white mt-0.5 tracking-tight">
-                    {isDelivered ? (
-                      "Meal Handover Completed"
-                    ) : (
-                      <>
-                        Arriving in{" "}
-                        <span className="font-mono text-[#CCFF00] tabular-nums">
-                          {formattedCountdown}
-                        </span>{" "}
-                        mins
-                      </>
-                    )}
+                  <h3 className="text-base sm:text-lg font-black text-white mt-0.5 tracking-tight">
+                    {isDelivered ? "Delivered Fresh" : "Within 25-30 mins"}
                   </h3>
                 </div>
-
-                <div className="text-right">
-                  <span className="bg-white/15 text-[10px] font-black px-2.5 py-1 rounded-full text-indigo-100 uppercase tracking-wide">
-                    {isDelivered ? "Verified Delivery" : "Estimated Arrival"}
-                  </span>
-                  <p className="text-xs font-bold text-[#CCFF00] mt-1 tabular-nums">
-                    {isDelivered ? "Delivered Fresh" : "Within 25-30 mins"}
-                  </p>
-                </div>
               </div>
 
-              {/* Dynamic GPS Route Track & Moving Rider */}
-              <div className="relative pt-6 pb-2 z-10">
-                {/* Road Track Line */}
-                <div className="h-2.5 bg-black/40 rounded-full relative overflow-visible shadow-inner">
-                  <div
-                    className="h-full bg-gradient-to-r from-emerald-400 via-[#CCFF00] to-[#CCFF00] rounded-full transition-all duration-1000 ease-out shadow-[0_0_12px_rgba(204,255,0,0.5)]"
-                    style={{ width: `${gpsProgress}%` }}
-                  />
-
-                  {/* Moving Driver Marker */}
-                  <div
-                    className="absolute -top-3.5 -translate-x-1/2 transition-all duration-1000 ease-out flex flex-col items-center"
-                    style={{ left: `${gpsProgress}%` }}
-                  >
-                    {!isDelivered && (
-                      <span className="mb-1 text-[9px] font-black bg-[#CCFF00] text-[#0A1068] px-1.5 py-0.5 rounded shadow-md whitespace-nowrap animate-bounce">
-                        {distanceKm} km away
-                      </span>
-                    )}
-                    <div className="w-8 h-8 rounded-full bg-[#CCFF00] text-[#0A1068] border-2 border-[#0A1068] flex items-center justify-center shadow-lg active:scale-105">
-                      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                        <circle cx="5.5" cy="17.5" r="3.5" />
-                        <circle cx="18.5" cy="17.5" r="3.5" />
-                        <path d="M15 6h-5l-3 6.5h11" />
-                        <path d="M19 17.5V14l-3-3" />
-                      </svg>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Route Waypoint Labels */}
-                <div className="flex justify-between items-center text-[10px] font-black uppercase text-indigo-200 mt-3 pt-1">
-                  <div className="flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                    <span>Kitchen • Bandra</span>
-                  </div>
-                  <div className="flex items-center gap-1 text-right">
-                    <span>Doorstep Handover</span>
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#CCFF00]" />
-                  </div>
-                </div>
-              </div>
-
-              {/* Live Rider Telemetry Strip */}
-              <div className="bg-black/30 rounded-xl p-2.5 flex items-center justify-between text-[11px] font-semibold text-indigo-100 flex-wrap gap-2 z-10 relative border border-white/10">
-                <div className="flex items-center gap-2">
-                  <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                  <span className="font-bold text-white">Live GPS Feed</span>
-                  <span className="text-white/60">•</span>
-                  <span>{gpsCoords.lat}° N, {gpsCoords.lng}° E</span>
-                </div>
-                <div className="flex items-center gap-2 font-mono">
-                  <span>Speed: <strong className="text-[#CCFF00]">{isDelivered ? "0" : riderSpeed} km/h</strong></span>
-                  <span className="text-white/60">•</span>
-                  <span>Route: <strong className="text-white">Direct Corridors</strong></span>
-                </div>
+              <div className="text-right relative z-10">
+                <span className="bg-white/15 text-[10px] font-black px-2.5 py-1 rounded-full text-indigo-100 uppercase tracking-wide">
+                  {isDelivered ? "Verified Handover" : "Standard Delivery"}
+                </span>
               </div>
             </div>
 

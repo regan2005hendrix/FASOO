@@ -6168,7 +6168,7 @@ export default function HomePage({
             </div>
 
             {cart.length > 0 && (
-              <div className="p-4 border-t border-slate-200 bg-white space-y-2">
+              <div className="p-4 border-t border-slate-200 bg-white">
                 <Link
                   href="/checkout"
                   onClick={() => setIsCartModalOpen(false)}
@@ -6183,16 +6183,6 @@ export default function HomePage({
                     <IconArrowRight className="w-3.5 h-3.5" />
                   </div>
                 </Link>
-
-                <div className="text-center">
-                  <Link
-                    href="/checkout"
-                    onClick={() => setIsCartModalOpen(false)}
-                    className="inline-block text-xs font-bold text-indigo-700 hover:text-indigo-900 py-1 hover:underline cursor-pointer"
-                  >
-                    Proceed to Delivery Address, Vouchers &amp; Payment →
-                  </Link>
-                </div>
               </div>
             )}
 

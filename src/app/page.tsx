@@ -5174,11 +5174,11 @@ export default function HomePage({
         </main>
 
         {/* Comprehensive Premium Gourmet Footer */}
-        <footer className="mt-16 bg-gradient-to-b from-[#0A1068] via-[#070CA6] to-[#04084F] text-white pt-14 pb-12 px-6 sm:px-10 2xl:px-12 border-t-4 border-[#CCFF00]">
-          <div className="max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] mx-auto space-y-12">
+        <footer className="mt-16 bg-gradient-to-b from-[#0A1068] via-[#070CA6] to-[#04084F] text-white pt-12 pb-7 px-6 sm:px-10 2xl:px-12 border-t-4 border-[#CCFF00]">
+          <div className="max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] mx-auto space-y-7">
 
             {/* Row 1: Brand Header & Trust Highlights */}
-            <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 pb-8 border-b border-indigo-900/60">
+            <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5 pb-6 border-b border-indigo-900/60">
               <div className="flex items-center gap-3.5">
                 <div>
                   <div className="text-2xl font-black tracking-tight text-white flex items-center gap-2 flex-wrap">
@@ -5411,15 +5411,15 @@ export default function HomePage({
             </div>
 
             {/* Row 3: Verified Delivery Partners & Food Hygiene Standards */}
-            <div className="pt-6 border-t border-indigo-900/60 flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-semibold text-indigo-300">
-              <div className="flex items-center gap-2">
+            <div className="pt-5 border-t border-indigo-900/60 flex flex-col lg:flex-row items-center justify-between gap-3 text-xs font-semibold text-indigo-300">
+              <div className="flex items-center gap-2 text-center lg:text-left">
                 <IconShield className="w-4 h-4 text-[#CCFF00] flex-shrink-0" />
                 <span className="text-white font-black tracking-wide">Verified Delivery Partners</span>
                 <span className="text-indigo-400">•</span>
                 <span>100% Temperature-Controlled Thermal Carriers &amp; Sanitized Partner Fleet</span>
               </div>
-              <div className="flex items-center gap-2 text-[11px] font-bold text-indigo-200 flex-wrap">
-                <span className="bg-white/10 px-2.5 py-1 rounded-full border border-white/10">FSSAI Certified Kitchens</span>
+              <div className="flex items-center gap-1.5 sm:gap-2 text-[11px] font-bold text-indigo-200 flex-wrap justify-center lg:justify-end">
+                <span className="bg-white/10 px-2.5 py-1 rounded-full border border-white/10">FSSAI Certified</span>
                 <span className="bg-white/10 px-2.5 py-1 rounded-full border border-white/10">Tamper-Proof Double Seal</span>
                 <span className="bg-white/10 px-2.5 py-1 rounded-full border border-white/10">Contactless Handover</span>
                 <span className="bg-white/10 px-2.5 py-1 rounded-full border border-white/10">Daily Health Audits</span>
@@ -5427,7 +5427,7 @@ export default function HomePage({
             </div>
 
             {/* Row 4: Centered Legal & Copyright Footer */}
-            <div className="pt-6 border-t border-indigo-900/40 flex items-center justify-center text-center text-xs font-semibold text-indigo-400">
+            <div className="pt-5 border-t border-indigo-900/40 flex items-center justify-center text-center text-xs font-semibold text-indigo-400">
               <p>© {new Date().getFullYear()} FASOO Food Technologies Pvt Ltd. All rights reserved.</p>
             </div>
 

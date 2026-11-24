@@ -4,8 +4,12 @@
   "homeLabel": "← Back to Home",
   "copyright": "© {year} FASOO Food Technologies Pvt Ltd. All rights reserved.",
   "footerLinks": [
+    {"_type":"informationFooterLink","_key":"hygiene","label":"Food Hygiene Charter","href":"/hygiene"},
+    {"_type":"informationFooterLink","_key":"refunds","label":"Refund & Cancellation Policy","href":"/refunds"},
     {"_type":"informationFooterLink","_key":"privacy","label":"Privacy Policy","href":"/privacy"},
     {"_type":"informationFooterLink","_key":"terms","label":"Terms of Service","href":"/terms"},
-    {"_type":"informationFooterLink","_key":"security","label":"Security","href":"/security"}
+    {"_type":"informationFooterLink","_key":"security","label":"Privacy & Data Security","href":"/security"},
+    {"_type":"informationFooterLink","_key":"support","label":"Live Order Assistance","href":"/support"},
+    {"_type":"informationFooterLink","_key":"partner","label":"Partner Program","href":"/partner"}
   ]
 }

@@ -5411,18 +5411,43 @@ export default function HomePage({
             </div>
 
             {/* Row 3: Verified Delivery Partners & Food Hygiene Standards */}
-            <div className="pt-5 border-t border-indigo-900/60 flex flex-col lg:flex-row items-center justify-between gap-3 text-xs font-semibold text-indigo-300">
-              <div className="flex items-center gap-2 text-center lg:text-left">
-                <IconShield className="w-4 h-4 text-[#CCFF00] flex-shrink-0" />
-                <span className="text-white font-black tracking-wide">Verified Delivery Partners</span>
-                <span className="text-indigo-400">•</span>
-                <span>100% Temperature-Controlled Thermal Carriers &amp; Sanitized Partner Fleet</span>
-              </div>
-              <div className="flex items-center gap-1.5 sm:gap-2 text-[11px] font-bold text-indigo-200 flex-wrap justify-center lg:justify-end">
-                <span className="bg-white/10 px-2.5 py-1 rounded-full border border-white/10">FSSAI Certified</span>
-                <span className="bg-white/10 px-2.5 py-1 rounded-full border border-white/10">Tamper-Proof Double Seal</span>
-                <span className="bg-white/10 px-2.5 py-1 rounded-full border border-white/10">Contactless Handover</span>
-                <span className="bg-white/10 px-2.5 py-1 rounded-full border border-white/10">Daily Health Audits</span>
+            <div className="pt-6 border-t border-indigo-900/60">
+              <div className="bg-white/[0.04] border border-white/10 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-center justify-between gap-4">
+                {/* Left: Verified Delivery Fleet */}
+                <div className="flex flex-col sm:flex-row items-center gap-3 text-center sm:text-left">
+                  <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[#CCFF00]/15 border border-[#CCFF00]/30 flex items-center justify-center text-[#CCFF00] shrink-0 shadow-sm">
+                    <IconShield className="w-5 h-5 text-[#CCFF00]" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2 justify-center sm:justify-start flex-wrap">
+                      <span className="text-white font-black text-sm tracking-wide">
+                        Verified Delivery Fleet
+                      </span>
+                      <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                        100% Sanitized
+                      </span>
+                    </div>
+                    <p className="text-indigo-200/80 text-xs font-medium mt-0.5 max-w-sm sm:max-w-none">
+                      Temperature-controlled thermal carriers for fresh, hot doorstep delivery
+                    </p>
+                  </div>
+                </div>
+
+                {/* Right: Certified Standards & Hygiene Badges */}
+                <div className="flex items-center gap-2 text-[11px] font-bold text-indigo-100 flex-wrap justify-center md:justify-end">
+                  <span className="bg-white/10 px-3 py-1.5 rounded-xl border border-white/10 whitespace-nowrap shadow-xs">
+                    FSSAI Certified
+                  </span>
+                  <span className="bg-white/10 px-3 py-1.5 rounded-xl border border-white/10 whitespace-nowrap shadow-xs">
+                    Tamper-Proof Double Seal
+                  </span>
+                  <span className="bg-white/10 px-3 py-1.5 rounded-xl border border-white/10 whitespace-nowrap shadow-xs">
+                    Contactless Handover
+                  </span>
+                  <span className="bg-white/10 px-3 py-1.5 rounded-xl border border-white/10 whitespace-nowrap shadow-xs">
+                    Daily Health Audits
+                  </span>
+                </div>
               </div>
             </div>
 

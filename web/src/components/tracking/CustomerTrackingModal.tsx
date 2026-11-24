@@ -7,6 +7,7 @@ import { useFocusTrap } from "@/lib/useFocusTrap";
 import { OrderChatDrawer } from "@/components/OrderChatDrawer";
 import { useAuth } from "@/context/AuthContext";
 import { ReferralModal } from "@/components/referrals/ReferralModal";
+import { InvoiceModal } from "@/components/orders/InvoiceModal";
 import {
   RATING_LABELS,
   formatInr,
@@ -114,6 +115,11 @@ export function CustomerTrackingModal({
   const [errorMsg, setErrorMsg] = useState("");
   const [chatOpen, setChatOpen] = useState(false);
   const [referralModalOpen, setReferralModalOpen] = useState(false);
+  const [showInvoice, setShowInvoice] = useState(false);
+
+  // Delivery status state
+  const currentOrderStatus = (data?.order?.status || initialOrder.status || "").toLowerCase();
+  const isDelivered = currentOrderStatus === "delivered";
 
   // Rating form state
   const [selectedStar, setSelectedStar] = useState<number>(5);
@@ -248,7 +254,7 @@ export function CustomerTrackingModal({
   return (
     <>
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in text-[#0A1068]"
+        className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-fade-in text-[#0A1068]"
         onClick={(e) => {
           if (e.target === e.currentTarget) onClose();
         }}
@@ -259,42 +265,58 @@ export function CustomerTrackingModal({
           aria-modal="true"
           aria-labelledby="tracking-modal-title"
           tabIndex={-1}
-          className="bg-white rounded-[28px] w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl border border-[#0A1068]/15 overflow-hidden focus:outline-none"
+          className="bg-white rounded-2xl sm:rounded-[28px] w-full max-w-lg max-h-[92vh] sm:max-h-[90vh] flex flex-col shadow-2xl border border-[#0A1068]/15 overflow-hidden focus:outline-none"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
-          <div className="p-5 bg-gradient-to-r from-[#070CA6] via-[#0A1068] to-[#141A88] text-white flex items-center justify-between shrink-0 shadow-md">
-            <div>
+          <div className="p-4 sm:p-5 bg-gradient-to-r from-[#070CA6] via-[#0A1068] to-[#141A88] text-white flex items-center justify-between shrink-0 shadow-md gap-3">
+            <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h2
                   id="tracking-modal-title"
-                  className="font-black text-sm uppercase tracking-wider text-[#CCFF00]"
+                  className="font-black text-xs sm:text-sm uppercase tracking-wider text-[#CCFF00] whitespace-nowrap"
                 >
                   Live Order Tracking
                 </h2>
-                <span className="bg-white/20 text-[10px] font-black px-2 py-0.5 rounded-full uppercase">
+                <span className="bg-white/20 text-[9px] sm:text-[10px] font-black px-2 py-0.5 rounded-full uppercase whitespace-nowrap">
                   {(order.delivery_stage || order.status).replace(/_/g, " ")}
                 </span>
               </div>
-              <p className="text-xs text-indigo-200 font-mono font-bold mt-0.5">
+              <p className="text-xs text-indigo-200 font-mono font-bold mt-0.5 whitespace-nowrap truncate">
                 Order ID: #{order.order_number.replace(/^#+/, "")}
               </p>
             </div>
-            <button
-              type="button"
-              aria-label="Close tracking details"
-              onClick={onClose}
-              className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer font-black text-sm"
-            >
-              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
-            </button>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setShowInvoice(true)}
+                className="bg-white/10 hover:bg-white/20 text-[#CCFF00] font-black text-xs px-2.5 sm:px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer shadow-xs whitespace-nowrap"
+                title="Download Official Tax Invoice"
+              >
+                <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <line x1="16" y1="13" x2="8" y2="13" />
+                  <line x1="16" y1="17" x2="8" y2="17" />
+                </svg>
+                <span>Tax Invoice</span>
+              </button>
+              <button
+                type="button"
+                aria-label="Close tracking details"
+                onClick={onClose}
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer font-black text-sm shrink-0"
+              >
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
           </div>
 
           {/* Scrollable Body */}
-          <div className="p-5 sm:p-6 space-y-5 overflow-y-auto flex-1">
+          <div className="p-4 sm:p-6 space-y-4 sm:space-y-5 overflow-y-auto flex-1">
             {errorMsg && (
               <div className="rounded-xl bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs font-bold text-red-700">
                 {errorMsg}
@@ -302,16 +324,16 @@ export function CustomerTrackingModal({
             )}
 
             {/* Status Banner */}
-            <div className="bg-gradient-to-r from-emerald-50 via-teal-50 to-indigo-50 border border-emerald-200/80 rounded-2xl p-4 flex items-center justify-between gap-3">
-              <div>
-                <p className="text-[11px] font-black uppercase text-emerald-800 tracking-wider">
+            <div className="bg-gradient-to-r from-emerald-50 via-teal-50 to-indigo-50 border border-emerald-200/80 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-[10px] sm:text-[11px] font-black uppercase text-emerald-800 tracking-wider">
                   {currentStatus === "delivered"
                     ? "Order Delivered"
                     : currentStatus === "cancelled"
                     ? "Order Cancelled"
                     : "Fresh Food Delivery Status"}
                 </p>
-                <p className="text-lg sm:text-xl font-black text-[#0A1068] mt-0.5">
+                <p className="text-base sm:text-xl font-black text-[#0A1068] mt-0.5 leading-snug">
                   {currentStatus === "delivered"
                     ? "Your Meal Has Arrived Fresh"
                     : currentStatus === "cancelled"
@@ -322,7 +344,7 @@ export function CustomerTrackingModal({
                     ? "Your Hot Meal Is On Its Way"
                     : "Preparing Your Freshly Cooked Meal"}
                 </p>
-                <p className="text-xs font-semibold text-slate-600 mt-0.5">
+                <p className="text-xs font-semibold text-slate-600 mt-0.5 leading-relaxed">
                   {currentStatus === "delivered"
                     ? "We hope you enjoy your freshly prepared food from FASOO."
                     : currentStatus === "cancelled"
@@ -330,14 +352,45 @@ export function CustomerTrackingModal({
                     : "Your freshly prepared food is packed in a warm insulated bag and tracked live."}
                 </p>
               </div>
-              <div className="w-12 h-12 rounded-2xl bg-[#0A1068] text-[#CCFF00] flex items-center justify-center shrink-0 shadow-sm">
-                <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#0A1068] text-[#CCFF00] flex items-center justify-center shrink-0 shadow-sm">
+                <svg className="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
                   {currentStatus === "delivered" ? (
                     <path strokeLinecap="round" strokeLinejoin="round" d="M20 6L9 17l-5-5" />
                   ) : (
                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 17h14M7 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM5 17V9h9l4 4v4" />
                   )}
                 </svg>
+              </div>
+            </div>
+
+            {/* Estimated Arrival Banner */}
+            <div className="rounded-2xl bg-gradient-to-br from-[#070CA6] via-[#0A1068] to-[#141A88] text-white p-3.5 sm:p-4.5 shadow-lg border border-[#CCFF00]/25 relative overflow-hidden flex items-center justify-between gap-3">
+              <div className="absolute top-0 right-0 w-36 h-36 bg-[#CCFF00]/10 rounded-full blur-2xl pointer-events-none" />
+
+              <div className="flex items-center gap-3 relative z-10 min-w-0">
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white/10 flex items-center justify-center text-[#CCFF00] shrink-0 border border-white/10">
+                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                  </svg>
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-[#CCFF00] shrink-0" />
+                    <p className="text-[10px] font-black uppercase text-[#CCFF00] tracking-wider whitespace-nowrap">
+                      {isDelivered ? "Delivery Status" : "Estimated Arrival"}
+                    </p>
+                  </div>
+                  <h3 className="text-base sm:text-lg font-black text-white mt-0.5 tracking-tight whitespace-nowrap">
+                    {isDelivered ? "Delivered Fresh" : "Within 25–30 mins"}
+                  </h3>
+                </div>
+              </div>
+
+              <div className="text-right shrink-0 relative z-10 hidden sm:block">
+                <span className="bg-white/15 text-[10px] font-black px-2.5 py-1 rounded-full text-indigo-100 uppercase tracking-wide whitespace-nowrap">
+                  {isDelivered ? "Verified Handover" : "Standard Delivery"}
+                </span>
               </div>
             </div>
 
@@ -722,17 +775,57 @@ export function CustomerTrackingModal({
                   {formatInr(order.grand_total)}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={onClose}
-                className="bg-slate-100 hover:bg-slate-200 text-[#0A1068] font-black text-xs px-5 py-2.5 rounded-xl transition-all cursor-pointer"
-              >
-                Close Tracking
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowInvoice(true)}
+                  className="bg-[#0A1068] hover:bg-[#141A88] text-[#CCFF00] font-black text-xs px-3.5 sm:px-4 py-2.5 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 shadow-xs active:scale-95"
+                >
+                  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="16" y1="13" x2="8" y2="13" />
+                    <line x1="16" y1="17" x2="8" y2="17" />
+                  </svg>
+                  <span>Tax Invoice</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="bg-slate-100 hover:bg-slate-200 text-[#0A1068] font-black text-xs px-4 sm:px-5 py-2.5 rounded-xl transition-all cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
             </div>
           </div>
         </div>
       </div>
+
+      {showInvoice && (
+        <InvoiceModal
+          order={{
+            id: order.id,
+            order_number: order.order_number,
+            status: order.status,
+            delivery_stage: order.delivery_stage,
+            grand_total: order.grand_total,
+            payment_gateway: order.payment_gateway,
+            payment_status: order.payment_status,
+            recipient_name: recipientName,
+            recipient_phone: recipientPhone,
+            delivery_address_snapshot: order.delivery_address_snapshot,
+            items: data?.items?.map((it) => ({
+              id: it.id,
+              item_name: it.item_name,
+              unit_price: it.unit_price,
+              quantity: it.quantity,
+              subtotal: it.subtotal,
+            })),
+          }}
+          onClose={() => setShowInvoice(false)}
+        />
+      )}
 
       {chatOpen && partner && (
         <OrderChatDrawer

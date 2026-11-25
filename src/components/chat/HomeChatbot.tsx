@@ -54,7 +54,7 @@ export interface HomeChatbotProps {
   onShowToast: (msg: string) => void;
 }
 
-const SESSION_STORAGE_KEY = "fasoo_chatbot_messages_v1";
+const SESSION_STORAGE_KEY = "fasoo_fasai_messages_v1";
 
 function toMessageItem(res: ChatbotResponse, idPrefix: string): ChatMessageItem {
   return {
@@ -283,14 +283,14 @@ export function HomeChatbot({
     }
   };
 
-  // Dynamic mobile bottom offset so the FAB never overlaps bottom nav or sticky cart bar
+  // Dynamic mobile bottom offset so the FAB sits comfortably low without overlapping bottom nav or sticky cart bar
   const mobileBottomExpr = hasActiveRestaurantMenu
     ? totalCartCount > 0
-      ? "5.75rem"
-      : "1.25rem"
+      ? "5.25rem"
+      : "1rem"
     : totalCartCount > 0
-      ? "9.25rem"
-      : "5.1rem";
+      ? "8.25rem"
+      : "4.15rem";
 
   return (
     <>
@@ -308,7 +308,7 @@ export function HomeChatbot({
         <section
           role="dialog"
           aria-modal={!isDesktop}
-          aria-label="FASOO Culinary Support Assistant"
+          aria-label="FAS-AI Support Assistant"
           className={`fixed z-[45] flex flex-col overflow-hidden bg-white border border-purple-200/90 text-[#0A1068] shadow-[0_24px_64px_rgba(10,16,104,0.28)] animate-fade-in ${
             isDesktop
               ? "bottom-[5.75rem] right-6 w-[min(404px,calc(100vw-3rem))] h-[min(590px,calc(100vh-7.5rem))] rounded-[28px]"
@@ -325,7 +325,7 @@ export function HomeChatbot({
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <h2 className="text-sm font-black text-white tracking-tight truncate">
-                    FASOO Assistant
+                    FAS-AI
                   </h2>
                   <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#CCFF00] text-[#0A1068] shrink-0">
                     Live
@@ -568,6 +568,18 @@ export function HomeChatbot({
                               <span>{act.label}</span>
                               <span aria-hidden="true">→</span>
                             </Link>
+                          ) : act.kind === "mailto" ? (
+                            <a
+                              key={act.label}
+                              href={act.href}
+                              className="inline-flex items-center gap-1.5 text-[11.5px] font-black text-[#070CA6] hover:text-[#0A1068] bg-purple-50 hover:bg-[#CCFF00]/45 border border-purple-200 px-3 py-1.5 rounded-xl transition-colors"
+                            >
+                              <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                                <rect x="2" y="4" width="20" height="16" rx="2" />
+                                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                              </svg>
+                              <span>{act.label}</span>
+                            </a>
                           ) : (
                             <button
                               key={act.label}
@@ -631,8 +643,8 @@ export function HomeChatbot({
                 type="text"
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
-                placeholder="Ask about menu, offers, cart, refunds..."
-                aria-label="Ask FASOO Assistant"
+                placeholder="Ask FAS-AI about menu, offers, cart, refunds..."
+                aria-label="Ask FAS-AI"
                 autoComplete="off"
                 className="flex-1 bg-transparent text-[13px] font-semibold text-[#0A1068] placeholder:text-slate-500 focus:outline-none min-w-0"
               />
@@ -661,8 +673,8 @@ export function HomeChatbot({
           onOpenChange(!isOpen);
         }}
         aria-expanded={isOpen}
-        aria-label={isOpen ? "Close FASOO Assistant" : "Open FASOO Assistant"}
-        title={isOpen ? "Close FASOO Assistant" : "FASOO Assistant — Menu, Offers & Support"}
+        aria-label={isOpen ? "Close FAS-AI" : "Open FAS-AI"}
+        title={isOpen ? "Close FAS-AI" : "FAS-AI — Menu, Offers & Support"}
         style={
           isDesktop
             ? undefined

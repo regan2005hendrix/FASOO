@@ -7419,7 +7419,7 @@ export default function HomePage({
 
       {/* Global Toast Notification */}
       {toastMessage && (
-        <div role="status" aria-live="polite" aria-atomic="true" style={{ bottom: `calc(${isDesktop ? (cart.length > 0 ? 6.25 : 1.5) : cart.length > 0 ? 12.75 : 8.75}rem + env(safe-area-inset-bottom, 0px))` }} className="fixed left-1/2 -translate-x-1/2 z-[100] w-max max-w-[calc(100vw-2rem)] bg-[#0A1068] text-white px-5 py-2.5 rounded-2xl shadow-2xl border-2 border-[#CCFF00] font-black text-xs flex items-center gap-2 animate-fade-in pointer-events-none">
+        <div role="status" aria-live="polite" aria-atomic="true" style={{ bottom: `calc(${isDesktop ? (cart.length > 0 ? 6.25 : 1.5) : cart.length > 0 ? 11.75 : 7.75}rem + env(safe-area-inset-bottom, 0px))` }} className="fixed left-1/2 -translate-x-1/2 z-[100] w-max max-w-[calc(100vw-2rem)] bg-[#0A1068] text-white px-5 py-2.5 rounded-2xl shadow-2xl border-2 border-[#CCFF00] font-black text-xs flex items-center gap-2 animate-fade-in pointer-events-none">
           <span className="w-2 h-2 shrink-0 rounded-full bg-[#CCFF00] inline-block animate-ping"></span>
           <span>{toastMessage}</span>
         </div>

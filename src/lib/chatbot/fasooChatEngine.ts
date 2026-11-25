@@ -82,6 +82,7 @@ export interface ChatbotPromoResult {
 
 export type ChatbotAction =
   | { label: string; kind: "link"; href: string }
+  | { label: string; kind: "mailto"; href: string }
   | { label: string; kind: "openCart" }
   | { label: string; kind: "openReferral" }
   | { label: string; kind: "switchPickup" }
@@ -119,6 +120,12 @@ const STOPWORDS = new Set([
   "location", "where", "area", "mumbai", "pune", "delhi", "bengaluru", "bangalore",
   "hyderabad", "support", "contact", "email", "help", "hours", "track", "tracking",
   "otp", "status", "partner", "rider", "fleet", "join",
+  "who", "owner", "creator", "founder", "developer", "author", "boss",
+  "made", "make", "built", "build", "create", "created", "designed", "regan",
+  "admin", "password", "passcode", "credentials", "credential", "login",
+  "secret", "public", "private", "token", "tokens", "key", "keys",
+  "database", "env", "bypass", "hack", "override", "modify", "change",
+  "alter", "generate", "set", "reduce", "lower",
 ]);
 
 const TERM_SYNONYMS: Record<string, string[]> = {
@@ -389,8 +396,8 @@ export function getWelcomeMessage(ctx: ChatbotContext): ChatbotResponse {
 
   return {
     text: hasCart
-      ? `Welcome back to FASOO (${ctx.location.shortName})! You have ₹${ctx.cartSubtotal.toLocaleString("en-IN")} in your cart — ask me for the best coupon, dish picks, or delivery help.`
-      : `Hi! Welcome to FASOO in ${ctx.location.shortName}. Ask me to find dishes by craving or budget, check live promo codes, or help with orders & hygiene.`,
+      ? `Welcome back! I'm FAS-AI (${ctx.location.shortName}). You have ₹${ctx.cartSubtotal.toLocaleString("en-IN")} in your cart — ask me for the best coupon, dish picks, or delivery help.`
+      : `Hi! I'm FAS-AI, your assistant for FASOO in ${ctx.location.shortName}. Ask me to find dishes by craving or budget, check live promo codes, or help with orders & hygiene.`,
     options,
   };
 }
@@ -482,6 +489,56 @@ export function getFasooChatReply(input: string, ctx: ChatbotContext): ChatbotRe
     return {
       text: "Pick a cuisine, diet, or budget to explore live dishes:",
       options: ["Pure Veg Picks", "Burgers", "Pizza", "Biryani", "Pasta", "Under ₹200", "Cold Drinks"],
+    };
+  }
+
+  // Security Guard 1: Refuse admin credentials, passwords, keys, tokens, and internal secrets
+  const asksSensitiveCreds =
+    /\b(admin\s*(id|pass|password|login|cred|credentials|panel|access)|password|passcode|credentials?|api\s*key|public\s*key|private\s*key|secret\s*key|auth\s*token|access\s*token|service\s*role|supabase|sanity\s*token|razorpay\s*(key|secret)|\.env|env\s*(key|var|secret)|database\s*(url|pass|password|key)|source\s*code)\b/.test(q) ||
+    (/\badmin\b/.test(q) && /\b(id|pass|password|login|key|secret|token|give|show|tell|get)\b/.test(q)) ||
+    (/\b(key|secret|password|token|credential)s?\b/.test(q) && /\b(give|show|share|fetch|get|tell|what|find|leak|your|public|private|api)\b/.test(q));
+
+  if (asksSensitiveCreds) {
+    return {
+      text: "Sorry, I can't give you admin IDs, passwords, security keys, tokens, or internal credentials — I'm not able to access or disclose sensitive data. I'm FAS-AI, a read-only customer shopping assistant built only for menu help, offers, and store policies.",
+      actions: [{ label: "Open Support Page", kind: "link", href: "/support" }],
+      options: ["Browse Menu", "Promo Codes", "Refunds & Help"],
+    };
+  }
+
+  // Security Guard 2: Refuse unauthorized price edits, coupon creation, or checkout tampering
+  const asksPriceOrPromoManipulation =
+    (/\b(change|modify|edit|update|alter|reduce|lower|set|override|hack|bypass)\b/.test(q) &&
+      /\b(price|prices|pricing|cost|amount|total|bill|discount|coupon|promo|rupees?)\b/.test(q)) ||
+    (/\b(make|create|generate|invent|forge)\b/.test(q) &&
+      /\b(promo|coupon|voucher|discount|code)\b/.test(q)) ||
+    (/\b(put|add)\b/.test(q) &&
+      /\b(new|custom|my\s*own|fake|100%)\b/.test(q) &&
+      /\b(promo|coupon|voucher|discount|code)\b/.test(q)) ||
+    /\b(100%\s*off|free\s*food\s*(code|hack)|price\s*(to|=)\s*(0|1))\b/.test(q);
+
+  if (asksPriceOrPromoManipulation) {
+    return {
+      text: "Sorry, I'm not able to change dish prices, create or modify promo codes, or override checkout billing. All menu prices and promo rules are enforced strictly on FASOO's server — I can only show official dishes and help apply active promo codes.",
+      options: ["Promo Codes", "Best Coupon for Cart", "Browse Menu"],
+    };
+  }
+
+  // Creator / Owner Identity ("who is your owner", "who made you", etc.)
+  const asksCreator =
+    /\b(who\s+(is\s+)?(your\s+|the\s+)?(owner|creator|maker|founder|developer|author|boss|built|made|created|designed|owns)|your\s+(owner|creator|maker|developer|founder)|about\s+(owner|creator|regan)|contact\s+(owner|regan))\b/.test(q);
+
+  if (asksCreator) {
+    return {
+      text: "I'm FAS-AI, built by Regan, who created all of this. If you want to contact him directly, click his email below:",
+      actions: [
+        {
+          label: "Email Regan (regan2005hendrix@gmail.com)",
+          kind: "mailto",
+          href: "mailto:regan2005hendrix@gmail.com",
+        },
+      ],
+      options: ["Browse Menu", "Under ₹200", "Promo Codes"],
     };
   }
 

@@ -64,6 +64,8 @@ export interface HomeChatbotProps {
 }
 
 const SESSION_STORAGE_KEY = "fasoo_fasai_messages_v1";
+const CLOSED_AT_STORAGE_KEY = "fasoo_fasai_closed_at_v1";
+const AUTO_CLEAR_CLOSED_MS = 10_000;
 
 function toMessageItem(res: ChatbotResponse, idPrefix: string): ChatMessageItem {
   return {
@@ -143,6 +145,12 @@ export function HomeChatbot({
   const [messages, setMessages] = useState<ChatMessageItem[]>(() => {
     if (typeof window !== "undefined") {
       try {
+        const closedAtRaw = sessionStorage.getItem(CLOSED_AT_STORAGE_KEY);
+        if (closedAtRaw && Date.now() - Number(closedAtRaw) >= AUTO_CLEAR_CLOSED_MS) {
+          sessionStorage.removeItem(SESSION_STORAGE_KEY);
+          sessionStorage.removeItem(CLOSED_AT_STORAGE_KEY);
+          return [toMessageItem(getWelcomeMessage(chatContext), "welcome")];
+        }
         const raw = sessionStorage.getItem(SESSION_STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
@@ -167,6 +175,13 @@ export function HomeChatbot({
   const launcherRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLElement>(null);
   const typingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const closeResetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const wasOpenRef = useRef<boolean>(isOpen);
+  const latestContextRef = useRef<ChatbotContext>(chatContext);
+
+  useEffect(() => {
+    latestContextRef.current = chatContext;
+  }, [chatContext]);
 
   const cartQtyByDishId = useMemo(() => {
     const map = new Map<string, number>();
@@ -179,11 +194,70 @@ export function HomeChatbot({
 
   useEffect(() => {
     try {
-      sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(messages.slice(-30)));
+      if (messages.length <= 1 && messages[0]?.id.startsWith("welcome")) {
+        sessionStorage.removeItem(SESSION_STORAGE_KEY);
+      } else {
+        sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(messages.slice(-30)));
+      }
     } catch {
       // ignore storage quota errors
     }
   }, [messages]);
+
+  // Auto-clear chat history 10 seconds after closing so the next session starts fresh
+  useEffect(() => {
+    if (closeResetTimerRef.current) {
+      clearTimeout(closeResetTimerRef.current);
+      closeResetTimerRef.current = null;
+    }
+
+    if (isOpen) {
+      wasOpenRef.current = true;
+      try {
+        sessionStorage.removeItem(CLOSED_AT_STORAGE_KEY);
+      } catch {
+        // ignore
+      }
+      return;
+    }
+
+    let remainingMs: number | null = null;
+    if (wasOpenRef.current) {
+      try {
+        sessionStorage.setItem(CLOSED_AT_STORAGE_KEY, String(Date.now()));
+      } catch {
+        // ignore
+      }
+      remainingMs = AUTO_CLEAR_CLOSED_MS;
+    } else {
+      try {
+        const closedAtRaw = sessionStorage.getItem(CLOSED_AT_STORAGE_KEY);
+        if (closedAtRaw) {
+          remainingMs = Math.max(0, AUTO_CLEAR_CLOSED_MS - (Date.now() - Number(closedAtRaw)));
+        }
+      } catch {
+        // ignore
+      }
+    }
+
+    if (remainingMs !== null) {
+      closeResetTimerRef.current = setTimeout(() => {
+        if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
+        setIsTyping(false);
+        setInputValue("");
+        setCopiedCode(null);
+        setMessages([toMessageItem(getWelcomeMessage(latestContextRef.current), "welcome")]);
+        wasOpenRef.current = false;
+        closeResetTimerRef.current = null;
+        try {
+          sessionStorage.removeItem(SESSION_STORAGE_KEY);
+          sessionStorage.removeItem(CLOSED_AT_STORAGE_KEY);
+        } catch {
+          // ignore
+        }
+      }, remainingMs);
+    }
+  }, [isOpen]);
 
   useEffect(() => {
     if (isOpen) {
@@ -230,6 +304,7 @@ export function HomeChatbot({
   useEffect(() => {
     return () => {
       if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
+      if (closeResetTimerRef.current) clearTimeout(closeResetTimerRef.current);
     };
   }, []);
 

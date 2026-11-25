@@ -5513,9 +5513,7 @@ export default function HomePage({
         {/* Desktop Floating Refer & Earn Widget */}
         <aside
           aria-label="Refer and Earn Rewards"
-          className={`hidden lg:flex fixed bottom-[5.75rem] right-6 z-30 items-center transition-all duration-200 ${
-            isChatbotOpen ? "opacity-0 pointer-events-none translate-y-2" : "opacity-100"
-          }`}
+          className="hidden lg:flex fixed bottom-6 left-6 z-30 items-center transition-all duration-200"
         >
           <button
             type="button"
@@ -5534,7 +5532,7 @@ export default function HomePage({
 
         {/* Desktop Sticky Floating Bottom Cart Bar (Mirroring Video Flow) */}
         {totalCartCount > 0 && (
-          <aside aria-label="Desktop Cart Sticky Bar" className="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 w-full max-w-xl px-4 animate-slide-up">
+          <aside aria-label="Desktop Cart Sticky Bar" className="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 w-full max-w-md xl:max-w-lg px-4 animate-slide-up">
             <Link
               href="/cart"
               className="w-full bg-[#070CA6] text-white p-3.5 px-6 rounded-full shadow-[0_12px_36px_rgba(7,12,166,0.35)] border-2 border-[#CCFF00] flex items-center justify-between hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer group"
@@ -7408,18 +7406,34 @@ export default function HomePage({
               showToast(`Added ${target.dishTitle || target.name} to cart!`);
             }
           }}
+          onQuickRemoveDish={(dishId) => {
+            const defaultCompositeId = `${dishId}__default__Medium`;
+            const targetItem =
+              cart.find((ci) => ci.id === defaultCompositeId) ||
+              [...cart].reverse().find((ci) => ci.dishId === dishId || ci.id.startsWith(`${dishId}__`));
+            if (targetItem) {
+              updateCartQty(targetItem.id, -1);
+              showToast(`Removed 1 ${targetItem.name} from cart`);
+            }
+          }}
           onApplyPromoCode={(code) => {
             const matched = availableCoupons.find((c) => c.code.toUpperCase() === code.toUpperCase());
             if (matched) {
               handleApplyCoupon(matched);
             }
           }}
-          onOpenCart={() => setIsCartModalOpen(true)}
+          onOpenCart={() => {
+            setIsChatbotOpen(false);
+            setIsCartModalOpen(true);
+          }}
           onOpenAuth={() => {
             setIsChatbotOpen(false);
             openAuthModal("signin", "Sign in to view your FASOO orders and live tracking status.");
           }}
-          onOpenReferral={() => setIsReferralModalOpen(true)}
+          onOpenReferral={() => {
+            setIsChatbotOpen(false);
+            setIsReferralModalOpen(true);
+          }}
           onSwitchPickup={() => handleSetOrderType("Pickup")}
           onDisableVegOnly={() => {
             setIsVegOnly(false);

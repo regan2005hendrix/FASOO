@@ -52,6 +52,7 @@ export interface HomeChatbotProps {
   onOpenChange: (open: boolean) => void;
   onOpenDish: (dishId: string) => void;
   onQuickAddDish: (dishId: string) => void;
+  onQuickRemoveDish: (dishId: string) => void;
   onApplyPromoCode: (code: string) => void;
   onOpenCart: () => void;
   onOpenAuth: () => void;
@@ -112,6 +113,7 @@ export function HomeChatbot({
   onOpenChange,
   onOpenDish,
   onQuickAddDish,
+  onQuickRemoveDish,
   onApplyPromoCode,
   onOpenCart,
   onOpenAuth,
@@ -163,6 +165,7 @@ export function HomeChatbot({
   const feedEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLElement>(null);
   const typingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const cartQtyByDishId = useMemo(() => {
@@ -210,6 +213,19 @@ export function HomeChatbot({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [isOpen, onOpenChange]);
+
+  useEffect(() => {
+    if (!isOpen || !isDesktop) return;
+    const handleOutsidePointerDown = (e: PointerEvent) => {
+      const target = e.target as Node | null;
+      if (!target) return;
+      if (dialogRef.current?.contains(target)) return;
+      if (launcherRef.current?.contains(target)) return;
+      onOpenChange(false);
+    };
+    document.addEventListener("pointerdown", handleOutsidePointerDown, true);
+    return () => document.removeEventListener("pointerdown", handleOutsidePointerDown, true);
+  }, [isOpen, isDesktop, onOpenChange]);
 
   useEffect(() => {
     return () => {
@@ -459,12 +475,13 @@ export function HomeChatbot({
       {/* Floating Chat Window */}
       {isOpen && (
         <section
+          ref={dialogRef}
           role="dialog"
           aria-modal={!isDesktop}
           aria-label="FAS-AI Support Assistant"
           className={`fixed z-[45] flex flex-col overflow-hidden bg-white border border-purple-200/90 text-[#0A1068] shadow-[0_24px_64px_rgba(10,16,104,0.28)] animate-fade-in ${
             isDesktop
-              ? "bottom-[5.75rem] right-6 w-[min(404px,calc(100vw-3rem))] h-[min(590px,calc(100vh-7.5rem))] rounded-[28px]"
+              ? "bottom-[5.25rem] right-6 w-[min(400px,calc(100vw-3rem))] h-[min(550px,calc(100dvh-10.5rem))] rounded-[28px]"
               : "inset-x-2.5 bottom-3 h-[min(80vh,600px)] rounded-[28px]"
           }`}
         >
@@ -635,13 +652,27 @@ export function HomeChatbot({
                                   Sold Out
                                 </span>
                               ) : (
-                                <button
-                                  type="button"
-                                  onClick={() => onQuickAddDish(dish.id)}
-                                  className="px-3 py-1.5 rounded-xl bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] text-[11px] font-black shadow-xs transition-transform active:scale-95 shrink-0 cursor-pointer tabular-nums"
-                                >
-                                  {qtyInCart > 0 ? `+ Add (${qtyInCart})` : "+ Add"}
-                                </button>
+                                <div className="flex flex-col gap-1 shrink-0 items-stretch min-w-[74px]">
+                                  <button
+                                    type="button"
+                                    onClick={() => onQuickAddDish(dish.id)}
+                                    title={`Add ${dish.displayName} to cart`}
+                                    className="px-2.5 py-1.5 rounded-xl bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] text-[11px] font-black shadow-xs transition-transform active:scale-95 cursor-pointer tabular-nums text-center"
+                                  >
+                                    {qtyInCart > 0 ? `+ Add (${qtyInCart})` : "+ Add"}
+                                  </button>
+                                  {qtyInCart > 0 && (
+                                    <button
+                                      type="button"
+                                      onClick={() => onQuickRemoveDish(dish.id)}
+                                      aria-label={`Remove one ${dish.displayName} from cart`}
+                                      title="Remove 1 from cart"
+                                      className="px-2.5 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[12px] font-black leading-none transition-transform active:scale-95 cursor-pointer text-center"
+                                    >
+                                      −
+                                    </button>
+                                  )}
+                                </div>
                               )}
                             </div>
                           );

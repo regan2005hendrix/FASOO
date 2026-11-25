@@ -1,0 +1,724 @@
+export interface ChatbotDishInput {
+  id: string;
+  name: string;
+  dishTitle?: string;
+  restaurantId: string;
+  restaurantName: string;
+  cuisine: string;
+  price: number;
+  originalPrice?: number;
+  stockCount?: number;
+  rating: string;
+  timing: string;
+  pickupTiming?: string;
+  image: string;
+  isVeg: boolean;
+  hasEgg?: boolean;
+  description: string;
+  ingredients: string[];
+  badgeText?: string;
+}
+
+export interface ChatbotCouponInput {
+  id?: string;
+  code: string;
+  title: string;
+  description: string;
+  discountType: "percent" | "flat" | "free_delivery";
+  discountValue: number;
+  minOrder: number;
+  maxDiscount?: number;
+  isActive?: boolean;
+  badgeText?: string;
+  isExpired?: boolean;
+  remainingText?: string;
+}
+
+export interface ChatbotCartItemInput {
+  id: string;
+  dishId?: string;
+  name: string;
+  price: number;
+  quantity: number;
+}
+
+export interface ChatbotLocationInput {
+  name: string;
+  shortName: string;
+  city: string;
+  eta: string;
+}
+
+export interface ChatbotContext {
+  dishes: ChatbotDishInput[];
+  coupons: ChatbotCouponInput[];
+  cart: ChatbotCartItemInput[];
+  cartSubtotal: number;
+  appliedCouponCode: string | null;
+  usedCouponCodes: string[];
+  isVegOnly: boolean;
+  orderType: "Delivery" | "Pickup";
+  location: ChatbotLocationInput;
+}
+
+export interface ChatbotDishResult extends ChatbotDishInput {
+  displayName: string;
+  savings: number;
+  pctOff: number;
+  isOutOfStock: boolean;
+}
+
+export interface ChatbotPromoResult {
+  code: string;
+  title: string;
+  description: string;
+  minOrder: number;
+  estimatedSavings: number;
+  isEligibleNow: boolean;
+  isAlreadyUsed: boolean;
+  amountNeeded: number;
+  badgeText?: string;
+}
+
+export type ChatbotAction =
+  | { label: string; kind: "link"; href: string }
+  | { label: string; kind: "openCart" }
+  | { label: string; kind: "openReferral" }
+  | { label: string; kind: "switchPickup" }
+  | { label: string; kind: "disableVegOnly" }
+  | { label: string; kind: "browseAll" };
+
+export interface ChatbotResponse {
+  text: string;
+  dishes?: ChatbotDishResult[];
+  promos?: ChatbotPromoResult[];
+  actions?: ChatbotAction[];
+  options?: string[];
+}
+
+const STOPWORDS = new Set([
+  "hi", "hello", "hey", "yo", "sup", "namaste", "show", "me", "any", "the", "is",
+  "are", "for", "on", "in", "of", "to", "a", "an", "and", "or", "both", "also",
+  "find", "search", "looking", "need", "tell", "about", "available", "which",
+  "discount", "discounts", "discounted", "offer", "offers", "deal", "deals",
+  "sale", "cheap", "cheapest", "lowest", "price", "prices", "cost", "promo",
+  "promos", "coupon", "coupons", "code", "codes", "voucher", "vouchers", "under",
+  "below", "within", "budget", "max", "less", "than", "upto", "up", "above",
+  "over", "around", "between", "want", "some", "best", "top", "rated", "popular",
+  "recommended", "give", "dish", "dishes", "food", "foods", "item", "items",
+  "product", "products", "anything", "something", "order", "with", "please",
+  "can", "you", "have", "got", "there", "what", "do", "my", "get", "all", "like",
+  "kind", "that", "this", "from", "rs", "inr", "pure", "veg", "vegetarian",
+  "non", "nonveg", "egg", "fast", "fastest", "quick", "quickest", "eat", "craving",
+  "menu", "kitchen", "kitchens", "only", "hot", "fresh", "delivery", "pickup",
+  "hygiene", "hygienic", "clean", "fssai", "safe", "safety", "segregated", "station",
+  "stations", "preservative", "preservatives", "sanitized", "sanitize", "tamper",
+  "seal", "seals", "refund", "refunds", "cancel", "cancellation", "damaged", "spill",
+  "spilled", "missing", "wrong", "broken", "fee", "fees", "gst", "tax", "taxes",
+  "payment", "payments", "cod", "razorpay", "upi", "eta", "city", "cities",
+  "location", "where", "area", "mumbai", "pune", "delhi", "bengaluru", "bangalore",
+  "hyderabad", "support", "contact", "email", "help", "hours", "track", "tracking",
+  "otp", "status", "partner", "rider", "fleet", "join",
+]);
+
+const TERM_SYNONYMS: Record<string, string[]> = {
+  beverage: ["cold", "drink", "drinks", "smoothie", "mojito", "cola", "brew"],
+  beverages: ["cold", "drink", "drinks", "smoothie", "mojito", "cola", "brew"],
+  drink: ["cold", "drinks", "smoothie", "mojito", "cola", "thums", "brew"],
+  drinks: ["cold", "drinks", "smoothie", "mojito", "cola", "thums", "brew"],
+  soda: ["thums", "coke", "cola", "mojito"],
+  cola: ["thums", "coke", "cold", "drinks"],
+  coke: ["thums", "coke", "cold", "drinks"],
+  coffee: ["brew", "hazelnut", "cold"],
+  ramen: ["noodle", "noodles", "nori", "asian"],
+  dumpling: ["dim", "sum", "edamame"],
+  dumplings: ["dim", "sum", "edamame"],
+  dimsum: ["dim", "sum", "edamame"],
+  sweet: ["dessert", "cheesecake", "cake", "chocolate"],
+  sweets: ["dessert", "cheesecake", "cake", "chocolate"],
+  cake: ["cheesecake", "lava", "cake", "dessert"],
+  italian: ["pizza", "pasta", "spaghetti", "fettuccine", "penne", "focaccia"],
+  snack: ["fries", "focaccia", "dim", "sum"],
+  snacks: ["fries", "focaccia", "dim", "sum"],
+  spicy: ["spicy", "fiery", "jalapeno", "peri", "arrabbiata"],
+  cheese: ["cheeseburger", "cheesecake", "margherita", "fior", "cheddar", "parmigiano"],
+  cheesy: ["cheeseburger", "margherita", "alfredo", "cheese"],
+  mutton: ["gosht", "biryani"],
+  lamb: ["gosht", "biryani"],
+  healthy: ["salad", "bowl", "quinoa", "avocado", "healthy"],
+  salads: ["salad", "bowl", "healthy"],
+  bowls: ["bowl", "salad", "healthy"],
+};
+
+const SUPPORTED_CITIES = [
+  "Mumbai (Bandra West, Dadar, Colaba, Andheri West)",
+  "Bengaluru (Indiranagar, Koramangala, HSR Layout, Whitefield)",
+  "Delhi NCR (Connaught Place, Hauz Khas, Cyber Hub Gurugram)",
+  "Hyderabad (Jubilee Hills, Hitec City)",
+  "Pune (Koregaon Park, Baner)",
+];
+
+function editDistance(a: string, b: string): number {
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+  const dp = Array.from({ length: a.length + 1 }, (_, i) => i);
+  for (let j = 1; j <= b.length; j++) {
+    let prev = dp[0];
+    dp[0] = j;
+    for (let i = 1; i <= a.length; i++) {
+      const temp = dp[i];
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[i] = Math.min(dp[i] + 1, dp[i - 1] + 1, prev + cost);
+      prev = temp;
+    }
+  }
+  return dp[a.length];
+}
+
+function normalizeWord(w: string): string {
+  let s = w.toLowerCase().replace(/(.)\1{2,}/g, "$1");
+  if (s.length > 4 && s.endsWith("ies")) {
+    s = `${s.slice(0, -3)}y`;
+  } else if (s.length > 4 && s.endsWith("es") && !s.endsWith("ses")) {
+    s = s.slice(0, -1);
+  }
+  if (s.length > 4 && s.endsWith("s") && !s.endsWith("ss")) {
+    s = s.slice(0, -1);
+  }
+  return s;
+}
+
+function wordMatchesTarget(qw: string, targetWords: string[]): number {
+  const qn = normalizeWord(qw);
+  for (const rawTw of targetWords) {
+    const tn = normalizeWord(rawTw);
+    if (tn === qn) return 3;
+    if (qn.length >= 4 && (tn.includes(qn) || qn.includes(tn))) return 2.2;
+    if (qn.length >= 4 && tn.length >= 4 && qn[0] === tn[0]) {
+      const maxDist = qn.length >= 8 ? 2 : 1;
+      if (editDistance(qn, tn) <= maxDist) return 1.8;
+    }
+  }
+  return 0;
+}
+
+function toDishResult(d: ChatbotDishInput): ChatbotDishResult {
+  const displayName = d.dishTitle || d.name;
+  const orig = d.originalPrice && d.originalPrice > d.price ? d.originalPrice : undefined;
+  const savings = orig ? Math.max(0, orig - d.price) : 0;
+  const pctOff = orig && orig > 0 ? Math.round(((orig - d.price) / orig) * 100) : 0;
+  const isOutOfStock = typeof d.stockCount === "number" && d.stockCount <= 0;
+  return {
+    ...d,
+    originalPrice: orig,
+    displayName,
+    savings,
+    pctOff,
+    isOutOfStock,
+  };
+}
+
+function scoreDishForTerm(dish: ChatbotDishResult, term: string): number {
+  const candidates = [term, ...(TERM_SYNONYMS[term] || [])];
+  const nameWords = `${dish.displayName} ${dish.name}`.toLowerCase().match(/[a-z0-9]+/g) || [];
+  const catWords = `${dish.cuisine} ${dish.restaurantName}`.toLowerCase().match(/[a-z0-9]+/g) || [];
+  const detailWords = `${dish.description} ${(dish.ingredients || []).join(" ")}`.toLowerCase().match(/[a-z0-9]+/g) || [];
+
+  let best = 0;
+  for (const candidate of candidates) {
+    const weight = candidate === term ? 1 : 0.85;
+    const nameScore = wordMatchesTarget(candidate, nameWords) * 1.6 * weight;
+    const catScore = wordMatchesTarget(candidate, catWords) * 1.15 * weight;
+    const detailScore = wordMatchesTarget(candidate, detailWords) * 0.65 * weight;
+    best = Math.max(best, nameScore + catScore + detailScore);
+  }
+  return best;
+}
+
+interface SearchFilters {
+  terms: string[];
+  minPrice: number | null;
+  maxPrice: number | null;
+  dietFilter: "all" | "veg" | "nonveg" | "egg";
+  discountOnly: boolean;
+  sortMode: "relevance" | "cheapest" | "top_rated" | "fastest";
+}
+
+function parseEtaUpperMinutes(timing: string): number {
+  const nums = timing.match(/\d+/g);
+  if (!nums || !nums.length) return 35;
+  return Number(nums[nums.length - 1]) || 35;
+}
+
+function sortDishes(list: ChatbotDishResult[], sortMode: SearchFilters["sortMode"]): ChatbotDishResult[] {
+  const copy = [...list];
+  copy.sort((a, b) => {
+    if (a.isOutOfStock !== b.isOutOfStock) return a.isOutOfStock ? 1 : -1;
+    if (sortMode === "cheapest") {
+      return a.price - b.price || b.pctOff - a.pctOff;
+    }
+    if (sortMode === "top_rated") {
+      return parseFloat(b.rating) - parseFloat(a.rating) || b.pctOff - a.pctOff || a.price - b.price;
+    }
+    if (sortMode === "fastest") {
+      return parseEtaUpperMinutes(a.timing) - parseEtaUpperMinutes(b.timing) || a.price - b.price;
+    }
+    return b.pctOff - a.pctOff || parseFloat(b.rating) - parseFloat(a.rating) || a.price - b.price;
+  });
+  return copy;
+}
+
+function searchCatalogDishes(dishes: ChatbotDishResult[], filters: SearchFilters): ChatbotDishResult[] {
+  const filtered = dishes.filter((d) => {
+    if (filters.dietFilter === "veg" && !d.isVeg) return false;
+    if (filters.dietFilter === "nonveg" && d.isVeg) return false;
+    if (filters.dietFilter === "egg" && !d.hasEgg) return false;
+    if (filters.minPrice !== null && d.price < filters.minPrice) return false;
+    if (filters.maxPrice !== null && d.price > filters.maxPrice) return false;
+    if (filters.discountOnly && d.savings <= 0) return false;
+    return true;
+  });
+
+  if (!filters.terms.length) {
+    return sortDishes(filtered, filters.sortMode).slice(0, 6);
+  }
+
+  const perTermLists = filters.terms
+    .map((term) => {
+      const hits: Array<{ dish: ChatbotDishResult; score: number }> = [];
+      for (const dish of filtered) {
+        const score = scoreDishForTerm(dish, term);
+        if (score > 0) hits.push({ dish, score });
+      }
+      hits.sort((a, b) => {
+        if (a.dish.isOutOfStock !== b.dish.isOutOfStock) return a.dish.isOutOfStock ? 1 : -1;
+        if (filters.sortMode === "cheapest") {
+          return b.score - a.score || a.dish.price - b.dish.price;
+        }
+        return b.score - a.score || b.dish.pctOff - a.dish.pctOff || a.dish.price - b.dish.price;
+      });
+      return hits.map((h) => h.dish);
+    })
+    .filter((l) => l.length > 0);
+
+  if (!perTermLists.length) return [];
+
+  const merged: ChatbotDishResult[] = [];
+  const seen = new Set<string>();
+  const maxResults = perTermLists.length > 1 ? 6 : 4;
+  let round = 0;
+
+  while (merged.length < maxResults) {
+    let added = false;
+    for (const list of perTermLists) {
+      if (round < list.length) {
+        const dish = list[round];
+        if (!seen.has(dish.id)) {
+          seen.add(dish.id);
+          merged.push(dish);
+          added = true;
+          if (merged.length >= maxResults) break;
+        }
+      }
+    }
+    if (!added) break;
+    round++;
+  }
+
+  if (filters.sortMode === "cheapest" && perTermLists.length === 1) {
+    return sortDishes(merged, "cheapest");
+  }
+  return merged;
+}
+
+export function evaluatePromosForContext(
+  coupons: ChatbotCouponInput[],
+  cartSubtotal: number,
+  usedCouponCodes: string[],
+  maxBudgetHint: number | null
+): ChatbotPromoResult[] {
+  const usedSet = new Set(usedCouponCodes.map((c) => c.trim().toUpperCase()));
+
+  const active = coupons.filter((c) => c.isActive !== false && !c.isExpired);
+
+  const mapped: ChatbotPromoResult[] = active.map((c) => {
+    const code = c.code.trim().toUpperCase();
+    const isAlreadyUsed = usedSet.has(code);
+    const referenceTotal = cartSubtotal > 0 ? Math.max(cartSubtotal, c.minOrder) : (maxBudgetHint ?? Math.max(c.minOrder, 500));
+    const isEligibleNow = cartSubtotal > 0 ? cartSubtotal >= c.minOrder && !isAlreadyUsed : (maxBudgetHint !== null ? c.minOrder <= maxBudgetHint : true);
+    const amountNeeded = cartSubtotal > 0 && cartSubtotal < c.minOrder ? c.minOrder - cartSubtotal : 0;
+
+    let estimatedSavings = 0;
+    if (c.discountType === "percent") {
+      const raw = Math.round(referenceTotal * (c.discountValue / 100));
+      estimatedSavings = c.maxDiscount ? Math.min(c.maxDiscount, raw) : raw;
+    } else if (c.discountType === "flat") {
+      estimatedSavings = Math.min(referenceTotal, c.discountValue);
+    } else if (c.discountType === "free_delivery") {
+      estimatedSavings = 35;
+    }
+
+    return {
+      code,
+      title: c.title,
+      description: c.description,
+      minOrder: c.minOrder,
+      estimatedSavings,
+      isEligibleNow,
+      isAlreadyUsed,
+      amountNeeded,
+      badgeText: c.badgeText,
+    };
+  });
+
+  mapped.sort((a, b) => {
+    if (a.isAlreadyUsed !== b.isAlreadyUsed) return a.isAlreadyUsed ? 1 : -1;
+    if (cartSubtotal > 0 && a.isEligibleNow !== b.isEligibleNow) return a.isEligibleNow ? -1 : 1;
+    return b.estimatedSavings - a.estimatedSavings || a.minOrder - b.minOrder;
+  });
+
+  return mapped;
+}
+
+export function getWelcomeMessage(ctx: ChatbotContext): ChatbotResponse {
+  const hasCart = ctx.cart.length > 0;
+  const options = hasCart
+    ? ["Best Coupon for Cart", "Browse Menu", "Under ₹250", "Refunds & Help"]
+    : ["Browse Menu", "Under ₹200", "Pure Veg Picks", "Promo Codes"];
+
+  return {
+    text: hasCart
+      ? `Welcome back to FASOO (${ctx.location.shortName})! You have ₹${ctx.cartSubtotal.toLocaleString("en-IN")} in your cart — ask me for the best coupon, dish picks, or delivery help.`
+      : `Hi! Welcome to FASOO in ${ctx.location.shortName}. Ask me to find dishes by craving or budget, check live promo codes, or help with orders & hygiene.`,
+    options,
+  };
+}
+
+function matchPolicyOrSupportIntent(
+  q: string,
+  ctx: ChatbotContext,
+  allowWithFoodWords: boolean
+): ChatbotResponse | null {
+  if (/(refund|cancel|damaged|spill|missing|wrong|tamper|seal|broken)/.test(q)) {
+    return {
+      text: "You can cancel free of charge within 60 seconds of placing an order directly from your Order Status screen (before kitchen prep begins). Missing items, spills, or breached tamper seals reported with a photo within 2 hours qualify for an instant replacement or 100% refund (credited within 3 to 5 business days).",
+      actions: [
+        { label: "Read Refund Policy", kind: "link", href: "/refunds" },
+        { label: "Track Orders", kind: "link", href: "/orders" },
+      ],
+      options: ["Contact Support", "Hygiene Standards", "Browse Menu"],
+    };
+  }
+
+  if (/(hygiene|hygienic|clean|fssai|safe|veg station|segregat|preservative|sanitiz)/.test(q)) {
+    return {
+      text: "All FASOO kitchens are FSSAI certified, sanitized every 2 hours, follow a zero-preservative daily sourcing rule, use 100% segregated pure veg stations, and dispatch hot (>65°C) with serialized non-peel tamper seals.",
+      actions: [{ label: "View Hygiene Charter", kind: "link", href: "/hygiene" }],
+      options: ["Pure Veg Picks", "Delivery & Fees", "Browse Menu"],
+    };
+  }
+
+  if (!allowWithFoodWords) {
+    return null;
+  }
+
+  if (/(fee|gst|tax|payment|cod|razorpay|upi|delivery|pickup|how long|eta)/.test(q)) {
+    const pickupNote = ctx.orderType === "Pickup"
+      ? "You currently have Pickup selected (₹0 delivery fee)."
+      : "Tip: Switch to Pickup anytime for ₹0 delivery fee.";
+    return {
+      text: `Standard delivery takes 20–30 min in ${ctx.location.shortName} (10–15 min for drinks). Fees: ₹35 delivery + ₹5 platform fee + 5% GST (₹1 trial items and Pickup orders pay ₹0 delivery). Use FREEDEL on ₹399+ for free delivery. We accept Razorpay (UPI/Cards/Netbanking) and Cash/UPI on Delivery. ${pickupNote}`,
+      actions: [
+        ...(ctx.orderType !== "Pickup" ? [{ label: "Switch to Pickup (₹0 Fee)", kind: "switchPickup" as const }] : []),
+        { label: "Open Cart", kind: "openCart" as const },
+      ],
+      options: ["Promo Codes", "Cities Served", "Browse Menu"],
+    };
+  }
+
+  if (/(city|cities|location|where|area|mumbai|pune|delhi|bengaluru|bangalore|hyderabad|deliver to)/.test(q)) {
+    return {
+      text: `You're currently browsing ${ctx.location.name} (${ctx.location.eta}). We deliver across 15 hubs in 5 cities: ${SUPPORTED_CITIES.join("; ")}.`,
+      options: ["Browse Menu", "Delivery & Fees", "Under ₹200"],
+    };
+  }
+
+  if (/(partner|join fasoo|restaurant owner|rider|delivery job|fleet)/.test(q)) {
+    return {
+      text: "Cloud kitchens and delivery riders can apply directly through our Partner Program, and active riders can sign in via the Delivery Partner Portal.",
+      actions: [
+        { label: "Apply as Partner", kind: "link", href: "/partner" },
+        { label: "Delivery Portal", kind: "link", href: "/delivery" },
+      ],
+      options: ["Browse Menu", "Contact Support"],
+    };
+  }
+
+  if (/(support|contact|email|help|hours|track|otp|status)/.test(q)) {
+    return {
+      text: "Our Culinary Care Desk is open 7 days a week (9:00 AM – 1:00 AM IST) at regan2005hendrix@gmail.com. Track live order stages (Placed → Preparing → Out for Delivery → Delivered) and chat directly with your assigned rider on your Orders page.",
+      actions: [
+        { label: "Track My Orders", kind: "link", href: "/orders" },
+        { label: "Open Support Page", kind: "link", href: "/support" },
+      ],
+      options: ["Refunds & Help", "Delivery & Fees", "Browse Menu"],
+    };
+  }
+
+  return null;
+}
+
+export function getFasooChatReply(input: string, ctx: ChatbotContext): ChatbotResponse {
+  const q = input.trim().toLowerCase();
+  const catalogDishes = ctx.dishes.map(toDishResult);
+  const availableDishes = catalogDishes.filter((d) => !d.isOutOfStock);
+
+  if (/^(hi|hello|hey|yo|sup|namaste|hii+|hola)\b/.test(q) && q.length < 22) {
+    return getWelcomeMessage(ctx);
+  }
+
+  if (q === "browse menu" || /(all kitchen|show menu|categories|what do you have|explore menu)/.test(q)) {
+    return {
+      text: "Pick a cuisine, diet, or budget to explore live dishes:",
+      options: ["Pure Veg Picks", "Burgers", "Pizza", "Biryani", "Pasta", "Under ₹200", "Cold Drinks"],
+    };
+  }
+
+  // Cart & Best Coupon Advisor
+  const asksCart = /\b(my cart|cart|bag|checkout|best coupon|best code|best promo|save on my order|apply coupon)\b/.test(q);
+  if (asksCart) {
+    const promos = evaluatePromosForContext(ctx.coupons, ctx.cartSubtotal, ctx.usedCouponCodes, null);
+    if (ctx.cart.length === 0) {
+      return {
+        text: "Your cart is currently empty. Add any dish below or check today's active promo codes — you can even test checkout with our ₹1 chilled Thums Up offer!",
+        dishes: sortDishes(availableDishes, "cheapest").slice(0, 3),
+        promos: promos.slice(0, 3),
+        options: ["Under ₹200", "Pure Veg Picks", "Promo Codes"],
+      };
+    }
+
+    const bestEligible = promos.find((p) => p.isEligibleNow && !p.isAlreadyUsed);
+    const nextTier = promos
+      .filter((p) => !p.isEligibleNow && !p.isAlreadyUsed && p.amountNeeded > 0)
+      .sort((a, b) => a.amountNeeded - b.amountNeeded || b.estimatedSavings - a.estimatedSavings)[0];
+    const totalCount = ctx.cart.reduce((s, i) => s + i.quantity, 0);
+
+    let summary = `Your cart has ${totalCount} ${totalCount === 1 ? "item" : "items"} (subtotal ₹${ctx.cartSubtotal.toLocaleString("en-IN")}). `;
+    if (ctx.appliedCouponCode) {
+      summary += `Coupon ${ctx.appliedCouponCode} is currently applied. `;
+    } else if (bestEligible) {
+      summary += `Best match right now: ${bestEligible.code} saves you ₹${bestEligible.estimatedSavings}! `;
+    } else {
+      summary += "No minimum-order coupon is unlocked yet. ";
+    }
+    if (nextTier) {
+      summary += `Add ₹${nextTier.amountNeeded} more to unlock ${nextTier.code} (up to ₹${nextTier.estimatedSavings} off).`;
+    }
+
+    return {
+      text: summary.trim(),
+      promos: promos.slice(0, 4),
+      actions: [{ label: "Open Cart & Checkout", kind: "openCart" }],
+      options: ["Under ₹200", "Delivery & Fees", "Browse Menu"],
+    };
+  }
+
+  const asksAboutDiscount = /(discount|offer|deal|sale|off|cheaper|savings|special)/.test(q);
+  const asksAboutCoupon = /(promo|coupon|code|voucher|refer|dinner40|first20|freedel|family500|fasoo100)/.test(q);
+
+  // Explicit referral query
+  if (/(refer|referral|invite friend|earn 150|150 off)/.test(q) && !/(under|below|max|within|budget)/.test(q)) {
+    return {
+      text: "With FASOO's Give ₹150, Get ₹150 program, share your referral link with friends — they get ₹150 OFF on orders above ₹450, and you earn ₹150 when they order!",
+      actions: [{ label: "Open Refer & Earn", kind: "openReferral" }],
+      options: ["Promo Codes", "Best Coupon for Cart", "Browse Menu"],
+    };
+  }
+
+  // Budget & range parsing (parsed early so policy queries with food/price words route accurately)
+  let minPrice: number | null = null;
+  let maxPrice: number | null = null;
+  const betweenMatch = q.match(/between\s*(?:₹|rs\.?|inr)?\s*(\d{1,5})\s*(?:and|to|-)\s*(?:₹|rs\.?|inr)?\s*(\d{1,5})/);
+  const maxMatch = q.match(/(?:under|below|max|within|less than|upto|up to|<=|budget)\s*(?:₹|rs\.?|inr)?\s*(\d{1,5})/);
+  const aroundMatch = q.match(/(?:around|near|approx)\s*(?:₹|rs\.?|inr)?\s*(\d{1,5})/);
+  const minMatch = q.match(/(?:above|over|more than|min|>=)\s*(?:₹|rs\.?|inr)?\s*(\d{1,5})/);
+
+  if (betweenMatch) {
+    const a = parseInt(betweenMatch[1], 10);
+    const b = parseInt(betweenMatch[2], 10);
+    minPrice = Math.min(a, b);
+    maxPrice = Math.max(a, b);
+  } else {
+    if (maxMatch) maxPrice = parseInt(maxMatch[1], 10);
+    if (minMatch) minPrice = parseInt(minMatch[1], 10);
+    if (!maxMatch && !minMatch && aroundMatch) {
+      const center = parseInt(aroundMatch[1], 10);
+      minPrice = Math.max(0, center - 60);
+      maxPrice = center + 60;
+    }
+  }
+
+  // Extract food search terms early
+  const rawWords = q.match(/[a-z0-9]+/g) || [];
+  const foodTerms = rawWords.filter((w) => {
+    if (/^\d+$/.test(w)) return false;
+    if (w.length <= 2) return false;
+    return !STOPWORDS.has(w);
+  });
+  if (/\bchicken\b/.test(q) && !foodTerms.includes("chicken")) foodTerms.push("chicken");
+  if (/\bpepperoni\b/.test(q) && !foodTerms.includes("pepperoni")) foodTerms.push("pepperoni");
+  if (/\bgosht\b/.test(q) && !foodTerms.includes("gosht")) foodTerms.push("gosht");
+
+  // Explicit Support, Policy & Logistics routes take priority when no budget search is intended
+  const hasExplicitBudget = maxPrice !== null || minPrice !== null;
+  if (!hasExplicitBudget) {
+    const policyReply = matchPolicyOrSupportIntent(q, ctx, foodTerms.length === 0);
+    if (policyReply) return policyReply;
+  }
+
+  // Dietary detection
+  let dietFilter: SearchFilters["dietFilter"] = ctx.isVegOnly ? "veg" : "all";
+  const explicitlyAsksNonVeg = /\b(non[-\s]?veg|meat|chicken|mutton|gosht|pepperoni)\b/.test(q);
+  const explicitlyAsksVeg = /\b(pure\s*veg|veg|vegetarian)\b/.test(q) && !explicitlyAsksNonVeg;
+  const explicitlyAsksEgg = /\b(egg|eggs)\b/.test(q);
+
+  if (explicitlyAsksVeg) {
+    dietFilter = "veg";
+  } else if (explicitlyAsksEgg) {
+    dietFilter = "egg";
+  } else if (explicitlyAsksNonVeg) {
+    if (ctx.isVegOnly) {
+      return {
+        text: "Pure Veg Mode is currently switched on in your header, so non-veg dishes are hidden. Would you like to switch off Pure Veg Mode or browse pure veg picks instead?",
+        actions: [{ label: "Show All Menus (Disable Pure Veg)", kind: "disableVegOnly" }],
+        options: ["Pure Veg Picks", "Paneer Dishes", "Browse Menu"],
+      };
+    }
+    dietFilter = "nonveg";
+  }
+
+  // Sort intent
+  let sortMode: SearchFilters["sortMode"] = "relevance";
+  if (/(cheapest|lowest|budget friendly|most affordable|1 rupee|₹1)/.test(q)) {
+    sortMode = "cheapest";
+  } else if (/(best|top rated|popular|recommended|highest rated|picks)/.test(q)) {
+    sortMode = "top_rated";
+  } else if (/(fastest|quick|quickest|hurry|express)/.test(q)) {
+    sortMode = "fastest";
+  }
+
+  const hasDishQuery =
+    foodTerms.length > 0 ||
+    maxPrice !== null ||
+    minPrice !== null ||
+    explicitlyAsksVeg ||
+    explicitlyAsksNonVeg ||
+    sortMode !== "relevance";
+
+  // 1. Dish / Budget / Dietary search
+  if (hasDishQuery) {
+    const searchPool = availableDishes.length > 0 ? availableDishes : catalogDishes;
+    let dishHits = searchCatalogDishes(searchPool, {
+      terms: foodTerms,
+      minPrice,
+      maxPrice,
+      dietFilter,
+      discountOnly: asksAboutDiscount,
+      sortMode,
+    });
+
+    if (!dishHits.length && asksAboutDiscount && (maxPrice !== null || foodTerms.length > 0)) {
+      dishHits = searchCatalogDishes(searchPool, {
+        terms: foodTerms,
+        minPrice,
+        maxPrice,
+        dietFilter,
+        discountOnly: false,
+        sortMode,
+      });
+    }
+
+    if (dishHits.length) {
+      let heading = "Here is what we have fresh right now:";
+      if (maxPrice !== null && asksAboutCoupon) {
+        heading = `Dishes under ₹${maxPrice} + coupons you can apply:`;
+      } else if (maxPrice !== null && minPrice !== null) {
+        heading = `Matches between ₹${minPrice} and ₹${maxPrice}:`;
+      } else if (maxPrice !== null && asksAboutDiscount) {
+        heading = `Discounted options under ₹${maxPrice}:`;
+      } else if (maxPrice !== null) {
+        heading = `${dietFilter === "veg" ? "Pure Veg dishes" : "Available dishes"} under ₹${maxPrice}:`;
+      } else if (sortMode === "cheapest") {
+        heading = "Most affordable options on the menu right now:";
+      } else if (sortMode === "fastest") {
+        heading = "Fastest preparing items for quick dispatch:";
+      } else if (explicitlyAsksVeg && !foodTerms.length) {
+        heading = "Top Pure Veg picks prepared on 100% segregated veg stations:";
+      } else if (asksAboutCoupon) {
+        heading = "Matching dishes + promo codes you can apply at checkout:";
+      } else if (asksAboutDiscount) {
+        heading = "Discounted dishes matching your search:";
+      }
+
+      const promos = asksAboutCoupon
+        ? evaluatePromosForContext(ctx.coupons, ctx.cartSubtotal, ctx.usedCouponCodes, maxPrice).slice(0, 3)
+        : undefined;
+
+      return {
+        text: heading,
+        dishes: dishHits,
+        promos,
+        options: ctx.cart.length > 0
+          ? ["Best Coupon for Cart", "Browse Menu", "Delivery & Fees"]
+          : ["Promo Codes", "Under ₹200", "Browse Menu"],
+      };
+    }
+
+    // Helpful fallback when food exists above budget
+    if (foodTerms.length && maxPrice !== null) {
+      const withoutBudget = searchCatalogDishes(searchPool, {
+        terms: foodTerms,
+        minPrice: null,
+        maxPrice: null,
+        dietFilter,
+        discountOnly: false,
+        sortMode: "cheapest",
+      });
+      if (withoutBudget.length) {
+        const cheapest = withoutBudget[0];
+        return {
+          text: `No matching items under ₹${maxPrice} — the lowest-priced match starts at ₹${cheapest.price} (${cheapest.displayName}). Here are the closest options:`,
+          dishes: withoutBudget.slice(0, 3),
+          promos: asksAboutCoupon
+            ? evaluatePromosForContext(ctx.coupons, ctx.cartSubtotal, ctx.usedCouponCodes, cheapest.price).slice(0, 2)
+            : undefined,
+          options: ["Under ₹250", "Promo Codes", "Browse Menu"],
+        };
+      }
+    }
+  }
+
+  // 2. Promo Codes & Offers
+  if (asksAboutCoupon || asksAboutDiscount) {
+    const promos = evaluatePromosForContext(ctx.coupons, ctx.cartSubtotal, ctx.usedCouponCodes, null);
+    return {
+      text: ctx.cartSubtotal > 0
+        ? `Here are active promo codes ranked for your ₹${ctx.cartSubtotal.toLocaleString("en-IN")} cart (tap Apply or Copy):`
+        : "Here are today's active FASOO promo codes (tap to copy, or ask about your cart once you add items):",
+      promos,
+      actions: ctx.cart.length > 0 ? [{ label: "Open Cart", kind: "openCart" }] : undefined,
+      options: ["Under ₹200", "Refer & Earn ₹150", "Browse Menu"],
+    };
+  }
+
+  // 3. Policy & support fallback when no dish matched
+  const fallbackPolicy = matchPolicyOrSupportIntent(q, ctx, true);
+  if (fallbackPolicy) return fallbackPolicy;
+
+  return {
+    text: "I didn't quite catch that — try asking for a dish (like 'burger and pizza' or 'pure veg under 250'), 'best coupon for my cart', or pick an option below:",
+    actions: [{ label: "Show All Menu", kind: "browseAll" }],
+    options: ["Browse Menu", "Under ₹200", "Promo Codes", "Refunds & Help"],
+  };
+}

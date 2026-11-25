@@ -11,6 +11,8 @@ import { createClient } from "@/lib/supabase/client";
 import { useFocusTrap } from "@/lib/useFocusTrap";
 import dynamic from "next/dynamic";
 import { BannerCarousel } from "@/components/banner/BannerCarousel";
+import { HomeChatbot } from "@/components/chat/HomeChatbot";
+import type { ChatbotDishInput } from "@/lib/chatbot/fasooChatEngine";
 
 const ReferralModal = dynamic(
   () => import("@/components/referrals/ReferralModal").then((mod) => mod.ReferralModal),
@@ -1915,6 +1917,7 @@ export default function HomePage({
   // Avatar Picker Modal State
   const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
   const [isReferralModalOpen, setIsReferralModalOpen] = useState(false);
+  const [isChatbotOpen, setIsChatbotOpen] = useState(false);
   const [reopenReferralAfterAuth, setReopenReferralAfterAuth] = useState(false);
   const [customAvatarUrl, setCustomAvatarUrl] = useState("");
   const [isSavingAvatar, setIsSavingAvatar] = useState(false);
@@ -2694,6 +2697,38 @@ export default function HomePage({
 
     return list;
   }, [heroPromoDish, dynamicRestaurantMenus]);
+
+  const chatbotDishes = useMemo<ChatbotDishInput[]>(() => {
+    return allAvailableDishes.map((dish) => {
+      const pricing = getEffectiveDishPricing(dish);
+      const stockCount =
+        dish.id && typeof stockOverrides[dish.id] === "number"
+          ? stockOverrides[dish.id]
+          : typeof dish.stockCount === "number"
+            ? dish.stockCount
+            : 89;
+      return {
+        id: dish.id,
+        name: dish.name,
+        dishTitle: dish.dishTitle,
+        restaurantId: dish.restaurantId,
+        restaurantName: dish.restaurantName,
+        cuisine: dish.cuisine,
+        price: pricing.price,
+        originalPrice: pricing.originalPrice,
+        stockCount,
+        rating: dish.rating,
+        timing: orderType === "Pickup" ? (dish.pickupTiming || dish.timing) : dish.timing,
+        pickupTiming: dish.pickupTiming,
+        image: getDishImageSource(dish, !isDesktop),
+        isVeg: dish.isVeg,
+        hasEgg: dish.hasEgg,
+        description: dish.description,
+        ingredients: dish.ingredients,
+        badgeText: pricing.badgeText || dish.discountBadge || dish.tagLabel,
+      };
+    });
+  }, [allAvailableDishes, getEffectiveDishPricing, stockOverrides, orderType, isDesktop]);
 
   // Multi-attribute live search index
   const searchResults = useMemo(() => {
@@ -5460,7 +5495,12 @@ export default function HomePage({
         </footer>
 
         {/* Desktop Floating Refer & Earn Widget */}
-        <aside aria-label="Refer and Earn Rewards" className="hidden lg:flex fixed bottom-6 right-6 z-30 items-center">
+        <aside
+          aria-label="Refer and Earn Rewards"
+          className={`hidden lg:flex fixed bottom-[5.75rem] right-6 z-30 items-center transition-all duration-200 ${
+            isChatbotOpen ? "opacity-0 pointer-events-none translate-y-2" : "opacity-100"
+          }`}
+        >
           <button
             type="button"
             onClick={() => setIsReferralModalOpen(true)}
@@ -7320,9 +7360,66 @@ export default function HomePage({
         }}
       />
 
+      {/* Persistent Floating Homepage Chatbot (Matches FASOO Theme) */}
+      {mounted && (
+        <HomeChatbot
+          dishes={chatbotDishes}
+          coupons={availableCoupons}
+          cart={cart}
+          cartSubtotal={cartSubtotal}
+          totalCartCount={totalCartCount}
+          appliedCouponCode={appliedCoupon?.code || null}
+          usedCouponCodes={usedCouponCodes}
+          isVegOnly={isVegOnly}
+          orderType={orderType}
+          location={currentLocation}
+          isDesktop={isDesktop}
+          hasActiveRestaurantMenu={Boolean(activeRestaurantMenu)}
+          isOpen={isChatbotOpen}
+          onOpenChange={setIsChatbotOpen}
+          onOpenDish={(dishId) => {
+            const target = allAvailableDishes.find((d) => d.id === dishId);
+            if (target) {
+              handleSelectDishWithHorizontalScroll(target, !isDesktop, true);
+            }
+          }}
+          onQuickAddDish={(dishId) => {
+            const target = allAvailableDishes.find((d) => d.id === dishId);
+            if (target) {
+              addToCart(target);
+              showToast(`Added ${target.dishTitle || target.name} to cart!`);
+            }
+          }}
+          onApplyPromoCode={(code) => {
+            const matched = availableCoupons.find((c) => c.code.toUpperCase() === code.toUpperCase());
+            if (matched) {
+              handleApplyCoupon(matched);
+            }
+          }}
+          onOpenCart={() => setIsCartModalOpen(true)}
+          onOpenReferral={() => setIsReferralModalOpen(true)}
+          onSwitchPickup={() => handleSetOrderType("Pickup")}
+          onDisableVegOnly={() => {
+            setIsVegOnly(false);
+            showToast("Showing All Menus");
+          }}
+          onBrowseAll={() => {
+            setSearchQuery("");
+            setIsSearchSubmitted(false);
+            setActiveFilter("All");
+            setActiveRestaurantMenu(null);
+            setTimeout(() => {
+              const target = document.getElementById("all-restaurants") || document.getElementById("categories-section");
+              target?.scrollIntoView({ behavior: "smooth" });
+            }, 60);
+          }}
+          onShowToast={showToast}
+        />
+      )}
+
       {/* Global Toast Notification */}
       {toastMessage && (
-        <div role="status" aria-live="polite" aria-atomic="true" style={{ bottom: `calc(${isDesktop ? 1.5 : cart.length > 0 ? 9.5 : 5.5}rem + env(safe-area-inset-bottom, 0px))` }} className="fixed left-1/2 -translate-x-1/2 z-[100] w-max max-w-[calc(100vw-2rem)] bg-[#0A1068] text-white px-5 py-2.5 rounded-2xl shadow-2xl border-2 border-[#CCFF00] font-black text-xs flex items-center gap-2 animate-fade-in pointer-events-none">
+        <div role="status" aria-live="polite" aria-atomic="true" style={{ bottom: `calc(${isDesktop ? (cart.length > 0 ? 6.25 : 1.5) : cart.length > 0 ? 12.75 : 8.75}rem + env(safe-area-inset-bottom, 0px))` }} className="fixed left-1/2 -translate-x-1/2 z-[100] w-max max-w-[calc(100vw-2rem)] bg-[#0A1068] text-white px-5 py-2.5 rounded-2xl shadow-2xl border-2 border-[#CCFF00] font-black text-xs flex items-center gap-2 animate-fade-in pointer-events-none">
           <span className="w-2 h-2 shrink-0 rounded-full bg-[#CCFF00] inline-block animate-ping"></span>
           <span>{toastMessage}</span>
         </div>

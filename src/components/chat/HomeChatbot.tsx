@@ -330,16 +330,25 @@ export function HomeChatbot({
           if (Array.isArray(payload?.items) && payload.items.length > 0) {
             itemsSummary = payload.items
               .map(
-                (it: { quantity?: number; name?: string; dish_name?: string; title?: string }) =>
-                  `${Number(it?.quantity || 1)}× ${String(it?.name || it?.dish_name || it?.title || "Item")}`
+                (it: {
+                  quantity?: number;
+                  item_name?: string;
+                  name?: string;
+                  dish_name?: string;
+                  title?: string;
+                }) =>
+                  `${Number(it?.quantity || 1)}× ${String(
+                    it?.item_name || it?.name || it?.dish_name || it?.title || "Item"
+                  )}`
               )
               .join(", ");
           }
-          if (payload?.deliveryPartner?.name) {
-            partnerName = String(payload.deliveryPartner.name);
+          const dp = payload?.deliveryPartner;
+          if (dp?.fullName || dp?.full_name || dp?.name) {
+            partnerName = String(dp.fullName || dp.full_name || dp.name);
             const vehicleParts = [
-              payload.deliveryPartner.vehicle_type,
-              payload.deliveryPartner.vehicle_number,
+              dp.vehicleType || dp.vehicle_type,
+              dp.vehicleRegistration || dp.vehicle_number,
             ].filter(Boolean);
             partnerVehicle = vehicleParts.length > 0 ? vehicleParts.join(" • ") : null;
           }

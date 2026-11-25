@@ -13,7 +13,6 @@ export interface UserProfile {
   full_name: string;
   email: string | null;
   avatar_url: string | null;
-  is_gold_member: boolean;
   created_at?: string;
   updated_at?: string;
 }
@@ -105,7 +104,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             full_name: (meta?.full_name as string) || (meta?.name as string) || "FASOO Foodie",
             email: currentUser.email || null,
             avatar_url: avatarFromMeta && !avatarFromMeta.startsWith("data:") ? avatarFromMeta : null,
-            is_gold_member: false,
           };
 
           // Do not overwrite a profile created concurrently by the signup trigger.

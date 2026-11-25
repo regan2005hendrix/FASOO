@@ -85,14 +85,6 @@ function IconPin({ className = "w-4 h-4" }: { className?: string }) {
   );
 }
 
-function IconCrown({ className = "w-4 h-4" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className}>
-      <polygon points="2 4 5 20 19 20 22 4 15 11 12 2 9 11 2 4" />
-    </svg>
-  );
-}
-
 function IconTrash({ className = "w-4 h-4" }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
@@ -704,7 +696,7 @@ export default function UserDashboardPage({
                     {user ? getUserDisplayName() : "Guest Foodie"}
                   </h2>
                   <span className="bg-[#CCFF00] text-[#0A1068] font-black text-[10px] px-2.5 py-0.5 rounded-full">
-                    {user ? "FASOO GOLD MEMBER" : "GUEST"}
+                    {user ? "VERIFIED ACCOUNT" : "GUEST"}
                   </span>
                   {user && (
                     <button
@@ -1377,23 +1369,6 @@ export default function UserDashboardPage({
         {/* ================================================================= */}
         {activeTab === "rewards" && (
           <section className="space-y-6">
-            {/* Gold Benefits Banner */}
-            <div className="bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 text-white rounded-[28px] p-6 sm:p-8 shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-              <div className="space-y-2">
-                <div className="flex items-center gap-2">
-                  <IconCrown className="w-6 h-6 text-yellow-200" />
-                  <h3 className="text-xl font-black text-white">FASOO Gold Gourmet Club</h3>
-                </div>
-                <p className="text-xs text-amber-100 font-semibold max-w-lg leading-relaxed">
-                  Enjoy unlimited ₹0 delivery fees on orders above ₹399, 10% instant reward points on all gourmet partner orders, and chef priority dispatch.
-                </p>
-              </div>
-
-              <div className="bg-white/20 backdrop-blur-xs px-5 py-2.5 rounded-2xl font-black text-xs text-white border border-white/20 whitespace-nowrap">
-                Membership Status: Active
-              </div>
-            </div>
-
             {/* Referral & Earn ₹150 Card */}
             <div className="bg-gradient-to-br from-[#070CA6] to-[#0A1068] text-white rounded-[28px] p-6 sm:p-8 shadow-lg space-y-5 relative overflow-hidden">
               <div className="absolute -right-8 -bottom-8 w-40 h-40 rounded-full bg-[#CCFF00]/10 blur-2xl pointer-events-none" />

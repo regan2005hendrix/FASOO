@@ -1417,7 +1417,7 @@ export default function CartPage() {
                           You saved ₹{discount.toLocaleString("en-IN")} on this order with {appliedCoupon}!
                         </h3>
                         <p className="text-[11px] text-emerald-100 font-semibold">
-                          Gourmet club pricing unlocked for your delivery address
+                          Exclusive offer discount applied to your order
                         </p>
                       </div>
                     </div>

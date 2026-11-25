@@ -305,14 +305,6 @@ function IconBriefcase({ className = "w-4 h-4" }: { className?: string }) {
   );
 }
 
-function IconCrown({ className = "w-4 h-4" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
-      <polygon points="2 4 5 20 19 20 22 4 15 11 12 2 9 11 2 4" />
-    </svg>
-  );
-}
-
 function IconCompass({ className = "w-4 h-4" }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
@@ -6728,7 +6720,7 @@ export default function HomePage({
                     {user ? (getUserPhone() || user.email) : "Sign in to access saved addresses & orders"}
                   </p>
                   <span className="inline-block mt-1 bg-[#CCFF00] text-[#0A1068] text-[9.5px] font-black px-2 py-0.5 rounded-full">
-                    {user ? "FASOO GOLD MEMBER" : "GUEST ACCOUNT"}
+                    {user ? "VERIFIED ACCOUNT" : "GUEST ACCOUNT"}
                   </span>
                 </div>
               </div>
@@ -7057,23 +7049,6 @@ export default function HomePage({
                           <span>Rewards Hub →</span>
                         </Link>
                       </div>
-                    </div>
-
-                    <div className="pt-2 border-t border-slate-100 space-y-2">
-                      <button
-                        type="button"
-                        onClick={() => showToast("Fasoo Gold gives you 10% cashbacks & free delivery!")}
-                        className="w-full p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 font-black text-xs flex items-center justify-between cursor-pointer"
-                      >
-                        <span className="flex items-center gap-2">
-                          <IconCrown className="w-4 h-4 text-amber-600" />
-                          <span>Fasoo Gold Membership</span>
-                        </span>
-                        <span className="text-amber-800 flex items-center gap-1">
-                          <span>Active</span>
-                          <IconArrowRight className="w-3 h-3" />
-                        </span>
-                      </button>
                     </div>
 
                     <Link

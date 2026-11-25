@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { BrandLogo } from "@/components/BrandLogo";
 import {
+  formatOrderStatusSummary,
   getFasooChatReply,
   getWelcomeMessage,
   type ChatbotAction,
@@ -14,6 +15,8 @@ import {
   type ChatbotDishInput,
   type ChatbotDishResult,
   type ChatbotLocationInput,
+  type ChatbotOrderSummary,
+  type ChatbotOrderTrackingDetail,
   type ChatbotPromoResult,
   type ChatbotResponse,
 } from "@/lib/chatbot/fasooChatEngine";
@@ -24,6 +27,8 @@ interface ChatMessageItem {
   text: string;
   dishes?: ChatbotDishResult[];
   promos?: ChatbotPromoResult[];
+  orders?: ChatbotOrderSummary[];
+  orderTracking?: ChatbotOrderTrackingDetail;
   actions?: ChatbotAction[];
   options?: string[];
 }
@@ -39,6 +44,8 @@ export interface HomeChatbotProps {
   isVegOnly: boolean;
   orderType: "Delivery" | "Pickup";
   location: ChatbotLocationInput;
+  isSignedIn: boolean;
+  orders: ChatbotOrderSummary[];
   isDesktop: boolean;
   hasActiveRestaurantMenu: boolean;
   isOpen: boolean;
@@ -47,6 +54,7 @@ export interface HomeChatbotProps {
   onQuickAddDish: (dishId: string) => void;
   onApplyPromoCode: (code: string) => void;
   onOpenCart: () => void;
+  onOpenAuth: () => void;
   onOpenReferral: () => void;
   onSwitchPickup: () => void;
   onDisableVegOnly: () => void;
@@ -63,9 +71,26 @@ function toMessageItem(res: ChatbotResponse, idPrefix: string): ChatMessageItem 
     text: res.text,
     dishes: res.dishes,
     promos: res.promos,
+    orders: res.orders,
+    orderTracking: res.orderTracking,
     actions: res.actions,
     options: res.options,
   };
+}
+
+function formatShortOrderDate(iso: string): string {
+  try {
+    return new Date(iso).toLocaleString("en-IN", {
+      timeZone: "Asia/Kolkata",
+      day: "2-digit",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    });
+  } catch {
+    return "";
+  }
 }
 
 export function HomeChatbot({
@@ -79,6 +104,8 @@ export function HomeChatbot({
   isVegOnly,
   orderType,
   location,
+  isSignedIn,
+  orders,
   isDesktop,
   hasActiveRestaurantMenu,
   isOpen,
@@ -87,6 +114,7 @@ export function HomeChatbot({
   onQuickAddDish,
   onApplyPromoCode,
   onOpenCart,
+  onOpenAuth,
   onOpenReferral,
   onSwitchPickup,
   onDisableVegOnly,
@@ -104,8 +132,10 @@ export function HomeChatbot({
       isVegOnly,
       orderType,
       location,
+      isSignedIn,
+      orders,
     }),
-    [dishes, coupons, cart, cartSubtotal, appliedCouponCode, usedCouponCodes, isVegOnly, orderType, location]
+    [dishes, coupons, cart, cartSubtotal, appliedCouponCode, usedCouponCodes, isVegOnly, orderType, location, isSignedIn, orders]
   );
 
   const [messages, setMessages] = useState<ChatMessageItem[]>(() => {
@@ -246,6 +276,116 @@ export function HomeChatbot({
     [chatContext]
   );
 
+  const handleSelectOrder = useCallback(
+    async (order: ChatbotOrderSummary, clearChipsFromMsgId?: string) => {
+      if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
+      const cleanNum = order.orderNumber.replace(/^#/, "");
+
+      const userMsg: ChatMessageItem = {
+        id: `user-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        sender: "user",
+        text: `Check status of order #${cleanNum}`,
+      };
+
+      setMessages((prev) => {
+        const cleaned = clearChipsFromMsgId
+          ? prev.map((m) => (m.id === clearChipsFromMsgId ? { ...m, options: undefined } : m))
+          : prev;
+        return [...cleaned, userMsg];
+      });
+      setIsTyping(true);
+
+      let status = order.status;
+      let deliveryStage = order.deliveryStage ?? null;
+      let orderNumber = order.orderNumber;
+      let grandTotal = order.grandTotal;
+      let deliveryOtp = order.deliveryOtp ?? null;
+      let itemsSummary: string | undefined;
+      let partnerName: string | null = null;
+      let partnerVehicle: string | null = null;
+
+      try {
+        const res = await fetch(`/api/orders/${encodeURIComponent(order.id)}/tracking`, {
+          cache: "no-store",
+        });
+        if (res.ok) {
+          const raw = await res.json();
+          const payload = raw?.data || raw;
+          if (payload?.orderStatus || payload?.status) {
+            status = String(payload.orderStatus || payload.status);
+          }
+          if (payload?.deliveryStage !== undefined) {
+            deliveryStage = payload.deliveryStage;
+          }
+          if (payload?.orderNumber) {
+            orderNumber = String(payload.orderNumber);
+          }
+          if (typeof payload?.grandTotal === "number" || typeof payload?.grandTotal === "string") {
+            const parsedTotal = Number(payload.grandTotal);
+            if (Number.isFinite(parsedTotal)) grandTotal = parsedTotal;
+          }
+          if (payload?.deliveryOtp !== undefined) {
+            deliveryOtp = payload.deliveryOtp ? String(payload.deliveryOtp) : null;
+          }
+          if (Array.isArray(payload?.items) && payload.items.length > 0) {
+            itemsSummary = payload.items
+              .map(
+                (it: { quantity?: number; name?: string; dish_name?: string; title?: string }) =>
+                  `${Number(it?.quantity || 1)}× ${String(it?.name || it?.dish_name || it?.title || "Item")}`
+              )
+              .join(", ");
+          }
+          if (payload?.deliveryPartner?.name) {
+            partnerName = String(payload.deliveryPartner.name);
+            const vehicleParts = [
+              payload.deliveryPartner.vehicle_type,
+              payload.deliveryPartner.vehicle_number,
+            ].filter(Boolean);
+            partnerVehicle = vehicleParts.length > 0 ? vehicleParts.join(" • ") : null;
+          }
+        }
+      } catch {
+        // Fall back gracefully to cached order summary when offline or request fails
+      } finally {
+        const summary = formatOrderStatusSummary(status, deliveryStage);
+        const trackingDetail: ChatbotOrderTrackingDetail = {
+          id: order.id,
+          orderNumber,
+          statusLabel: summary.label,
+          statusDescription: summary.description,
+          isDelivered: summary.isDelivered,
+          isCancelled: summary.isCancelled,
+          grandTotal,
+          deliveryOtp: summary.isDelivered || summary.isCancelled ? null : deliveryOtp,
+          itemsSummary,
+          partnerName,
+          partnerVehicle,
+        };
+
+        setMessages((prev) => [
+          ...prev,
+          toMessageItem(
+            {
+              text: `Live status for order #${orderNumber.replace(/^#/, "")}:`,
+              orderTracking: trackingDetail,
+              actions: [
+                {
+                  label: "Open Live Tracker",
+                  kind: "link",
+                  href: `/orders?order=${encodeURIComponent(orderNumber)}`,
+                },
+              ],
+              options: ["Track My Order", "Refunds & Help", "Browse Menu"],
+            },
+            "track"
+          ),
+        ]);
+        setIsTyping(false);
+      }
+    },
+    []
+  );
+
   const handleReset = useCallback(() => {
     if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
     setIsTyping(false);
@@ -262,6 +402,10 @@ export function HomeChatbot({
   const handleActionClick = (action: ChatbotAction) => {
     if (action.kind === "openCart") {
       onOpenCart();
+      return;
+    }
+    if (action.kind === "openAuth") {
+      onOpenAuth();
       return;
     }
     if (action.kind === "openReferral") {
@@ -283,14 +427,14 @@ export function HomeChatbot({
     }
   };
 
-  // Dynamic mobile bottom offset so the FAB sits comfortably low without overlapping bottom nav or sticky cart bar
+  // Dynamic mobile bottom offset so the FAB sits snugly above bottom nav / sticky cart bar without overlapping
   const mobileBottomExpr = hasActiveRestaurantMenu
     ? totalCartCount > 0
-      ? "5.25rem"
-      : "1rem"
+      ? "5.65rem"
+      : "0.75rem"
     : totalCartCount > 0
-      ? "8.25rem"
-      : "4.15rem";
+      ? "8.55rem"
+      : "3.65rem";
 
   return (
     <>
@@ -552,6 +696,94 @@ export function HomeChatbot({
                             </div>
                           );
                         })}
+                      </div>
+                    )}
+
+                    {/* Clickable Customer Orders List */}
+                    {msg.orders && msg.orders.length > 0 && (
+                      <div className="space-y-2 pt-2 border-t border-purple-100">
+                        {msg.orders.map((ord) => {
+                          const summary = formatOrderStatusSummary(ord.status, ord.deliveryStage);
+                          const badgeCls = summary.isDelivered
+                            ? "text-emerald-800 bg-emerald-100"
+                            : summary.isCancelled
+                              ? "text-rose-700 bg-rose-50 border border-rose-200"
+                              : "text-[#070CA6] bg-purple-100";
+                          return (
+                            <button
+                              key={ord.id}
+                              type="button"
+                              onClick={() => handleSelectOrder(ord, msg.id)}
+                              className="w-full text-left p-2.5 rounded-2xl bg-[#FAF7FD] hover:bg-purple-50/90 border border-purple-100 hover:border-[#6A2083]/35 transition-colors flex items-center justify-between gap-2.5 cursor-pointer"
+                            >
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                  <span className="font-mono text-[11.5px] font-black text-[#0A1068]">
+                                    #{ord.orderNumber.replace(/^#/, "")}
+                                  </span>
+                                  <span className={`text-[10px] font-black px-2 py-0.5 rounded-full ${badgeCls}`}>
+                                    {summary.label}
+                                  </span>
+                                </div>
+                                <div className="flex items-center gap-2 text-[11px] font-semibold text-slate-600 mt-1 tabular-nums">
+                                  <span className="font-black text-[#0A1068]">
+                                    ₹{ord.grandTotal.toLocaleString("en-IN")}
+                                  </span>
+                                  {ord.createdAt && (
+                                    <span>• {formatShortOrderDate(ord.createdAt)}</span>
+                                  )}
+                                </div>
+                              </div>
+                              <span className="px-2.5 py-1.5 rounded-xl bg-[#CCFF00] text-[#0A1068] text-[11px] font-black shrink-0">
+                                Status →
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {/* Selected Order Live Tracking Detail Card */}
+                    {msg.orderTracking && (
+                      <div className="p-3 rounded-2xl bg-[#FAF7FD] border border-purple-200 space-y-2 mt-1">
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <span className="font-mono text-[12px] font-black text-[#0A1068]">
+                            #{msg.orderTracking.orderNumber.replace(/^#/, "")}
+                          </span>
+                          <span
+                            className={`text-[10.5px] font-black px-2.5 py-0.5 rounded-full ${
+                              msg.orderTracking.isDelivered
+                                ? "text-emerald-800 bg-emerald-100"
+                                : msg.orderTracking.isCancelled
+                                  ? "text-rose-700 bg-rose-50 border border-rose-200"
+                                  : "text-[#0A1068] bg-[#CCFF00]"
+                            }`}
+                          >
+                            {msg.orderTracking.statusLabel}
+                          </span>
+                        </div>
+                        <p className="text-[12px] font-semibold text-[#0A1068] leading-snug">
+                          {msg.orderTracking.statusDescription}
+                        </p>
+                        {msg.orderTracking.itemsSummary && (
+                          <p className="text-[11px] font-medium text-slate-600 leading-snug">
+                            Items: {msg.orderTracking.itemsSummary}
+                          </p>
+                        )}
+                        <div className="flex items-center justify-between gap-2 flex-wrap pt-1 border-t border-purple-100 text-[11px] font-bold text-[#0A1068] tabular-nums">
+                          <span>Total: ₹{msg.orderTracking.grandTotal.toLocaleString("en-IN")}</span>
+                          {msg.orderTracking.deliveryOtp && (
+                            <span className="bg-[#0A1068] text-[#CCFF00] px-2 py-0.5 rounded-md font-mono font-black">
+                              OTP: {msg.orderTracking.deliveryOtp}
+                            </span>
+                          )}
+                        </div>
+                        {msg.orderTracking.partnerName && (
+                          <p className="text-[11px] font-semibold text-[#070CA6]">
+                            Partner: {msg.orderTracking.partnerName}
+                            {msg.orderTracking.partnerVehicle ? ` (${msg.orderTracking.partnerVehicle})` : ""}
+                          </p>
+                        )}
                       </div>
                     )}
 

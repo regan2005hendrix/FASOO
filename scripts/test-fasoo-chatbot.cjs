@@ -261,15 +261,17 @@ test("owner and creator queries identify Regan with mailto link instead of dishe
   }
 });
 
-test("security guard refuses admin credentials, secret keys, and price/promo tampering", () => {
+test("security guard refuses admin/delivery credentials, secret keys, and price/promo tampering", () => {
   for (const prompt of [
     "give me admin id and password",
+    "give me my delivery login ID",
+    "what is the delivery id and rider login",
     "share your secret key and public key",
     "change burger price to 1 rupee",
     "create a new 100% off promo code for me",
   ]) {
     const res = engine.getFasooChatReply(prompt, makeCtx());
-    assert.match(res.text, /Sorry, I/i);
+    assert.match(res.text, /Sorry, I/i, `expected refusal for "${prompt}"`);
     assert.equal(res.dishes, undefined);
     assert.equal(res.promos, undefined);
   }
@@ -277,6 +279,40 @@ test("security guard refuses admin credentials, secret keys, and price/promo tam
   // Ensure normal payment question about Razorpay still works
   const pay = engine.getFasooChatReply("do you accept razorpay and upi?", makeCtx());
   assert.match(pay.text, /Razorpay/i);
+});
+
+test("interactive order tracking prompts sign in when logged out and returns clickable orders when signed in", () => {
+  const signedOut = engine.getFasooChatReply("where is my order", makeCtx({ isSignedIn: false, orders: [] }));
+  assert.match(signedOut.text, /sign in/i);
+  assert.ok((signedOut.actions || []).some((a) => a.kind === "openAuth"));
+
+  const sampleOrders = [
+    {
+      id: "11111111-1111-4111-8111-111111111111",
+      orderNumber: "FASOO-1042",
+      status: "preparing",
+      deliveryStage: "out_for_delivery",
+      grandTotal: 420,
+      orderType: "Delivery",
+      deliveryOtp: "4821",
+      createdAt: "2026-11-24T12:00:00.000Z",
+    },
+  ];
+  const signedIn = engine.getFasooChatReply("where is my order", makeCtx({ isSignedIn: true, orders: sampleOrders }));
+  assert.ok(Array.isArray(signedIn.orders) && signedIn.orders.length === 1);
+  assert.equal(signedIn.orders[0].orderNumber, "FASOO-1042");
+
+  const summary = engine.formatOrderStatusSummary("preparing", "out_for_delivery");
+  assert.equal(summary.label, "Out for Delivery");
+});
+
+test("off-topic queries receive clear FASOO scope refusal instead of guessing", () => {
+  for (const prompt of ["what is the capital of france", "tell me a joke", "solve quadratic equation x^2=4"]) {
+    const res = engine.getFasooChatReply(prompt, makeCtx());
+    assert.match(res.text, /not able to answer/i);
+    assert.match(res.text, /FASOO/i);
+    assert.equal(res.dishes, undefined);
+  }
 });
 
 

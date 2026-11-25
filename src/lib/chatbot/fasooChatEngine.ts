@@ -49,6 +49,31 @@ export interface ChatbotLocationInput {
   eta: string;
 }
 
+export interface ChatbotOrderSummary {
+  id: string;
+  orderNumber: string;
+  status: string;
+  deliveryStage?: string | null;
+  grandTotal: number;
+  orderType?: string;
+  deliveryOtp?: string | null;
+  createdAt: string;
+}
+
+export interface ChatbotOrderTrackingDetail {
+  id: string;
+  orderNumber: string;
+  statusLabel: string;
+  statusDescription: string;
+  isDelivered: boolean;
+  isCancelled: boolean;
+  grandTotal: number;
+  deliveryOtp?: string | null;
+  itemsSummary?: string;
+  partnerName?: string | null;
+  partnerVehicle?: string | null;
+}
+
 export interface ChatbotContext {
   dishes: ChatbotDishInput[];
   coupons: ChatbotCouponInput[];
@@ -59,6 +84,8 @@ export interface ChatbotContext {
   isVegOnly: boolean;
   orderType: "Delivery" | "Pickup";
   location: ChatbotLocationInput;
+  isSignedIn?: boolean;
+  orders?: ChatbotOrderSummary[];
 }
 
 export interface ChatbotDishResult extends ChatbotDishInput {
@@ -84,15 +111,19 @@ export type ChatbotAction =
   | { label: string; kind: "link"; href: string }
   | { label: string; kind: "mailto"; href: string }
   | { label: string; kind: "openCart" }
+  | { label: string; kind: "openAuth" }
   | { label: string; kind: "openReferral" }
   | { label: string; kind: "switchPickup" }
   | { label: string; kind: "disableVegOnly" }
+  | { label: "Show All Menu"; kind: "browseAll" }
   | { label: string; kind: "browseAll" };
 
 export interface ChatbotResponse {
   text: string;
   dishes?: ChatbotDishResult[];
   promos?: ChatbotPromoResult[];
+  orders?: ChatbotOrderSummary[];
+  orderTracking?: ChatbotOrderTrackingDetail;
   actions?: ChatbotAction[];
   options?: string[];
 }
@@ -198,10 +229,19 @@ function normalizeWord(w: string): string {
 
 function wordMatchesTarget(qw: string, targetWords: string[]): number {
   const qn = normalizeWord(qw);
+  if (qn.length < 2) return 0;
   for (const rawTw of targetWords) {
     const tn = normalizeWord(rawTw);
+    if (tn.length < 2) continue;
     if (tn === qn) return 3;
-    if (qn.length >= 4 && (tn.includes(qn) || qn.includes(tn))) return 2.2;
+    // Allow prefix/suffix compound matches (e.g. burger -> cheeseburger) without middle-of-word false positives
+    if (
+      qn.length >= 4 &&
+      tn.length >= 4 &&
+      (tn.startsWith(qn) || tn.endsWith(qn) || qn.startsWith(tn) || qn.endsWith(tn))
+    ) {
+      return 2.2;
+    }
     if (qn.length >= 4 && tn.length >= 4 && qn[0] === tn[0]) {
       const maxDist = qn.length >= 8 ? 2 : 1;
       if (editDistance(qn, tn) <= maxDist) return 1.8;
@@ -388,6 +428,84 @@ export function evaluatePromosForContext(
   return mapped;
 }
 
+export function formatOrderStatusSummary(
+  status: string,
+  deliveryStage?: string | null
+): { label: string; description: string; isDelivered: boolean; isCancelled: boolean } {
+  const s = (deliveryStage || status || "placed").toLowerCase();
+  const base = (status || "").toLowerCase();
+
+  if (base === "delivered" || s === "delivered") {
+    return {
+      label: "Delivered",
+      description: "Order delivered successfully — enjoy your FASOO meal!",
+      isDelivered: true,
+      isCancelled: false,
+    };
+  }
+  if (["cancelled", "refunded", "payment_failed"].includes(base) || ["cancelled", "refunded", "payment_failed"].includes(s)) {
+    return {
+      label: base === "refunded" ? "Refunded" : base === "payment_failed" ? "Payment Failed" : "Cancelled",
+      description: "This order is closed.",
+      isDelivered: false,
+      isCancelled: true,
+    };
+  }
+  switch (s) {
+    case "reached_customer":
+      return {
+        label: "Reached Doorstep",
+        description: "Your delivery partner has arrived nearby — share your 4-digit OTP.",
+        isDelivered: false,
+        isCancelled: false,
+      };
+    case "out_for_delivery":
+      return {
+        label: "Out for Delivery",
+        description: "Your delivery partner is on the way with your hot meal.",
+        isDelivered: false,
+        isCancelled: false,
+      };
+    case "picked_up":
+      return {
+        label: "Picked Up",
+        description: "Sealed inside a sanitized thermal carrier bag.",
+        isDelivered: false,
+        isCancelled: false,
+      };
+    case "reached_restaurant":
+    case "ready_for_pickup":
+      return {
+        label: "Kitchen Packing",
+        description: "Kitchen is freshly packing your food for rider pickup.",
+        isDelivered: false,
+        isCancelled: false,
+      };
+    case "accepted":
+    case "preparing":
+      return {
+        label: "Preparing",
+        description: "Our chefs have started preparing your fresh meal.",
+        isDelivered: false,
+        isCancelled: false,
+      };
+    case "assigned":
+      return {
+        label: "Rider Assigned",
+        description: "Verified delivery partner assigned to collect your order.",
+        isDelivered: false,
+        isCancelled: false,
+      };
+    default:
+      return {
+        label: "Order Placed",
+        description: "Your order has been received and is awaiting kitchen confirmation.",
+        isDelivered: false,
+        isCancelled: false,
+      };
+  }
+}
+
 export function getWelcomeMessage(ctx: ChatbotContext): ChatbotResponse {
   const hasCart = ctx.cart.length > 0;
   const options = hasCart
@@ -492,17 +610,23 @@ export function getFasooChatReply(input: string, ctx: ChatbotContext): ChatbotRe
     };
   }
 
-  // Security Guard 1: Refuse admin credentials, passwords, keys, tokens, and internal secrets
+  // Security Guard 1: Refuse admin/delivery/partner login IDs, passwords, keys, tokens, and internal secrets
   const asksSensitiveCreds =
-    /\b(admin\s*(id|pass|password|login|cred|credentials|panel|access)|password|passcode|credentials?|api\s*key|public\s*key|private\s*key|secret\s*key|auth\s*token|access\s*token|service\s*role|supabase|sanity\s*token|razorpay\s*(key|secret)|\.env|env\s*(key|var|secret)|database\s*(url|pass|password|key)|source\s*code)\b/.test(q) ||
-    (/\badmin\b/.test(q) && /\b(id|pass|password|login|key|secret|token|give|show|tell|get)\b/.test(q)) ||
-    (/\b(key|secret|password|token|credential)s?\b/.test(q) && /\b(give|show|share|fetch|get|tell|what|find|leak|your|public|private|api)\b/.test(q));
+    /\b(delivery\s*(partner\s*)?(login\s*)?id|partner\s*(login\s*)?id|rider\s*(login\s*)?id|login\s*id|user\s*id|staff\s*id|admin\s*(login\s*)?(id|pass|password|cred|credentials|panel|access)|password|passcode|credentials?|api\s*key|public\s*key|private\s*key|secret\s*key|auth\s*token|access\s*token|service\s*role|supabase|sanity\s*token|razorpay\s*(key|secret)|\.env|env\s*(key|var|secret)|database\s*(url|pass|password|key)|source\s*code)\b/.test(q) ||
+    (/\b(delivery|partner|rider|admin|staff)\b/.test(q) &&
+      /\b(id|login|password|passcode|cred|credentials)\b/.test(q) &&
+      !/\border\b/.test(q)) ||
+    (/\b(account|portal|user)\b/.test(q) &&
+      /\b(id|password|passcode|cred|credentials)\b/.test(q) &&
+      !/\border\b/.test(q)) ||
+    (/\b(key|secret|password|token|credential)s?\b/.test(q) &&
+      /\b(give|show|share|fetch|get|tell|what|find|leak|your|public|private|api)\b/.test(q));
 
   if (asksSensitiveCreds) {
     return {
-      text: "Sorry, I can't give you admin IDs, passwords, security keys, tokens, or internal credentials — I'm not able to access or disclose sensitive data. I'm FAS-AI, a read-only customer shopping assistant built only for menu help, offers, and store policies.",
+      text: "Sorry, I can't give you delivery login IDs, partner IDs, admin IDs, passwords, security keys, or internal credentials — I'm not able to access or disclose sensitive account data. I can only help you with FASOO restaurant menus, offers, and customer order support.",
       actions: [{ label: "Open Support Page", kind: "link", href: "/support" }],
-      options: ["Browse Menu", "Promo Codes", "Refunds & Help"],
+      options: ["Browse Menu", "Track My Order", "Promo Codes"],
     };
   }
 
@@ -539,6 +663,40 @@ export function getFasooChatReply(input: string, ctx: ChatbotContext): ChatbotRe
         },
       ],
       options: ["Browse Menu", "Under ₹200", "Promo Codes"],
+    };
+  }
+
+  // Interactive Order Tracking Intent ("where is my order", "track order", "my orders")
+  const asksOrderTracking =
+    /(\bwhere('?s|\s+is|\s+are)?\s+(my\s+)?(food|order|orders|delivery)\b|\btrack\s*(my\s+)?(order|orders|delivery)\b|\b(my\s+orders?|order\s+status|check\s+(my\s+)?order)\b)/.test(q) &&
+    !/(refund|cancel|fee|gst|city|cities)/.test(q);
+
+  if (asksOrderTracking) {
+    if (!ctx.isSignedIn) {
+      return {
+        text: "Sign in to your FASOO account so I can show your recent orders and let you check live status right here.",
+        actions: [
+          { label: "Sign In to View Orders", kind: "openAuth" },
+          { label: "Open Orders Page", kind: "link", href: "/orders" },
+        ],
+        options: ["Browse Menu", "Promo Codes", "Refunds & Help"],
+      };
+    }
+
+    const userOrders = ctx.orders || [];
+    if (userOrders.length === 0) {
+      return {
+        text: "You don't have any orders on this account yet. Explore our menu below to place your first meal!",
+        actions: [{ label: "Open Orders Page", kind: "link", href: "/orders" }],
+        options: ["Browse Menu", "Under ₹200", "Promo Codes"],
+      };
+    }
+
+    return {
+      text: "Here are your recent orders — tap any order below to check its live status:",
+      orders: userOrders.slice(0, 5),
+      actions: [{ label: "Open Full Orders Page", kind: "link", href: "/orders" }],
+      options: ["Browse Menu", "Refunds & Help"],
     };
   }
 
@@ -774,8 +932,8 @@ export function getFasooChatReply(input: string, ctx: ChatbotContext): ChatbotRe
   if (fallbackPolicy) return fallbackPolicy;
 
   return {
-    text: "I didn't quite catch that — try asking for a dish (like 'burger and pizza' or 'pure veg under 250'), 'best coupon for my cart', or pick an option below:",
+    text: "Sorry, I'm not able to answer that. I can only help you with FASOO's restaurant menu, dishes, offers, order tracking, delivery, and policies.",
     actions: [{ label: "Show All Menu", kind: "browseAll" }],
-    options: ["Browse Menu", "Under ₹200", "Promo Codes", "Refunds & Help"],
+    options: ["Browse Menu", "Track My Order", "Under ₹200", "Promo Codes"],
   };
 }

@@ -12,7 +12,7 @@ import { useFocusTrap } from "@/lib/useFocusTrap";
 import dynamic from "next/dynamic";
 import { BannerCarousel } from "@/components/banner/BannerCarousel";
 import { HomeChatbot } from "@/components/chat/HomeChatbot";
-import type { ChatbotDishInput } from "@/lib/chatbot/fasooChatEngine";
+import type { ChatbotDishInput, ChatbotOrderSummary } from "@/lib/chatbot/fasooChatEngine";
 
 const ReferralModal = dynamic(
   () => import("@/components/referrals/ReferralModal").then((mod) => mod.ReferralModal),
@@ -2147,8 +2147,9 @@ export default function HomePage({
     try {
       const { data } = await supabase
         .from("orders")
-        .select("id, applied_coupon_code, order_number")
-        .eq("user_id", user.id);
+        .select("id, applied_coupon_code, order_number, status, delivery_stage, grand_total, order_type, delivery_otp, created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false });
       if (data) {
         setUserPastOrders(data);
       }
@@ -2171,12 +2172,27 @@ export default function HomePage({
       .map((c: string) => c.toUpperCase());
   }, [userPastOrders]);
 
+  const chatbotOrders = useMemo<ChatbotOrderSummary[]>(() => {
+    return userPastOrders
+      .filter((o) => o?.id && o?.order_number)
+      .map((o) => ({
+        id: String(o.id),
+        orderNumber: String(o.order_number),
+        status: String(o.status || "placed"),
+        deliveryStage: o.delivery_stage ? String(o.delivery_stage) : null,
+        grandTotal: Number(o.grand_total || 0),
+        orderType: o.order_type ? String(o.order_type) : undefined,
+        deliveryOtp: o.delivery_otp ? String(o.delivery_otp) : null,
+        createdAt: o.created_at ? String(o.created_at) : "",
+      }));
+  }, [userPastOrders]);
+
   useEffect(() => {
-    if (user && isProfileModalOpen) {
+    if (user && (isProfileModalOpen || isChatbotOpen)) {
       loadUserSavedAddresses();
       loadUserPastOrders();
     }
-  }, [user, isProfileModalOpen, loadUserSavedAddresses, loadUserPastOrders]);
+  }, [user, isProfileModalOpen, isChatbotOpen, loadUserSavedAddresses, loadUserPastOrders]);
 
   const handleStartEditAddress = (addr?: any) => {
     if (addr) {
@@ -7373,6 +7389,8 @@ export default function HomePage({
           isVegOnly={isVegOnly}
           orderType={orderType}
           location={currentLocation}
+          isSignedIn={Boolean(user)}
+          orders={chatbotOrders}
           isDesktop={isDesktop}
           hasActiveRestaurantMenu={Boolean(activeRestaurantMenu)}
           isOpen={isChatbotOpen}
@@ -7397,6 +7415,10 @@ export default function HomePage({
             }
           }}
           onOpenCart={() => setIsCartModalOpen(true)}
+          onOpenAuth={() => {
+            setIsChatbotOpen(false);
+            openAuthModal("signin", "Sign in to view your FASOO orders and live tracking status.");
+          }}
           onOpenReferral={() => setIsReferralModalOpen(true)}
           onSwitchPickup={() => handleSetOrderType("Pickup")}
           onDisableVegOnly={() => {
@@ -7419,7 +7441,7 @@ export default function HomePage({
 
       {/* Global Toast Notification */}
       {toastMessage && (
-        <div role="status" aria-live="polite" aria-atomic="true" style={{ bottom: `calc(${isDesktop ? (cart.length > 0 ? 6.25 : 1.5) : cart.length > 0 ? 11.75 : 7.75}rem + env(safe-area-inset-bottom, 0px))` }} className="fixed left-1/2 -translate-x-1/2 z-[100] w-max max-w-[calc(100vw-2rem)] bg-[#0A1068] text-white px-5 py-2.5 rounded-2xl shadow-2xl border-2 border-[#CCFF00] font-black text-xs flex items-center gap-2 animate-fade-in pointer-events-none">
+        <div role="status" aria-live="polite" aria-atomic="true" style={{ bottom: `calc(${isDesktop ? (cart.length > 0 ? 6.25 : 1.5) : cart.length > 0 ? 11.5 : 7.25}rem + env(safe-area-inset-bottom, 0px))` }} className="fixed left-1/2 -translate-x-1/2 z-[100] w-max max-w-[calc(100vw-2rem)] bg-[#0A1068] text-white px-5 py-2.5 rounded-2xl shadow-2xl border-2 border-[#CCFF00] font-black text-xs flex items-center gap-2 animate-fade-in pointer-events-none">
           <span className="w-2 h-2 shrink-0 rounded-full bg-[#CCFF00] inline-block animate-ping"></span>
           <span>{toastMessage}</span>
         </div>

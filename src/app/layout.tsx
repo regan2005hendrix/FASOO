@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { AuthModal } from "@/components/auth/AuthModalClient";
@@ -113,6 +114,7 @@ gtag('js', new Date());`,
           {children}
           <AuthModal />
           <Analytics />
+          <SpeedInsights />
         </AuthProvider>
       </body>
     </html>

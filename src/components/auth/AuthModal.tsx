@@ -118,10 +118,8 @@ function IconShieldCheck({ className = "w-4 h-4" }: { className?: string }) {
   );
 }
 
-export function AuthModal() {
+function AuthModalContent({ initialTab }: { initialTab: AuthModalView }) {
   const {
-    isAuthModalOpen,
-    authModalView,
     authPromptMessage,
     closeAuthModal,
     signIn,
@@ -130,7 +128,7 @@ export function AuthModal() {
     resetPassword,
   } = useAuth();
 
-  const [activeTab, setActiveTab] = useState<AuthModalView>("signin");
+  const [activeTab, setActiveTab] = useState<AuthModalView>(initialTab);
 
   // Email form state
   const [email, setEmail] = useState("");
@@ -146,39 +144,32 @@ export function AuthModal() {
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [registeredEmail, setRegisteredEmail] = useState("");
 
-  useEffect(() => {
-    if (authModalView) {
-      if (authModalView === "phone_otp") {
-        setActiveTab("signin");
-      } else {
-        setActiveTab(authModalView);
-      }
-      setErrorMessage(null);
-      setSuccessMessage(null);
-    }
-  }, [authModalView]);
+  const switchTab = (nextTab: AuthModalView) => {
+    setActiveTab(nextTab);
+    setErrorMessage(null);
+    setSuccessMessage(null);
+  };
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isAuthModalOpen) {
+      if (e.key === "Escape") {
         closeAuthModal();
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isAuthModalOpen, closeAuthModal]);
+  }, [closeAuthModal]);
 
   const authDialogRef = useFocusTrap({
-    isOpen: isAuthModalOpen,
+    isOpen: true,
     onClose: closeAuthModal,
   });
-
-  if (!isAuthModalOpen) return null;
 
   // Handle Google OAuth
   const handleGoogleSignIn = async () => {
     setIsGoogleSubmitting(true);
     setErrorMessage(null);
+    setSuccessMessage(null);
     const { error } = await signInWithGoogle();
     setIsGoogleSubmitting(false);
     if (error) {
@@ -196,6 +187,7 @@ export function AuthModal() {
 
     setIsSubmitting(true);
     setErrorMessage(null);
+    setSuccessMessage(null);
 
     const { error } = await signIn(email, password);
 
@@ -226,6 +218,7 @@ export function AuthModal() {
 
     setIsSubmitting(true);
     setErrorMessage(null);
+    setSuccessMessage(null);
 
     const { error, needsEmailVerification } = await signUp({
       email,
@@ -252,21 +245,25 @@ export function AuthModal() {
   // Handle Forgot Password
   const handleForgotPassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim()) {
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedEmail) {
       setErrorMessage("Please enter your registered email address.");
       return;
     }
 
     setIsSubmitting(true);
     setErrorMessage(null);
+    setSuccessMessage(null);
 
-    const { error } = await resetPassword(email);
+    const { error } = await resetPassword(normalizedEmail);
     setIsSubmitting(false);
 
     if (error) {
       setErrorMessage(error);
     } else {
-      setSuccessMessage(`Password recovery link has been sent to ${email}. Please check your inbox.`);
+      setSuccessMessage(
+        `If an account exists for ${normalizedEmail}, a password recovery link has been sent. Please check your inbox and spam folder.`
+      );
     }
   };
 
@@ -399,10 +396,7 @@ export function AuthModal() {
               <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-2xl gap-1 text-xs font-black">
                 <button
                   type="button"
-                  onClick={() => {
-                    setActiveTab("signin");
-                    setErrorMessage(null);
-                  }}
+                  onClick={() => switchTab("signin")}
                   className={`py-2 rounded-xl transition-all cursor-pointer ${
                     activeTab === "signin"
                       ? "bg-white text-[#0A1068] shadow-sm"
@@ -413,10 +407,7 @@ export function AuthModal() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    setActiveTab("signup");
-                    setErrorMessage(null);
-                  }}
+                  onClick={() => switchTab("signup")}
                   className={`py-2 rounded-xl transition-all cursor-pointer ${
                     activeTab === "signup"
                       ? "bg-white text-[#0A1068] shadow-sm"
@@ -458,10 +449,7 @@ export function AuthModal() {
                   </label>
                   <button
                     type="button"
-                    onClick={() => {
-                      setActiveTab("forgot");
-                      setErrorMessage(null);
-                    }}
+                    onClick={() => switchTab("forgot")}
                     className="text-[11px] font-bold text-indigo-700 hover:underline cursor-pointer"
                   >
                     Forgot?
@@ -479,6 +467,7 @@ export function AuthModal() {
                   />
                   <button
                     type="button"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
                   >
@@ -593,6 +582,7 @@ export function AuthModal() {
                   />
                   <button
                     type="button"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
                   >
@@ -622,10 +612,7 @@ export function AuthModal() {
                 Already have an account?{" "}
                 <button
                   type="button"
-                  onClick={() => {
-                    setActiveTab("signin");
-                    setErrorMessage(null);
-                  }}
+                  onClick={() => switchTab("signin")}
                   className="font-black text-[#0A1068] hover:underline cursor-pointer"
                 >
                   Sign in here
@@ -640,22 +627,27 @@ export function AuthModal() {
           {activeTab === "forgot" && (
             <form onSubmit={handleForgotPassword} className="space-y-4 pt-1">
               <div>
-                <label className="block text-xs font-black text-[#0A1068] mb-1.5 uppercase tracking-wide">
+                <label
+                  htmlFor="auth-forgot-email"
+                  className="block text-xs font-black text-[#0A1068] mb-1.5 uppercase tracking-wide"
+                >
                   Registered Email Address
                 </label>
                 <div className="relative">
                   <IconMail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
+                    id="auth-forgot-email"
                     type="email"
                     required
+                    autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="foodie@fasoo.gourmet"
                     className="w-full bg-slate-50 text-xs sm:text-sm font-bold text-[#0A1068] pl-10 pr-3.5 py-3 rounded-2xl border border-slate-200 outline-none focus:border-[#0A1068] focus:bg-white transition-all"
                   />
                 </div>
-                <p className="text-[11px] text-slate-400 font-semibold mt-1.5">
-                  We will send a password reset link to this address.
+                <p className="text-[11px] text-slate-500 font-semibold mt-1.5 leading-relaxed">
+                  We will email a password reset link to this address. Signed up with Google? Use Continue with Google instead.
                 </p>
               </div>
 
@@ -674,10 +666,7 @@ export function AuthModal() {
               <div className="text-center pt-2">
                 <button
                   type="button"
-                  onClick={() => {
-                    setActiveTab("signin");
-                    setErrorMessage(null);
-                  }}
+                  onClick={() => switchTab("signin")}
                   className="font-black text-[#0A1068] hover:underline cursor-pointer"
                 >
                   Back to Sign In
@@ -700,10 +689,7 @@ export function AuthModal() {
               </p>
               <button
                 type="button"
-                onClick={() => {
-                  setActiveTab("signin");
-                  setErrorMessage(null);
-                }}
+                onClick={() => switchTab("signin")}
                 className="mt-2 w-full bg-[#0A1068] text-[#CCFF00] font-black text-xs py-3 rounded-xl transition-all cursor-pointer"
               >
                 Return to Sign In
@@ -723,4 +709,14 @@ export function AuthModal() {
       </div>
     </div>
   );
+}
+
+export function AuthModal() {
+  const { isAuthModalOpen, authModalView } = useAuth();
+  if (!isAuthModalOpen) return null;
+
+  const initialTab: AuthModalView =
+    authModalView === "phone_otp" ? "signin" : authModalView || "signin";
+
+  return <AuthModalContent key={initialTab} initialTab={initialTab} />;
 }

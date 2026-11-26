@@ -1,8 +1,10 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import { User, Session } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
+import { extractAuthRedirectError } from "@/lib/redirects";
 
 export type AuthModalView = "signin" | "signup" | "forgot" | "verify_notice" | "phone_otp";
 
@@ -53,6 +55,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
   const [supabase] = useState(() => createClient());
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
@@ -135,44 +138,29 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } catch {}
     }
 
-    // Check for auth error in URL params (e.g. from OAuth redirect)
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      const errorDesc = params.get("error_description");
-      const authErr = params.get("auth_error");
-      const err = params.get("error");
-
-      if (errorDesc || authErr || err) {
-        const readable = errorDesc
-          ? decodeURIComponent(errorDesc.replace(/\+/g, " "))
-          : authErr === "oauth_failed"
-          ? "Authentication failed during Google OAuth sign in."
-          : (err || "Authentication failed.");
-        setAuthPromptMessage(readable);
-        setIsAuthModalOpen(true);
-        // Clean URL query string without reloading
-        const cleanUrl = window.location.pathname;
-        window.history.replaceState({}, document.title, cleanUrl);
-      }
-    }
-
-    // Fetch initial session
+    // Fetch initial session (and surface any redirect error asynchronously)
     supabase.auth.getSession().then(({ data: { session } }) => {
-      if (mounted) {
-        setSession(session);
-        const currentUser = session?.user ?? null;
-        setUser(currentUser);
-        if (currentUser) {
-          fetchProfile(currentUser);
+      if (!mounted) return;
+      setSession(session);
+      const currentUser = session?.user ?? null;
+      setUser(currentUser);
+      if (currentUser) {
+        fetchProfile(currentUser);
+      } else if (typeof window !== "undefined" && !window.location.pathname.startsWith("/reset-password")) {
+        const readableError = extractAuthRedirectError(window.location.search, window.location.hash);
+        if (readableError) {
+          setAuthPromptMessage(readableError);
+          setIsAuthModalOpen(true);
+          window.history.replaceState({}, document.title, window.location.pathname);
         }
-        setIsLoading(false);
       }
+      setIsLoading(false);
     });
 
     // Subscribe to ongoing auth state changes
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
       if (mounted) {
         setSession(session);
         const currentUser = session?.user ?? null;
@@ -183,6 +171,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setProfile(null);
         }
         setIsLoading(false);
+
+        if (
+          event === "PASSWORD_RECOVERY" &&
+          typeof window !== "undefined" &&
+          !window.location.pathname.startsWith("/reset-password")
+        ) {
+          router.replace("/reset-password");
+        }
       }
     });
 
@@ -190,7 +186,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       mounted = false;
       subscription.unsubscribe();
     };
-  }, [supabase, fetchProfile]);
+  }, [supabase, fetchProfile, router]);
 
   const openAuthModal = useCallback((view: AuthModalView = "signin", promptMessage?: string) => {
     setAuthModalView(view);
@@ -398,8 +394,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const resetPassword = useCallback(
     async (email: string): Promise<{ error: string | null }> => {
+      const normalizedEmail = email.trim().toLowerCase();
+      if (!normalizedEmail) {
+        return { error: "Please enter a valid email address." };
+      }
+
       try {
-        const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
           redirectTo: typeof window !== "undefined" ? `${window.location.origin}/reset-password` : undefined,
         });
 

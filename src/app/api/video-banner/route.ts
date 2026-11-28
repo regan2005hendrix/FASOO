@@ -16,16 +16,16 @@ export async function GET() {
     const hasMedia = doc && (doc.mediaType === 'image' ? doc.desktopImage || doc.mobileImage : doc.desktopVideoUrl || doc.mobileVideoUrl);
     const banner: HomepageVideo | null = hasMedia ? {
       mediaType: doc.mediaType === 'image' ? 'image' : 'video',
-      desktopImageUrl: doc.desktopImage ? urlForImage(doc.desktopImage).width(1920).url() : null,
-      mobileImageUrl: doc.mobileImage ? urlForImage(doc.mobileImage).width(1080).url() : null,
+      desktopImageUrl: doc.desktopImage ? urlForImage(doc.desktopImage).width(1920).auto('format').quality(80).url() : null,
+      mobileImageUrl: doc.mobileImage ? urlForImage(doc.mobileImage).width(640).auto('format').quality(75).url() : null,
       title: doc.title || 'Featured video',
       textPlacement: doc.textPlacement === 'below' ? 'below' : 'inside',
       borderWidth: typeof doc.borderWidth === 'number' ? Math.min(12, Math.max(0, Math.round(doc.borderWidth))) : 0,
       borderColor: /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(doc.borderColor === 'custom' ? doc.customBorderColor || '' : doc.borderColor || '') ? (doc.borderColor === 'custom' ? doc.customBorderColor : doc.borderColor) : '#0A1068',
       desktopVideoUrl: doc.desktopVideoUrl || null,
       mobileVideoUrl: doc.mobileVideoUrl || null,
-      desktopPosterUrl: doc.desktopPoster ? urlForImage(doc.desktopPoster).width(1920).url() : null,
-      mobilePosterUrl: doc.mobilePoster ? urlForImage(doc.mobilePoster).width(1080).url() : null,
+      desktopPosterUrl: doc.desktopPoster ? urlForImage(doc.desktopPoster).width(1920).auto('format').quality(80).url() : null,
+      mobilePosterUrl: doc.mobilePoster ? urlForImage(doc.mobilePoster).width(480).auto('format').quality(75).url() : null,
       headline: doc.headline, subtitle: doc.subtitle, ctaText: doc.ctaText,
       ctaLink: typeof doc.ctaLink === 'string' && (/^\/(?!\/)/.test(doc.ctaLink) || /^https:\/\//.test(doc.ctaLink)) ? doc.ctaLink : undefined,
     } : null;

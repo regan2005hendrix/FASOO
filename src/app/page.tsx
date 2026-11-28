@@ -11,7 +11,10 @@ import { createClient } from "@/lib/supabase/client";
 import { useFocusTrap } from "@/lib/useFocusTrap";
 import dynamic from "next/dynamic";
 import { BannerCarousel } from "@/components/banner/BannerCarousel";
-import { HomeChatbot } from "@/components/chat/HomeChatbot";
+const HomeChatbot = dynamic(
+  () => import("@/components/chat/HomeChatbot").then((mod) => mod.HomeChatbot),
+  { ssr: false }
+);
 import type { ChatbotDishInput, ChatbotOrderSummary } from "@/lib/chatbot/fasooChatEngine";
 
 const ReferralModal = dynamic(
@@ -1579,12 +1582,13 @@ export default function HomePage({
   // Fetch dynamic promotional banners from Sanity CMS with instant cache hydration
   useEffect(() => {
     const controller = new AbortController();
+    const isMobileViewport = typeof window !== "undefined" && window.innerWidth < 768;
     const timer = setTimeout(() => {
       fetch('/api/video-banner', { signal: controller.signal })
         .then(res => res.ok ? res.json() : null)
         .then(data => { if (data) setHomepageVideo(data.banner || null); })
         .catch(() => { });
-    }, 1500);
+    }, isMobileViewport ? 3000 : 1500);
     return () => {
       clearTimeout(timer);
       controller.abort();
@@ -1761,9 +1765,10 @@ export default function HomePage({
     }
 
     loadLayout();
+    const isMobileViewport = typeof window !== "undefined" && window.innerWidth < 768;
     const dishesTimer = setTimeout(() => {
       loadCuratedDishes();
-    }, 1600);
+    }, isMobileViewport ? 3200 : 1600);
     return () => {
       isSubscribed = false;
       clearTimeout(dishesTimer);
@@ -1799,9 +1804,10 @@ export default function HomePage({
         console.warn("Could not load dynamic coupons from Sanity:", err);
       }
     }
+    const isMobileViewport = typeof window !== "undefined" && window.innerWidth < 768;
     const couponsTimer = setTimeout(() => {
       loadCoupons();
-    }, 1800);
+    }, isMobileViewport ? 3400 : 1800);
     return () => {
       isSubscribed = false;
       clearTimeout(couponsTimer);
@@ -1837,9 +1843,10 @@ export default function HomePage({
         console.warn("Could not load food prices from Sanity:", err);
       }
     }
+    const isMobileViewport = typeof window !== "undefined" && window.innerWidth < 768;
     const pricesTimer = setTimeout(() => {
       loadPrices();
-    }, 2000);
+    }, isMobileViewport ? 3600 : 2000);
     return () => {
       isSubscribed = false;
       clearTimeout(pricesTimer);
@@ -4910,7 +4917,10 @@ export default function HomePage({
         </main>
 
         {/* Mobile Modern Full-Width Footer */}
-        <footer className="mt-8 pt-8 pb-24 px-5 bg-gradient-to-b from-[#070CA6] via-[#0A1068] to-[#04084F] rounded-t-[32px] text-white space-y-4 shadow-2xl border-t-2 border-[#CCFF00]/40 w-full">
+        <footer
+          style={{ contentVisibility: "auto", containIntrinsicSize: "520px" }}
+          className="mt-8 pt-8 pb-24 px-5 bg-gradient-to-b from-[#070CA6] via-[#0A1068] to-[#04084F] rounded-t-[32px] text-white space-y-4 shadow-2xl border-t-2 border-[#CCFF00]/40 w-full"
+        >
           <div className="flex items-center gap-3">
             <div>
               <div className="font-black text-base tracking-tight flex items-center gap-2 flex-wrap">
@@ -7419,21 +7429,23 @@ export default function HomePage({
       )}
 
       {/* Referral & Rewards Modal ("Give ₹150, Get ₹150") */}
-      <ReferralModal
-        isOpen={isReferralModalOpen}
-        onClose={() => setIsReferralModalOpen(false)}
-        user={user}
-        onOpenAuth={() => {
-          setReopenReferralAfterAuth(true);
-          try {
-            sessionStorage.setItem("fasoo_pending_referral_modal", "1");
-          } catch { }
-          openAuthModal("signin", "Sign in to access your unique ₹150 referral link & code");
-        }}
-      />
+      {isReferralModalOpen && (
+        <ReferralModal
+          isOpen={isReferralModalOpen}
+          onClose={() => setIsReferralModalOpen(false)}
+          user={user}
+          onOpenAuth={() => {
+            setReopenReferralAfterAuth(true);
+            try {
+              sessionStorage.setItem("fasoo_pending_referral_modal", "1");
+            } catch { }
+            openAuthModal("signin", "Sign in to access your unique ₹150 referral link & code");
+          }}
+        />
+      )}
 
-      {/* Persistent Floating Homepage Chatbot (Matches FASOO Theme) */}
-      {mounted && (
+      {/* Persistent Floating Homepage Chatbot (On mobile, chunk loads on demand when user taps FAS-AI) */}
+      {mounted && (isDesktop || isChatbotOpen) && (
         <HomeChatbot
           dishes={chatbotDishes}
           coupons={availableCoupons}

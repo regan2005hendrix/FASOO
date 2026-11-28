@@ -852,10 +852,10 @@ export function BannerCarousel({
         })}
       </div>
 
-      {/* Mobile Pagination Dots */}
-      {slides.length > 1 && (
-        <div className="flex items-center justify-center gap-1.5 mt-2">
-          {slides.map((_, dotIdx) => (
+      {/* Mobile Pagination Dots (reserve vertical space on initial single-slide paint to prevent CLS) */}
+      <div className={`flex items-center justify-center gap-1.5 mt-2 min-h-[36px] ${slides.length <= 1 ? "invisible pointer-events-none" : ""}`}>
+        {slides.length > 1 &&
+          slides.map((_, dotIdx) => (
             <button
               key={`m-dot-${dotIdx}`}
               type="button"
@@ -872,8 +872,7 @@ export function BannerCarousel({
               />
             </button>
           ))}
-        </div>
-      )}
+      </div>
     </section>
   );
 }

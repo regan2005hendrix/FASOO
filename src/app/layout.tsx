@@ -93,14 +93,32 @@ export default function RootLayout({
     <html lang="en" className={`${jakarta.variable} font-sans`}>
       <head>
         <script
-          async
-          src="https://www.googletagmanager.com/gtm.js?id=GTM-NMGCV5KD"
-        />
-        <script
           dangerouslySetInnerHTML={{
             __html: `window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());`,
+gtag('js', new Date());
+(function(){
+  var loaded = false;
+  function loadGtm(){
+    if(loaded) return;
+    loaded = true;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-NMGCV5KD';
+    document.head.appendChild(s);
+  }
+  if (typeof window !== 'undefined' && window.innerWidth >= 768) {
+    loadGtm();
+  } else if (typeof window !== 'undefined') {
+    var evs = ['pointerdown','keydown','scroll','touchstart'];
+    var trigger = function(){
+      evs.forEach(function(e){ window.removeEventListener(e, trigger); });
+      loadGtm();
+    };
+    evs.forEach(function(e){ window.addEventListener(e, trigger, { once: true, passive: true }); });
+    setTimeout(trigger, 4000);
+  }
+})();`,
           }}
         />
         <script

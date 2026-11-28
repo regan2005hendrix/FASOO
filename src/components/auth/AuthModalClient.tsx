@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
+import { useAuth } from "@/context/AuthContext";
 
 const DynamicAuthModal = dynamic(
   () => import("./AuthModal").then((mod) => mod.AuthModal),
@@ -14,17 +15,18 @@ const DynamicPresenceTracker = dynamic(
 );
 
 export function AuthModal() {
+  const { isAuthModalOpen } = useAuth();
   const [enablePresence, setEnablePresence] = useState(false);
 
   useEffect(() => {
-    // Defer Realtime presence mount slightly so above-the-fold LCP is unaffected
-    const timer = setTimeout(() => setEnablePresence(true), 1200);
+    const delayMs = typeof window !== "undefined" && window.innerWidth < 768 ? 4500 : 1200;
+    const timer = setTimeout(() => setEnablePresence(true), delayMs);
     return () => clearTimeout(timer);
   }, []);
 
   return (
     <>
-      <DynamicAuthModal />
+      {isAuthModalOpen ? <DynamicAuthModal /> : null}
       {enablePresence ? <DynamicPresenceTracker /> : null}
     </>
   );

@@ -1,33 +1,71 @@
 # FASOO — Gourmet Cloud Kitchens & On-Demand Food Delivery Platform
 
-One day when I was scrolling to order food, I saw a website with a decent UI, but it was not user-friendly. The performance was too low, taking too much time, and there was no payment gateway like cash on delivery or a delivery partner option, so I decided to make my own food delivery app. I started the project on **November 3rd, 2026**, in the afternoon. I began with the UI/UX design, iterated through layout and usability refinements, built out the storefront content, implemented the backend and Supabase database, integrated Sanity CMS, and finished with comprehensive security, UX, and mobile performance audits—completing the project around **December 1st, 2026**.
+One day when I was scrolling to order food, I saw a website with a decent UI, but it was not user-friendly. The performance was too low, taking too much time, and there was no payment gateway like cash on delivery or a delivery partner option, so I decided to build something far better from the ground up. That moment sparked a personal challenge: **why not build a complete, production-grade food delivery website in a month?** I started **FASOO** on **November 3rd, 2026**, in the afternoon, sketching and refining the UI/UX design first so every interaction felt fast, intuitive, and attractive. From there, I moved into full-stack development on **November 5th**, building the storefront, ordering logic, Supabase database, authentication, delivery partner workflow, and admin operations—completing core development on **November 24th**, integrating **Sanity Headless CMS** on **November 26th**, and spending **3–4 days (November 27th–30th)** running end-to-end QA, security audits, UX reviews, and mobile performance optimizations before wrapping up around **December 1st, 2026**.
 
-**Live Site:** [https://fasoofood.vercel.app](https://fasoofood.vercel.app)
+**Live Website:** [https://fasoofood.vercel.app](https://fasoofood.vercel.app)
 
 ---
 
 ## Table of Contents
 
-- [Project Timeline & Overview](#project-timeline--overview)
+- [Project Timeline & Build Journey](#project-timeline--build-journey)
+- [Complete Site Map (All Live Pages)](#complete-site-map-all-live-pages)
 - [System Architecture & Logic Flow](#system-architecture--logic-flow)
-- [Pages & Features](#pages--features)
+- [Pages & Visual Walkthrough](#pages--visual-walkthrough)
 - [Technology Stack](#technology-stack)
 - [Security & Performance Highlights](#security--performance-highlights)
 - [Getting Started (Local Development)](#getting-started-local-development)
 
 ---
 
-## Project Timeline & Overview
+## Project Timeline & Build Journey
 
-- **Project Start:** November 3, 2026 (Afternoon)
-- **Project Completion:** ~December 1, 2026
+- **Nov 3, 2026 (Afternoon):** Project initiated & UI/UX design started
+- **Nov 5, 2026:** Full-stack development started (Next.js frontend, API routes, Supabase Postgres & Auth, Razorpay + COD, Delivery & Admin portals)
+- **Nov 24, 2026:** Core application & backend feature development completed
+- **Nov 26, 2026:** Sanity Headless CMS integration completed (banners, video banner, dishes, coupons, dynamic pricing, layout & policy pages)
+- **Nov 27 – Nov 30, 2026 (3–4 Days):** End-to-end functional QA, cybersecurity audit, UX review & mobile Lighthouse optimization (final testing wrapped on **Nov 30, 2026**)
+- **Dec 1, 2026:** Project completion & production showcase
 
-**FASOO** is an end-to-end gourmet food delivery platform built around cloud kitchens in Mumbai. It brings together four connected experiences under one Next.js application:
+```mermaid
+flowchart TD
+    T1["Nov 3, 2026 (Afternoon)<br/>Project Initiated & UI/UX Design Started"] --> T2["Nov 5, 2026<br/>Core Full-Stack Development Started"]
+    T2 --> T2A["Storefront, Search, Veg Filter & Offline FAS-AI"]
+    T2 --> T2B["Supabase Auth, Postgres RLS & Order Engine"]
+    T2 --> T2C["Razorpay + COD, Delivery Portal & Admin Console"]
+    T2A --> T3["Nov 24, 2026<br/>Core Development Completed"]
+    T2B --> T3
+    T2C --> T3
+    T3 --> T4["Nov 26, 2026<br/>Sanity Headless CMS Integration Completed"]
+    T4 --> T5["Nov 27 – Nov 30, 2026 (3–4 Days)<br/>Security Audit, E2E QA, UX & Mobile Performance Testing"]
+    T5 --> T6["Dec 1, 2026<br/>Production Launch & Portfolio Showcase"]
+```
 
-1. **Customer Storefront & Ordering** — Browse curated cuisines, filter Pure Veg dishes, search restaurants, manage a live cart with server-validated coupons and referral vouchers, pay online via Razorpay or Cash on Delivery (COD), and track orders in real time.
-2. **Offline Food Assistant (FAS-AI)** — Instant, zero-API-latency conversational assistant for dish recommendations by budget/craving, active promo codes, order tracking, and store policies.
-3. **Delivery Partner Portal** — Dedicated rider dashboard to go online/offline, claim available orders, update delivery stages, verify doorstep customer OTPs, chat with customers, and settle COD collections.
-4. **Private Admin Console** — Server-authenticated operations dashboard for analytics, live presence, partner onboarding approvals, manual order assignment, COD reconciliation, and delivery rating moderation.
+---
+
+## Complete Site Map (All Live Pages)
+
+| Area | Route | Live Link | Purpose |
+|---|---|---|---|
+| **Storefront** | `/` | [fasoofood.vercel.app](https://fasoofood.vercel.app/) | Main desktop & mobile storefront, banners, categories, Veg filter, search, FAS-AI chat |
+| **Deep Links** | `/[category]/[[...item]]` | [/burger/the-smash-house](https://fasoofood.vercel.app/burger/the-smash-house) | Direct shareable URLs for categories, kitchens, and individual dishes |
+| **Sign In / Sign Up** | `/login` | [/login](https://fasoofood.vercel.app/login) | Email/Password & Google OAuth sign-in with open-redirect protection |
+| **Auth Callback** | `/auth/callback` | `/auth/callback` | PKCE & cross-device `token_hash` verification redirect handler |
+| **Password Recovery** | `/reset-password` | [/reset-password](https://fasoofood.vercel.app/reset-password) | Forgot-password email recovery & password update flow |
+| **Cart** | `/cart` | [/cart](https://fasoofood.vercel.app/cart) | Cart review, server bill preview, coupon & referral voucher validation |
+| **Checkout** | `/checkout` | [/checkout](https://fasoofood.vercel.app/checkout) | Delivery/Pickup selection, Razorpay online payment, or Cash on Delivery |
+| **Order History** | `/orders` | [/orders](https://fasoofood.vercel.app/orders) | Live order tracking timeline, invoice modal, rider chat, delivery ratings |
+| **Customer Profile** | `/profile` | [/profile](https://fasoofood.vercel.app/profile) | Saved addresses, referral code/rewards, and verified avatar upload |
+| **Delivery Portal** | `/delivery` | [/delivery](https://fasoofood.vercel.app/delivery) | Rider order pool, claim flow, stage updates, doorstep OTP & COD ledger |
+| **Delivery Profile** | `/delivery/profile` | [/delivery/profile](https://fasoofood.vercel.app/delivery/profile) | Rider availability, vehicle details, earnings summary & avatar upload |
+| **Partner Onboarding** | `/partner` | [/partner](https://fasoofood.vercel.app/partner) | Gourmet Kitchen & Delivery Partner application portal |
+| **Admin Console** | `/admin` | [/admin](https://fasoofood.vercel.app/admin) | Private HMAC-SHA256 gated analytics, presence, partner approvals & COD ops |
+| **Live Support** | `/support` | [/support](https://fasoofood.vercel.app/support) | CMS-driven customer assistance (`9 AM–1 AM Support`) & FAQs |
+| **Food Hygiene** | `/hygiene` | [/hygiene](https://fasoofood.vercel.app/hygiene) | Kitchen hygiene charter, tamper-proof seals & FSSAI standards |
+| **Refund Policy** | `/refunds` | [/refunds](https://fasoofood.vercel.app/refunds) | Refund & cancellation guidelines |
+| **Privacy Policy** | `/privacy` | [/privacy](https://fasoofood.vercel.app/privacy) | Data handling & privacy policy |
+| **Terms of Service** | `/terms` | [/terms](https://fasoofood.vercel.app/terms) | Platform terms of service |
+| **Security** | `/security` | [/security](https://fasoofood.vercel.app/security) | Platform security & trust overview |
 
 ---
 
@@ -56,11 +94,10 @@ flowchart TD
 
 ---
 
-## Pages & Features
+## Pages & Visual Walkthrough
 
 ### 1. Storefront & Discovery (`/`, `/[category]/[[...item]]`)
 - **Desktop & Mobile Responsive Views:** Dedicated desktop navigation and mobile app-shell layout with sticky bottom navigation, location selector (`Bandra West, Mumbai` & live GPS detection), `VEG` mode toggle, `Refer & Earn ₹150`, and live search across dishes and kitchens.
-- **Deep-Linked Routes (`/[category]/[[...item]]`):** Direct shareable URLs for food categories, individual restaurants, and specific dishes.
 - **Offline FAS-AI Chatbot:** Embedded in the desktop floating launcher and docked cleanly in the mobile header to assist with dish discovery, promo checks, and order status without external AI API latency.
 
 | Desktop Storefront | Mobile Storefront |
@@ -73,33 +110,31 @@ flowchart TD
 - Supports **Email/Password**, **Google OAuth**, and **Forgot Password** email recovery (`resetPasswordForEmail` with PKCE and cross-device `token_hash` verification).
 - Open-redirect sanitization (`sanitizeInternalRedirect`) restricts post-login `?next=` parameters strictly to safe internal paths.
 
-![Sign In Page](docs/screenshots/login-page.png)
+| Sign In Page | Password Recovery (`/reset-password`) |
+|---|---|
+| ![Sign In Page](docs/screenshots/login-page.png) | ![Password Recovery](docs/screenshots/reset-password-page.png) |
 
 ---
 
 ### 3. Cart, Checkout, Orders & Profile (`/cart`, `/checkout`, `/orders`, `/profile`)
 - **Cart & Checkout (`/cart`, `/checkout`):** Server-authoritative bill calculation against catalog prices, coupon & referral voucher validation, tip selection, Delivery vs. Self-Pickup toggle, Razorpay checkout, and Cash on Delivery (COD).
-- **Order Tracking & Invoices (`/orders`):** Live stage timeline (`Placed` → `Preparing` → `Out for Delivery` → `Delivered`), printable invoice modal, customer-rider in-order chat, and post-delivery rating submission.
-- **Customer Profile (`/profile`):** Manage saved delivery addresses, view referral rewards, and upload profile avatars verified via server-side magic-byte inspection.
+- **Order Tracking & Profile (`/orders`, `/profile`):** Live stage timeline (`Placed` → `Preparing` → `Out for Delivery` → `Delivered`), printable invoice modal, customer-rider chat, delivery ratings, saved addresses, and magic-byte validated avatar uploads.
+
+![Shopping Cart Page](docs/screenshots/cart-page.png)
 
 ---
 
-### 4. Delivery Partner Portal (`/delivery`, `/delivery/profile`)
-- **Rider Queue & Active Orders:** View available unassigned orders (customer PII scrubbed until claimed), claim deliveries, advance delivery stages, verify 4-digit doorstep OTPs, and record COD cash collection.
-- **Rider Profile (`/delivery/profile`):** Manage availability, vehicle details, earnings metrics, and verified avatar uploads.
+### 4. Delivery Partner & Onboarding Portals (`/delivery`, `/delivery/profile`, `/partner`)
+- **Delivery Partner Portal (`/delivery`, `/delivery/profile`):** View unassigned orders (customer PII scrubbed until claimed), claim deliveries, update delivery stages, verify 4-digit doorstep OTPs, and record COD cash collection.
+- **Partner Onboarding (`/partner`):** Public onboarding portal for Gourmet Kitchen & Delivery Partners with input validation, vehicle plate format checks, rate limiting, and HTML-escaped storage.
 
-![Delivery Partner Portal](docs/screenshots/delivery-portal.png)
-
----
-
-### 5. Partner Onboarding (`/partner`)
-- Public onboarding portal for **Gourmet Kitchen Partners** and **Delivery Partners** with input validation, vehicle plate format checks, rate limiting, and HTML-escaped storage before admin review.
-
-![Partner Onboarding Portal](docs/screenshots/partner-portal.png)
+| Delivery Partner Portal | Partner Onboarding Portal |
+|---|---|
+| ![Delivery Partner Portal](docs/screenshots/delivery-portal.png) | ![Partner Onboarding Portal](docs/screenshots/partner-portal.png) |
 
 ---
 
-### 6. Private Admin Console (`/admin`)
+### 5. Private Admin Console (`/admin`)
 - Gated behind private server credentials verified with constant-time comparison (`crypto.timingSafeEqual`) and signed `HttpOnly`, `SameSite=Strict` HMAC-SHA256 cookies.
 - Provides order & revenue analytics, active user presence, partner application approvals, manual rider assignment, COD settlement tracking, and delivery rating moderation.
 
@@ -107,10 +142,12 @@ flowchart TD
 
 ---
 
-### 7. Support & Policy Pages (`/support`, `/hygiene`, `/refunds`, `/privacy`, `/terms`, `/security`)
-- CMS-backed informational and compliance pages covering Live Order Assistance (`9 AM–1 AM Support`), Food Hygiene Charter, Refund & Cancellation Policy, Privacy & Data Security, and Terms of Service.
+### 6. Support & Compliance Pages (`/support`, `/hygiene`, `/refunds`, `/privacy`, `/terms`, `/security`)
+- CMS-backed informational pages covering Live Order Assistance (`9 AM–1 AM Support`), Food Hygiene Charter, Refund & Cancellation Policy, Privacy & Data Security, Terms of Service, and Security.
 
-![Customer Support Page](docs/screenshots/support-page.png)
+| Customer Support (`/support`) | Food Hygiene Charter (`/hygiene`) |
+|---|---|
+| ![Customer Support Page](docs/screenshots/support-page.png) | ![Food Hygiene Charter](docs/screenshots/hygiene-page.png) |
 
 ---
 

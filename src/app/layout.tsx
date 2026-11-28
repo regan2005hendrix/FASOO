@@ -92,6 +92,8 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${jakarta.variable} font-sans`}>
       <head>
+        <link rel="preconnect" href="https://cdn.sanity.io" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://cdn.sanity.io" />
         <script
           dangerouslySetInnerHTML={{
             __html: `window.dataLayer = window.dataLayer || [];
@@ -116,7 +118,7 @@ gtag('js', new Date());
       loadGtm();
     };
     evs.forEach(function(e){ window.addEventListener(e, trigger, { once: true, passive: true }); });
-    setTimeout(trigger, 4000);
+    setTimeout(trigger, 12000);
   }
 })();`,
           }}

@@ -1679,9 +1679,18 @@ export default function HomePage({
         console.warn("Could not load dynamic categories from Sanity:", err);
       }
     }
-    loadCategories();
+    const isMobileViewport = typeof window !== "undefined" && window.innerWidth < 768;
+    const catTimer = isMobileViewport
+      ? setTimeout(() => {
+          void loadCategories();
+        }, 2200)
+      : null;
+    if (!isMobileViewport) {
+      void loadCategories();
+    }
     return () => {
       isSubscribed = false;
+      if (catTimer) clearTimeout(catTimer);
     };
   }, []);
 
@@ -1714,9 +1723,18 @@ export default function HomePage({
         console.warn("Could not load dynamic restaurants from Sanity:", err);
       }
     }
-    loadRestaurants();
+    const isMobileViewport = typeof window !== "undefined" && window.innerWidth < 768;
+    const restTimer = isMobileViewport
+      ? setTimeout(() => {
+          void loadRestaurants();
+        }, 2400)
+      : null;
+    if (!isMobileViewport) {
+      void loadRestaurants();
+    }
     return () => {
       isSubscribed = false;
+      if (restTimer) clearTimeout(restTimer);
     };
   }, []);
 
@@ -1764,13 +1782,21 @@ export default function HomePage({
       }
     }
 
-    loadLayout();
     const isMobileViewport = typeof window !== "undefined" && window.innerWidth < 768;
+    const layoutTimer = isMobileViewport
+      ? setTimeout(() => {
+          void loadLayout();
+        }, 2600)
+      : null;
+    if (!isMobileViewport) {
+      loadLayout();
+    }
     const dishesTimer = setTimeout(() => {
       loadCuratedDishes();
     }, isMobileViewport ? 3200 : 1600);
     return () => {
       isSubscribed = false;
+      if (layoutTimer) clearTimeout(layoutTimer);
       clearTimeout(dishesTimer);
     };
   }, []);

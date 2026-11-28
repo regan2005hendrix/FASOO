@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-export async function GET(req: Request) {
+export async function GET(_req: Request) {
   try {
     const supabase = await createClient();
     const adminSupabase = createAdminClient();
@@ -165,9 +165,19 @@ export async function GET(req: Request) {
       // Table may not exist yet
     }
 
-    const host = req.headers.get("x-forwarded-host") || req.headers.get("host") || "fasoofood.vercel.app";
-    const proto = req.headers.get("x-forwarded-proto") || "https";
-    const referralLink = `${proto}://${host}/?ref=${referralCode}`;
+    const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+    let baseOrigin = "https://fasoofood.vercel.app";
+    if (configuredSiteUrl) {
+      try {
+        const parsed = new URL(configuredSiteUrl);
+        if (parsed.protocol === "https:") {
+          baseOrigin = parsed.origin;
+        }
+      } catch {
+        // Fall back to canonical production origin if env URL is malformed.
+      }
+    }
+    const referralLink = `${baseOrigin}/?ref=${referralCode}`;
 
     return NextResponse.json({
       success: true,

@@ -1,9 +1,14 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { calculateBill } from "@/lib/pricing";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { resolveAndCalculateServerBill } from "@/lib/serverPricing";
+import { enforceRateLimit, rejectCrossOrigin } from "@/lib/security";
 
 export async function POST(req: Request) {
   try {
+    const crossOriginErr = rejectCrossOrigin(req);
+    if (crossOriginErr) return crossOriginErr;
+
     const supabase = await createClient();
     const {
       data: { user },
@@ -17,21 +22,33 @@ export async function POST(req: Request) {
       );
     }
 
-    const body = await req.json();
-    const { amount, currency = "INR", receipt = `order_${Date.now()}` } = body;
+    const limited = await enforceRateLimit("payment-create-order", user.id, 15, 300);
+    if (limited) return limited;
 
-    // Authoritative Server-Side Calculation (SEC-010)
-    let validatedAmount = Number(amount);
-    if (Array.isArray(body.items) && body.items.length > 0) {
-      const bill = calculateBill({
-        items: body.items,
-        couponCode: body.couponCode || null,
-        orderType: body.orderType || "Delivery",
-        tipAmount: Number(body.tipAmount) || 0,
-      });
-      validatedAmount = bill.grandTotal;
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json({ success: false, error: "Invalid payment request." }, { status: 400 });
     }
 
+    const { currency = "INR", receipt = `order_${Date.now()}` } = body;
+    const db = createAdminClient() || supabase;
+
+    // Authoritative Server-Side Catalog & Bill Calculation (SEC-010)
+    const serverBill = await resolveAndCalculateServerBill(db, {
+      items: body.items,
+      couponCode: typeof body.couponCode === "string" ? body.couponCode : null,
+      orderType: typeof body.orderType === "string" ? body.orderType : "Delivery",
+      tipAmount: body.tipAmount || 0,
+    });
+
+    if (!serverBill.ok) {
+      return NextResponse.json(
+        { success: false, error: serverBill.error },
+        { status: serverBill.status }
+      );
+    }
+
+    const validatedAmount = serverBill.pricing.grandTotal;
     const amountInPaise = Math.round(validatedAmount * 100);
     if (!amountInPaise || amountInPaise <= 0) {
       return NextResponse.json(
@@ -40,11 +57,12 @@ export async function POST(req: Request) {
       );
     }
 
-    const keyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "rzp_test_trial_sandbox";
-    const keySecret = process.env.RAZORPAY_KEY_SECRET || "rzp_secret_trial_sandbox";
+    const keyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "";
+    const keySecret = process.env.RAZORPAY_KEY_SECRET || "";
 
-    // Check if live or real test keys are configured (non-placeholder)
     const isPlaceholder =
+      !keyId ||
+      !keySecret ||
       keyId.includes("sandbox") ||
       keyId.includes("placeholder") ||
       keySecret.includes("sandbox") ||
@@ -82,18 +100,25 @@ export async function POST(req: Request) {
           });
         }
       } catch (err) {
-        console.warn("Razorpay API request failed, falling back to trial sandbox:", err);
+        console.warn("Razorpay API request failed:", err);
       }
     }
 
-    // Trial / Demo Sandbox Mode (Instant & Free for testing without credentials)
+    if (process.env.VERCEL_ENV === "production") {
+      return NextResponse.json(
+        { success: false, error: "Online payment gateway is temporarily unavailable. Please use Cash on Delivery." },
+        { status: 503 }
+      );
+    }
+
+    // Local/Preview Dev Sandbox fallback only when Razorpay credentials are unset outside production
     const trialOrderId = `order_trial_${Date.now()}_${Math.floor(1000 + Math.random() * 9000)}`;
     return NextResponse.json({
       success: true,
       orderId: trialOrderId,
       amount: amountInPaise,
       currency: "INR",
-      keyId,
+      keyId: keyId || "rzp_test_sandbox",
       isTrialSandbox: true,
       message: "Trial sandbox payment order initialized.",
     });

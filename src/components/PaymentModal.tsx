@@ -268,17 +268,19 @@ export default function PaymentModal({
                     <span>I Have Paid ₹{amount.toFixed(2)} (Confirm &amp; Track)</span>
                   </button>
 
-                  {/* Secondary Simulation Button */}
-                  <button
-                    type="button"
-                    onClick={() => handleConfirmPayment("UPI Dynamic QR (Simulated)")}
-                    className="w-full bg-slate-100 hover:bg-slate-200 text-[#0A1068] font-bold text-[11px] py-2 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5"
-                  >
-                    <svg className="w-3.5 h-3.5 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-                    </svg>
-                    <span>Instant Test Simulation (No payment needed)</span>
-                  </button>
+                  {/* Secondary Simulation Button (dev only) */}
+                  {process.env.NODE_ENV !== "production" && (
+                    <button
+                      type="button"
+                      onClick={() => handleConfirmPayment("UPI Dynamic QR (Simulated)")}
+                      className="w-full bg-slate-100 hover:bg-slate-200 text-[#0A1068] font-bold text-[11px] py-2 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                    >
+                      <svg className="w-3.5 h-3.5 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                      </svg>
+                      <span>Instant Test Simulation (No payment needed)</span>
+                    </button>
+                  )}
                 </div>
               </div>
             </div>

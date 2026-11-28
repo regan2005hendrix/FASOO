@@ -1506,6 +1506,14 @@ export default function HomePage({
       } else {
         setCart([]);
       }
+
+      const savedFavorites = localStorage.getItem("fasoo_favourites");
+      if (savedFavorites) {
+        const parsedFavs = JSON.parse(savedFavorites);
+        if (Array.isArray(parsedFavs)) {
+          setFavoriteIds(parsedFavs.filter((id): id is string => typeof id === "string"));
+        }
+      }
     } catch {
       // ignore
     }
@@ -1941,7 +1949,21 @@ export default function HomePage({
     onClose: () => setIsAvatarModalOpen(false),
   });
 
+  const isSafeAvatarUrl = (url: string): boolean => {
+    if (!url) return true;
+    if (url.startsWith("/assets/")) return true;
+    try {
+      return new URL(url).protocol === "https:";
+    } catch {
+      return false;
+    }
+  };
+
   const handleSelectAvatar = async (url: string) => {
+    if (!isSafeAvatarUrl(url)) {
+      setAvatarError("Please enter a valid HTTPS image URL.");
+      return;
+    }
     setIsSavingAvatar(true);
     setAvatarError(null);
     const { error } = await updateProfilePic(url);
@@ -1997,32 +2019,28 @@ export default function HomePage({
           ctx.drawImage(img, 0, 0, width, height);
 
           const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.75);
-          let finalAvatarUrl = compressedDataUrl;
-
-          if (user) {
-            try {
-              const blob = await (await fetch(compressedDataUrl)).blob();
-              const fileName = `${user.id}/${Date.now()}.jpg`;
-              const { data: uploadData, error: uploadErr } = await supabase.storage
-                .from("avatars")
-                .upload(fileName, blob, {
-                  contentType: "image/jpeg",
-                  upsert: true,
-                });
-              if (!uploadErr && uploadData?.path) {
-                const { data: pubData } = supabase.storage
-                  .from("avatars")
-                  .getPublicUrl(uploadData.path);
-                if (pubData?.publicUrl) {
-                  finalAvatarUrl = pubData.publicUrl;
-                }
-              }
-            } catch {
-              // fallback
-            }
+          if (!user) {
+            setAvatarError("Please sign in to upload a profile picture.");
+            setIsSavingAvatar(false);
+            return;
           }
 
-          await handleSelectAvatar(finalAvatarUrl);
+          try {
+            const blob = await (await fetch(compressedDataUrl)).blob();
+            const fd = new FormData();
+            fd.append("avatar", new File([blob], "avatar.jpg", { type: "image/jpeg" }));
+            const uploadRes = await fetch("/api/profile/avatar", { method: "POST", body: fd });
+            const uploadJson = await uploadRes.json();
+            if (!uploadRes.ok || !uploadJson?.success || !uploadJson?.avatarUrl) {
+              setAvatarError(uploadJson?.error || "Failed to upload avatar.");
+              setIsSavingAvatar(false);
+              return;
+            }
+            await handleSelectAvatar(uploadJson.avatarUrl);
+          } catch {
+            setAvatarError("Network error while uploading avatar.");
+            setIsSavingAvatar(false);
+          }
         };
         img.onerror = () => {
           setAvatarError("Invalid image file.");
@@ -2304,9 +2322,30 @@ export default function HomePage({
     }
   }, [cart, mounted]);
 
-  // Sync cart from localStorage when order is completed or updated on /cart page
+  useEffect(() => {
+    if (!mounted) return;
+    try {
+      localStorage.setItem("fasoo_favourites", JSON.stringify(favoriteIds));
+    } catch {
+      // ignore
+    }
+  }, [favoriteIds, mounted]);
+
+  // Sync cart & favourites from localStorage across tabs or when order is completed on /cart
   useEffect(() => {
     const syncCartFromStorage = () => {
+      try {
+        const savedFavs = localStorage.getItem("fasoo_favourites");
+        if (savedFavs) {
+          const parsedFavs = JSON.parse(savedFavs);
+          if (Array.isArray(parsedFavs)) {
+            setFavoriteIds(parsedFavs.filter((id): id is string => typeof id === "string"));
+          }
+        }
+      } catch {
+        // ignore
+      }
+
       try {
         const savedCart = localStorage.getItem("fasoo_cart");
         if (savedCart) {
@@ -2490,6 +2529,13 @@ export default function HomePage({
       showToast(exists ? `Removed ${name} from favourites` : `Added ${name} to favourites!`);
       return updated;
     });
+  };
+
+  const handleCardKeyDown = (action: () => void) => (e: React.KeyboardEvent<HTMLElement>) => {
+    if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault();
+      action();
+    }
   };
 
   // Add item to cart with composite key (dishId + sorted addons + spice) and addon pricing
@@ -3036,6 +3082,14 @@ export default function HomePage({
                 {searchResults.matchedDishes.map((dish) => (
                   <div
                     key={dish.id}
+                    tabIndex={0}
+                    onKeyDown={handleCardKeyDown(() => {
+                      setSelectedFoodItem(dish);
+                      setItemQuantity(1);
+                      setSelectedAddons([]);
+                      setSelectedSpice("Medium");
+                      setIsDishDetailOpen(true);
+                    })}
                     onClick={() => {
                       setSelectedFoodItem(dish);
                       setItemQuantity(1);
@@ -3115,6 +3169,9 @@ export default function HomePage({
                 {searchResults.matchedRestaurants.map((rest) => (
                   <div
                     key={rest.id}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={handleCardKeyDown(() => setActiveRestaurantMenu(rest))}
                     onClick={() => setActiveRestaurantMenu(rest)}
                     className="bg-[#FBF9FE] hover:bg-white rounded-2xl p-3.5 border border-purple-100/80 shadow-xs hover:shadow-md hover:border-purple-300 transition-all flex items-center justify-between gap-3 cursor-pointer group"
                   >
@@ -3718,6 +3775,14 @@ export default function HomePage({
               return (
                 <div
                   key={item.id}
+                  tabIndex={0}
+                  onKeyDown={handleCardKeyDown(() => {
+                    setSelectedFoodItem(item);
+                    setItemQuantity(1);
+                    setSelectedAddons([]);
+                    setSelectedSpice("Medium");
+                    setIsDishDetailOpen(true);
+                  })}
                   onClick={() => {
                     setSelectedFoodItem(item);
                     setItemQuantity(1);
@@ -3966,7 +4031,7 @@ export default function HomePage({
               <button
                 type="button"
                 onClick={() => setIsSeeAllModalOpen(true)}
-                className="text-[#991B1B] hover:text-[#EA384D] font-black text-[13px] flex items-center gap-1 hover:underline active:scale-95 transition-all cursor-pointer"
+                className="min-h-[36px] px-2 text-[#991B1B] hover:text-[#EA384D] font-black text-[13px] flex items-center gap-1 hover:underline active:scale-95 transition-all cursor-pointer"
               >
                 <span>See all</span>
                 <IconArrowRight className="w-3.5 h-3.5 text-[#991B1B]" />
@@ -3986,7 +4051,7 @@ export default function HomePage({
                       window.history.pushState(null, "", "/");
                     }
                   }}
-                  className={`py-1 px-3.5 rounded-full font-black text-[12px] transition-all shadow-sm flex-shrink-0 active:scale-95 cursor-pointer flex items-center gap-1 ${activeFilter === chip
+                  className={`min-h-[36px] py-1.5 px-3.5 rounded-full font-black text-[12px] transition-all shadow-sm flex-shrink-0 active:scale-95 cursor-pointer flex items-center gap-1 ${activeFilter === chip
                     ? "bg-[#0A1068] text-white"
                     : "bg-white text-[#0A1068] border border-purple-200/50"
                     }`}
@@ -4007,6 +4072,8 @@ export default function HomePage({
                 return (
                   <div
                     key={restaurant.id}
+                    tabIndex={0}
+                    onKeyDown={handleCardKeyDown(() => openRestaurantMenu(restaurant))}
                     onClick={() => openRestaurantMenu(restaurant)}
                     className="bg-white rounded-[24px] p-2.5 shadow-[0_4px_14px_rgba(10,16,104,0.04)] border border-purple-100/50 flex items-center justify-between gap-2.5 cursor-pointer hover:shadow-[0_6px_20px_rgba(10,16,104,0.08)] active:scale-[0.99] transition-all relative overflow-hidden group"
                   >
@@ -4105,6 +4172,8 @@ export default function HomePage({
                 return (
                   <div
                     key={dish.id}
+                    tabIndex={0}
+                    onKeyDown={handleCardKeyDown(() => handleOpenDishByQuery(dish.dishTitle || dish.name))}
                     onClick={() => handleOpenDishByQuery(dish.dishTitle || dish.name)}
                     className="w-[190px] shrink-0 bg-white rounded-2xl p-2.5 shadow-[0_4px_16px_rgba(10,16,104,0.06)] border border-purple-100 flex flex-col justify-between cursor-pointer active:scale-95 transition-all group"
                   >
@@ -4180,7 +4249,7 @@ export default function HomePage({
                               addToCart(dish);
                               showToast(`Added ${dish.dishTitle || dish.name} to cart!`);
                             }}
-                            className="bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] font-black text-[11px] px-3 py-1 rounded-lg cursor-pointer active:scale-95 transition-transform"
+                            className="min-h-[34px] bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] font-black text-[11px] px-3 py-1.5 rounded-lg cursor-pointer active:scale-95 transition-transform"
                           >
                             + Add
                           </button>
@@ -4197,9 +4266,10 @@ export default function HomePage({
       case "referral":
         return (
           <section key="m-referral" className="px-3.5 mt-4">
-            <div
+            <button
+              type="button"
               onClick={() => setIsReferralModalOpen(true)}
-              className="bg-gradient-to-r from-[#070CA6] via-[#0A1068] to-[#141B88] rounded-2xl p-3.5 text-white flex items-center justify-between shadow-lg border border-purple-200/20 cursor-pointer active:scale-98 transition-all"
+              className="w-full text-left bg-gradient-to-r from-[#070CA6] via-[#0A1068] to-[#141B88] rounded-2xl p-3.5 text-white flex items-center justify-between shadow-lg border border-purple-200/20 cursor-pointer active:scale-98 transition-all"
             >
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-[#CCFF00] flex items-center justify-center text-[#0A1068] font-black text-base shadow-sm">
@@ -4212,10 +4282,10 @@ export default function HomePage({
                   <p className="text-[10px] text-purple-200 font-medium">Earn ₹150 vouchers on their first order</p>
                 </div>
               </div>
-              <button className="bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] font-black text-xs px-3 py-1.5 rounded-xl shadow-xs">
+              <span className="bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] font-black text-xs px-3 py-2 rounded-xl shadow-xs">
                 Invite
-              </button>
-            </div>
+              </span>
+            </button>
           </section>
         );
 
@@ -4377,6 +4447,8 @@ export default function HomePage({
                       }`}
                   >
                     <div
+                      tabIndex={0}
+                      onKeyDown={handleCardKeyDown(() => openRestaurantMenu(restaurant))}
                       onClick={() => openRestaurantMenu(restaurant)}
                       className="relative w-full h-44 2xl:h-48 rounded-[22px] 2xl:rounded-[26px] bg-[#F7F3FD] overflow-hidden flex items-center justify-center p-3 cursor-pointer border border-purple-100/40"
                     >
@@ -4440,7 +4512,13 @@ export default function HomePage({
                       </button>
                     </div>
 
-                    <div className="mt-4 flex-1 cursor-pointer" onClick={() => openRestaurantMenu(restaurant)}>
+                    <div
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={handleCardKeyDown(() => openRestaurantMenu(restaurant))}
+                      className="mt-4 flex-1 cursor-pointer"
+                      onClick={() => openRestaurantMenu(restaurant)}
+                    >
                       <div className="flex items-center justify-between gap-2">
                         <h3 className="font-black text-xl text-[#0A1068] tracking-tight group-hover:text-indigo-600 transition-colors truncate">
                           {restaurant.name}
@@ -4521,6 +4599,8 @@ export default function HomePage({
                 return (
                   <div
                     key={dish.id}
+                    tabIndex={0}
+                    onKeyDown={handleCardKeyDown(() => handleOpenDishByQuery(dish.dishTitle || dish.name))}
                     onClick={() => handleOpenDishByQuery(dish.dishTitle || dish.name)}
                     className="bg-white rounded-[24px] 2xl:rounded-[30px] p-4 2xl:p-5 flex flex-col justify-between border border-purple-100/60 shadow-[0_6px_20px_rgba(10,16,104,0.04)] hover:shadow-[0_12px_28px_rgba(10,16,104,0.1)] hover:-translate-y-1 transition-all group cursor-pointer"
                   >
@@ -4615,9 +4695,10 @@ export default function HomePage({
       case "referral":
         return (
           <section key="d-referral" className="w-full max-w-7xl 2xl:max-w-[1536px] min-[1800px]:max-w-[1720px] mx-auto px-6 2xl:px-8 py-4">
-            <div
+            <button
+              type="button"
               onClick={() => setIsReferralModalOpen(true)}
-              className="bg-gradient-to-r from-[#070CA6] via-[#0A1068] to-[#141B88] rounded-[28px] p-6 2xl:p-8 text-white flex items-center justify-between shadow-xl border border-purple-200/20 cursor-pointer hover:shadow-2xl hover:scale-[1.01] active:scale-[0.99] transition-all group"
+              className="w-full text-left bg-gradient-to-r from-[#070CA6] via-[#0A1068] to-[#141B88] rounded-[28px] p-6 2xl:p-8 text-white flex items-center justify-between shadow-xl border border-purple-200/20 cursor-pointer hover:shadow-2xl hover:scale-[1.01] active:scale-[0.99] transition-all group"
             >
               <div className="flex items-center gap-4">
                 <div className="w-14 h-14 rounded-2xl bg-[#CCFF00] flex items-center justify-center text-[#0A1068] font-black shadow-md group-hover:rotate-6 transition-transform">
@@ -4632,10 +4713,10 @@ export default function HomePage({
                   </p>
                 </div>
               </div>
-              <button className="bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] font-black text-sm px-6 py-3 rounded-2xl shadow-lg transition-transform group-hover:scale-105 active:scale-95">
+              <span className="bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] font-black text-sm px-6 py-3 rounded-2xl shadow-lg transition-transform group-hover:scale-105 active:scale-95">
                 Refer &amp; Earn ₹150
-              </button>
-            </div>
+              </span>
+            </button>
           </section>
         );
 
@@ -4666,7 +4747,7 @@ export default function HomePage({
               <button
                 type="button"
                 onClick={() => setIsLocationModalOpen(true)}
-                className="flex items-center gap-1.5 text-left group cursor-pointer max-w-full"
+                className="min-h-[36px] py-1 flex items-center gap-1.5 text-left group cursor-pointer max-w-full"
                 title="Tap to change location"
               >
                 <span className="text-[#CCFF00] flex-shrink-0">
@@ -4757,7 +4838,7 @@ export default function HomePage({
             <button
               type="button"
               onClick={() => setIsReferralModalOpen(true)}
-              className="flex items-center gap-1.5 bg-gradient-to-r from-[#CCFF00] to-lime-300 hover:brightness-105 text-[#0A1068] px-3.5 py-1.5 rounded-full font-black text-xs shadow-md active:scale-95 transition-all cursor-pointer"
+              className="min-h-[36px] flex items-center gap-1.5 bg-gradient-to-r from-[#CCFF00] to-lime-300 hover:brightness-105 text-[#0A1068] px-3.5 py-2 rounded-full font-black text-xs shadow-md active:scale-95 transition-all cursor-pointer"
               title="Refer Friends & Earn ₹150"
             >
               <IconGift className="w-3.5 h-3.5 text-[#0A1068]" />
@@ -4777,7 +4858,7 @@ export default function HomePage({
                   return next;
                 });
               }}
-              className={`cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-full border transition-all select-none shadow-xs ${isVegOnly
+              className={`min-h-[36px] cursor-pointer flex items-center gap-1.5 px-3 py-2 rounded-full border transition-all select-none shadow-xs ${isVegOnly
                 ? "bg-emerald-950/80 border-emerald-400 ring-2 ring-emerald-400/40 text-emerald-300"
                 : "bg-white text-slate-700 border-purple-200 hover:border-purple-300"
                 }`}
@@ -4800,7 +4881,7 @@ export default function HomePage({
         )}
 
         {/* Mobile Main Content */}
-        <main className="flex-1 w-full">
+        <main id="main-content" className="flex-1 w-full">
           {/* Search Results Feed or Dynamic Reordered Homepage Sections */}
           {isSearchSubmitted && searchQuery.trim() ? (
             <>
@@ -4845,7 +4926,7 @@ export default function HomePage({
             </div>
             <div className="bg-white/5 border border-white/10 p-2.5 rounded-xl flex items-center gap-2">
               <IconChat className="w-3.5 h-3.5 text-[#CCFF00]" />
-              <span>24/7 Live Support</span>
+              <span>9 AM–1 AM Support</span>
             </div>
             <div className="bg-white/5 border border-white/10 p-2.5 rounded-xl flex items-center gap-2">
               <IconLeaf className="w-3.5 h-3.5 text-[#CCFF00]" />
@@ -4859,12 +4940,12 @@ export default function HomePage({
 
           <div className="pt-2 border-t border-indigo-900/60 flex flex-col gap-2 text-[11px] text-indigo-300">
             <div className="grid grid-cols-3 gap-1.5 text-center">
-              <Link href="/privacy" className="py-1 px-1 hover:text-white underline inline-flex items-center justify-center">Privacy</Link>
-              <Link href="/terms" className="py-1 px-1 hover:text-white underline inline-flex items-center justify-center">Terms</Link>
-              <Link href="/hygiene" className="py-1 px-1 hover:text-white underline inline-flex items-center justify-center">Hygiene</Link>
-              <Link href="/refunds" className="py-1 px-1 hover:text-white underline inline-flex items-center justify-center">Refunds</Link>
-              <Link href="/support" className="py-1 px-1 hover:text-white underline inline-flex items-center justify-center">Support</Link>
-              <Link href="/partner" className="py-1 px-1 hover:text-white underline inline-flex items-center justify-center">Partners</Link>
+              <Link href="/privacy" className="min-h-[34px] py-2 px-1 hover:text-white underline inline-flex items-center justify-center">Privacy</Link>
+              <Link href="/terms" className="min-h-[34px] py-2 px-1 hover:text-white underline inline-flex items-center justify-center">Terms</Link>
+              <Link href="/hygiene" className="min-h-[34px] py-2 px-1 hover:text-white underline inline-flex items-center justify-center">Hygiene</Link>
+              <Link href="/refunds" className="min-h-[34px] py-2 px-1 hover:text-white underline inline-flex items-center justify-center">Refunds</Link>
+              <Link href="/support" className="min-h-[34px] py-2 px-1 hover:text-white underline inline-flex items-center justify-center">Support</Link>
+              <Link href="/partner" className="min-h-[34px] py-2 px-1 hover:text-white underline inline-flex items-center justify-center">Partners</Link>
             </div>
             <div className="flex items-center justify-between pt-2 border-t border-white/5 text-[10px] text-indigo-400">
               <span>© 2026 FASOO Gourmet</span>
@@ -5020,7 +5101,9 @@ export default function HomePage({
 
             {/* Left: Logo & Location */}
             <div className="flex items-center gap-2 lg:gap-3 flex-shrink-0">
-              <div
+              <button
+                type="button"
+                aria-label="FASOO Home"
                 onClick={() => {
                   setSearchQuery("");
                   setActiveFilter("All");
@@ -5033,10 +5116,8 @@ export default function HomePage({
                 }}
                 className="flex items-center gap-2 cursor-pointer group"
               >
-                <div>
-                  <BrandLogo eager className="h-10 w-10 2xl:h-12 2xl:w-12" />
-                </div>
-              </div>
+                <BrandLogo eager className="h-10 w-10 2xl:h-12 2xl:w-12" />
+              </button>
 
               <button
                 type="button"
@@ -5140,6 +5221,18 @@ export default function HomePage({
                 >
                   <div className="w-2.5 xl:w-3 h-2.5 xl:h-3 rounded-full bg-white shadow-xs"></div>
                 </div>
+              </button>
+
+              {/* Refer & Earn Button (placed in navbar to prevent overlap with category cards at 1366x768) */}
+              <button
+                type="button"
+                onClick={() => setIsReferralModalOpen(true)}
+                className="hidden lg:flex items-center gap-1.5 bg-[#CCFF00]/15 hover:bg-[#CCFF00]/25 text-[#CCFF00] border border-[#CCFF00]/35 px-2.5 xl:px-3 py-1.5 lg:py-2 rounded-full font-black text-xs transition-all hover:scale-105 cursor-pointer flex-shrink-0 whitespace-nowrap"
+                title="Refer Friends & Earn ₹150 Vouchers"
+              >
+                <IconGift className="w-3.5 h-3.5 flex-shrink-0" />
+                <span className="hidden xl:inline">Refer &amp; Earn</span>
+                <span className="xl:hidden">₹150</span>
               </button>
 
               {/* Cart Button */}
@@ -5248,7 +5341,7 @@ export default function HomePage({
                 </div>
                 <div className="flex items-center gap-2.5 bg-white/5 border border-white/10 px-3.5 py-2.5 rounded-2xl">
                   <IconChat className="w-4 h-4 text-[#CCFF00] flex-shrink-0" />
-                  <span>24/7 Live Support</span>
+                  <span>9 AM–1 AM Support</span>
                 </div>
                 <div className="flex items-center gap-2.5 bg-white/5 border border-white/10 px-3.5 py-2.5 rounded-2xl">
                   <IconLeaf className="w-4 h-4 text-[#CCFF00] flex-shrink-0" />
@@ -5501,26 +5594,6 @@ export default function HomePage({
 
           </div>
         </footer>
-
-        {/* Desktop Floating Refer & Earn Widget */}
-        <aside
-          aria-label="Refer and Earn Rewards"
-          className="hidden lg:flex fixed bottom-6 left-6 z-30 items-center transition-all duration-200"
-        >
-          <button
-            type="button"
-            onClick={() => setIsReferralModalOpen(true)}
-            className="group flex items-center gap-2.5 bg-gradient-to-r from-[#070CA6] to-[#0A1068] hover:from-[#0A1068] hover:to-[#141B88] text-white px-4 py-2.5 rounded-full shadow-[0_10px_30px_rgba(7,12,166,0.35)] border-2 border-[#CCFF00] hover:scale-105 active:scale-95 transition-all cursor-pointer"
-            title="Refer Friends & Earn ₹150 Vouchers"
-          >
-            <span className="w-7 h-7 rounded-full bg-[#CCFF00] text-[#0A1068] flex items-center justify-center shadow-sm group-hover:rotate-12 transition-transform flex-shrink-0">
-              <IconGift className="w-4 h-4 text-[#0A1068]" />
-            </span>
-            <span className="text-xs font-black text-white tracking-wide">
-              Refer &amp; Earn
-            </span>
-          </button>
-        </aside>
 
         {/* Desktop Sticky Floating Bottom Cart Bar (Mirroring Video Flow) */}
         {totalCartCount > 0 && (

@@ -1,9 +1,16 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { enforceRateLimit, rejectCrossOrigin, requestIp } from "@/lib/security";
 
 export async function POST(req: Request) {
   try {
+    const crossOriginError = rejectCrossOrigin(req);
+    if (crossOriginError) return crossOriginError;
+
+    const rateLimitError = await enforceRateLimit("referral-validate", requestIp(req), 20, 300);
+    if (rateLimitError) return rateLimitError;
+
     const supabase = await createClient();
     const adminSupabase = createAdminClient();
     const db = adminSupabase || supabase;
@@ -99,7 +106,7 @@ export async function POST(req: Request) {
           return cleanNum.toUpperCase().endsWith(snippet.toUpperCase()) || cleanNum.toUpperCase().includes(snippet.toUpperCase());
         });
 
-        if (matchingOrder || validFriendOrders.length > 0) {
+        if (matchingOrder) {
           isVoucherValid = true;
         }
       }
@@ -177,10 +184,10 @@ export async function POST(req: Request) {
       } catch { }
     }
 
-    if (!referrerUserId) {
+    if (!referrerUserId && user) {
       try {
         const codeSuffix = cleanCode.replace(/^FASOO-?/, "").toUpperCase();
-        if (codeSuffix.length >= 4 && codeSuffix.length <= 8) {
+        if (/^[0-9A-F]{4,8}$/i.test(codeSuffix)) {
           const { data: profiles } = await db
             .from("profiles")
             .select("id")

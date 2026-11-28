@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
 import { getAuthenticatedPartnerContext, insertDeliveryAuditLog } from "@/lib/deliveryAuth";
+import { detectImageFromBuffer } from "@/lib/imageValidation";
+import { enforceRateLimit, rejectCrossOrigin } from "@/lib/security";
 
-const ALLOWED_TYPES = new Map<string, string>([
-  ["image/jpeg", "jpg"],
-  ["image/png", "png"],
-  ["image/webp", "webp"],
-]);
 const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
 
 export async function POST(req: Request) {
+  const crossOriginErr = rejectCrossOrigin(req);
+  if (crossOriginErr) return crossOriginErr;
+
   const ctx = await getAuthenticatedPartnerContext();
   if ("errorResponse" in ctx) return ctx.errorResponse;
   if (!ctx.partner) {
@@ -18,18 +18,13 @@ export async function POST(req: Request) {
     );
   }
 
+  const limited = await enforceRateLimit("delivery-avatar", ctx.user.id, 10, 900);
+  if (limited) return limited;
+
   const formData = await req.formData().catch(() => null);
   const file = formData?.get("avatar");
   if (!file || !(file instanceof File)) {
     return NextResponse.json({ success: false, error: "Please attach an image file." }, { status: 400 });
-  }
-
-  const ext = ALLOWED_TYPES.get(file.type);
-  if (!ext) {
-    return NextResponse.json(
-      { success: false, error: "Unsupported file format. Upload JPG, PNG, or WebP images only." },
-      { status: 400 }
-    );
   }
 
   if (file.size <= 0 || file.size > MAX_BYTES) {
@@ -39,13 +34,21 @@ export async function POST(req: Request) {
     );
   }
 
-  const filePath = `delivery/${ctx.user.id}/${Date.now()}.${ext}`;
   const buffer = Buffer.from(await file.arrayBuffer());
+  const detected = detectImageFromBuffer(buffer);
+  if (!detected) {
+    return NextResponse.json(
+      { success: false, error: "Unsupported or invalid image file. Upload valid JPG, PNG, or WebP images only." },
+      { status: 400 }
+    );
+  }
+
+  const filePath = `delivery/${ctx.user.id}/${Date.now()}.${detected.ext}`;
 
   const { error: uploadError } = await ctx.adminClient.storage
     .from("avatars")
     .upload(filePath, buffer, {
-      contentType: file.type,
+      contentType: detected.mime,
       upsert: true,
     });
 

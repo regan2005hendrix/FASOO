@@ -15,10 +15,6 @@ export async function GET(
 ) {
   try {
     const { orderId } = await context.params;
-    if (!isValidUuid(orderId)) {
-      return NextResponse.json({ success: false, error: "Invalid order ID." }, { status: 400 });
-    }
-
     const supabase = await createClient();
     const {
       data: { user },
@@ -27,6 +23,9 @@ export async function GET(
 
     if (authError || !user) {
       return NextResponse.json({ success: false, error: "Sign in required." }, { status: 401 });
+    }
+    if (!isValidUuid(orderId)) {
+      return NextResponse.json({ success: false, error: "Invalid order ID." }, { status: 400 });
     }
 
     const adminClient = createSupabaseAdminClient();

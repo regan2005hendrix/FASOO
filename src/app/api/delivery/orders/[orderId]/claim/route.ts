@@ -7,12 +7,16 @@ import {
 } from "@/lib/deliveryAuth";
 import { OUT_OF_DUTY_MESSAGE } from "@/lib/deliveryWorkflow";
 import { evictOrderFromQueueCache } from "@/lib/deliveryQueueCache";
+import { enforceRateLimit, rejectCrossOrigin } from "@/lib/security";
 
 export async function POST(
-  _req: Request,
+  req: Request,
   context: { params: Promise<{ orderId: string }> }
 ) {
   try {
+    const crossOriginError = rejectCrossOrigin(req);
+    if (crossOriginError) return crossOriginError;
+
     const { orderId } = await context.params;
     if (!isValidUuid(orderId)) {
       return NextResponse.json({ success: false, error: "Invalid order ID." }, { status: 400 });
@@ -27,6 +31,9 @@ export async function POST(
         { status: 403 }
       );
     }
+
+    const rateLimitError = await enforceRateLimit("delivery-claim", ctx.partner.id, 30, 60);
+    if (rateLimitError) return rateLimitError;
 
     if (ctx.partner.account_status !== "active") {
       return NextResponse.json(

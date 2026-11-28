@@ -8,7 +8,15 @@ export interface InvoiceOrderData {
   order_number: string;
   created_at?: string;
   status: string;
+  order_type?: string | null;
   delivery_stage?: string | null;
+  item_total?: number | null;
+  discount_amount?: number | null;
+  delivery_fee?: number | null;
+  platform_fee?: number | null;
+  taxes_gst?: number | null;
+  tip_amount?: number | null;
+  applied_coupon_code?: string | null;
   grand_total: number;
   payment_gateway?: string;
   payment_status?: string;
@@ -99,10 +107,31 @@ export function InvoiceModal({ order, onClose }: InvoiceModalProps) {
         },
       ];
 
-  const itemsSubtotal = items.reduce((acc, it) => acc + (it.subtotal || it.unit_price * it.quantity), 0);
-  const gstTax = Math.round(itemsSubtotal * 0.05); // 5% GST on Restaurant Services
-  const deliveryFee = order.grand_total > 500 ? 0 : 35;
-  const packagingFee = 15;
+  const itemsSubtotal =
+    typeof order.item_total === "number"
+      ? order.item_total
+      : items.reduce((acc, it) => acc + (it.subtotal || it.unit_price * it.quantity), 0);
+  const discountAmount = typeof order.discount_amount === "number" ? Math.max(0, order.discount_amount) : 0;
+  const isTrialItem = itemsSubtotal === 1 && items.length > 0;
+  const gstTax =
+    typeof order.taxes_gst === "number"
+      ? order.taxes_gst
+      : isTrialItem
+        ? 0
+        : Math.round(Math.max(0, itemsSubtotal - discountAmount) * 0.05);
+  const deliveryFee =
+    typeof order.delivery_fee === "number"
+      ? order.delivery_fee
+      : order.order_type === "pickup" || isTrialItem
+        ? 0
+        : 35;
+  const platformFee =
+    typeof order.platform_fee === "number"
+      ? order.platform_fee
+      : isTrialItem
+        ? 0
+        : 5;
+  const tipAmount = typeof order.tip_amount === "number" ? Math.max(0, order.tip_amount) : 0;
 
   const handlePrint = () => {
     window.print();
@@ -283,13 +312,21 @@ export function InvoiceModal({ order, onClose }: InvoiceModalProps) {
                 <span>Items Subtotal:</span>
                 <span className="tabular-nums font-bold">{formatInr(itemsSubtotal)}</span>
               </div>
+              {discountAmount > 0 && (
+                <div className="flex justify-between text-emerald-700">
+                  <span>
+                    Discount{order.applied_coupon_code ? ` (${order.applied_coupon_code})` : ""}:
+                  </span>
+                  <span className="tabular-nums font-bold">-{formatInr(discountAmount)}</span>
+                </div>
+              )}
               <div className="flex justify-between text-slate-600">
                 <span>GST (5% Restaurant Tax):</span>
                 <span className="tabular-nums font-bold">{formatInr(gstTax)}</span>
               </div>
               <div className="flex justify-between text-slate-600">
-                <span>Restaurant Packaging:</span>
-                <span className="tabular-nums font-bold">{formatInr(packagingFee)}</span>
+                <span>Platform Fee:</span>
+                <span className="tabular-nums font-bold">{formatInr(platformFee)}</span>
               </div>
               <div className="flex justify-between text-slate-600">
                 <span>Delivery Partner Fee:</span>
@@ -297,6 +334,12 @@ export function InvoiceModal({ order, onClose }: InvoiceModalProps) {
                   {deliveryFee === 0 ? "FREE" : formatInr(deliveryFee)}
                 </span>
               </div>
+              {tipAmount > 0 && (
+                <div className="flex justify-between text-slate-600">
+                  <span>Delivery Partner Tip:</span>
+                  <span className="tabular-nums font-bold">{formatInr(tipAmount)}</span>
+                </div>
+              )}
               <div className="pt-2 border-t-2 border-[#0A1068] flex justify-between items-center text-sm font-black text-[#0A1068]">
                 <span>Total Amount:</span>
                 <span className="text-base tabular-nums font-black text-[#0A1068]">
@@ -310,7 +353,7 @@ export function InvoiceModal({ order, onClose }: InvoiceModalProps) {
         {/* Modal Footer (Hidden during print) */}
         <div className="p-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between shrink-0 print:hidden">
           <p className="text-[11px] font-semibold text-slate-400">
-            Need help? Contact support@fasoofood.com
+            Need help? Contact regan2005hendrix@gmail.com
           </p>
           <div className="flex items-center gap-2">
             <button

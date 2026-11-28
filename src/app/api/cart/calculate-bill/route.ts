@@ -1,32 +1,20 @@
 import { NextResponse } from "next/server";
-import { calculateBill } from "@/lib/pricing";
-import { client } from "@/sanity/lib/client";
+import { calculateBill, type PricingCouponRule } from "@/lib/pricing";
+import { fetchSanityCouponsWithExpiry } from "@/lib/coupons";
+import { enforceRateLimit, requestIp } from "@/lib/security";
 
 export async function POST(req: Request) {
   try {
+    const rateLimitError = await enforceRateLimit("calculate-bill", requestIp(req), 60, 60);
+    if (rateLimitError) return rateLimitError;
+
     const body = await req.json();
     const { items = [], couponCode = null, orderType = "Delivery", tipAmount = 0 } = body;
 
-    let availableCoupons: any[] = [];
+    let availableCoupons: PricingCouponRule[] = [];
     if (couponCode) {
       try {
-        const raw = await client.fetch(
-          `*[_type == "coupon" && isActive != false]{
-            code,
-            discountType,
-            discountValue,
-            minOrder,
-            maxDiscount,
-            isActive,
-            validUntil
-          }`
-        );
-        if (Array.isArray(raw)) {
-          const now = Date.now();
-          availableCoupons = raw.filter(
-            (c: any) => !c.validUntil || new Date(c.validUntil).getTime() >= now
-          );
-        }
+        availableCoupons = await fetchSanityCouponsWithExpiry();
       } catch (err) {
         console.warn("Could not query dynamic coupons for calculate-bill:", err);
       }

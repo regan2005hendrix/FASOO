@@ -14,6 +14,7 @@ export interface PricingCouponRule {
   minOrder: number;
   maxDiscount?: number;
   isActive?: boolean;
+  isExpired?: boolean;
 }
 
 export interface PricingParams {
@@ -78,27 +79,29 @@ export function calculateBill({
   const normalizedCoupon = couponCode ? couponCode.trim().toUpperCase() : null;
 
   if (normalizedCoupon) {
-    // A. Check dynamic CMS coupons first
-    const dynamicMatch = availableCoupons.find(
-      (c) => c.code.trim().toUpperCase() === normalizedCoupon && c.isActive !== false
+    // A. Check dynamic CMS coupons first (including expired/inactive rules so they never fall back to hardcoded defaults)
+    const cmsMatch = availableCoupons.find(
+      (c) => c.code.trim().toUpperCase() === normalizedCoupon
     );
 
-    if (dynamicMatch) {
-      if (itemTotal >= dynamicMatch.minOrder) {
-        appliedCoupon = dynamicMatch.code.toUpperCase();
-        if (dynamicMatch.discountType === "percent") {
-          const rawDiscount = Math.round(itemTotal * (dynamicMatch.discountValue / 100));
-          discount = dynamicMatch.maxDiscount ? Math.min(dynamicMatch.maxDiscount, rawDiscount) : rawDiscount;
-        } else if (dynamicMatch.discountType === "flat") {
-          discount = Math.min(itemTotal, dynamicMatch.discountValue);
-        } else if (dynamicMatch.discountType === "free_delivery") {
+    if (cmsMatch) {
+      if (cmsMatch.isActive === false || cmsMatch.isExpired === true) {
+        validationErrors.push(`Coupon "${cmsMatch.code.toUpperCase()}" has expired or is inactive.`);
+      } else if (itemTotal >= cmsMatch.minOrder) {
+        appliedCoupon = cmsMatch.code.toUpperCase();
+        if (cmsMatch.discountType === "percent") {
+          const rawDiscount = Math.round(itemTotal * (cmsMatch.discountValue / 100));
+          discount = cmsMatch.maxDiscount ? Math.min(cmsMatch.maxDiscount, rawDiscount) : rawDiscount;
+        } else if (cmsMatch.discountType === "flat") {
+          discount = Math.min(itemTotal, cmsMatch.discountValue);
+        } else if (cmsMatch.discountType === "free_delivery") {
           isFreeDelApplied = true;
         }
       } else {
-        validationErrors.push(`${dynamicMatch.code} requires a minimum order of ₹${dynamicMatch.minOrder}.`);
+        validationErrors.push(`${cmsMatch.code} requires a minimum order of ₹${cmsMatch.minOrder}.`);
       }
     }
-    // B. Fallback to hardcoded core coupons if not dynamically matched
+    // B. Fallback to active core coupons if not defined in dynamic CMS rules
     else if (normalizedCoupon === "DINNER40") {
       if (itemTotal >= 499) {
         discount = Math.min(250, Math.round(itemTotal * 0.4));
@@ -122,13 +125,6 @@ export function calculateBill({
         appliedCoupon = "FAMILY500";
       } else {
         validationErrors.push("FAMILY500 requires a minimum order of ₹1499 for family feasts & combo meals.");
-      }
-    } else if (normalizedCoupon === "FASOO100") {
-      if (itemTotal >= 599) {
-        discount = 100;
-        appliedCoupon = "FASOO100";
-      } else {
-        validationErrors.push("FASOO100 requires a minimum order of ₹599.");
       }
     }
     // C. Referral & Reward Vouchers

@@ -5,13 +5,13 @@ import React, { Suspense, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { sanitizeInternalRedirect } from "@/lib/redirects";
 
 function LoginContent() {
   const { user, isLoading, openAuthModal } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const rawNext = searchParams.get("next") || "/";
-  const safeNext = rawNext.startsWith("/") ? rawNext : "/";
+  const safeNext = sanitizeInternalRedirect(searchParams.get("next"));
 
   useEffect(() => {
     if (!isLoading && user) {
@@ -22,7 +22,7 @@ function LoginContent() {
   }, [isLoading, user, safeNext, router, openAuthModal]);
 
   return (
-    <div className="min-h-screen bg-[#ECE4F9] flex items-center justify-center p-6">
+    <main id="main-content" className="min-h-screen bg-[#ECE4F9] flex items-center justify-center p-6">
       <div className="w-full max-w-md rounded-3xl bg-white p-8 border border-[#0A1068]/15 shadow-sm text-center">
         <div className="w-14 h-14 mx-auto rounded-2xl bg-[#0A1068] text-[#CCFF00] flex items-center justify-center font-black text-xl mb-4">
           <BrandLogo markOnly decorative className="h-full w-full" />
@@ -47,7 +47,7 @@ function LoginContent() {
           </Link>
         </div>
       </div>
-    </div>
+    </main>
   );
 }
 

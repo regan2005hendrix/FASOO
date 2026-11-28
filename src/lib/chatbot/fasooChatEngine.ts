@@ -548,7 +548,14 @@ function matchPolicyOrSupportIntent(
     return null;
   }
 
-  if (/(fee|gst|tax|payment|cod|razorpay|upi|delivery|pickup|how long|eta)/.test(q)) {
+  const isExplicitOfferQuery =
+    /(promo|coupon|voucher|offer|discount|dinner40|first20|freedel|family500)/.test(q) &&
+    !/(fee|fees|delivery|pickup|\bcod\b|cash on delivery|refund|hygiene|support|help|cancel)/.test(q);
+  if (isExplicitOfferQuery) {
+    return null;
+  }
+
+  if (/(fee|fees|gst|\btax\b|\btaxes\b|payment|\bcod\b|cash on delivery|razorpay|\bupi\b|delivery|pickup|how long|\beta\b)/.test(q)) {
     const pickupNote = ctx.orderType === "Pickup"
       ? "You currently have Pickup selected (₹0 delivery fee)."
       : "Tip: Switch to Pickup anytime for ₹0 delivery fee.";

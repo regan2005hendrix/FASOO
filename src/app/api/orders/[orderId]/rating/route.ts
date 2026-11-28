@@ -3,17 +3,17 @@ import { createClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/adminAuth";
 import { insertDeliveryAuditLog, isValidUuid } from "@/lib/deliveryAuth";
 import { RATING_LABELS } from "@/lib/deliveryWorkflow";
+import { enforceRateLimit, rejectCrossOrigin } from "@/lib/security";
 
 export async function POST(
   req: Request,
   context: { params: Promise<{ orderId: string }> }
 ) {
   try {
-    const { orderId } = await context.params;
-    if (!isValidUuid(orderId)) {
-      return NextResponse.json({ success: false, error: "Invalid order ID." }, { status: 400 });
-    }
+    const crossOriginError = rejectCrossOrigin(req);
+    if (crossOriginError) return crossOriginError;
 
+    const { orderId } = await context.params;
     const supabase = await createClient();
     const {
       data: { user },
@@ -23,6 +23,12 @@ export async function POST(
     if (authError || !user) {
       return NextResponse.json({ success: false, error: "Please sign in to rate your delivery." }, { status: 401 });
     }
+    if (!isValidUuid(orderId)) {
+      return NextResponse.json({ success: false, error: "Invalid order ID." }, { status: 400 });
+    }
+
+    const rateLimitError = await enforceRateLimit("order-rating", `${user.id}:${orderId}`, 10, 300);
+    if (rateLimitError) return rateLimitError;
 
     const body = await req.json().catch(() => null);
     const ratingVal = Number(body?.rating);

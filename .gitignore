@@ -49,3 +49,7 @@ RAZORPAY*.txt
 razorpay*.txt
 Supabase key.txt
 *key*.txt
+*credtientials*.txt
+*credentials*.txt
+*secret*.txt
+admin*.txt

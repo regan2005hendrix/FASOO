@@ -560,9 +560,6 @@ export default function CartPage() {
     } else if (clean === "FREEDEL" && itemTotal < 399) {
       setAppliedCoupon(null);
       setCustomCouponError(`FREEDEL removed: requires a minimum order of ₹399.`);
-    } else if (clean === "FASOO100" && itemTotal < 599) {
-      setAppliedCoupon(null);
-      setCustomCouponError(`FASOO100 removed: requires a minimum order of ₹599.`);
     } else if (
       (clean.startsWith("FASOO-") || clean.startsWith("REF-") || clean.startsWith("REWARD-150-")) &&
       itemTotal < 450
@@ -576,13 +573,11 @@ export default function CartPage() {
     const clean = code.trim().toUpperCase();
     if (!clean) return;
 
-    // Check dynamic CMS coupons first
-    const matchedCms = cmsCoupons.find(
-      (c) => c.code.toUpperCase() === clean && c.isActive !== false
-    );
+    // Check dynamic CMS coupons first (including inactive/expired so disabled CMS codes cannot fall back)
+    const matchedCms = cmsCoupons.find((c) => c.code.toUpperCase() === clean);
     if (matchedCms) {
-      if (matchedCms.isExpired) {
-        setCustomCouponError(`Coupon "${clean}" has expired.`);
+      if (matchedCms.isActive === false || matchedCms.isExpired) {
+        setCustomCouponError(`Coupon "${clean}" has expired or is no longer active.`);
         return;
       }
       if (itemTotal < matchedCms.minOrder) {
@@ -639,17 +634,6 @@ export default function CartPage() {
       }
       setAppliedCoupon("FIRST20");
       setCustomCouponInput("FIRST20");
-      setCustomCouponError(null);
-      return;
-    }
-
-    if (clean === "FASOO100") {
-      if (itemTotal < 599) {
-        setCustomCouponError(`FASOO100 requires a minimum order of ₹599. Add ₹${599 - itemTotal} more to apply!`);
-        return;
-      }
-      setAppliedCoupon("FASOO100");
-      setCustomCouponInput("FASOO100");
       setCustomCouponError(null);
       return;
     }
@@ -963,7 +947,13 @@ export default function CartPage() {
       });
       const orderData = await res.json();
 
-      if (!orderData.success || orderData.isTrialSandbox) {
+      if (!orderData.success) {
+        setIsPlacingOrder(false);
+        setOrderError(orderData.error || "Unable to initialize online payment. Please try Cash on Delivery.");
+        return;
+      }
+
+      if (orderData.isTrialSandbox) {
         setIsPlacingOrder(false);
         setPaymentModalMode("razorpay_card");
         setIsPaymentModalOpen(true);

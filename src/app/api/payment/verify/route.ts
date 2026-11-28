@@ -1,9 +1,13 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { createClient } from "@/lib/supabase/server";
+import { enforceRateLimit, rejectCrossOrigin } from "@/lib/security";
 
 export async function POST(req: Request) {
   try {
+    const crossOriginErr = rejectCrossOrigin(req);
+    if (crossOriginErr) return crossOriginErr;
+
     const supabase = await createClient();
     const {
       data: { user },
@@ -16,6 +20,9 @@ export async function POST(req: Request) {
         { status: 401 }
       );
     }
+
+    const limited = await enforceRateLimit("payment-verify", user.id, 20, 300);
+    if (limited) return limited;
 
     const body = await req.json();
     const {

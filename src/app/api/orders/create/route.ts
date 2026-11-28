@@ -2,11 +2,14 @@ import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { calculateBill, CartItemInput } from "@/lib/pricing";
-import { client as sanityClient } from "@/sanity/lib/client";
+import { resolveAndCalculateServerBill } from "@/lib/serverPricing";
+import { enforceRateLimit, rejectCrossOrigin } from "@/lib/security";
 
 export async function POST(req: Request) {
   try {
+    const crossOriginErr = rejectCrossOrigin(req);
+    if (crossOriginErr) return crossOriginErr;
+
     const supabase = await createClient();
     const adminSupabase = createAdminClient();
 
@@ -32,10 +35,17 @@ export async function POST(req: Request) {
     }
     const db = adminSupabase;
 
+    const limited = await enforceRateLimit("order-create", user.id, 10, 60);
+    if (limited) return limited;
+
     // 2. Parse request body
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json({ success: false, error: "Invalid order request payload." }, { status: 400 });
+    }
+
     const {
-      items = [] as CartItemInput[],
+      items = [],
       orderType = "Delivery",
       couponCode = null,
       tipAmount = 0,
@@ -48,23 +58,21 @@ export async function POST(req: Request) {
       razorpaySignature = null,
     } = body;
 
-    if (!Array.isArray(items) || items.length === 0) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Your cart is empty. Please add gourmet dishes to place an order.",
-        },
-        { status: 400 }
-      );
+    // 2a. Resolve Authoritative Catalog Prices & Validate Quantities BEFORE voucher/coupon checks
+    const serverBill = await resolveAndCalculateServerBill(db, {
+      items,
+      couponCode: typeof couponCode === "string" ? couponCode : null,
+      orderType: typeof orderType === "string" ? orderType : "Delivery",
+      tipAmount,
+    });
+    if (!serverBill.ok) {
+      return NextResponse.json({ success: false, error: serverBill.error }, { status: serverBill.status });
     }
 
-    // 2b. Check Single-Use Coupon Redemption & Referral Validation
-    const rawItemTotal = items.reduce(
-      (acc: number, it: any) => acc + (Number(it.price) || 0) * Math.max(1, Number(it.quantity) || 1),
-      0
-    );
+    const { verifiedOrderItems, pricing } = serverBill;
+    const rawItemTotal = pricing.itemTotal;
     let matchedReferral: { id: string; user_id: string; referral_code: string } | null = null;
-    let matchedRewardVoucher: { id: string; user_id: string; code: string; is_used: boolean } | null = null;
+    let matchedRewardVoucher: { id: string; user_id: string; code: string; is_used: boolean; fromDbTable: boolean } | null = null;
 
     if (couponCode && typeof couponCode === "string" && couponCode.trim()) {
       const cleanCoupon = couponCode.trim().toUpperCase();
@@ -89,6 +97,7 @@ export async function POST(req: Request) {
         // 2. Check user_reward_vouchers table if it exists
         let isVoucherValid = false;
         let voucherId = cleanCoupon;
+        let voucherFromDbTable = false;
         try {
           const { data: voucher } = await db
             .from("user_reward_vouchers")
@@ -106,6 +115,7 @@ export async function POST(req: Request) {
             }
             isVoucherValid = true;
             voucherId = voucher.id;
+            voucherFromDbTable = true;
           }
         } catch {
           // Table may not exist yet
@@ -139,12 +149,12 @@ export async function POST(req: Request) {
           const snippet = cleanCoupon.replace("REWARD-150-", "");
           const matchingOrder = validFriendOrders.find((o) => {
             const cleanNum = (o.order_number || o.id).replace(/[^a-zA-Z0-9]/g, "");
-            return cleanNum.toUpperCase().endsWith(snippet.toUpperCase()) || cleanNum.toUpperCase().includes(snippet.toUpperCase());
+            return cleanNum.toUpperCase().endsWith(snippet.toUpperCase());
           });
 
-          if (matchingOrder || validFriendOrders.length > 0) {
+          if (matchingOrder) {
             isVoucherValid = true;
-            voucherId = matchingOrder ? matchingOrder.id : cleanCoupon;
+            voucherId = matchingOrder.id;
           }
         }
 
@@ -167,6 +177,7 @@ export async function POST(req: Request) {
           user_id: user.id,
           code: cleanCoupon,
           is_used: false,
+          fromDbTable: voucherFromDbTable,
         };
       } else if (
         cleanCoupon.startsWith("FASOO-") ||
@@ -236,7 +247,7 @@ export async function POST(req: Request) {
 
         if (!refRecord) {
           try {
-            if (codeSuffix.length >= 4 && codeSuffix.length <= 8) {
+            if (/^[0-9A-F]{4,8}$/i.test(codeSuffix)) {
               const { data: profiles } = await db
                 .from("profiles")
                 .select("id")
@@ -287,103 +298,11 @@ export async function POST(req: Request) {
       }
     }
 
-    // 3. Fetch Catalog Menu Items & Enforce Authoritative Server-Side Pricing
-    const { data: dbMenuItems } = await supabase
-      .from("menu_items")
-      .select("id, name, dish_title, slug, price, restaurant_id");
-
+    const { dbMenuItems } = serverBill;
     const fallbackMenuItemId =
       dbMenuItems && dbMenuItems.length > 0
         ? dbMenuItems[0].id
         : "647c169f-43b0-4b09-8568-2532fa17d63b";
-
-    // Validate EVERY cart item against the catalog; reject unknown items and override client prices!
-    const verifiedOrderItems: Array<{
-      item: CartItemInput;
-      matchedDbItem: any;
-      unitPrice: number;
-      qty: number;
-    }> = [];
-
-    for (const it of items) {
-      const cleanName = (it.name || "").toLowerCase().trim();
-      const cleanId = (it.id || "").toLowerCase().trim();
-
-      const matched = dbMenuItems?.find((m: any) => {
-        const mId = (m.id || "").toLowerCase();
-        const mSlug = (m.slug || "").toLowerCase();
-        const mName = (m.name || "").toLowerCase().trim();
-        const mDishTitle = (m.dish_title || "").toLowerCase().trim();
-
-        return (
-          mId === cleanId ||
-          mSlug === cleanId ||
-          mName === cleanName ||
-          mDishTitle === cleanName ||
-          (cleanName.length >= 4 && (mName.includes(cleanName) || cleanName.includes(mName))) ||
-          (cleanName.length >= 4 && mDishTitle && (mDishTitle.includes(cleanName) || cleanName.includes(mDishTitle)))
-        );
-      });
-
-      if (!matched) {
-        return NextResponse.json(
-          {
-            success: false,
-            error: `Dish "${it.name || it.id}" is not recognized or catalogued. Please select an available gourmet dish.`,
-          },
-          { status: 400 }
-        );
-      }
-
-      const qty = Math.min(10, Math.max(1, Number(it.quantity) || 1));
-      const authoritativeUnitPrice = Number(matched.price);
-
-      // Overwrite client item price with database authoritative price!
-      it.price = authoritativeUnitPrice;
-      it.quantity = qty;
-
-      verifiedOrderItems.push({
-        item: it,
-        matchedDbItem: matched,
-        unitPrice: authoritativeUnitPrice,
-        qty,
-      });
-    }
-
-    // Load active CMS coupons if coupon provided
-    let availableCoupons: any[] = [];
-    if (couponCode) {
-      try {
-        const raw = await sanityClient.fetch(
-          `*[_type == "coupon" && isActive != false]{
-            code,
-            discountType,
-            discountValue,
-            minOrder,
-            maxDiscount,
-            isActive,
-            validUntil
-          }`
-        );
-        if (Array.isArray(raw)) {
-          const now = Date.now();
-          availableCoupons = raw.filter(
-            (c: any) => !c.validUntil || new Date(c.validUntil).getTime() >= now
-          );
-        }
-      } catch (err) {
-        console.warn("Could not query dynamic coupons in order create:", err);
-      }
-    }
-
-    // Compute Authoritative Pricing Server-Side using verified items
-    const pricing = calculateBill({
-      items,
-      couponCode,
-      orderType,
-      tipAmount,
-      availableCoupons,
-    });
 
     // 4. Resolve Restaurant ID
     const { data: restaurants } = await supabase
@@ -397,10 +316,10 @@ export async function POST(req: Request) {
         ? restaurants[0].id
         : "dbb5a793-77b0-4d40-a666-c7bed6c201e5");
 
-    // 5. Generate unique order number
-    const randomSuffix = Math.floor(100000 + Math.random() * 900000);
+    // 5. Generate unique order number & CSPRNG doorstep OTP
+    const randomSuffix = crypto.randomInt(100000, 1000000);
     const orderNumber = `#FASOO-${randomSuffix}`;
-    const deliveryOtp = Math.floor(1000 + Math.random() * 9000).toString();
+    const deliveryOtp = crypto.randomInt(1000, 10000).toString();
 
     // 7. Validate and Format Address Snapshot (Zero Orders Without Address for Delivery)
     const isPickup = Boolean(orderType && typeof orderType === "string" && orderType.toLowerCase() === "pickup");
@@ -473,48 +392,120 @@ export async function POST(req: Request) {
       finalPaymentStatus = "pending";
       finalPaymentId = null;
     } else if (paymentGateway === "razorpay") {
-      if (paymentStatus === "captured") {
-        const keySecret = process.env.RAZORPAY_KEY_SECRET;
-        if (!razorpayOrderId || !razorpayPaymentId) {
-          return NextResponse.json(
-            { success: false, error: "Razorpay order ID and payment ID are required for captured payments." },
-            { status: 400 }
-          );
-        }
-
-        if (!keySecret) {
-          return NextResponse.json({ success: false, error: "Payment verification is unavailable." }, { status: 503 });
-        }
-        if (keySecret) {
-          if (!razorpaySignature) {
-            return NextResponse.json(
-              { success: false, error: "Missing cryptographic Razorpay payment signature." },
-              { status: 400 }
-            );
-          }
-          const hmac = crypto.createHmac("sha256", keySecret);
-          hmac.update(`${razorpayOrderId}|${razorpayPaymentId}`);
-          const generatedSignature = hmac.digest("hex");
-          const isValid =
-            generatedSignature.length === razorpaySignature.length &&
-            crypto.timingSafeEqual(Buffer.from(generatedSignature), Buffer.from(razorpaySignature));
-
-          if (!isValid) {
-            return NextResponse.json(
-              { success: false, error: "Invalid Razorpay payment signature. Payment verification failed." },
-              { status: 400 }
-            );
-          }
-        }
-        finalPaymentStatus = "captured";
-      } else {
-        finalPaymentStatus = "pending";
+      if (paymentStatus !== "captured") {
+        return NextResponse.json(
+          { success: false, error: "Online payment must be verified and captured before placing the order." },
+          { status: 400 }
+        );
       }
+
+      const keyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "";
+      const keySecret = process.env.RAZORPAY_KEY_SECRET || "";
+      if (!razorpayOrderId || !razorpayPaymentId || !razorpaySignature) {
+        return NextResponse.json(
+          { success: false, error: "Razorpay order ID, payment ID, and cryptographic signature are required." },
+          { status: 400 }
+        );
+      }
+
+      if (!keySecret) {
+        return NextResponse.json({ success: false, error: "Payment verification is unavailable." }, { status: 503 });
+      }
+
+      const hmac = crypto.createHmac("sha256", keySecret);
+      hmac.update(`${razorpayOrderId}|${razorpayPaymentId}`);
+      const generatedSignature = hmac.digest("hex");
+      const isValid =
+        generatedSignature.length === razorpaySignature.length &&
+        crypto.timingSafeEqual(Buffer.from(generatedSignature), Buffer.from(razorpaySignature));
+
+      if (!isValid) {
+        return NextResponse.json(
+          { success: false, error: "Invalid Razorpay payment signature. Payment verification failed." },
+          { status: 400 }
+        );
+      }
+
+      // Reject Razorpay payment ID replay across multiple orders
+      const { data: existingPaidOrder } = await db
+        .from("orders")
+        .select("id")
+        .eq("razorpay_payment_id", razorpayPaymentId)
+        .limit(1);
+
+      if (existingPaidOrder && existingPaidOrder.length > 0) {
+        return NextResponse.json(
+          { success: false, error: "This Razorpay payment has already been applied to an order." },
+          { status: 409 }
+        );
+      }
+
+      // When live/test Razorpay credentials are configured, verify captured amount matches authoritative server grandTotal
+      const isPlaceholderRzp =
+        !keyId ||
+        keyId.includes("sandbox") ||
+        keyId.includes("placeholder") ||
+        keySecret.includes("sandbox") ||
+        keySecret.includes("placeholder");
+
+      if (!isPlaceholderRzp) {
+        try {
+          const authHeader = Buffer.from(`${keyId}:${keySecret}`).toString("base64");
+          const rzpPayRes = await fetch(
+            `https://api.razorpay.com/v1/payments/${encodeURIComponent(String(razorpayPaymentId))}`,
+            {
+              headers: { Authorization: `Basic ${authHeader}` },
+              signal: AbortSignal.timeout(8000),
+            }
+          );
+          if (rzpPayRes.ok) {
+            const rzpPayment = (await rzpPayRes.json()) as {
+              order_id?: string;
+              status?: string;
+              amount?: number;
+            };
+            const expectedPaise = Math.round(pricing.grandTotal * 100);
+            if (
+              rzpPayment.order_id !== razorpayOrderId ||
+              rzpPayment.status !== "captured" ||
+              Number(rzpPayment.amount) !== expectedPaise
+            ) {
+              return NextResponse.json(
+                { success: false, error: "Razorpay payment amount or capture status does not match this order." },
+                { status: 400 }
+              );
+            }
+          }
+        } catch {
+          // If Razorpay REST API is unreachable, HMAC verification above already passed
+        }
+      }
+
+      finalPaymentStatus = "captured";
     } else {
       return NextResponse.json(
         { success: false, error: `Unsupported payment gateway: "${paymentGateway}". Only "razorpay" and "cash_on_delivery" are supported.` },
         { status: 400 }
       );
+    }
+
+    // Atomically lock/claim reward voucher before creating order so concurrent requests cannot double-spend
+    if (matchedRewardVoucher?.fromDbTable) {
+      const { data: claimedVoucher } = await db
+        .from("user_reward_vouchers")
+        .update({ is_used: true, used_at: new Date().toISOString() })
+        .eq("id", matchedRewardVoucher.id)
+        .eq("user_id", user.id)
+        .eq("is_used", false)
+        .select("id")
+        .maybeSingle();
+
+      if (!claimedVoucher) {
+        return NextResponse.json(
+          { success: false, error: `Reward voucher "${matchedRewardVoucher.code}" has already been redeemed.` },
+          { status: 409 }
+        );
+      }
     }
 
     const orderPayload = {
@@ -547,12 +538,21 @@ export async function POST(req: Request) {
       .single();
 
     if (orderInsertError || !newOrder) {
+      if (matchedRewardVoucher?.fromDbTable) {
+        await db
+          .from("user_reward_vouchers")
+          .update({ is_used: false, used_at: null })
+          .eq("id", matchedRewardVoucher.id);
+      }
+      const isConflict = orderInsertError?.code === "23505";
       return NextResponse.json(
         {
           success: false,
-          error: `Failed to create order: ${orderInsertError?.message || "Database error"}`,
+          error: isConflict
+            ? "This coupon, reward voucher, or payment reference has already been used."
+            : `Failed to create order: ${orderInsertError?.message || "Database error"}`,
         },
-        { status: 500 }
+        { status: isConflict ? 409 : 500 }
       );
     }
 
@@ -597,7 +597,7 @@ export async function POST(req: Request) {
       // Safe fallback prior to delivery migration execution
     }
 
-    // 10. Record referral redemption or mark personal reward voucher used
+    // 10. Record referral redemption
     try {
       if (matchedReferral) {
         await db.from("referral_redemptions").insert({
@@ -607,11 +607,6 @@ export async function POST(req: Request) {
           referral_code: matchedReferral.referral_code,
           status: "pending",
         });
-      } else if (matchedRewardVoucher) {
-        await db
-          .from("user_reward_vouchers")
-          .update({ is_used: true, used_at: new Date().toISOString() })
-          .eq("id", matchedRewardVoucher.id);
       }
     } catch (refTrackErr) {
       console.error("Referral tracking warning:", refTrackErr);

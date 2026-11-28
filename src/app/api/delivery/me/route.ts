@@ -3,6 +3,7 @@ import {
   getAuthenticatedPartnerContext,
   insertDeliveryAuditLog,
 } from "@/lib/deliveryAuth";
+import { enforceRateLimit, rejectCrossOrigin } from "@/lib/security";
 
 export const dynamic = "force-dynamic";
 
@@ -241,6 +242,9 @@ export async function GET() {
 }
 
 export async function PATCH(req: Request) {
+  const crossOriginError = rejectCrossOrigin(req);
+  if (crossOriginError) return crossOriginError;
+
   const ctx = await getAuthenticatedPartnerContext();
   if ("errorResponse" in ctx) return ctx.errorResponse;
   if (!ctx.partner) {
@@ -249,6 +253,9 @@ export async function PATCH(req: Request) {
       { status: 403 }
     );
   }
+
+  const rateLimitError = await enforceRateLimit("delivery-profile-update", ctx.partner.id, 20, 60);
+  if (rateLimitError) return rateLimitError;
 
   const body = await req.json().catch(() => null);
   if (!body || typeof body !== "object") {

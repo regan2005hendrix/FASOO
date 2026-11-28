@@ -6,9 +6,13 @@ import {
   isValidUuid,
 } from "@/lib/deliveryAuth";
 import { evictOrderFromQueueCache } from "@/lib/deliveryQueueCache";
+import { rejectCrossOrigin } from "@/lib/security";
 
 export async function POST(req: Request) {
   try {
+    const crossOriginError = rejectCrossOrigin(req);
+    if (crossOriginError) return crossOriginError;
+
     const authenticated = await isAdminAuthenticated();
     if (!authenticated) {
       return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });

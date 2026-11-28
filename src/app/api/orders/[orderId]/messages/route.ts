@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/adminAuth";
 import { isValidUuid } from "@/lib/deliveryAuth";
+import { enforceRateLimit, rejectCrossOrigin, requestIp } from "@/lib/security";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +16,11 @@ async function authorizeParticipant(orderId: string) {
   if (authError || !user) {
     return {
       errorResponse: NextResponse.json({ success: false, error: "Sign in required." }, { status: 401 }),
+    };
+  }
+  if (!isValidUuid(orderId)) {
+    return {
+      errorResponse: NextResponse.json({ success: false, error: "Invalid order ID." }, { status: 400 }),
     };
   }
 
@@ -66,10 +72,6 @@ export async function GET(
 ) {
   try {
     const { orderId } = await context.params;
-    if (!isValidUuid(orderId)) {
-      return NextResponse.json({ success: false, error: "Invalid order ID." }, { status: 400 });
-    }
-
     const auth = await authorizeParticipant(orderId);
     if ("errorResponse" in auth) return auth.errorResponse;
 
@@ -98,10 +100,17 @@ export async function POST(
   context: { params: Promise<{ orderId: string }> }
 ) {
   try {
+    const crossOriginError = rejectCrossOrigin(req);
+    if (crossOriginError) return crossOriginError;
+
     const { orderId } = await context.params;
-    if (!isValidUuid(orderId)) {
-      return NextResponse.json({ success: false, error: "Invalid order ID." }, { status: 400 });
-    }
+    const rateLimitError = await enforceRateLimit(
+      "order-messages",
+      `${requestIp(req)}:${orderId}`,
+      30,
+      60
+    );
+    if (rateLimitError) return rateLimitError;
 
     const auth = await authorizeParticipant(orderId);
     if ("errorResponse" in auth) return auth.errorResponse;
@@ -157,10 +166,6 @@ export async function PATCH(
 ) {
   try {
     const { orderId } = await context.params;
-    if (!isValidUuid(orderId)) {
-      return NextResponse.json({ success: false, error: "Invalid order ID." }, { status: 400 });
-    }
-
     const auth = await authorizeParticipant(orderId);
     if ("errorResponse" in auth) return auth.errorResponse;
 

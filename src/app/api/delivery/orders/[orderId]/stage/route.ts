@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { enforceRateLimit, rejectCrossOrigin } from "@/lib/security";
 import {
   getAuthenticatedPartnerContext,
   insertDeliveryAuditLog,
@@ -27,6 +28,9 @@ export async function POST(
   context: { params: Promise<{ orderId: string }> }
 ) {
   try {
+    const crossOriginErr = rejectCrossOrigin(req);
+    if (crossOriginErr) return crossOriginErr;
+
     const { orderId } = await context.params;
     if (!isValidUuid(orderId)) {
       return NextResponse.json({ success: false, error: "Invalid order ID." }, { status: 400 });
@@ -105,11 +109,16 @@ export async function POST(
         );
       }
 
-      if (order.delivery_otp && (!otpInput || String(otpInput).trim() !== String(order.delivery_otp).trim())) {
-        return NextResponse.json(
-          { success: false, error: "Doorstep 4-digit OTP is required and must match the customer's verification code." },
-          { status: 400 }
-        );
+      if (order.delivery_otp) {
+        const otpLimited = await enforceRateLimit("delivery-otp", `${ctx.partner.id}:${orderId}`, 5, 900);
+        if (otpLimited) return otpLimited;
+
+        if (!otpInput || String(otpInput).trim() !== String(order.delivery_otp).trim()) {
+          return NextResponse.json(
+            { success: false, error: "Doorstep 4-digit OTP is required and must match the customer's verification code." },
+            { status: 400 }
+          );
+        }
       }
     }
 

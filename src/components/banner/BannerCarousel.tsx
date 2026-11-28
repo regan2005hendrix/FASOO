@@ -861,7 +861,7 @@ export function BannerCarousel({
               type="button"
               onClick={() => scrollToSlide(dotIdx)}
               aria-label={`Go to slide ${dotIdx + 1}`}
-              className="min-w-[28px] min-h-[28px] p-1 flex items-center justify-center cursor-pointer"
+              className="min-w-[36px] min-h-[36px] p-1 flex items-center justify-center cursor-pointer"
             >
               <span
                 className={`transition-all duration-300 rounded-full ${

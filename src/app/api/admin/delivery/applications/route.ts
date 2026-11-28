@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated, createSupabaseAdminClient } from "@/lib/adminAuth";
 import { isValidUuid } from "@/lib/deliveryAuth";
+import { rejectCrossOrigin } from "@/lib/security";
 
 export const dynamic = "force-dynamic";
 
@@ -94,6 +95,9 @@ export async function GET() {
 
 export async function PATCH(req: Request) {
   try {
+    const crossOriginError = rejectCrossOrigin(req);
+    if (crossOriginError) return crossOriginError;
+
     const authenticated = await isAdminAuthenticated();
     if (!authenticated) {
       return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });

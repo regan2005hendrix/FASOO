@@ -115,7 +115,7 @@ interface AssignedOrder {
   item_total: number;
   payment_status: string;
   payment_gateway: string;
-  delivery_otp: string | null;
+  hasDeliveryOtp?: boolean;
   assigned_at: string | null;
   accepted_at: string | null;
   reached_restaurant_at: string | null;
@@ -337,18 +337,22 @@ export function DeliveryDashboardClient() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (user?.id) {
-      const cached = getDeliveryPageCache<DashboardMePayload, DashboardOrdersPayload>(user.id);
-      if (cached?.me?.isRegisteredPartner && cached.me.partner && cached.me.stats && cached.me.charts && cached.orders) {
-        setIsRegisteredPartner(true);
-        setPartner(cached.me.partner);
-        setStats(cached.me.stats);
-        setCharts(cached.me.charts);
-        setReviews(cached.me.reviews || []);
-        setOrders(cached.orders.orders || []);
-        setAvailableOrders(cached.orders.availableOrders || []);
-        setLoading(false);
-      }
+    if (!user?.id) {
+      setAuthRequired(true);
+      setIsRegisteredPartner(false);
+      setLoading(false);
+      return;
+    }
+    const cached = getDeliveryPageCache<DashboardMePayload, DashboardOrdersPayload>(user.id);
+    if (cached?.me?.isRegisteredPartner && cached.me.partner && cached.me.stats && cached.me.charts && cached.orders) {
+      setIsRegisteredPartner(true);
+      setPartner(cached.me.partner);
+      setStats(cached.me.stats);
+      setCharts(cached.me.charts);
+      setReviews(cached.me.reviews || []);
+      setOrders(cached.orders.orders || []);
+      setAvailableOrders(cached.orders.availableOrders || []);
+      setLoading(false);
     }
     void fetchDashboardData();
   }, [authLoading, fetchDashboardData, user?.id]);
@@ -587,20 +591,20 @@ export function DeliveryDashboardClient() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#ECE4F9] flex items-center justify-center p-6">
-        <div className="w-full max-w-md rounded-3xl bg-white p-8 border border-[#0A1068]/10 text-center shadow-sm">
+      <main id="main-content" className="min-h-screen bg-[#ECE4F9] flex items-center justify-center p-6">
+        <div className="w-full max-w-md min-h-[340px] flex flex-col items-center justify-center rounded-3xl bg-white p-8 border border-[#0A1068]/10 text-center shadow-sm">
           <div className="w-10 h-10 mx-auto rounded-full border-4 border-[#0A1068]/20 border-t-[#0A1068] animate-spin mb-4" />
           <h1 className="font-black text-[#0A1068] text-base mb-1">FASOO Delivery Partner Portal</h1>
           <p className="font-semibold text-[#0A1068]/70 text-xs">Loading operational dispatch view...</p>
         </div>
-      </div>
+      </main>
     );
   }
 
   if (authRequired) {
     return (
-      <div className="min-h-screen bg-[#ECE4F9] flex items-center justify-center p-6">
-        <div className="w-full max-w-md rounded-3xl bg-white p-8 border border-[#0A1068]/15 shadow-sm text-center">
+      <main id="main-content" className="min-h-screen bg-[#ECE4F9] flex items-center justify-center p-6">
+        <div className="w-full max-w-md min-h-[340px] flex flex-col items-center justify-center rounded-3xl bg-white p-8 border border-[#0A1068]/15 shadow-sm text-center">
           <div className="w-14 h-14 mx-auto rounded-2xl bg-[#0A1068] text-[#CCFF00] flex items-center justify-center font-black text-xl mb-4">
             <BrandLogo markOnly decorative className="h-full w-full" />
           </div>
@@ -608,7 +612,7 @@ export function DeliveryDashboardClient() {
           <p className="mt-2 text-sm text-[#0A1068]/70">
             Sign in with your assigned FASOO rider account to manage live orders, COD cash collection, and ratings.
           </p>
-          <div className="mt-6 flex flex-col gap-3">
+          <div className="mt-6 w-full flex flex-col gap-3">
             <button
               type="button"
               onClick={() =>
@@ -626,13 +630,13 @@ export function DeliveryDashboardClient() {
             </Link>
           </div>
         </div>
-      </div>
+      </main>
     );
   }
 
   if (!isRegisteredPartner || !partner || !stats || !charts) {
     return (
-      <div className="min-h-screen bg-[#ECE4F9] flex items-center justify-center p-6">
+      <main id="main-content" className="min-h-screen bg-[#ECE4F9] flex items-center justify-center p-6">
         <div className="w-full max-w-lg rounded-3xl bg-white p-8 border border-[#0A1068]/15 shadow-sm">
           <span className="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold">
             Rider Access Required
@@ -658,7 +662,7 @@ export function DeliveryDashboardClient() {
             </Link>
           </div>
         </div>
-      </div>
+      </main>
     );
   }
 
@@ -835,7 +839,7 @@ export function DeliveryDashboardClient() {
       </header>
 
       {/* Main Content Container */}
-      <main className="flex-1 min-w-0 w-full max-w-full mx-auto max-w-7xl px-4 sm:px-6 pt-5 pb-8 space-y-5 overflow-x-clip">
+      <main id="main-content" className="flex-1 min-w-0 w-full max-w-full mx-auto max-w-7xl px-4 sm:px-6 pt-5 pb-8 space-y-5 overflow-x-clip">
         {partner.account_status !== "active" && (
           <div className="rounded-2xl bg-red-600 text-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-sm">
             <div>
@@ -1822,7 +1826,7 @@ function DeliveryOrderCard({
       )}
 
       {/* Handover OTP Input at reached_customer stage */}
-      {!isClosed && nextStage === "delivered" && order.delivery_otp && (
+      {!isClosed && nextStage === "delivered" && order.hasDeliveryOtp !== false && (
         <div>
           <label className="block text-[11px] font-extrabold text-[#0A1068] mb-1">
             Customer Handover OTP (Required to Complete Delivery)

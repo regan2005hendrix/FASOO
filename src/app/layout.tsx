@@ -109,10 +109,16 @@ gtag('js', new Date());`,
         />
       </head>
       <body className="min-h-screen bg-[#ECE4F9] text-[#0A1068] antialiased">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:bg-[#0A1068] focus:text-[#CCFF00] focus:px-4 focus:py-2 focus:rounded-xl focus:font-black focus:text-sm focus:shadow-lg"
+        >
+          Skip to main content
+        </a>
         <AuthProvider>
           {children}
           <AuthModal />
-          <Analytics />
+          {process.env.VERCEL ? <Analytics /> : null}
         </AuthProvider>
       </body>
     </html>

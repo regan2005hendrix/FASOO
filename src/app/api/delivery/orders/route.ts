@@ -100,8 +100,10 @@ export async function GET() {
       (typeof snap.address === "string" && snap.address) ||
       "Mumbai";
 
+    const { delivery_otp: rawDeliveryOtp, ...safeOrd } = ord;
     return {
-      ...ord,
+      ...safeOrd,
+      hasDeliveryOtp: Boolean(rawDeliveryOtp),
       customerName:
         prof?.full_name ||
         (typeof snap.name === "string" && snap.name) ||
@@ -137,45 +139,38 @@ export async function GET() {
       const openList = openOrders || [];
       if (openList.length > 0) {
         const openIds = openList.map((o) => o.id);
-        const openCustIds = Array.from(new Set(openList.map((o) => o.user_id)));
-        const [openItemsRes, openProfilesRes] = await Promise.all([
-          adminClient
-            .from("order_items")
-            .select("order_id, item_name, quantity, subtotal")
-            .in("order_id", openIds),
-          openCustIds.length
-            ? adminClient.from("profiles").select("id, full_name").in("id", openCustIds)
-            : Promise.resolve({ data: [] }),
-        ]);
+        const { data: openItemsData } = await adminClient
+          .from("order_items")
+          .select("order_id, item_name, quantity, subtotal")
+          .in("order_id", openIds);
 
         const openItemsMap = new Map<string, Array<{ item_name: string; quantity: number; subtotal: number }>>();
-        for (const it of openItemsRes.data || []) {
+        for (const it of openItemsData || []) {
           const arr = openItemsMap.get(it.order_id) || [];
           arr.push(it);
           openItemsMap.set(it.order_id, arr);
         }
-        const openProfMap = new Map((openProfilesRes.data || []).map((p) => [p.id, p]));
 
         const processed: QueueEnrichedOrder[] = openList.map((ord) => {
           const snap = (ord.delivery_address_snapshot || {}) as Record<string, unknown>;
-          const prof = openProfMap.get(ord.user_id);
-          const addressText =
-            (typeof snap.formatted_address === "string" && snap.formatted_address) ||
+          // Never expose flat/building details or customer names before a rider claims the order
+          const coarseArea =
             [snap.area_street, snap.city, snap.pincode]
-              .filter((v) => typeof v === "string" && v)
-              .join(", ") ||
-            "Mumbai";
+              .filter((v) => typeof v === "string" && v.trim())
+              .join(", ") || "Mumbai";
 
           const waitTimeMinutes = calculateWaitTimeMinutes(ord.created_at);
           const urgencyTier = determineUrgencyTier(waitTimeMinutes, ord.status);
 
           return {
             ...ord,
-            customerName:
-              prof?.full_name ||
-              (typeof snap.name === "string" && snap.name) ||
-              "FASOO Customer",
-            addressText,
+            delivery_address_snapshot: {
+              area_street: typeof snap.area_street === "string" ? snap.area_street : null,
+              city: typeof snap.city === "string" ? snap.city : null,
+              pincode: typeof snap.pincode === "string" ? snap.pincode : null,
+            },
+            customerName: "FASOO Customer",
+            addressText: coarseArea,
             items: openItemsMap.get(ord.id) || [],
             waitTimeMinutes,
             urgencyTier,

@@ -812,9 +812,9 @@ export default function UserDashboardPage({
           </div>
         </section>
 
-        {/* Dashboard Tabs Header: Saved Addresses & Order History */}
+        {/* Dashboard Tabs Header: Saved Addresses, Order History & Rewards */}
         <div className="w-full max-w-full">
-          <div className="grid grid-cols-2 gap-2 sm:gap-3 w-full">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 w-full">
             <button
               type="button"
               onClick={() => setActiveTab("addresses")}
@@ -837,6 +837,18 @@ export default function UserDashboardPage({
             >
               <IconClock className="w-4 h-4" />
               <span>Order History ({orders.length})</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab("rewards")}
+              className={`py-2.5 px-3 sm:py-3 sm:px-5 rounded-2xl font-black text-xs sm:text-sm transition-all cursor-pointer flex items-center justify-center gap-2 ${activeTab === "rewards"
+                  ? "bg-[#0A1068] text-[#CCFF00] shadow-md"
+                  : "bg-white text-slate-600 hover:text-[#0A1068] border border-purple-100"
+                }`}
+            >
+              <IconGift className="w-4 h-4" />
+              <span>Rewards &amp; Offers ({coupons.length})</span>
             </button>
           </div>
         </div>
@@ -1439,31 +1451,45 @@ export default function UserDashboardPage({
                 </div>
 
                 <div className="flex items-center gap-2 flex-wrap">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!referralData?.referralLink && !referralData?.referralCode) return;
-                      const link = referralData.referralLink || `${window.location.origin}/?ref=${referralData.referralCode}`;
-                      const text = `Hey! Here is ₹150 OFF your first gourmet meal at FASOO. Use my code *${referralData.referralCode}* on orders above ₹450: ${link}`;
-                      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
-                    }}
-                    className="bg-[#25D366] hover:bg-[#20bd5a] text-white font-black text-xs px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-2 transition-all shadow-md active:scale-95"
-                  >
-                    <span>Share on WhatsApp</span>
-                  </button>
+                  {user ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!referralData?.referralLink && !referralData?.referralCode) return;
+                          const link = referralData.referralLink || `${window.location.origin}/?ref=${referralData.referralCode}`;
+                          const text = `Hey! Here is ₹150 OFF your first gourmet meal at FASOO. Use my code *${referralData.referralCode}* on orders above ₹450: ${link}`;
+                          window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
+                        }}
+                        disabled={!referralData?.referralCode}
+                        className="bg-[#25D366] hover:bg-[#20bd5a] text-white font-black text-xs px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-2 transition-all shadow-md active:scale-95 disabled:opacity-50"
+                      >
+                        <span>Share on WhatsApp</span>
+                      </button>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!referralData?.referralCode) return;
-                      navigator.clipboard.writeText(referralData.referralCode);
-                      setIsCopiedRef(true);
-                      setTimeout(() => setIsCopiedRef(false), 2200);
-                    }}
-                    className="bg-white/10 hover:bg-white/20 border border-white/20 text-[#CCFF00] font-black text-xs px-4 py-2.5 rounded-xl cursor-pointer transition-all active:scale-95"
-                  >
-                    {isCopiedRef ? "Code Copied!" : `Code: ${referralData?.referralCode || "Loading..."}`}
-                  </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!referralData?.referralCode) return;
+                          navigator.clipboard.writeText(referralData.referralCode);
+                          setIsCopiedRef(true);
+                          setTimeout(() => setIsCopiedRef(false), 2200);
+                        }}
+                        disabled={!referralData?.referralCode}
+                        className="bg-white/10 hover:bg-white/20 border border-white/20 text-[#CCFF00] font-black text-xs px-4 py-2.5 rounded-xl cursor-pointer transition-all active:scale-95 disabled:opacity-50"
+                      >
+                        {isCopiedRef ? "Code Copied!" : `Code: ${referralData?.referralCode || "Loading..."}`}
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => openAuthModal("signin", "Sign in to unlock your personal referral code and ₹150 reward vouchers.")}
+                      className="bg-[#CCFF00] hover:bg-[#b8e600] text-[#0A1068] font-black text-xs px-5 py-2.5 rounded-xl cursor-pointer transition-all shadow-md active:scale-95"
+                    >
+                      Sign In to Unlock Referral Code
+                    </button>
+                  )}
                 </div>
               </div>
 

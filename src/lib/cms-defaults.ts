@@ -92,22 +92,6 @@ export const DEFAULT_COUPONS: SanityCoupon[] = [
     isExpired: false,
     remainingText: 'Ongoing Offer',
   },
-  {
-    id: 'default-fasoo100',
-    code: 'FASOO100',
-    title: 'Gourmet Welcome: Flat ₹100 OFF',
-    description: 'Flat ₹100 discount on orders above ₹599',
-    discountType: 'flat',
-    discountValue: 100,
-    minOrder: 599,
-    maxDiscount: 100,
-    isActive: true,
-    badgeText: 'FLAT ₹100',
-    validityType: 'always',
-    isSingleUsePerUser: true,
-    isExpired: false,
-    remainingText: 'Ongoing Offer',
-  },
 ];
 
 export const DEFAULT_HOME_SECTIONS: HomeSectionConfig[] = [

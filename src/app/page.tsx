@@ -4765,6 +4765,16 @@ export default function HomePage({
             <div className="flex items-center gap-2 flex-shrink-0">
               <button
                 type="button"
+                onClick={() => setIsChatbotOpen((prev) => !prev)}
+                aria-expanded={isChatbotOpen}
+                aria-label={isChatbotOpen ? "Close FAS-AI" : "Open FAS-AI"}
+                className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border border-[#CCFF00]/75 flex items-center justify-center text-[#CCFF00] shadow-md hover:scale-105 active:scale-95 transition-transform cursor-pointer"
+                title="FAS-AI — Menu, Offers & Support"
+              >
+                <IconChat className="w-4.5 h-4.5 text-[#CCFF00]" />
+              </button>
+              <button
+                type="button"
                 onClick={() => setIsFavoritesModalOpen(true)}
                 aria-label="View Favourite Foods"
                 className="w-9 h-9 rounded-full bg-[#CCFF00] flex items-center justify-center text-[#0A1068] shadow-md hover:scale-105 active:scale-95 transition-transform cursor-pointer relative"

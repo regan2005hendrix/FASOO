@@ -2,11 +2,11 @@ import type { NextConfig } from "next";
 
 const cspHeader = `
   default-src 'self';
-  script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com https://checkout.razorpay.com https://www.googletagmanager.com;
+  script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com https://checkout.razorpay.com;
   style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
-  img-src 'self' data: blob: https: https://*.google-analytics.com https://*.googletagmanager.com;
+  img-src 'self' data: blob: https:;
   font-src 'self' data: https://fonts.gstatic.com;
-  connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://*.vercel-insights.com https://*.vercel-analytics.com https://api.razorpay.com https://lumberjack.razorpay.com https://*.api.sanity.io https://cdn.sanity.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com;
+  connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://*.vercel-insights.com https://*.vercel-analytics.com https://api.razorpay.com https://lumberjack.razorpay.com https://*.api.sanity.io https://cdn.sanity.io;
   media-src 'self' https://cdn.sanity.io blob: data:;
   frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com;
   frame-ancestors 'self';
